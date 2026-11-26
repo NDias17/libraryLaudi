@@ -9,7 +9,8 @@ O CI corre em cada PR para `dev` e em cada push para `dev`/`prod`:
 - **PHP · qualidade e testes**: Pint e PHPUnit com MySQL 8.
 - **Frontend · lint e build**: ESLint, Prettier e build TypeScript/Vite.
 - **PR · título convencional**: o título do PR tem de seguir `tipo(âmbito): descrição`.
-- **PR · ramo de destino**: só `dev` pode entrar em `prod`.
+- **PR · ramo de destino**: `dev` e `fix/*` podem entrar em `prod`.
+- **Fechar issues no merge**: um workflow fecha as issues referenciadas com `Closes #N` quando um PR é merged em `dev`.
 
 Verificações locais adicionais:
 
@@ -28,11 +29,13 @@ O CI não substitui estes controlos:
 - **Docker em execução**: o build da imagem e o arranque foram testados localmente, mas o CI não sobe a stack Docker completa.
 - **Interface em telemóvel real**: a partir do M1, as capturas e os testes em telemóvel passam a ser obrigatórios.
 - **Segredos e dados reais**: o CI não consegue garantir que ninguém colou um segredo novo num ficheiro. A lista de verificação do PR e a revisão humana continuam necessárias.
+- **Fecho nativo de issues**: o GitHub só fecha no ramo por defeito. O fecho em `dev` é feito pelo workflow `close-issues.yml`, que pode falhar se o próprio PR introduzir o workflow; nesse caso, a issue é fechada à mão.
 - **Comportamento de produção**: SMTP, HTTPS, armazenamento privado e cópias de segurança só se validam no M8.
 
 ## Antes de fechar o M0
 
 - [ ] PRs #1, #2, #3, #4, #5 e #6 revistos e merged em `dev`.
+- [ ] Issue #1 fechada (manual, porque o PR #9 foi o primeiro merge).
 - [ ] CI verde em `dev`.
 - [ ] Protecções e ramo por defeito aplicados (issue #8).
 - [ ] Tag `v0.1.0` criada com notas de lançamento.
