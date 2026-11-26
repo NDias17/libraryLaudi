@@ -1,0 +1,121 @@
+name: Avisar dependências
+
+on:
+  issues:
+    types: [closed]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  notify:
+    name: Avisar issues dependentes
+    if: github.event.issue.state_reason == 'completed'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comentar quando todas as dependências estiverem concluídas
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const closedIssue = context.payload.issue;
+
+            const query = `
+              query ($owner: String!, $repo: String!, $number: Int!) {
+                repository(owner: $owner, name: $repo) {
+                  issue(number: $number) {
+                    number
+                    title
+                    blocking(first: 50) {
+                      nodes {
+                        number
+                        title
+                        state
+                        author { login }
+                        assignees(first: 10) { nodes { login } }
+                        labels(first: 50) { nodes { name } }
+                        blockedBy(first: 50) {
+                          nodes { number state title }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            `;
+
+            const result = await github.graphql(query, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              number: closedIssue.number,
+            });
+
+            const dependents = result.repository.issue.blocking.nodes;
+
+            if (dependents.length === 0) {
+              core.info(`A issue #${closedIssue.number} não bloqueia nenhuma issue.`);
+              return;
+            }
+
+            for (const dependent of dependents) {
+              if (dependent.state !== 'OPEN') {
+                core.info(`#${dependent.number} já está fechada; ignorada.`);
+                continue;
+              }
+
+              const labels = dependent.labels.nodes.map((label) => label.name);
+
+              if (labels.includes('estado:pronta')) {
+                core.info(`#${dependent.number} já tem o label estado:pronta; ignorada.`);
+                continue;
+              }
+
+              const pending = dependent.blockedBy.nodes.filter(
+                (dependency) => dependency.state !== 'CLOSED',
+              );
+
+              if (pending.length > 0) {
+                const pendingNumbers = pending.map((dependency) => `#${dependency.number}`).join(', ');
+                core.info(`#${dependent.number} ainda tem dependências abertas: ${pendingNumbers}.`);
+                continue;
+              }
+
+              const mentions = new Set([`@${context.repo.owner}`]);
+
+              if (dependent.author?.login) {
+                mentions.add(`@${dependent.author.login}`);
+              }
+
+              for (const assignee of dependent.assignees.nodes) {
+                mentions.add(`@${assignee.login}`);
+              }
+
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: dependent.number,
+                body: `${[...mentions].join(' ')} — a issue #${closedIssue.number} (${closedIssue.title}) foi fechada com sucesso. Todas as dependências desta issue estão concluídas. Já podes dar sequência.\n\n_Comentário automático._`,
+              });
+
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: dependent.number,
+                labels: ['estado:pronta'],
+              });
+
+              try {
+                await github.rest.issues.removeLabel({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: dependent.number,
+                  name: 'estado:bloqueada',
+                });
+              } catch (error) {
+                if (error.status !== 404) {
+                  throw error;
+                }
+              }
+
+              core.info(`#${dependent.number} avisada e marcada como pronta.`);
+            }
