@@ -1,0 +1,48 @@
+# Validação do M0
+
+Este documento regista o que foi verificado no M0 e o que o CI não consegue provar sozinho.
+
+## Verificações automáticas
+
+O CI corre em cada PR para `dev` e em cada push para `dev`/`prod`:
+
+- **PHP · qualidade e testes**: Pint e PHPUnit com MySQL 8.
+- **Frontend · lint e build**: ESLint, Prettier e build TypeScript/Vite.
+- **PR · título convencional**: o título do PR tem de seguir `tipo(âmbito): descrição`.
+- **PR · ramo de destino**: só `dev` pode entrar em `prod`.
+
+Verificações locais adicionais:
+
+- `composer validate` e `composer audit`.
+- `npm audit`.
+- `php artisan test` em SQLite e em MySQL 8.
+- `docker compose build app` e arranque de app + Vite + MySQL.
+
+## O que o CI não consegue provar
+
+O CI não substitui estes controlos:
+
+- **Protecções de ramos e ramo por defeito**: dependem de permissões de administrador do GitHub. A execução está na issue #8.
+- **Project board**: depende do âmbito `project` do token.
+- **Aprovação humana**: o CI não aprova PRs nem revê decisões de produto.
+- **Docker em execução**: o build da imagem e o arranque foram testados localmente, mas o CI não sobe a stack Docker completa.
+- **Interface em telemóvel real**: a partir do M1, as capturas e os testes em telemóvel passam a ser obrigatórios.
+- **Segredos e dados reais**: o CI não consegue garantir que ninguém colou um segredo novo num ficheiro. A lista de verificação do PR e a revisão humana continuam necessárias.
+- **Comportamento de produção**: SMTP, HTTPS, armazenamento privado e cópias de segurança só se validam no M8.
+
+## Antes de fechar o M0
+
+- [ ] PRs #1, #2, #3, #4, #5 e #6 revistos e merged em `dev`.
+- [ ] CI verde em `dev`.
+- [ ] Protecções e ramo por defeito aplicados (issue #8).
+- [ ] Tag `v0.1.0` criada com notas de lançamento.
+- [ ] `du` removido.
+
+## Notas de lançamento v0.1.0
+
+- Laravel 13 + Inertia/React 3 + Filament 5.
+- Autenticação base e papéis `leitor`, `admin`, `developer`.
+- Painel `/painel` restrito a `admin`/`developer`.
+- Seeder do primeiro administrador por variáveis de ambiente.
+- Ambiente local com Docker Compose e instruções nativas.
+- CI mínimo com testes em MySQL 8.

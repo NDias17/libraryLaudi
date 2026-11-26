@@ -140,6 +140,10 @@ O seeder não contém credenciais: só corre se `ADMIN_EMAIL` e `ADMIN_PASSWORD`
 - [`PLANO.md`](PLANO.md): âmbito, decisões e marcos.
 - [`docs/github-setup.md`](docs/github-setup.md): ramo por defeito, protecções e Project board.
 
+## Validação
+
+O que foi verificado no M0 e os limites do CI estão em [`docs/m0-validation.md`](docs/m0-validation.md). As notas de lançamento estão em [`CHANGELOG.md`](CHANGELOG.md).
+
 ## Próximos passos
 
 O M1 é o leitor (divisão de PDFs, rota de página e leitor móvel).
