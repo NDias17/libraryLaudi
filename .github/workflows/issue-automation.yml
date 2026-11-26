@@ -1,0 +1,217 @@
+name: Automação de issues
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [dev]
+  issues:
+    types: [closed]
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: Número da issue a processar
+        required: true
+        type: number
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+jobs:
+  process:
+    name: Fechar issues e avisar dependências
+    runs-on: ubuntu-latest
+    steps:
+      - name: Processar
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const closingKeywords = /(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s*:?\s*#(\d+)/gi;
+            const numbers = new Set();
+            let mergedPullRequest = null;
+
+            if (context.eventName === 'pull_request') {
+              mergedPullRequest = context.payload.pull_request;
+
+              if (!mergedPullRequest?.merged) {
+                core.info('O PR não foi merged.');
+                return;
+              }
+
+              if (mergedPullRequest.base?.ref !== 'dev') {
+                core.info('O PR não foi merged em dev.');
+                return;
+              }
+
+              for (const match of (mergedPullRequest.body ?? '').matchAll(closingKeywords)) {
+                numbers.add(Number(match[1]));
+              }
+            } else if (context.eventName === 'issues') {
+              const issue = context.payload.issue;
+
+              if (issue.state_reason !== 'completed') {
+                core.info('A issue não foi fechada como concluída.');
+                return;
+              }
+
+              numbers.add(issue.number);
+            } else if (context.eventName === 'workflow_dispatch') {
+              const input = context.payload.inputs?.issue_number;
+
+              if (!input) {
+                core.setFailed('Indica uma issue_number.');
+                return;
+              }
+
+              numbers.add(Number(input));
+            }
+
+            if (numbers.size === 0) {
+              core.info('Nenhuma issue para processar.');
+              return;
+            }
+
+            const issueQuery = `
+              query ($owner: String!, $repo: String!, $number: Int!) {
+                repository(owner: $owner, name: $repo) {
+                  issue(number: $number) {
+                    number
+                    title
+                    state
+                    blocking(first: 50) {
+                      nodes {
+                        number
+                        title
+                        state
+                        author { login }
+                        assignees(first: 10) { nodes { login } }
+                        labels(first: 50) { nodes { name } }
+                        blockedBy(first: 50) {
+                          nodes { number state title }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            `;
+
+            const getIssue = async (number) => {
+              const result = await github.graphql(issueQuery, { owner, repo, number });
+
+              return result.repository.issue;
+            };
+
+            const addLabel = async (issueNumber, name) => {
+              await github.rest.issues.addLabels({
+                owner,
+                repo,
+                issue_number: issueNumber,
+                labels: [name],
+              });
+            };
+
+            const removeLabel = async (issueNumber, name) => {
+              try {
+                await github.rest.issues.removeLabel({
+                  owner,
+                  repo,
+                  issue_number: issueNumber,
+                  name,
+                });
+              } catch (error) {
+                if (error.status !== 404) {
+                  throw error;
+                }
+              }
+            };
+
+            const notifyDependents = async (closedIssue) => {
+              for (const dependent of closedIssue.blocking.nodes) {
+                if (dependent.state !== 'OPEN') {
+                  core.info(`#${dependent.number} já está fechada; ignorada.`);
+                  continue;
+                }
+
+                const labels = dependent.labels.nodes.map((label) => label.name);
+
+                if (labels.includes('estado:pronta')) {
+                  core.info(`#${dependent.number} já está marcada como pronta; ignorada.`);
+                  continue;
+                }
+
+                const pending = dependent.blockedBy.nodes.filter(
+                  (dependency) => dependency.state !== 'CLOSED',
+                );
+
+                if (pending.length > 0) {
+                  if (!labels.includes('estado:bloqueada')) {
+                    await addLabel(dependent.number, 'estado:bloqueada');
+                  }
+
+                  const pendingNumbers = pending.map((dependency) => `#${dependency.number}`).join(', ');
+                  core.info(`#${dependent.number} ainda tem dependências abertas: ${pendingNumbers}.`);
+                  continue;
+                }
+
+                const mentions = new Set([`@${owner}`]);
+
+                if (dependent.author?.login) {
+                  mentions.add(`@${dependent.author.login}`);
+                }
+
+                for (const assignee of dependent.assignees.nodes) {
+                  mentions.add(`@${assignee.login}`);
+                }
+
+                await github.rest.issues.createComment({
+                  owner,
+                  repo,
+                  issue_number: dependent.number,
+                  body: `${[...mentions].join(' ')} — a issue #${closedIssue.number} (${closedIssue.title}) foi fechada com sucesso. Todas as dependências desta issue estão concluídas. Já podes dar sequência.\n\n_Comentário automático._`,
+                });
+
+                await addLabel(dependent.number, 'estado:pronta');
+                await removeLabel(dependent.number, 'estado:bloqueada');
+
+                core.info(`#${dependent.number} avisada e marcada como pronta.`);
+              }
+            };
+
+            for (const number of numbers) {
+              const { data: restIssue } = await github.rest.issues.get({
+                owner,
+                repo,
+                issue_number: number,
+              });
+
+              if (restIssue.pull_request) {
+                core.info(`#${number} é um PR; ignorado.`);
+                continue;
+              }
+
+              if (restIssue.state === 'open') {
+                await github.rest.issues.update({
+                  owner,
+                  repo,
+                  issue_number: number,
+                  state: 'closed',
+                  state_reason: 'completed',
+                });
+
+                if (mergedPullRequest) {
+                  await github.rest.issues.createComment({
+                    owner,
+                    repo,
+                    issue_number: number,
+                    body: `Fechada automaticamente pelo PR #${mergedPullRequest.number}, merged em \`dev\`.`,
+                  });
+                }
+              }
+
+              const closedIssue = await getIssue(number);
+              await notifyDependents(closedIssue);
+            }
