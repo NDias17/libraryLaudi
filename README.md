@@ -110,6 +110,11 @@ compose.yaml             Aplicação, Vite e MySQL
 - Comprovativos e ficheiros de Ebooks ficarão em armazenamento privado; nunca em `public/`.
 - O painel e as rotas de conteúdo serão sempre validados no servidor.
 
+## Processo
+
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): ramos, commits, PRs e revisão.
+- [`PLANO.md`](PLANO.md): âmbito, decisões e marcos.
+
 ## Próximos passos
 
 O M1 é o leitor (divisão de PDFs, rota de página e leitor móvel).
