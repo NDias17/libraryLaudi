@@ -2,7 +2,7 @@
 
 Plataforma da Laudi Maison para vender e ler Ebooks de maquilhagem directamente no site, em português e em Kwanzas. O acesso ao conteúdo pago é decidido no servidor; ninguém recebe o PDF.
 
-> **Estado actual: M0 · Fundação.** A aplicação base está a ser preparada. O produto ainda não começou.
+> **Estado actual: M0 · Fundação concluído.** A release `v0.1.0` fica pendente da tag e das protecções do repositório (issue #8). O produto começa no M1.
 
 ## Stack
 
@@ -139,6 +139,10 @@ O seeder não contém credenciais: só corre se `ADMIN_EMAIL` e `ADMIN_PASSWORD`
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): ramos, commits, PRs e revisão.
 - [`PLANO.md`](PLANO.md): âmbito, decisões e marcos.
 - [`docs/github-setup.md`](docs/github-setup.md): ramo por defeito, protecções e Project board.
+
+## Validação
+
+O que foi verificado no M0 e os limites do CI estão em [`docs/m0-validation.md`](docs/m0-validation.md). As notas de lançamento estão em [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Próximos passos
 
