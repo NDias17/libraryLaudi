@@ -116,9 +116,9 @@ gh api --method PUT repos/NDias17/libraryLaudi/branches/prod/protection \
 JSON
 ```
 
-Nota sobre revisão: o `CODEOWNERS` aponta para `@Marcilio11-du`. Um PR aberto por essa conta não pode ser aprovado por ela própria no GitHub. Para os PRs do Marcilio, o Neil (`@NDias17`) tem de aprovar, ou a regra de revisão da secção 10 do plano tem de ser fechada de outra forma.
+Nota sobre revisão: o `CODEOWNERS` aponta para `@Marcilio11-du` e `@NDias17`. Um PR aberto por uma dessas contas não pode ser aprovado por ela própria. O Neil (`@NDias17`) aprova os PRs do Marcilio; o Marcilio pode aprovar os PRs do Neil.
 
-Nota sobre correcções urgentes: o plano (secção 6.3) prevê `fix/*` a partir de `prod` com PR para `prod`, mas a verificação de CI implementada aceita apenas `dev` → `prod`, conforme a instrução do M0. Enquanto a regra não for revista, um PR `fix/*` para `prod` falha no controlo `PR · ramo de destino`.
+Correcções urgentes: um PR de um ramo `fix/*` a partir de `prod` pode entrar em `prod`. Depois do merge, a correcção tem de ser reintegrada em `dev`.
 
 ## 4. Project board
 
