@@ -6,10 +6,11 @@ Este documento regista o que foi verificado no M0 e o que o CI não consegue pro
 
 O CI corre em cada PR para `dev` e em cada push para `dev`/`prod`:
 
-- **PHP · qualidade e testes**: Pint e PHPUnit com MySQL 8.
-- **Frontend · lint e build**: ESLint, Prettier e build TypeScript/Vite.
+- **PHP · qualidade e testes**: lockfile, Pint, PHPStan, PHPUnit em MySQL 8 com cobertura mínima de 70% e auditoria Composer.
+- **Frontend · lint e build**: npm ci, ESLint, Prettier, `tsc --noEmit`, build e auditoria npm.
 - **PR · título convencional**: o título do PR tem de seguir `tipo(âmbito): descrição`.
 - **PR · ramo de destino**: `dev` e `fix/*` podem entrar em `prod`.
+- **Segurança · segredos**: Gitleaks.
 - **Automação de issues**: o workflow `issue-automation.yml` fecha as issues referenciadas com `Closes #N` no merge para `dev` e avisa as issues dependentes quando todas as dependências fecham.
 - **Menções do aviso**: se a issue tiver assignees, menciona só os assignees; se não tiver, menciona o proprietário e o autor.
 

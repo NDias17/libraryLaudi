@@ -58,6 +58,7 @@ Os nomes das verificações têm de coincidir exactamente com os nomes dos jobs 
 - `Frontend · lint e build`
 - `PR · título convencional`
 - `PR · ramo de destino`
+- `Segurança · segredos`
 
 Aplicar a `dev`:
 
@@ -71,7 +72,8 @@ gh api --method PUT repos/NDias17/libraryLaudi/branches/dev/protection \
       "PHP · qualidade e testes",
       "Frontend · lint e build",
       "PR · título convencional",
-      "PR · ramo de destino"
+      "PR · ramo de destino",
+      "Segurança · segredos"
     ]
   },
   "enforce_admins": true,
@@ -100,7 +102,8 @@ gh api --method PUT repos/NDias17/libraryLaudi/branches/prod/protection \
       "PHP · qualidade e testes",
       "Frontend · lint e build",
       "PR · título convencional",
-      "PR · ramo de destino"
+      "PR · ramo de destino",
+      "Segurança · segredos"
     ]
   },
   "enforce_admins": true,

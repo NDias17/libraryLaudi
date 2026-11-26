@@ -22,6 +22,8 @@ Closes #
 ## Lista de verificação
 
 - [ ] Testes para o que é de risco (secção 8 do `PLANO.md`)
+- [ ] Testes gerados por IA revistos com mais rigor do que o código
 - [ ] Li e compreendo todo o código, incluindo o gerado por IA
 - [ ] Sem segredos nem dados reais
+- [ ] Dependências novas verificadas (nome legítimo, manutenção, lockfile)
 - [ ] `PLANO.md` actualizado se alguma decisão mudou
