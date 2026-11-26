@@ -85,6 +85,7 @@ Se o resultado diferir nestes pontos qualitativos, a decisão do ADR tem de ser 
 O FPDI **não** está no `composer.json`; foi avaliado em `/tmp`. Para repetir:
 
 ```bash
+REPO=$(pwd)   # raiz do repositório; usar caminhos relativos a ela
 mkdir -p /tmp/fpdi-eval && cd /tmp/fpdi-eval
 composer require setasign/fpdi setasign/fpdf
 cat > split.php <<'PHP'
@@ -106,7 +107,7 @@ for ($page = 1; $page <= $count; $page++) {
     $pdf->Output('F', $outputDir.'/page-'.$page.'.pdf');
 }
 PHP
-php split.php /home/cleidyf/Projectos/libraryLaudi/tests/Fixtures/pdf/paginas-mistas.pdf /tmp/fpdi-mistas
+php split.php "$REPO/tests/Fixtures/pdf/paginas-mistas.pdf" /tmp/fpdi-mistas
 for p in /tmp/fpdi-mistas/page-*.pdf; do echo "$p"; pdfinfo "$p" | grep -E 'Page size|Page rot'; pdftotext "$p" -; done
 ```
 
@@ -128,11 +129,11 @@ npm audit --audit-level=high
 bash -n scripts/benchmark-pdf.sh
 ```
 
-O `phpunit.xml` usa SQLite em memória, pelo que não é preciso MySQL para os testes locais. Todos os comandos acima passaram antes do commit `2d8dd3a`.
+O `phpunit.xml` usa SQLite em memória, pelo que não é preciso MySQL para os testes locais. Todos os comandos acima passaram antes das correções de revisão; estas últimas alteraram apenas documentação.
 
 ## 6. Critérios de aceitação da issue #23
 
-- [x] 2–3 PDFs de amostra identificados — **3 fixtures sintéticas**; os PDFs reais da Laura ainda estão pendentes (pedido registado como comentário na issue).
+- [ ] 2–3 PDFs de amostra identificados — existem **3 fixtures sintéticas**; os PDFs reais da Laura estão pendentes e passam para a issue #35 (pedido registado como comentário na #23).
 - [x] Presença/ausência de camada de texto registada — ADR e `README` das fixtures.
 - [x] Comparação cobre qpdf, FPDI, Ghostscript e ImageMagick — ADR + secções 3 e 4 deste guia.
 - [x] Decisão escrita com justificação e alternativa — ADR `0001`.
@@ -140,9 +141,9 @@ O `phpunit.xml` usa SQLite em memória, pelo que não é preciso MySQL para os t
 
 ## 7. Pendências e fecho
 
-1. Quando a Laura enviar os 2–3 PDFs reais, repetir os comandos das secções 3 e 4 com esses ficheiros. **Não versionar os PDFs reais**; registar apenas resultados agregados no ADR.
-2. Se os PDFs reais não tiverem camada de texto, confirmar o fallback de notas de página e actualizar o ADR.
-3. O PR para `dev` deve usar título convencional, ex.: `docs(leitor): escolher ferramenta de divisão de PDF`, e incluir `Closes #23` no corpo. Quem abre o PR não faz o merge — a revisão é de `@Marcilio11-du`/`@NDias17`.
+1. A validação com os PDFs reais ficou na issue **#35**. Quando a Laura enviar os ficheiros, repetir os comandos das secções 3 e 4. **Não versionar os PDFs reais**; registar apenas resultados agregados no ADR.
+2. Se os PDFs reais não tiverem camada de texto, confirmar o fallback de notas de página e actualizar o ADR. Só depois a #23 pode ser fechada.
+3. O PR **#33** está aberto para `dev` com `Relacionado com #23` (sem `Closes #23`, porque um critério continua pendente). Quem abriu o PR não faz o merge — a revisão é de `@Marcilio11-du`, `@NDias17` e `@cleidyDev`, conforme o `CODEOWNERS`.
 4. O ADR `0002` fica reservado para a decisão do PDF.js da issue #28.
 
 ## 8. Problemas conhecidos
@@ -151,4 +152,4 @@ O `phpunit.xml` usa SQLite em memória, pelo que não é preciso MySQL para os t
 - **ImageMagick bloqueado por policy:** se `magick` recusar ler PDF, usar o Ghostscript para essa medição e registar a limitação.
 - **Numeração das páginas no ImageMagick:** começa em 0 (`page-0.pdf`); o script já compensa isso na comparação de texto.
 - **`qpdf: command not found`:** o binário foi descarregado para `/tmp/qpdf-bin/bin`; ajustar o `PATH` como na secção 1.
-- **PR não aberto:** apenas o commit local foi criado, a pedido do utilizador.
+- **Revisão pendente:** o PR #33 está aberto; o autor não faz o merge. Os PDFs reais são acompanhados na issue #35.

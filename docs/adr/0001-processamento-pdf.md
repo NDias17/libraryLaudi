@@ -1,9 +1,9 @@
 # 0001. Processamento de PDF: divisão em páginas
 
-- **Estado:** Proposta (pendente de revisão no PR que fecha a issue #23)
+- **Estado:** Proposta (em revisão no PR #33; validação pendente com os PDFs reais na issue #35)
 - **Data:** 2026-11-26
 - **Marco:** M1 · Leitor (teste de risco + MVP)
-- **Issue:** #23 · bloqueia a #25
+- **Issue:** #23 (relacionada) · #35 (validação com PDFs reais) · bloqueia a #25
 
 ## Contexto
 
