@@ -157,14 +157,18 @@ jobs:
                   continue;
                 }
 
-                const mentions = new Set([`@${owner}`]);
+                const mentions = new Set();
 
-                if (dependent.author?.login) {
-                  mentions.add(`@${dependent.author.login}`);
-                }
+                if (dependent.assignees.nodes.length > 0) {
+                  for (const assignee of dependent.assignees.nodes) {
+                    mentions.add(`@${assignee.login}`);
+                  }
+                } else {
+                  mentions.add(`@${owner}`);
 
-                for (const assignee of dependent.assignees.nodes) {
-                  mentions.add(`@${assignee.login}`);
+                  if (dependent.author?.login) {
+                    mentions.add(`@${dependent.author.login}`);
+                  }
                 }
 
                 await github.rest.issues.createComment({
