@@ -1,0 +1,99 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\EbookStatus;
+use Database\Factories\EbookFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * @property EbookStatus $status
+ */
+#[Fillable([
+    'slug',
+    'title',
+    'description',
+    'cover_path',
+    'price_kz',
+    'page_count',
+    'preview_pages',
+])]
+class Ebook extends Model
+{
+    /** @use HasFactory<EbookFactory> */
+    use HasFactory;
+
+    /**
+     * A capa aparece na landing, por isso vive no disco público.
+     */
+    public const COVER_DISK = 'public';
+
+    /**
+     * O PDF original e as páginas vivem sempre no disco privado.
+     */
+    public const CONTENT_DISK = 'ebooks';
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'price_kz' => 'integer',
+            'page_count' => 'integer',
+            'preview_pages' => 'integer',
+            'status' => EbookStatus::class,
+            'published_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * @return HasMany<EbookPage, $this>
+     */
+    public function pages(): HasMany
+    {
+        return $this->hasMany(EbookPage::class)->orderBy('number');
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->status->isPublished();
+    }
+
+    public function markAsProcessing(): void
+    {
+        $this->forceFill(['status' => EbookStatus::AProcessar])->save();
+    }
+
+    public function publish(): void
+    {
+        $this->forceFill([
+            'status' => EbookStatus::Publicado,
+            'published_at' => now(),
+        ])->save();
+    }
+
+    public function setOriginalPath(string $path): void
+    {
+        $this->forceFill(['original_path' => $path])->save();
+    }
+
+    /**
+     * @param  Builder<Ebook>  $query
+     */
+    public function scopePublished(Builder $query): void
+    {
+        $query->where('status', EbookStatus::Publicado);
+    }
+}
