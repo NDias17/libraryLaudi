@@ -7,8 +7,7 @@ Este documento segue a secção 6.3 do [`PLANO.md`](PLANO.md). Em caso de dúvid
 - `prod`: sempre implementável. Só recebe PRs de `dev` (merge commit).
 - `dev`: integração. Recebe PRs de ramos de trabalho (merge squash).
 - Ramos de trabalho: `tipo/N-descricao`, por exemplo `feat/12-zoom-no-leitor`. São curtos e apagados depois do merge.
-- Correcções urgentes: `fix/*` a partir de `prod`, PR para `prod` e reintegração em `dev`.
-  - **Nota:** o CI actual exige que só `dev` entre em `prod`. A excepção para `fix/*` da secção 6.3 do plano ainda não está activa; precisa de decisão antes de ser usada.
+- Correcções urgentes: `fix/*` a partir de `prod`, PR para `prod` e reintegração em `dev`. O CI aceita `dev` e `fix/*` como origem de um PR para `prod`.
 
 Tipos aceites nos ramos: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`.
 
@@ -46,7 +45,7 @@ Tipos: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`.
 
 ### Revisão
 
-- O revisor configurado no `CODEOWNERS` é `@Marcilio11-du`.
+- Os revisores configurados no `CODEOWNERS` são `@Marcilio11-du` e `@NDias17` (proprietário do projecto).
 - O agente faz uma revisão técnica de todos os PRs (do Marcilio e do Neil) antes da aprovação humana.
 - Um PR do próprio `@Marcilio11-du` não pode ser aprovado por si mesmo no GitHub. Enquanto a secção 10 do plano não fechar a regra de revisão cruzada, o Neil (`@NDias17`) aprova esses PRs.
 - O CI tem de estar verde antes do merge.
