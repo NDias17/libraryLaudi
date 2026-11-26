@@ -2,7 +2,7 @@
 
 Plataforma da Laudi Maison para vender e ler Ebooks de maquilhagem directamente no site, em português e em Kwanzas. O acesso ao conteúdo pago é decidido no servidor; ninguém recebe o PDF.
 
-> **Estado actual: M0 · Fundação.** A aplicação base está a ser preparada. O produto ainda não começou.
+> **Estado actual: M0 · Fundação concluído.** A release `v0.1.0` fica pendente da tag e das protecções do repositório (issue #8). O produto começa no M1.
 
 ## Stack
 

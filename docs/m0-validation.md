@@ -10,8 +10,8 @@ O CI corre em cada PR para `dev` e em cada push para `dev`/`prod`:
 - **Frontend · lint e build**: ESLint, Prettier e build TypeScript/Vite.
 - **PR · título convencional**: o título do PR tem de seguir `tipo(âmbito): descrição`.
 - **PR · ramo de destino**: `dev` e `fix/*` podem entrar em `prod`.
-- **Fechar issues no merge**: um workflow fecha as issues referenciadas com `Closes #N` quando um PR é merged em `dev`.
-- **Avisar dependências**: o workflow `dependency-ready.yml` comenta nas issues dependentes quando todas as dependências ficam concluídas e actualiza os labels `estado:*`.
+- **Automação de issues**: o workflow `issue-automation.yml` fecha as issues referenciadas com `Closes #N` no merge para `dev` e avisa as issues dependentes quando todas as dependências fecham.
+- **Menções do aviso**: se a issue tiver assignees, menciona só os assignees; se não tiver, menciona o proprietário e o autor.
 
 Verificações locais adicionais:
 
@@ -30,13 +30,18 @@ O CI não substitui estes controlos:
 - **Docker em execução**: o build da imagem e o arranque foram testados localmente, mas o CI não sobe a stack Docker completa.
 - **Interface em telemóvel real**: a partir do M1, as capturas e os testes em telemóvel passam a ser obrigatórios.
 - **Segredos e dados reais**: o CI não consegue garantir que ninguém colou um segredo novo num ficheiro. A lista de verificação do PR e a revisão humana continuam necessárias.
-- **Fecho nativo de issues**: o GitHub só fecha no ramo por defeito. O fecho em `dev` é feito pelo workflow `close-issues.yml`, que pode falhar se o próprio PR introduzir o workflow; nesse caso, a issue é fechada à mão.
+- **Fecho nativo de issues**: o GitHub só fecha no ramo por defeito. O fecho em `dev` é feito pelo `issue-automation.yml`, que corre no merge do PR; o evento `issues` fica como reforço quando o workflow estiver no ramo por defeito.
 - **Comportamento de produção**: SMTP, HTTPS, armazenamento privado e cópias de segurança só se validam no M8.
+
+## Estado dos PRs do M0
+
+Já merged em `dev`: #9, #10, #12, #13, #15, #16 and #17. Este documento entra pelo PR #18.
 
 ## Antes de fechar o M0
 
-- [ ] PRs #1, #2, #3, #4, #5 e #6 revistos e merged em `dev`.
-- [ ] Issue #1 fechada (manual, porque o PR #9 foi o primeiro merge).
+- [x] PRs de código e documentação do M0 abertos e revistos.
+- [x] Issue #1 fechada (manual, porque o PR #9 foi o primeiro merge).
+- [ ] PR #18 merged em `dev`.
 - [ ] CI verde em `dev`.
 - [ ] Protecções e ramo por defeito aplicados (issue #8).
 - [ ] Tag `v0.1.0` criada com notas de lançamento.
@@ -49,4 +54,5 @@ O CI não substitui estes controlos:
 - Painel `/painel` restrito a `admin`/`developer`.
 - Seeder do primeiro administrador por variáveis de ambiente.
 - Ambiente local com Docker Compose e instruções nativas.
-- CI mínimo com testes em MySQL 8.
+- CI completo: Pint, PHPUnit em MySQL 8, ESLint/Prettier, build, título do PR e ramo de destino.
+- Automação de fecho de issues, dependências, labels `estado:*` e avisos com menções.
