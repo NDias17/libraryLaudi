@@ -120,7 +120,7 @@ gh api --method PUT repos/NDias17/libraryLaudi/branches/prod/protection \
 JSON
 ```
 
-Nota sobre revisão: o `CODEOWNERS` aponta para `@Marcilio11-du` e `@NDias17`. Um PR aberto por uma dessas contas não pode ser aprovado por ela própria. O Neil (`@NDias17`) aprova os PRs do Marcilio; o Marcilio pode aprovar os PRs do Neil.
+Nota sobre revisão: o `CODEOWNERS` aponta para `@Marcilio11-du`, `@NDias17` e `@cleidyDev`. Ninguém aprova o próprio PR; qualquer um dos outros dois revisores pode aprovar.
 
 Correcções urgentes: um PR de um ramo `fix/*` a partir de `prod` pode entrar em `prod`. Depois do merge, a correcção tem de ser reintegrada em `dev`.
 

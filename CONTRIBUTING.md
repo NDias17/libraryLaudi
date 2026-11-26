@@ -48,9 +48,9 @@ Tipos: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`.
 
 ### Revisão
 
-- Os revisores configurados no `CODEOWNERS` são `@Marcilio11-du` e `@NDias17` (proprietário do projecto).
+- Os revisores configurados no `CODEOWNERS` são `@Marcilio11-du`, `@NDias17` (proprietário do projecto) e `@cleidyDev`.
 - O agente faz uma revisão técnica de todos os PRs (do Marcilio e do Neil) antes da aprovação humana.
-- Um PR do próprio `@Marcilio11-du` não pode ser aprovado por si mesmo no GitHub. Enquanto a secção 10 do plano não fechar a regra de revisão cruzada, o Neil (`@NDias17`) aprova esses PRs.
+- Ninguém aprova o próprio PR no GitHub. Os outros dois revisores podem aprovar; nos PRs do Marcilio, o Neil ou o Cleidy aprovam.
 - O CI tem de estar verde antes do merge.
 
 ## Qualidade
