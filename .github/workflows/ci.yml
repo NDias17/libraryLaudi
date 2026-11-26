@@ -13,6 +13,7 @@ concurrency:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   php:
@@ -49,9 +50,12 @@ jobs:
         with:
           php-version: '8.5'
           extensions: bcmath, exif, gd, intl, mbstring, pcntl, pdo_mysql, zip
-          coverage: none
+          coverage: pcov
           tools: composer:v2
           cache: composer
+
+      - name: Validar composer.json e lockfile
+        run: composer validate --strict --no-interaction
 
       - name: Preparar .env
         run: cp .env.example .env
@@ -65,8 +69,14 @@ jobs:
       - name: Formatação PHP (Pint)
         run: vendor/bin/pint --test
 
-      - name: Testes PHP (PHPUnit + MySQL)
-        run: php artisan test
+      - name: Análise estática PHP (Larastan)
+        run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+
+      - name: Testes PHP com cobertura (PHPUnit + MySQL)
+        run: php artisan test --coverage --min=70
+
+      - name: Auditoria de dependências PHP
+        run: composer audit --no-interaction
 
   frontend:
     name: Frontend · lint e build
@@ -90,8 +100,28 @@ jobs:
       - name: Formatação (Prettier)
         run: npm run format:check
 
-      - name: Build (TypeScript + Vite)
+      - name: Verificação de tipos (TypeScript)
+        run: npm run typecheck
+
+      - name: Build (Vite)
         run: npm run build
+
+      - name: Auditoria de dependências Node
+        run: npm audit --audit-level=high
+
+  secrets:
+    name: Segurança · segredos
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   pr-title:
     name: PR · título convencional
