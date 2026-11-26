@@ -30,6 +30,9 @@ Tipos: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`.
 
 ## Issues
 
+- As dependências entre issues usam a relação nativa **blocked by** do GitHub. Ver [`docs/issue-dependencies.md`](docs/issue-dependencies.md).
+- As issues usam também labels `estado:*` para mostrar bloqueio, disponibilidade, trabalho em curso, revisão e conclusão.
+
 - Cada tarefa é uma issue, com critérios de aceitação verificáveis.
 - Usa os templates de funcionalidade, defeito, tarefa técnica ou spike.
 - Associa a issue ao marco correspondente (M0 a M8).
