@@ -110,6 +110,30 @@ compose.yaml             Aplicação, Vite e MySQL
 - Comprovativos e ficheiros de Ebooks ficarão em armazenamento privado; nunca em `public/`.
 - O painel e as rotas de conteúdo serão sempre validados no servidor.
 
+## Papéis e primeiro administrador
+
+| Papel | Acesso |
+|---|---|
+| `leitor` | Conta e leitura do que comprou. É o papel por defeito no registo. |
+| `admin` | Painel de gestão. Não vê notas de leitores. |
+| `developer` | Área técnica do painel. Não vê dados de clientes nem notas. |
+
+O painel Filament só é acessível a `admin` e `developer`; um `leitor` recebe `403`.
+
+Para criar o primeiro administrador, define `ADMIN_NAME`, `ADMIN_EMAIL` e `ADMIN_PASSWORD` no `.env` e corre:
+
+```bash
+php artisan db:seed --class=AdminUserSeeder
+```
+
+Com Docker:
+
+```bash
+docker compose exec app php artisan db:seed --class=AdminUserSeeder
+```
+
+O seeder não contém credenciais: só corre se `ADMIN_EMAIL` e `ADMIN_PASSWORD` estiverem definidos no ambiente.
+
 ## Processo
 
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): ramos, commits, PRs e revisão.
