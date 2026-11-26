@@ -32,7 +32,9 @@ O workflow `issue-automation.yml` corre em três situações:
 
 Se todas as dependências de uma issue estiverem concluídas, o workflow:
 
-1. deixa um comentário a mencionar o proprietário e o autor da issue;
+1. deixa um comentário com menções:
+   - se a issue tiver assignees, menciona apenas os assignees;
+   - se não tiver assignees, menciona o proprietário e o autor;
 2. adiciona o label `estado:pronta`;
 3. remove o label `estado:bloqueada`.
 
