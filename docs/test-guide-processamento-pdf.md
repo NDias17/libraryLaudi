@@ -1,6 +1,6 @@
 # Guia de teste — processamento de PDF (issue #23)
 
-Este guia permite a outro agente **verificar o trabalho feito na issue #23** sem precisar de reconstruir o contexto. O código correspondente está no ramo `docs/23-amostras-pdf`, commit `2d8dd3a`.
+Este guia permite a outro agente **verificar o trabalho feito na issue #23** sem precisar de reconstruir o contexto. O código correspondente está no ramo `docs/23-amostras-pdf` (PR #33), rebaseado sobre `dev`.
 
 **O que existe:** ADR `docs/adr/0001-processamento-pdf.md` (decisão: qpdf 12.4.2 + `pdfinfo`), três fixtures sintéticas em `tests/Fixtures/pdf/` e o script `scripts/benchmark-pdf.sh`.
 
@@ -120,7 +120,7 @@ composer validate --strict --no-interaction
 composer audit
 vendor/bin/pint --test
 vendor/bin/phpstan analyse --memory-limit=1G --no-progress
-php artisan test                 # 32 testes, todos a passar
+php artisan test                 # 42 testes, todos a passar
 npm run lint
 npm run format:check
 npm run typecheck
