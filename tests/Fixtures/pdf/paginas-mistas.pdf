@@ -1,0 +1,74 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 6 0 R 9 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R /Rotate 0 >>
+endobj
+4 0 obj
+<< /Length 79 >>
+stream
+BT
+/F1 14 Tf
+1 0 0 1 40 781.89 Tm
+(Pagina A4 retrato - medidas e texto.) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 792 612] /Resources << /Font << /F1 8 0 R >> >> /Contents 7 0 R /Rotate 90 >>
+endobj
+7 0 obj
+<< /Length 77 >>
+stream
+BT
+/F1 14 Tf
+1 0 0 1 40 552 Tm
+(Pagina carta paisagem com rotacao 90.) Tj
+ET
+endstream
+endobj
+8 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 400 700] /Resources << /Font << /F1 11 0 R >> >> /Contents 10 0 R /Rotate 0 >>
+endobj
+10 0 obj
+<< /Length 71 >>
+stream
+BT
+/F1 14 Tf
+1 0 0 1 40 640 Tm
+(Pagina com formato customizado.) Tj
+ET
+endstream
+endobj
+11 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000127 00000 n 
+0000000269 00000 n 
+0000000397 00000 n 
+0000000494 00000 n 
+0000000631 00000 n 
+0000000757 00000 n 
+0000000854 00000 n 
+0000000992 00000 n 
+0000001113 00000 n 
+trailer
+<< /Size 12 /Root 1 0 R >>
+startxref
+1211
+%%EOF
