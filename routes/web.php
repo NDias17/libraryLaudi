@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Reader\EbookPageController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -11,6 +12,12 @@ Route::get('/', function () {
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth'])->name('dashboard');
+
+// Sem middleware auth: a degustação também serve visitantes.
+Route::get('/leitor/{ebook}/paginas/{number}', [EbookPageController::class, 'show'])
+    ->middleware('throttle:leitor-pagina')
+    ->whereNumber('number')
+    ->name('leitor.pagina');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
