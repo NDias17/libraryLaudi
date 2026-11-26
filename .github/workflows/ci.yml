@@ -53,13 +53,14 @@ jobs:
           tools: composer:v2
           cache: composer
 
-      - name: Preparar ambiente
-        run: |
-          cp .env.example .env
-          php artisan key:generate
+      - name: Preparar .env
+        run: cp .env.example .env
 
       - name: Instalar dependências PHP
         run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Gerar chave da aplicação
+        run: php artisan key:generate
 
       - name: Formatação PHP (Pint)
         run: vendor/bin/pint --test
