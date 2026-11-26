@@ -7,9 +7,10 @@ A execução destes passos é acompanhada na issue #8.
 Estado à data do M0:
 
 - `main` existe e é o ramo por defeito.
-- `dev` foi criado a partir de `main`.
+- `dev` é o ramo de integração e já tem os PRs #9, #10, #12, #13, #15 e #16 merged.
 - `prod` ainda não existe: será criado ao renomear `main` para `prod`.
-- Marcos M0–M8, etiquetas `tipo:*`/`area:*` e issues do M0 já foram criados.
+- Marcos M0–M8, etiquetas `tipo:*`, `area:*` e `estado:*`, e issues do M0 já foram criados.
+- A automação de issues está em `.github/workflows/issue-automation.yml`.
 
 ## 1. Renomear `main` para `prod` e tornar `prod` o ramo por defeito
 
@@ -125,7 +126,7 @@ Correcções urgentes: um PR de um ramo `fix/*` a partir de `prod` pode entrar e
 O token actual não tem o âmbito `project`. Para criar o quadro:
 
 ```bash
-gh auth refresh -s project
+gh auth refresh -s project,read:project
 gh project create --owner NDias17 --title "Laudi Maison · v1"
 gh project link <numero-do-projecto> --owner NDias17 --repo NDias17/libraryLaudi
 ```
@@ -156,6 +157,16 @@ As dependências entre issues e os avisos automáticos estão descritos em [`iss
 
 ## 7.1 Fecho automático de issues
 
-O GitHub só fecha issues automaticamente quando o PR é merged no **ramo por defeito**. Como `dev` não é o ramo por defeito, o workflow `.github/workflows/close-issues.yml` fecha as issues referenciadas com `Closes #N` quando um PR é merged em `dev`.
+O GitHub só fecha issues automaticamente quando o PR é merged no **ramo por defeito**. Como `dev` não é o ramo por defeito, o workflow `.github/workflows/issue-automation.yml` faz o fecho e o aviso de dependências.
+
+O workflow corre:
+
+- quando um PR é merged em `dev` — fecha as issues com `Closes #N` e avisa as dependentes;
+- quando uma issue é fechada como concluída — apenas se o workflow estiver no ramo por defeito;
+- manualmente:
+
+  ```bash
+  gh workflow run issue-automation.yml --ref dev -f issue_number=3
+  ```
 
 Se o workflow não correr no próprio PR que o introduz, fecha a issue desse PR manualmente. A partir do PR seguinte, o fecho é automático.
