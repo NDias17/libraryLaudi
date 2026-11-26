@@ -53,17 +53,28 @@ Tipos: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`.
 - Um PR do próprio `@Marcilio11-du` não pode ser aprovado por si mesmo no GitHub. Enquanto a secção 10 do plano não fechar a regra de revisão cruzada, o Neil (`@NDias17`) aprova esses PRs.
 - O CI tem de estar verde antes do merge.
 
+## Qualidade
+
+Os gates de CI, cobertura e Definition of Done estão em [`docs/quality.md`](docs/quality.md).
+
 ## Testes
 
 - Testes obrigatórios para as áreas de risco da secção 8 do plano: acesso ao conteúdo, compras, notas, streak/medalhas, cupões, processamento de PDF e comprovativos.
+- Os testes gerados por IA são revistos com mais rigor do que o código; ver [`docs/quality.md`](docs/quality.md).
 - Neste momento, os testes cobrem a autenticação e o ambiente base. Os papéis, o seeder do administrador e os testes de acesso ao painel entram na issue #4.
 - Comandos locais:
 
 ```bash
+composer validate --strict
+composer audit
+vendor/bin/pint --test
+vendor/bin/phpstan analyse --memory-limit=1G --no-progress
 php artisan test
 npm run lint
 npm run format:check
+npm run typecheck
 npm run build
+npm audit --audit-level=high
 ```
 
 ## Segurança e privacidade
