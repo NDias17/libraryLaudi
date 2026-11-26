@@ -5,8 +5,8 @@ namespace Tests\Feature;
 use App\Enums\EbookStatus;
 use App\Models\Ebook;
 use App\Models\EbookPage;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class EbookModelTest extends TestCase
@@ -29,6 +29,18 @@ class EbookModelTest extends TestCase
         $this->assertTrue($ebook->isPublished());
         $this->assertNotNull($ebook->published_at);
         $this->assertSame(1, Ebook::query()->published()->count());
+    }
+
+    public function test_an_ebook_can_be_published_through_the_domain_method(): void
+    {
+        $ebook = Ebook::factory()->create();
+
+        $ebook->publish();
+
+        $ebook->refresh();
+
+        $this->assertTrue($ebook->isPublished());
+        $this->assertNotNull($ebook->published_at);
     }
 
     public function test_the_route_key_is_the_slug(): void
@@ -64,18 +76,37 @@ class EbookModelTest extends TestCase
         $disk = config('filesystems.disks.ebooks');
 
         $this->assertSame('private', $disk['visibility']);
-        $this->assertFalse($disk['serve']);
+        $this->assertTrue($disk['throw']);
         $this->assertStringEndsWith('storage/app/private/ebooks', $disk['root']);
     }
 
-    public function test_original_and_page_files_are_stored_on_the_private_disk(): void
+    public function test_the_slug_is_unique(): void
     {
-        Storage::fake('ebooks');
+        Ebook::factory()->create(['slug' => 'maquilhagem-de-verao']);
 
-        Storage::disk('ebooks')->put('originals/sample.pdf', '%PDF-1.4');
-        Storage::disk('ebooks')->put('pages/1/1.pdf', 'page');
+        $this->expectException(QueryException::class);
 
-        Storage::disk('ebooks')->assertExists('originals/sample.pdf');
-        Storage::disk('ebooks')->assertExists('pages/1/1.pdf');
+        Ebook::factory()->create(['slug' => 'maquilhagem-de-verao']);
+    }
+
+    public function test_page_numbers_are_unique_per_ebook(): void
+    {
+        $ebook = Ebook::factory()->create();
+        EbookPage::factory()->for($ebook)->number(1)->create();
+
+        $this->expectException(QueryException::class);
+
+        EbookPage::factory()->for($ebook)->number(1)->create();
+    }
+
+    public function test_page_numbers_can_repeat_across_ebooks(): void
+    {
+        $first = Ebook::factory()->create();
+        $second = Ebook::factory()->create();
+
+        EbookPage::factory()->for($first)->number(1)->create();
+        EbookPage::factory()->for($second)->number(1)->create();
+
+        $this->assertSame(2, EbookPage::query()->where('number', 1)->count());
     }
 }

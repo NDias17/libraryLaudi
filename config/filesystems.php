@@ -43,7 +43,7 @@ return [
             'root' => storage_path('app/private/ebooks'),
             'serve' => false,
             'visibility' => 'private',
-            'throw' => false,
+            'throw' => true,
             'report' => false,
         ],
 

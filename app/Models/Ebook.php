@@ -21,14 +21,21 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'price_kz',
     'page_count',
     'preview_pages',
-    'status',
-    'published_at',
-    'original_path',
 ])]
 class Ebook extends Model
 {
     /** @use HasFactory<EbookFactory> */
     use HasFactory;
+
+    /**
+     * A capa aparece na landing, por isso vive no disco público.
+     */
+    public const COVER_DISK = 'public';
+
+    /**
+     * O PDF original e as páginas vivem sempre no disco privado.
+     */
+    public const CONTENT_DISK = 'ebooks';
 
     /**
      * Get the attributes that should be cast.
@@ -62,6 +69,24 @@ class Ebook extends Model
     public function isPublished(): bool
     {
         return $this->status->isPublished();
+    }
+
+    public function markAsProcessing(): void
+    {
+        $this->forceFill(['status' => EbookStatus::AProcessar])->save();
+    }
+
+    public function publish(): void
+    {
+        $this->forceFill([
+            'status' => EbookStatus::Publicado,
+            'published_at' => now(),
+        ])->save();
+    }
+
+    public function setOriginalPath(string $path): void
+    {
+        $this->forceFill(['original_path' => $path])->save();
     }
 
     /**
