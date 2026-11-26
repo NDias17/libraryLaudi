@@ -8,6 +8,7 @@ Este documento segue a secção 6.3 do [`PLANO.md`](PLANO.md). Em caso de dúvid
 - `dev`: integração. Recebe PRs de ramos de trabalho (merge squash).
 - Ramos de trabalho: `tipo/N-descricao`, por exemplo `feat/12-zoom-no-leitor`. São curtos e apagados depois do merge.
 - Correcções urgentes: `fix/*` a partir de `prod`, PR para `prod` e reintegração em `dev`.
+  - **Nota:** o CI actual exige que só `dev` entre em `prod`. A excepção para `fix/*` da secção 6.3 do plano ainda não está activa; precisa de decisão antes de ser usada.
 
 Tipos aceites nos ramos: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`.
 

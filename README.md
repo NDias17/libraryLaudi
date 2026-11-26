@@ -18,7 +18,7 @@ As versões exactas estão em `composer.json` e `package.json`. As decisões e o
 
 ### Com Docker (recomendado)
 
-- Docker 29+ com Docker Compose v2
+- Docker com Docker Compose v2
 
 ### Sem Docker
 

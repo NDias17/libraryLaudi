@@ -116,6 +116,8 @@ JSON
 
 Nota sobre revisão: o `CODEOWNERS` aponta para `@Marcilio11-du`. Um PR aberto por essa conta não pode ser aprovado por ela própria no GitHub. Para os PRs do Marcilio, o Neil (`@NDias17`) tem de aprovar, ou a regra de revisão da secção 10 do plano tem de ser fechada de outra forma.
 
+Nota sobre correcções urgentes: o plano (secção 6.3) prevê `fix/*` a partir de `prod` com PR para `prod`, mas a verificação de CI implementada aceita apenas `dev` → `prod`, conforme a instrução do M0. Enquanto a regra não for revista, um PR `fix/*` para `prod` falha no controlo `PR · ramo de destino`.
+
 ## 4. Project board
 
 O token actual não tem o âmbito `project`. Para criar o quadro:
