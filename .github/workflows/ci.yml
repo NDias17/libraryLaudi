@@ -52,7 +52,6 @@ jobs:
           extensions: bcmath, exif, gd, intl, mbstring, pcntl, pdo_mysql, zip
           coverage: pcov
           tools: composer:v2
-          cache: composer
 
       - name: Validar composer.json e lockfile
         run: composer validate --strict --no-interaction
