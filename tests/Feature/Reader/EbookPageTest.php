@@ -36,7 +36,7 @@ class EbookPageTest extends TestCase
 
     public function test_preview_page_is_available_to_guests(): void
     {
-        $ebook = Ebook::factory()->create(['preview_pages' => 2]);
+        $ebook = Ebook::factory()->published()->create(['preview_pages' => 2]);
         $page = $this->createPage($ebook, 1);
 
         $response = $this->get(route('leitor.pagina', [$ebook, $page->number]));
@@ -53,7 +53,7 @@ class EbookPageTest extends TestCase
 
     public function test_page_beyond_preview_is_denied_to_guests(): void
     {
-        $ebook = Ebook::factory()->create(['preview_pages' => 1]);
+        $ebook = Ebook::factory()->published()->create(['preview_pages' => 1]);
         $this->createPage($ebook, 2);
 
         $this->get(route('leitor.pagina', [$ebook, 2]))->assertForbidden();
@@ -61,7 +61,7 @@ class EbookPageTest extends TestCase
 
     public function test_page_beyond_preview_is_denied_without_an_approved_purchase(): void
     {
-        $ebook = Ebook::factory()->create(['preview_pages' => 1]);
+        $ebook = Ebook::factory()->published()->create(['preview_pages' => 1]);
         $this->createPage($ebook, 2);
 
         $this->actingAs(User::factory()->create())
@@ -71,7 +71,7 @@ class EbookPageTest extends TestCase
 
     public function test_page_beyond_preview_is_served_with_an_approved_purchase(): void
     {
-        $ebook = Ebook::factory()->create(['preview_pages' => 1]);
+        $ebook = Ebook::factory()->published()->create(['preview_pages' => 1]);
         $this->createPage($ebook, 2);
         $user = User::factory()->create();
 
@@ -91,16 +91,16 @@ class EbookPageTest extends TestCase
 
     public function test_a_page_from_another_ebook_is_not_served(): void
     {
-        $ebook = Ebook::factory()->create(['preview_pages' => 5]);
+        $ebook = Ebook::factory()->published()->create(['preview_pages' => 5]);
         $this->createPage($ebook, 2);
-        $other = Ebook::factory()->create(['preview_pages' => 5]);
+        $other = Ebook::factory()->published()->create(['preview_pages' => 5]);
 
         $this->get(route('leitor.pagina', [$other, 2]))->assertNotFound();
     }
 
     public function test_a_missing_page_returns_not_found(): void
     {
-        $ebook = Ebook::factory()->create(['preview_pages' => 5]);
+        $ebook = Ebook::factory()->published()->create(['preview_pages' => 5]);
         $this->createPage($ebook, 1);
 
         $this->get(route('leitor.pagina', [$ebook, 2]))->assertNotFound();
@@ -108,7 +108,7 @@ class EbookPageTest extends TestCase
 
     public function test_the_response_has_private_cache_headers(): void
     {
-        $ebook = Ebook::factory()->create(['preview_pages' => 1]);
+        $ebook = Ebook::factory()->published()->create(['preview_pages' => 1]);
         $this->createPage($ebook, 1);
 
         $response = $this->get(route('leitor.pagina', [$ebook, 1]));
@@ -126,12 +126,37 @@ class EbookPageTest extends TestCase
     {
         RateLimiter::for('leitor-pagina', fn (Request $request): Limit => Limit::perMinute(2)->by('teste'));
 
-        $ebook = Ebook::factory()->create(['preview_pages' => 3]);
+        $ebook = Ebook::factory()->published()->create(['preview_pages' => 3]);
         $this->createPage($ebook, 1);
         $url = route('leitor.pagina', [$ebook, 1]);
 
         $this->get($url)->assertOk();
         $this->get($url)->assertOk();
         $this->get($url)->assertStatus(429);
+    }
+
+    public function test_a_draft_ebook_does_not_serve_pages(): void
+    {
+        $ebook = Ebook::factory()->create(['preview_pages' => 2]);
+        $this->createPage($ebook, 1);
+
+        $this->get(route('leitor.pagina', [$ebook, 1]))->assertNotFound();
+    }
+
+    public function test_a_missing_file_returns_not_found(): void
+    {
+        $ebook = Ebook::factory()->published()->create(['preview_pages' => 2]);
+        EbookPage::factory()->for($ebook)->number(1)->create();
+
+        $this->get(route('leitor.pagina', [$ebook, 1]))->assertNotFound();
+    }
+
+    public function test_an_invalid_page_number_returns_not_found(): void
+    {
+        $ebook = Ebook::factory()->published()->create(['preview_pages' => 5]);
+        $this->createPage($ebook, 1);
+
+        $this->get(route('leitor.pagina', [$ebook, 0]))->assertNotFound();
+        $this->get(route('leitor.pagina', [$ebook, -1]))->assertNotFound();
     }
 }

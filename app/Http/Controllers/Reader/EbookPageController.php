@@ -18,6 +18,7 @@ final class EbookPageController extends Controller
     public function show(Ebook $ebook, int $number): StreamedResponse
     {
         abort_if($number < 1, 404);
+        abort_unless($ebook->isPublished(), 404);
 
         // A relação está limitada ao Ebook, pelo que páginas de outra obra
         // e números inexistentes dão 404.
