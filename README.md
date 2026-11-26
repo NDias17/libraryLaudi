@@ -138,6 +138,7 @@ O seeder não contém credenciais: só corre se `ADMIN_EMAIL` e `ADMIN_PASSWORD`
 
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): ramos, commits, PRs e revisão.
 - [`PLANO.md`](PLANO.md): âmbito, decisões e marcos.
+- [`docs/github-setup.md`](docs/github-setup.md): ramo por defeito, protecções e Project board.
 
 ## Próximos passos
 
