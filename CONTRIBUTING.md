@@ -80,4 +80,4 @@ O `PLANO.md` é um documento vivo. Se uma decisão mudar, actualiza-o no mesmo P
 
 ## GitHub
 
-Os passos que exigem permissões de administrador (renomear `main` para `prod`, ramo por defeito, protecções e Project board) estão previstos na issue #5.
+Os passos que exigem permissões de administrador (renomear `main` para `prod`, ramo por defeito, protecções e Project board) estão em [`docs/github-setup.md`](docs/github-setup.md). A execução é acompanhada na issue #8.
