@@ -11,6 +11,7 @@ O CI corre em cada PR para `dev` e em cada push para `dev`/`prod`:
 - **PR · título convencional**: o título do PR tem de seguir `tipo(âmbito): descrição`.
 - **PR · ramo de destino**: `dev` e `fix/*` podem entrar em `prod`.
 - **Fechar issues no merge**: um workflow fecha as issues referenciadas com `Closes #N` quando um PR é merged em `dev`.
+- **Avisar dependências**: o workflow `dependency-ready.yml` comenta nas issues dependentes quando todas as dependências ficam concluídas e actualiza os labels `estado:*`.
 
 Verificações locais adicionais:
 
