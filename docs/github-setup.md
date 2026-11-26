@@ -150,7 +150,11 @@ git branch -D du
 
 O placeholder `new/index.html` foi removido no PR do M0.
 
-## 7. Fecho automático de issues
+## 7. Dependências e fecho automático
+
+As dependências entre issues e os avisos automáticos estão descritos em [`issue-dependencies.md`](issue-dependencies.md).
+
+## 7.1 Fecho automático de issues
 
 O GitHub só fecha issues automaticamente quando o PR é merged no **ramo por defeito**. Como `dev` não é o ramo por defeito, o workflow `.github/workflows/close-issues.yml` fecha as issues referenciadas com `Closes #N` quando um PR é merged em `dev`.
 
