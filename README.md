@@ -80,10 +80,16 @@ Se quiseres usar apenas o MySQL do Docker com a aplicação nativa, sobe `docker
 ## Testes e qualidade
 
 ```bash
+composer validate --strict
+composer audit
+vendor/bin/pint --test
+vendor/bin/phpstan analyse --memory-limit=1G --no-progress
 php artisan test          # testes PHP (SQLite em memória localmente)
 npm run lint              # ESLint
 npm run format:check      # Prettier
-npm run build             # TypeScript + Vite
+npm run typecheck         # TypeScript
+npm run build             # Vite
+npm audit --audit-level=high
 ```
 
 ## Estrutura
@@ -139,6 +145,10 @@ O seeder não contém credenciais: só corre se `ADMIN_EMAIL` e `ADMIN_PASSWORD`
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): ramos, commits, PRs e revisão.
 - [`PLANO.md`](PLANO.md): âmbito, decisões e marcos.
 - [`docs/github-setup.md`](docs/github-setup.md): ramo por defeito, protecções e Project board.
+
+## Qualidade
+
+Os gates de CI, a cobertura e a Definition of Done estão em [`docs/quality.md`](docs/quality.md).
 
 ## Validação
 
