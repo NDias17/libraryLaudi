@@ -9,6 +9,7 @@ export default function Authenticated({
     children,
 }: PropsWithChildren<{ header?: ReactNode }>) {
     const user = usePage().props.auth.user;
+    const canAccessPanel = user.role === 'admin' || user.role === 'developer';
 
     const [showingNavigationDropdown, setShowingNavigationDropdown] =
         useState(false);
@@ -35,6 +36,15 @@ export default function Authenticated({
                                 >
                                     A minha conta
                                 </NavLink>
+
+                                {canAccessPanel && (
+                                    <NavLink
+                                        href="/painel"
+                                        active={route().current('filament.*')}
+                                    >
+                                        Painel
+                                    </NavLink>
+                                )}
                             </div>
                         </div>
 
@@ -139,6 +149,15 @@ export default function Authenticated({
                         >
                             A minha conta
                         </ResponsiveNavLink>
+
+                        {canAccessPanel && (
+                            <ResponsiveNavLink
+                                href="/painel"
+                                active={route().current('filament.*')}
+                            >
+                                Painel
+                            </ResponsiveNavLink>
+                        )}
                     </div>
 
                     <div className="border-t border-gray-200 pt-4 pb-1">
