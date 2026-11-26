@@ -31,8 +31,9 @@ services:
     user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
     working_dir: /var/www/html
     environment:
-      HOME: /home/node
-    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+      HOME: /tmp
+      npm_config_cache: /tmp/.npm
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
     ports:
       - "${VITE_PORT:-5173}:5173"
     volumes:

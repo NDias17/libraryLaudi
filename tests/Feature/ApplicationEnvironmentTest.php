@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
-class DatabaseConnectionTest extends TestCase
+class ApplicationEnvironmentTest extends TestCase
 {
     public function test_the_configured_database_driver_is_used(): void
     {
@@ -13,5 +13,10 @@ class DatabaseConnectionTest extends TestCase
             config('database.default'),
             DB::connection()->getDriverName(),
         );
+    }
+
+    public function test_the_application_uses_the_luanda_timezone(): void
+    {
+        $this->assertSame('Africa/Luanda', config('app.timezone'));
     }
 }

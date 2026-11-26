@@ -132,7 +132,7 @@ gh project link <numero-do-projecto> --owner NDias17 --repo NDias17/libraryLaudi
 gh api repos/NDias17/libraryLaudi --jq '.default_branch'
 gh api repos/NDias17/libraryLaudi/branches/dev/protection
 gh api repos/NDias17/libraryLaudi/branches/prod/protection
-gh ruleset list --repo NDias17/libraryLaudi
+gh api repos/NDias17/libraryLaudi/rulesets
 ```
 
 ## 6. Limpeza do bootstrap
