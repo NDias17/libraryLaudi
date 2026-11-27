@@ -1,57 +1,65 @@
 # Leitor móvel — tokens visuais
 
-> Derivado do design system «Haute Editorial Reader» do projeto Stitch «Mobile Ebook Reader Design».
+> Paleta oficial da Laudi Maison, aplicada aos ecrãs do projeto Stitch «Mobile Ebook Reader Design».
 > Consumir na implementação do leitor (#29). Valores em CSS.
+> **Nota de estado:** o asset de design system «Haute Editorial Reader» no Stitch ainda contém `namedColors` antigos e não foi possível actualizá-lo por ferramenta; a actualização manual está<｜begin▁of▁sentence｜> pendente. Este documento é a fonte de verdade.
 
 ## Cor
 
-### Superfícies (marfim)
+Todos os tokens semânticos derivam de quatro valores base. Não introduzir branco puro, cinzas, vermelhos, verdes ou rosas.
+
+| Base | Valor | Papel |
+|---|---|---|
+| Marfim | `#F9F5E9` | Fundo, folha de leitura, texto sobre castanho |
+| Areia | `#EFDFC6` | Superfícies, cartões, painéis, divisores |
+| Cacau | `#513B2D` | Acção, botões, ícones activos, contornos |
+| Escuro | `#2A1C13` | Texto principal, ícones em repouso |
+
+### Superfícies
 
 | Token | Valor | Uso |
 |---|---|---|
-| `surface` | `#fdf9ed` | Fundo principal do leitor |
-| `background` | `#fdf9ed` | Fundo geral |
-| `surface-container-lowest` | `#ffffff` | Cartões sobre superfície |
-| `surface-container-low` | `#f7f3e7` | Superfícies secundárias |
-| `surface-container` | `#f2eee2` | Gavetas, painéis |
-| `surface-container-high` | `#ece8dc` | Hover/selecção subtil |
-| `surface-container-highest` | `#e6e2d7` | Divisores fortes |
-| `surface-dim` | `#dddace` | Fundo atenuado |
+| `surface` | `#F9F5E9` | Fundo principal do leitor |
+| `surface-bright` | `#F9F5E9` | Realce de superfície |
+| `surface-container-lowest` | `#F9F5E9` | Página/folha de leitura |
+| `surface-container-low` | `#EFDFC6` | Cartões e painéis |
+| `surface-container` | `#EFDFC6` | Gavetas e painéis |
+| `surface-container-high` | `#EFDFC6` | Selecção subtil |
+| `surface-container-highest` | `#EFDFC6` | Esqueletos de carregamento |
+| `surface-variant` | `#EFDFC6` | Miniaturas e divisores |
 
 ### Conteúdo
 
 | Token | Valor | Uso |
 |---|---|---|
-| `on-surface` | `#1c1c15` | Texto principal |
-| `on-surface-variant` | `#4f453f` | Texto secundário |
-| `outline` | `#81756e` | Contornos |
-| `outline-variant` | `#d3c4bc` | Divisores finos |
+| `on-surface` | `#2A1C13` | Texto principal |
+| `on-surface-variant` | `#2A1C13` | Texto secundário |
+| `outline` | `#513B2D` | Contornos e separadores textuais |
+| `outline-variant` | `#EFDFC6` | Divisores finos |
 
 ### Marca e acção
 
 | Token | Valor | Uso |
 |---|---|---|
-| `primary` | `#392519` | Texto de marca, ícones |
-| `primary-container` | `#513b2d` | Botões primários, progresso |
-| `on-primary` | `#ffffff` | Texto sobre primário |
-| `secondary` | `#6e5a4f` | Elementos secundários |
-| `secondary-container` | `#f5dbcc` | Chips, destaques suaves |
-| `tertiary` | `#312818` | Detalhes editoriais |
-| `tertiary-container` | `#483e2c` | Superfícies escuras pontuais |
+| `primary` | `#513B2D` | Texto de marca, ícones activos |
+| `primary-container` | `#513B2D` | Botões primários e acções fortes |
+| `on-primary` | `#F9F5E9` | Texto sobre primário |
+| `secondary` | `#513B2D` | Elementos secundários |
+| `secondary-container` | `#EFDFC6` | Chips e destaques suaves |
+| `on-secondary-container` | `#2A1C13` | Texto sobre chips |
+| `primary-fixed` | `#EFDFC6` | Monograma e realces |
+| `primary-fixed-dim` | `#EFDFC6` | Realces atenuados |
+| `secondary-fixed` | `#EFDFC6` | Superfícies fixas |
 
 ### Estado
 
-| Token | Valor | Uso |
-|---|---|---|
-| `error` | `#ba1a1a` | Erros |
-| `error-container` | `#ffdad6` | Fundo de erro |
-| `on-error-container` | `#93000a` | Texto de erro |
+Não há cor de erro dedicada. Os estados de erro usam `primary`/`on-surface`; a mensagem e o ícone carregam o significado. Se for necessário um alias semântico na implementação, usar `error = #513B2D`, sem vermelho.
 
 ### Translucidez do HUD
 
 ```css
---hud-bg: rgba(249, 245, 233, 0.88);
---hud-border: rgba(239, 223, 198, 0.6);
+--hud-bg: rgba(249, 245, 233, 0.90);
+--hud-border: rgba(239, 223, 198, 0.60);
 --hud-blur: blur(16px);
 --hud-divider: rgba(81, 59, 45, 0.08);
 ```
@@ -87,36 +95,47 @@ Famílias de recurso: `"Playfair Display", serif` · `"EB Garamond", serif` · `
 | `margin` | 1.25rem (20px) |
 | `margin-tablet` | 2.5rem (40px) |
 
-Zonas seguras: preenchimento superior mínimo de `2.75rem` (entalhe/notch); barra de progresso inferior a `1.5rem` acima da barra do sistema.
+Zonas seguras: preenchimento superior mínimo de `2.75rem` (entalhe/notch); barra de navegação inferior a `1.5rem` acima da barra do sistema.
 
 ## Forma
 
+Valores alinhados com o `tailwind.config` real do projeto.
+
 | Token | Valor |
 |---|---|
-| `radius-sm` | 0.125rem (2px) |
-| `radius` | 0.25rem (4px) |
-| `radius-md` | 0.375rem (6px) |
-| `radius-lg` | 0.5rem (8px) |
-| `radius-xl` | 0.75rem (12px) |
-| `radius-full` | 9999px (pílulas) |
+| `radius` | 0.125rem (2px) |
+| `radius-lg` | 0.25rem (4px) |
+| `radius-xl` | 0.5rem (8px) |
+| `radius-full` | 0.75rem (12px) |
 
-Botões de acção e chips usam `radius-full`; cartões e molduras usam `radius-lg`.
+Botões, chips, indicador de página e gaveta usam `radius-full` (12px); cartões e molduras usam `radius-lg` (4px) ou `radius-xl` (8px).
 
 ## Elevação
 
 - **Nível 0 — leitura:** plano, sem sombra.
-- **Nível 1 — gavetas/menus:** superfície `surface-container`, divisor superior `1px solid var(--hud-divider)`; sombra difusa `0 8px 30px rgba(42, 28, 19, 0.04)` só se necessário.
+- **Nível 1 — gavetas/menus:** superfície `surface-container` (`#EFDFC6`), divisor superior `1px solid var(--hud-divider)`; sombra difusa `0 8px 30px rgba(42, 28, 19, 0.04)` só se necessário.
 - **Nível 2 — HUD:** fundo translúcido com `backdrop-filter: var(--hud-blur)` e contorno `1px solid var(--hud-border)`.
 
 ## Componentes-chave
 
-- **Botão primário:** `primary-container` de fundo, `on-primary` de texto, altura 44px, `radius-full`.
-- **Botão fantasma:** transparente, contorno `outline-variant`, texto `on-surface`.
-- **Régua de progresso:** trilho `#efdfc6`, preenchimento `primary-container`; numeral `numeral-editorial` + percentagem `label-ui-md`.
-- **Marcador de página:** fita minimalista `primary-container` no canto superior direito.
-- **Gaveta de tipografia:** sliders com trilho `#efdfc6` e puxador `primary-container`.
+- **Botão primário:** `#513B2D` de fundo, `#F9F5E9` de texto, altura 44px, `radius-full`.
+- **Botão fantasma:** transparente, contorno `#EFDFC6`, texto `#2A1C13`.
+- **Indicador de página:** página actual em `#2A1C13` (ou `#513B2D` quando activa), total em `#513B2D`.
+- **Painel de controlos:** superfície `#EFDFC6`, miniaturas em `#F9F5E9`, selecção com contorno `#513B2D`.
+- **Esqueleto de carregamento:** `#EFDFC6`, com espaço reservado igual ao da página; usado no carregamento inicial, nova página e páginas individuais da vista contínua.
+- **Cartão de erro:** superfície `#F9F5E9` sobre fundo `#EFDFC6`, ícone e texto em `#2A1C13`, acção em `#513B2D`.
+- **Selo de conclusão:** monograma `#EFDFC6` sobre `#513B2D`, usado no fim do livro.
+
+Não existem, neste âmbito, régua/barra de progresso, marcador de página nem gaveta de tipografia.
 
 ## Largura de leitura
 
 - Telemóvel: margem lateral `margin` (20px), 60–70 caracteres por linha no tamanho médio.
-- Acima de 600px: conteúdo centrado com largura máxima de 680px; laterais preenchidas com `surface-dim`.
+- Acima de 600px: conteúdo centrado com largura máxima de 680px; laterais preenchidas com `#EFDFC6`.
+
+## Notas de implementação
+
+- O zoom parte do ajuste à largura (100%) e não tem máximo arbitrário.
+- O indicador de página (`14 / 64`) não é uma barra de progresso; não persistir progresso nesta fase.
+- Sem leitura offline: cada página exige autorização do servidor.
+- Sem compra a partir do estado de acesso não autorizado; essa decisão pertence a M3.

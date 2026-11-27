@@ -1,147 +1,204 @@
 # Leitor móvel — especificação de design
 
-> Issue: [#27](https://github.com/NDias17/libraryLaudi/issues/27) · Marco: M1 · Estado: proposta para revisão
-> Fonte de design: projeto Stitch «Mobile Ebook Reader Design» (ID `17285962212582240978`), design system «Haute Editorial Reader».
-> Os ecrãs estão exportados em [`leitor-mobile/`](leitor-mobile/) para revisão sem depender do acesso ao Stitch.
+> Issue: [#27](https://github.com/NDias17/libraryLaudi/issues/27) · Marco: M1 · Estado: corrigido para revisão
+> Fonte visual: projeto Stitch «Mobile Ebook Reader Design» (ID `17285962212582240978`), com os seis ecrãs sincronizados.
+> Paleta de referência: [`leitor-mobile-tokens.md`](leitor-mobile-tokens.md) — fonte de verdade para a identidade visual.
+> Ecrãs exportados em [`leitor-mobile/`](leitor-mobile/) para revisão sem depender do acesso ao Stitch.
 
 ## 1. Objetivo
 
-Definir a experiência de leitura no telemóvel antes da implementação do leitor MVP (#29): duas vistas de leitura, gestos, controlos e estados. A referência visual está nos ecrãs do Stitch; este documento fixa o comportamento e os critérios verificáveis.
+Definir a experiência de leitura no telemóvel antes da implementação do leitor MVP (#29): duas vistas de leitura, gestos, controlos e estados. O conteúdo é um **PDF renderizado página a página**; não há reflow de texto nem controlos de leitor de texto corrido.
 
 ## 2. Princípios
 
 1. **A leitura é o produto.** O conteúdo ocupa o ecrã; a interface recolhe-se.
-2. **Mobile-first.** Concebido para uma mão, com áreas de toque generosas.
-3. **Mobile-first, não mobile-only.** Em ecrãs maiores o conteúdo mantém uma largura de leitura confortável.
-4. **Sem surpresas.** Gestos previsíveis, estados explícitos e nada de movimento que distraia.
-5. **Acesso decidido no servidor.** O leitor nunca recebe o PDF inteiro; pede páginas a uma rota autorizada (`PLANO.md`, secção 3.4).
+2. **Mobile-first.** Concebido para uma mão, com áreas de toque generosas e o quadro de referência 390×844.
+3. **Sem surpresas.** Gestos previsíveis, estados explícitos e nada de movimento que distraia.
+4. **Acesso decidido no servidor.** O leitor nunca recebe o PDF inteiro; pede páginas a uma rota autorizada (`PLANO.md`, secção 3.4).
+5. **Desempenho em Android de gama baixa.** Pré-carregamento discreto, sem bloquear a leitura.
 
-## 3. Ecrãs de referência
+## 3. Âmbito aprovado (M1)
+
+- Vista **página a página** (predefinida) e vista **contínua**.
+- **Ajuste à largura** do ecrã como base da leitura.
+- **Swipe horizontal** para página seguinte/anterior na vista página a página.
+- **Controlos de navegação anterior e seguinte**, além do gesto.
+- **Indicador de página** (`14 / 64`) e **navegação directa** para uma página.
+- **Pinça** para zoom contínuo.
+- **Duplo toque** para alternar entre ajuste à largura e zoom ampliado (sem factor fixo de 2×).
+- **Arrastar (pan)** quando a página está ampliada, sem navegação acidental.
+- **Repor zoom** para voltar ao ajuste à largura.
+- **Sem limite máximo arbitrário de zoom**: o limite é o que o conteúdo e o desempenho permitirem.
+- **Alternância de vistas** entre página a página e contínua.
+- **Regresso à biblioteca** a partir do leitor, dos estados de erro e do fim do livro.
+- **Estados obrigatórios:** carregamento inicial, carregamento de nova página, carregamento individual na vista contínua, erro de ligação, falha ao carregar página, acesso não autorizado, Ebook indisponível e fim do livro.
+- **Fim do livro:** indicar a última página (`64 / 64`), permitir **rever páginas anteriores** e voltar à biblioteca.
+- **`prefers-reduced-motion`** respeitado em todas as transições.
+- **Sem leitura offline**, sem progresso persistente e sem funcionalidades de M3/M4/M5/M6.
+
+## 4. Decisões visuais
+
+### 4.1 Paleta oficial
+
+Usar exclusivamente estes quatro valores, sem branco puro, cinzas, vermelhos, verdes ou rosas:
+
+| Papel | Valor |
+|---|---|
+| Marfim / fundo do leitor | `#F9F5E9` |
+| Bege areia / superfícies, cartões, painéis | `#EFDFC6` |
+| Castanho cacau / acção, botões, ícones activos | `#513B2D` |
+| Castanho escuro / texto e ícones em repouso | `#2A1C13` |
+
+A paleta completa, tipografia, espaçamento, forma e elevação estão em [`leitor-mobile-tokens.md`](leitor-mobile-tokens.md). O asset «Haute Editorial Reader» no Stitch ainda contém tokens antigos e requer actualização manual; os ecrãs foram corrigidos individualmente para a paleta oficial.
+
+### 4.2 Enquadramento
+
+- Referência de composição: **390×844** (telemóvel), com margens laterais de 20px.
+- Barra superior e barra inferior discretas, em marfim translúcido com desfoque.
+- A página é apresentada como folha editorial, com sombra suave; não há imagens de chrome a competir com o conteúdo.
+
+### 4.3 Ecrãs de referência
 
 | Ecrã | Ficheiro | Cobre |
 |---|---|---|
-| Ecrã 1 — Leitura Página a Página | [`leitor-mobile/01-pagina-a-pagina.png`](leitor-mobile/01-pagina-a-pagina.png) | Vista principal, HUD, progresso |
-| Ecrã 2 — Leitura Contínua | [`leitor-mobile/02-continua.png`](leitor-mobile/02-continua.png) | Vista de scroll contínuo |
-| Ecrã 3 — Controlos e Navegação | [`leitor-mobile/03-controlos-navegacao.png`](leitor-mobile/03-controlos-navegacao.png) | Índice, definições de leitura, marcador |
-| Ecrã 4 — Estados de Carregamento | [`leitor-mobile/04-carregamento.png`](leitor-mobile/04-carregamento.png) | Carregamento inicial e pré-carregamento |
-| Ecrã 5 — Estados de Erro | [`leitor-mobile/05-erro.png`](leitor-mobile/05-erro.png) | Falha de rede/página e acesso negado |
-| Ecrã 6 — Fim do Livro | [`leitor-mobile/06-fim-do-livro.png`](leitor-mobile/06-fim-do-livro.png) | Fim do livro e acção seguinte |
+| Ecrã 1 — Leitura Página a Página | [`leitor-mobile/01-pagina-a-pagina.png`](leitor-mobile/01-pagina-a-pagina.png) | Vista principal, página 14/64, navegação anterior/seguinte, zoom a 100% (ajuste à largura) |
+| Ecrã 2 — Leitura Contínua | [`leitor-mobile/02-continua.png`](leitor-mobile/02-continua.png) | Scroll contínuo, página 15/64; página 16 com carregamento individual |
+| Ecrã 3 — Controlos e Navegação | [`leitor-mobile/03-controlos-navegacao.png`](leitor-mobile/03-controlos-navegacao.png) | Painel de leitura: modalidade, salto directo (início/actual/fim + miniaturas), zoom e regresso |
+| Ecrã 4 — Estados de Carregamento | [`leitor-mobile/04-carregamento.png`](leitor-mobile/04-carregamento.png) | Carregamento da página 14 e pré-carregamento da página 15 |
+| Ecrã 5 — Estados de Erro | [`leitor-mobile/05-erro.png`](leitor-mobile/05-erro.png) | Falha de ligação, com «Tentar novamente» e «Regressar à Biblioteca» |
+| Ecrã 6 — Fim do Livro | [`leitor-mobile/06-fim-do-livro.png`](leitor-mobile/06-fim-do-livro.png) | Conclusão a 64/64, «Rever páginas anteriores» e regresso à biblioteca |
 
-## 4. Duas vistas de leitura
+## 5. Duas vistas de leitura
 
-### 4.1 Página a página (por defeito no telemóvel)
+### 5.1 Página a página (predefinida no telemóvel)
 
 - Uma página de cada vez, **ajustada à largura** do ecrã.
-- Navegação por **swipe horizontal** e por toque nas margens.
-- Indicador de posição sempre visível no HUD inferior (`14 / 280` + percentagem).
+- Navegação por **swipe horizontal** e pelos **controlos anterior/seguinte**.
+- Indicador de página no HUD inferior (`14 / 64`); não existe barra nem percentagem de progresso de leitura nesta fase.
 - A página seguinte é pré-carregada em segundo plano.
-- As dimensões vêm do servidor (`EbookPage.width/height`), pelo que os três tipos de design de PDF não exigem código distinto.
+- As dimensões vêm do servidor (`EbookPage.width/height`), pelo que os diferentes designs de PDF não exigem código distinto.
 
-### 4.2 Contínua
+### 5.2 Contínua
 
 - Scroll vertical contínuo entre páginas.
-- O HUD inferior mostra a página que está maioritariamente visível.
+- O HUD inferior mostra a página que está maioritariamente visível (`15 / 64`).
 - As páginas são carregadas à medida que entram na viewport, com pré-carregamento da seguinte.
-- Alternância entre vistas no painel de definições de leitura; a escolha é lembrada por utilizador.
+- **Cada página tem o seu próprio indicador de carregamento** (esqueleto no espaço reservado); uma página lenta não bloqueia as restantes.
+- A alternância entre vistas está disponível na barra inferior e no painel de controlos; é imediata e não há persistência por utilizador nesta fase.
 
-### 4.3 Regra de transição
+### 5.3 Regra de transição
 
-A vista escolhida persiste localmente. Ao reabrir um livro, retoma na última página lida (`ReadingProgress`), na vista preferida.
+A alternância de vista mantém a página actual e não altera o progresso. A retoma automática de progresso entre sessões não faz parte deste âmbito (M4).
 
-## 5. Gestos
+## 6. Gestos
 
 | Gesto | Vista | Acção | Notas |
 |---|---|---|---|
 | Swipe horizontal | Página a página | Página seguinte / anterior | Limiar de ~20% da largura; animação curta |
 | Scroll vertical | Contínua | Avançar / recuar no livro | Scroll nativo, sem bloquear |
-| Pinça | Ambas | Zoom contínuo | Centro no ponto médio dos dedos |
-| Duplo toque | Ambas | Alternar zoom: ajustar à largura ↔ ~2× | Centrado no ponto tocado |
-| Arrastar (pan) | Ambas, com zoom | Mover a página ampliada | Limites nas bordas da página |
-| Toque no centro | Ambas | Mostrar / ocultar HUD | Não interfere com selecção de texto |
-| Toque na margem esquerda/direita | Página a página | Página anterior / seguinte | Zona de ~12% da largura |
-| Pressão longa | Ambas | (Fora do âmbito) selecção para notas | Previsto para M4 |
+| Pinça | Ambas | Zoom contínuo | Centro no ponto médio dos dedos; sem máximo arbitrário |
+| Duplo toque | Ambas | Alternar ajustar à largura ↔ zoom ampliado | Sem factor fixo de 2×; centro no ponto tocado |
+| Arrastar (pan) | Ambas, com zoom | Mover a página ampliada | Limites nas bordas da página; não navega |
+| Repor zoom | Ambas | Voltar ao ajuste à largura | Também disponível no painel de controlos |
 
 Regras:
 
 - O swipe horizontal **não** navega quando a página está ampliada; nesse caso faz pan.
+- Arrastar uma página ampliada **não pode** provocar navegação acidental.
 - O zoom nunca reduz abaixo do ajuste à largura.
+- Não é imposto um limite máximo arbitrário de zoom.
 - Gestos respeitam `prefers-reduced-motion`: sem animações de transição, mudança instantânea.
 
-## 6. Controlos e HUD
+## 7. Controlos e HUD
 
-### 6.1 Barra superior (translúcida, auto-oculta)
+### 7.1 Barra superior
 
 - Voltar à biblioteca.
-- Título do livro e, quando existir, capítulo.
-- Marcador (favoritar página) e acesso ao índice.
-- Fundo marfim translúcido com desfoque; recolhe ao tocar no centro.
+- Identificação discreta do leitor («Leitor Ativo») e avatar.
+- O título do livro e os títulos de capítulo pertencem ao conteúdo da página, não ao HUD.
+- Os capítulos visíveis nas páginas são **conteúdo do PDF**; não constituem índice nem navegação por capítulos nesta fase.
+- Fundo marfim translúcido com desfoque; permanece visível nesta fase.
 
-### 6.2 Barra inferior (translúcida, auto-oculta)
+### 7.2 Barra inferior
 
-- Régua de progresso com preenchimento.
-- Número de página e percentagem (`14 / 280`, `5%`).
-- Acesso às definições de leitura.
+- Alternância de modalidade de leitura (página a página ↔ contínua).
+- Indicador de página (`14 / 64`).
+- Acesso ao painel «Controlos».
+- Fundo marfim translúcido com desfoque.
 
-### 6.3 Painel de definições de leitura (gaveta inferior)
+### 7.3 Painel «Controlos» (gaveta inferior)
 
-- Tamanho de letra.
-- Espaçamento entre linhas.
-- Tema de leitura: marfim (claro) e marfim escuro (noite).
-- Alternância entre vista página a página e contínua.
+- **Modalidade de apresentação:** página a página ou fluxo contínuo.
+- **Saltar para página:** início (01), posição actual e fim (64), com miniaturas das páginas próximas e indicador `Pág. 14 / 64`.
+- **Escala óptica:** repor zoom (ajustar 100%), reduzir e ampliar; 100% corresponde ao ajuste à largura, não a um máximo.
+- **Nota de gesto:** «Duplo toque alterna ajustar à largura e zoom ampliado».
+- **Regressar à biblioteca de volumes.**
 
-### 6.4 Índice
+Não existem, neste âmbito, índice por capítulos, barra ou percentagem de progresso, marcadores, tamanho de letra, espaçamento entre linhas ou temas de leitura.
 
-- Lista de capítulos/páginas.
-- Salto directo para a página escolhida.
-
-## 7. Estados
+## 8. Estados
 
 | Estado | Quando | Comportamento visual |
 |---|---|---|
-| Carregamento inicial | A abrir o livro | Ecrã 4: indicador discreto sobre o fundo marfim; sem saltos de layout |
+| Carregamento inicial | A abrir o livro | Ecrã 4: esqueleto discreto sobre o fundo marfim; espaço reservado, sem saltos de layout |
+| Carregamento de nova página | Navegação para página ainda não carregada | Ecrã 4: esqueleto no lugar da página; a seguinte é pré-carregada |
+| Carregamento individual (contínua) | Página entra na viewport | Ecrã 2: esqueleto próprio da página 16; as páginas já carregadas continuam legíveis |
 | Pré-carregamento | Página seguinte a caminho | Silencioso; se falhar, mantém a página actual e tenta de novo |
-| Erro de rede | Página não carrega | Ecrã 5: mensagem clara + «Tentar novamente» |
-| Acesso negado | Sem compra aprovada e fora da degustação | Ecrã 5: explica o motivo e oferece comprar/voltar |
-| Fim do livro | Última página | Ecrã 6: conclusão e acção seguinte (avaliar, voltar à biblioteca) |
+| Erro de ligação | Página não carrega por rede | Ecrã 5: mensagem clara + «Tentar novamente» + «Regressar à Biblioteca» |
+| Falha ao carregar página | A página específica falha | Mesmo padrão do Ecrã 5, com texto próprio; tentar novamente a página |
+| Acesso não autorizado | O servidor nega o acesso | Mensagem própria, sem códigos técnicos; regressar à biblioteca; sem compra |
+| Ebook indisponível | Ebook retirado ou indisponível | Mensagem própria; tentar novamente ou regressar à biblioteca |
+| Fim do livro | Última página | Ecrã 6: 64/64, «Rever páginas anteriores» e «Regressar à Biblioteca» |
 | Movimento reduzido | `prefers-reduced-motion` | Sem animações; transições instantâneas |
 
 Regras:
 
 - Nenhum estado de erro expõe detalhes técnicos.
-- O erro de acesso é sempre decidido no servidor; o cliente apenas apresenta o resultado.
+- O acesso é sempre decidido no servidor; o cliente apenas apresenta o resultado.
 - O carregamento nunca mostra a página seguinte antes de estar pronta (evita páginas em branco).
+- Só se oferece «Tentar novamente» quando a falha é recuperável.
+- O estado de acesso não autorizado não inclui chamada comercial de compra; essa decisão pertence a M3.
+- Não há leitura offline; cada página exige autorização.
 
-## 8. Acessibilidade
+## 9. Acessibilidade
 
 - Áreas de toque mínimas de **44×44 px**.
-- Contraste de texto conforme o design system (marfim/castanho), testado para leitura prolongada.
+- Contraste de texto testado com a paleta oficial (castanho escuro sobre marfim; marfim sobre castanho cacau).
 - Todos os controlos com rótulo acessível (não depender só de ícone).
 - Foco visível para navegação por teclado em ecrãs maiores.
-- Respeito por `prefers-reduced-motion` e por tamanhos de texto do sistema quando aplicável.
+- Respeito por `prefers-reduced-motion`.
 
-## 9. Comportamento e limites
+## 10. Comportamento e limites
 
 - O servidor decide o direito de acesso a cada página e impõe a degustação (`preview_pages`).
 - O leitor pede páginas individualmente; não recebe o PDF completo.
 - Respostas de página com cache apenas privada, nunca partilhada.
 - Limite de pedidos por minuto contra extracção em massa.
 - As dimensões da página vêm do servidor; o cliente não assume um formato fixo.
+- Ligações lentas: carregamento por página, com espaço reservado e indicadores individuais; sem «modo baixa velocidade».
 
-## 10. Mapa ecrã → critério de aceitação (#27)
+## 11. Mapa ecrã → critério de aceitação (#27)
 
 | Critério | Coberto por |
 |---|---|
 | Ecrãs para as duas vistas | Ecrãs 1 e 2 |
-| Gestos e controlos especificados | Secções 5 e 6 + Ecrã 3 |
-| Estados de erro e carregamento desenhados | Ecrãs 4, 5 e 6 + secção 7 |
-| Design revisto pelo Marcilio | Revisão do PR |
-| Aprovado versionado/ligado no repositório | Este documento + PNGs + projeto Stitch partilhado |
+| Gestos aprovados | Secção 6 |
+| Controlos, navegação directa e zoom | Secção 7 + Ecrã 3 |
+| Estados exigidos | Secção 8 + Ecrãs 4, 5 e 6 |
+| Paleta oficial aplicada | Secção 4 + [`leitor-mobile-tokens.md`](leitor-mobile-tokens.md) + PNGs |
+| Design revisto pela Laudi/Marcilio | Revisão do PR |
+| Aprovado, versionado e ligado no repositório | Este documento + PNGs + projeto Stitch |
 
-## 11. Fora do âmbito
+## 12. Fora do âmbito / futuro
 
-Notas, progresso detalhado, favoritos, avaliações, medalhas e cupões. A selecção de texto para notas entra em M4.
+- **M4:** progresso persistente (`ReadingProgress`), retoma da última página, barra/percentagem de progresso, favoritos/marcadores, notas e selecção de texto.
+- **M5:** sequência de leitura, medalhas e recompensas.
+- **M6:** avaliações e cupões.
+- **M3:** chamada comercial de compra a partir do estado de acesso não autorizado.
+- **Após v1:** índice e navegação por capítulos na UI; os títulos de capítulo visíveis no PDF são conteúdo.
+- **Excluído do M1:** tamanho de letra, espaçamento entre linhas, temas de leitura, leitura offline, tempo estimado, «modo baixa velocidade», «registo cromático» e variantes internas de erro.
 
-## 12. Referências
+## 13. Referências
 
 - [`PLANO.md`](../../PLANO.md) — secções 3.4 (Leitor), 3.13 (Animações) e 6.3 (Desenvolvimento).
 - [`docs/quality.md`](../quality.md) — Definition of Done.
