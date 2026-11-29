@@ -64,8 +64,8 @@ A paleta completa, tipografia, espaçamento, forma e elevação estão em [`leit
 | Ecrã 1 — Leitura Página a Página | [`leitor-mobile/01-pagina-a-pagina.png`](leitor-mobile/01-pagina-a-pagina.png) | Vista principal, página 14/64, navegação anterior/seguinte, zoom a 100% (ajuste à largura) |
 | Ecrã 2 — Leitura Contínua | [`leitor-mobile/02-continua.png`](leitor-mobile/02-continua.png) | Scroll contínuo, página 15/64; página 16 com carregamento individual |
 | Ecrã 3 — Controlos e Navegação | [`leitor-mobile/03-controlos-navegacao.png`](leitor-mobile/03-controlos-navegacao.png) | Painel de leitura: modalidade, salto directo (início/actual/fim + miniaturas), zoom e regresso |
-| Ecrã 4 — Estados de Carregamento | [`leitor-mobile/04-carregamento.png`](leitor-mobile/04-carregamento.png) | Carregamento da página 14 e pré-carregamento da página 15 |
-| Ecrã 5 — Estados de Erro | [`leitor-mobile/05-erro.png`](leitor-mobile/05-erro.png) | Falha de ligação, com «Tentar novamente» e «Regressar à Biblioteca» |
+| Ecrã 4 — Estados de Carregamento | [`leitor-mobile/04-carregamento.png`](leitor-mobile/04-carregamento.png) | Mensagem «A preparar a página para o seu ecrã.» e pré-carregamento da página seguinte |
+| Ecrã 5 — Estados de Erro | [`leitor-mobile/05-erro.png`](leitor-mobile/05-erro.png) | Quatro cenários: falha de ligação, falha ao carregar a página, acesso não autorizado e ebook indisponível; variantes em `05-erro-02-carregar-pagina.png`, `05-erro-03-acesso-nao-autorizado.png` e `05-erro-04-ebook-indisponivel.png` |
 | Ecrã 6 — Fim do Livro | [`leitor-mobile/06-fim-do-livro.png`](leitor-mobile/06-fim-do-livro.png) | Conclusão a 64/64, «Rever páginas anteriores» e regresso à biblioteca |
 
 ## 5. Duas vistas de leitura
