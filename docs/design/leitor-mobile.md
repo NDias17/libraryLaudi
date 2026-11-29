@@ -1,7 +1,7 @@
 # Leitor móvel — especificação de design
 
 > Issue: [#27](https://github.com/NDias17/libraryLaudi/issues/27) · Marco: M1 · Estado: corrigido para revisão
-> Fonte visual: projeto Stitch «Mobile Ebook Reader Design» (ID `17285962212582240978`), com os seis ecrãs sincronizados.
+> Fonte visual: projeto Stitch «Mobile Ebook Reader Design» (ID `17285962212582240978`), com seis ecrãs de referência.
 > Paleta de referência: [`leitor-mobile-tokens.md`](leitor-mobile-tokens.md) — fonte de verdade para a identidade visual.
 > Ecrãs exportados em [`leitor-mobile/`](leitor-mobile/) para revisão sem depender do acesso ao Stitch.
 
@@ -49,7 +49,7 @@ Usar exclusivamente estes quatro valores, sem branco puro, cinzas, vermelhos, ve
 | Castanho cacau / acção, botões, ícones activos | `#513B2D` |
 | Castanho escuro / texto e ícones em repouso | `#2A1C13` |
 
-A paleta completa, tipografia, espaçamento, forma e elevação estão em [`leitor-mobile-tokens.md`](leitor-mobile-tokens.md). O asset «Haute Editorial Reader» no Stitch ainda contém tokens antigos e requer actualização manual; os ecrãs foram corrigidos individualmente para a paleta oficial.
+A paleta completa, tipografia, espaçamento, forma e elevação estão em [`leitor-mobile-tokens.md`](leitor-mobile-tokens.md). O asset «Haute Editorial Reader» no Stitch ainda contém tokens antigos e não foi possível actualizá-lo por ferramenta; a aplicação do design system ao projeto continua pendente. As exportações em [`leitor-mobile/`](leitor-mobile/) usam a paleta oficial, mas os ecrãs dentro do Stitch mantêm os tokens antigos até essa actualização manual.
 
 ### 4.2 Enquadramento
 
@@ -185,7 +185,7 @@ Regras:
 | Gestos aprovados | Secção 6 |
 | Controlos, navegação directa e zoom | Secção 7 + Ecrã 3 |
 | Estados exigidos | Secção 8 + Ecrãs 4, 5 e 6 |
-| Paleta oficial aplicada | Secção 4 + [`leitor-mobile-tokens.md`](leitor-mobile-tokens.md) + PNGs |
+| Paleta oficial documentada e usada nas exportações | Secção 4 + [`leitor-mobile-tokens.md`](leitor-mobile-tokens.md) + PNGs |
 | Design revisto pela Laudi/Marcilio | Revisão do PR |
 | Aprovado, versionado e ligado no repositório | Este documento + PNGs + projeto Stitch |
 

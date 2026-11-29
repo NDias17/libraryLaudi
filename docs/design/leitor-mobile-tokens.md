@@ -1,8 +1,8 @@
 # Leitor móvel — tokens visuais
 
-> Paleta oficial da Laudi Maison, aplicada aos ecrãs do projeto Stitch «Mobile Ebook Reader Design».
-> Consumir na implementação do leitor (#29). Valores em CSS.
-> **Nota de estado:** o asset de design system «Haute Editorial Reader» no Stitch ainda contém `namedColors` antigos e não foi possível actualizá-lo por ferramenta; a actualização manual está<｜begin▁of▁sentence｜> pendente. Este documento é a fonte de verdade.
+> Paleta oficial da Laudi Maison, usada nas exportações de referência em [`leitor-mobile/`](leitor-mobile/) e a aplicar na implementação do leitor (#29). Valores em CSS.
+> Valores em CSS.
+> **Nota de estado:** o design system oficial ainda não foi aplicado ao projeto Stitch; o asset «Haute Editorial Reader» contém `namedColors` antigos e não foi possível actualizá-lo por ferramenta. A actualização manual está pendente. Este documento é a fonte de verdade.
 
 ## Cor
 
