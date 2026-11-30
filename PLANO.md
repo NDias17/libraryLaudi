@@ -149,8 +149,8 @@ erDiagram
 | Entidade | Campos principais e regras |
 |---|---|
 | **User** | nome, email, email confirmado em, palavra-passe, papel (`leitor`, `admin`, `developer`) |
-| **Ebook** | slug, título, descrição, capa, preço em Kz (inteiro), nº de páginas, `preview_pages`, estado (`rascunho`, `a_processar`, `publicado`), publicado em, ficheiro original (privado) |
-| **EbookPage** | ebook, número, largura, altura, ficheiro da página (privado). A camada de texto fica no próprio ficheiro da página |
+| **Ebook** | slug, título, descrição, capa, preço em Kz (inteiro), nº de páginas, `preview_pages`, estado (`rascunho`, `a_processar`, `falhou`, `publicado`), erro de processamento, publicado em, ficheiro original (privado) |
+| **EbookPage** | ebook, número, largura, altura, rotação, ficheiro da página (privado). A camada de texto fica no próprio ficheiro da página |
 | **Purchase** | leitor, ebook, código de referência, preço original, desconto, preço final, cupão, estado (`aguarda_comprovativo`, `em_validacao`, `aprovada`, `rejeitada`, `cancelada`), motivo de rejeição, revisto por, revisto em |
 | **PaymentProof** | compra, ficheiro (privado), tipo, tamanho, data. Uma compra pode ter vários |
 | **Note** | leitor, ebook, página, cor, texto seleccionado (opcional), posição relativa (opcional; vazia = nota de página), texto da nota |

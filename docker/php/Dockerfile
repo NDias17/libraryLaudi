@@ -14,6 +14,8 @@ RUN apt-get update \
         libonig-dev \
         libpng-dev \
         libzip-dev \
+        poppler-utils \
+        qpdf \
         unzip \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && for ext in bcmath exif gd intl pcntl pdo_mysql zip; do \

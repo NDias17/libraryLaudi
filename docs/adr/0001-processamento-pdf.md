@@ -103,7 +103,9 @@ Justificação: preserva integralmente texto (22/22), dimensões e rotação, co
 ## Consequências para a #25
 
 - A imagem de produção e o Docker Compose têm de instalar o pacote `qpdf` (e `poppler-utils` para `pdfinfo`); os requisitos de hospedagem do `PLANO.md` §5.2 já previam execução de comandos.
-- A tarefa em fila deve verificar o PDF com `qpdf --check` antes de dividir, guardar `width`, `height` e `rotate` por página e marcar falha sem deixar o Ebook num estado inconsistente.
+- A tarefa em fila verifica o PDF com `qpdf --check --warning-exit-0` antes de dividir. PDFs com **erros** continuam a falhar; PDFs que só produzem **avisos** são aceites, porque o qpdf consegue dividi-los.
+- Cada página guarda `width`, `height` e `rotation`. A rotação é normalizada para 0–359 (o `/Rotate` do PDF admite negativos e a coluna é `unsignedSmallInteger`).
+- Uma falha de processamento não deixa o Ebook num estado inconsistente. Um Ebook já `publicado` com páginas válidas mantém esse estado durante o reprocessamento: as páginas antigas continuam a ser servidas até o novo conjunto estar gravado e a transacção confirmada.
 - Testes de sucesso, falha e repetição usam as fixtures sintéticas; os PDFs reais não são versionados (`docs/teste/` está no `.gitignore`).
 
 ## Riscos e pendências
