@@ -14,9 +14,15 @@ final class PdfProcessor
      */
     public function process(string $inputPath, string $outputDirectory): array
     {
-        $this->run([$this->binary('qpdf_binary'), '--check', $inputPath], 'O PDF não passou na validação do qpdf.');
+        // `--warning-exit-0` mantém exit 0 quando o qpdf só encontra avisos;
+        // PDFs com erros continuam a falhar com exit 2.
+        $this->run(
+            [$this->binary('qpdf_binary'), '--check', '--warning-exit-0', $inputPath],
+            'O PDF não passou na validação do qpdf.',
+        );
 
-        $expectedPages = $this->pageCount($inputPath);
+        $metadata = $this->pageMetadata($inputPath);
+        $expectedPages = count($metadata);
 
         $this->ensureDirectory($outputDirectory);
 
@@ -40,7 +46,9 @@ final class PdfProcessor
         $pages = [];
 
         foreach ($files as $index => $file) {
-            $info = $this->inspectPage($file);
+            $info = $metadata[$index + 1] ?? throw new RuntimeException(
+                'O pdfinfo não devolveu as dimensões de todas as páginas.',
+            );
 
             $pages[] = [
                 'number' => $index + 1,
@@ -55,38 +63,72 @@ final class PdfProcessor
     }
 
     /**
-     * @return array{width: int, height: int, rotation: int}
+     * Normaliza a rotação para o intervalo 0–359.
+     *
+     * O `/Rotate` do PDF admite valores negativos; a coluna `rotation` é
+     * `unsignedSmallInteger`.
      */
-    public function inspectPage(string $path): array
+    public static function normalizeRotation(int $rotation): int
     {
-        $output = $this->run([$this->binary('pdfinfo_binary'), $path], 'Não foi possível ler as dimensões da página.');
-
-        if (! preg_match('/^Page size:\s+([\d.]+) x ([\d.]+) pts/m', $output, $size)) {
-            throw new RuntimeException('O pdfinfo não devolveu as dimensões da página.');
-        }
-
-        $rotation = 0;
-
-        if (preg_match('/^Page rot:\s+(-?\d+)/m', $output, $rot)) {
-            $rotation = (int) $rot[1];
-        }
-
-        return [
-            'width' => (int) round((float) $size[1]),
-            'height' => (int) round((float) $size[2]),
-            'rotation' => $rotation,
-        ];
+        return (($rotation % 360) + 360) % 360;
     }
 
-    private function pageCount(string $path): int
+    /**
+     * Lê as dimensões e a rotação de todas as páginas numa única chamada.
+     *
+     * @return array<int, array{width: int, height: int, rotation: int}>
+     */
+    private function pageMetadata(string $path): array
     {
-        $output = $this->run([$this->binary('pdfinfo_binary'), $path], 'Não foi possível ler o número de páginas.');
+        $output = $this->run(
+            [$this->binary('pdfinfo_binary'), '-f', '1', '-l', '999999', $path],
+            'Não foi possível ler as dimensões das páginas.',
+        );
 
-        if (! preg_match('/^Pages:\s+(\d+)/m', $output, $matches)) {
+        if (! preg_match('/^Pages:\s+(\d+)/m', $output, $pages)) {
             throw new RuntimeException('O pdfinfo não devolveu o número de páginas.');
         }
 
-        return (int) $matches[1];
+        $count = (int) $pages[1];
+
+        if ($count < 1) {
+            throw new RuntimeException('O PDF não tem páginas.');
+        }
+
+        $dimensions = [];
+
+        preg_match_all('/^Page\s+(\d+) size:\s+([\d.]+) x ([\d.]+) pts/m', $output, $sizes, PREG_SET_ORDER);
+
+        foreach ($sizes as $size) {
+            $dimensions[(int) $size[1]] = [
+                'width' => (int) round((float) $size[2]),
+                'height' => (int) round((float) $size[3]),
+            ];
+        }
+
+        $rotations = [];
+
+        preg_match_all('/^Page\s+(\d+) rot:\s+(-?\d+)/m', $output, $rotated, PREG_SET_ORDER);
+
+        foreach ($rotated as $rotation) {
+            $rotations[(int) $rotation[1]] = self::normalizeRotation((int) $rotation[2]);
+        }
+
+        $metadata = [];
+
+        for ($number = 1; $number <= $count; $number++) {
+            if (! isset($dimensions[$number])) {
+                throw new RuntimeException('O pdfinfo não devolveu as dimensões de todas as páginas.');
+            }
+
+            $metadata[$number] = [
+                'width' => $dimensions[$number]['width'],
+                'height' => $dimensions[$number]['height'],
+                'rotation' => $rotations[$number] ?? 0,
+            ];
+        }
+
+        return $metadata;
     }
 
     /**

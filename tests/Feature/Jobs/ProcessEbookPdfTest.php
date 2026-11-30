@@ -161,6 +161,60 @@ class ProcessEbookPdfTest extends TestCase
         );
     }
 
+    public function test_reprocessing_a_published_ebook_keeps_it_published(): void
+    {
+        $this->requireQpdf();
+
+        $ebook = $this->ebookWithFixture('texto-simples.pdf');
+        $ebook->forceFill(['status' => EbookStatus::Publicado, 'published_at' => now()])->save();
+
+        $oldPaths = $this->seedExistingPages($ebook);
+
+        ProcessEbookPdf::dispatchSync($ebook);
+
+        $ebook->refresh();
+        $newPaths = $ebook->pages()->pluck('file_path')->all();
+
+        $this->assertSame(EbookStatus::Publicado, $ebook->status);
+        $this->assertNotNull($ebook->published_at);
+        $this->assertSame(2, $ebook->page_count);
+        $this->assertNull($ebook->processing_error);
+
+        foreach ($oldPaths as $path) {
+            Storage::disk(Ebook::CONTENT_DISK)->assertMissing($path);
+        }
+
+        foreach ($newPaths as $path) {
+            Storage::disk(Ebook::CONTENT_DISK)->assertExists($path);
+        }
+    }
+
+    public function test_failed_reprocessing_of_a_published_ebook_keeps_it_published_and_intact(): void
+    {
+        $this->requireQpdf();
+
+        $ebook = $this->ebookWithFixture('texto-simples.pdf');
+        $ebook->forceFill(['status' => EbookStatus::Publicado, 'published_at' => now()])->save();
+
+        $oldPaths = $this->seedExistingPages($ebook);
+        $oldIds = $ebook->pages()->pluck('id')->all();
+
+        Storage::disk(Ebook::CONTENT_DISK)->put('originals/sample.pdf', 'not a pdf');
+
+        ProcessEbookPdf::dispatchSync($ebook);
+
+        $ebook->refresh();
+
+        $this->assertSame(EbookStatus::Publicado, $ebook->status);
+        $this->assertNotNull($ebook->published_at);
+        $this->assertNotNull($ebook->processing_error);
+        $this->assertSame($oldIds, $ebook->pages()->pluck('id')->all());
+
+        foreach ($oldPaths as $path) {
+            Storage::disk(Ebook::CONTENT_DISK)->assertExists($path);
+        }
+    }
+
     public function test_reprocessing_failure_keeps_the_previous_pages_intact(): void
     {
         $this->requireQpdf();

@@ -2,10 +2,12 @@
 
 namespace App\Jobs;
 
+use App\Enums\EbookStatus;
 use App\Models\Ebook;
 use App\Models\EbookPage;
 use App\Services\PdfProcessor;
 use Illuminate\Contracts\Filesystem\Filesystem;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +17,7 @@ use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
 
-final class ProcessEbookPdf implements ShouldQueue
+final class ProcessEbookPdf implements ShouldBeUnique, ShouldQueue
 {
     use Queueable;
 
@@ -23,7 +25,14 @@ final class ProcessEbookPdf implements ShouldQueue
 
     public int $timeout = 600;
 
+    public int $uniqueFor = 3600;
+
     public function __construct(public Ebook $ebook) {}
+
+    public function uniqueId(): string
+    {
+        return 'ebook-'.$this->ebook->id;
+    }
 
     public function handle(PdfProcessor $processor): void
     {
@@ -40,6 +49,13 @@ final class ProcessEbookPdf implements ShouldQueue
         // removidas depois de o novo conjunto estar gravado e a transacção
         // confirmada, para que uma falha nunca deixe registos sem ficheiros.
         $newDirectory = 'pages/'.$ebook->id.'/'.Str::uuid();
+
+        $previousStatus = $ebook->status;
+        $hadPages = $ebook->pages()->exists();
+
+        // Um Ebook publicado com páginas válidas continua visível durante a
+        // reprocessagem; só perde esse estado se não houver nada para servir.
+        $keepPublished = $previousStatus === EbookStatus::Publicado && $hadPages;
 
         try {
             if (blank($ebook->original_path) || ! $disk->exists($ebook->original_path)) {
@@ -67,7 +83,9 @@ final class ProcessEbookPdf implements ShouldQueue
             fclose($stream);
             fclose($target);
 
-            $ebook->markAsProcessing();
+            if (! $keepPublished) {
+                $ebook->markAsProcessing();
+            }
 
             $pages = $processor->process($localOriginal, $tempDirectory.'/pages');
 
@@ -75,7 +93,7 @@ final class ProcessEbookPdf implements ShouldQueue
 
             $oldPaths = $ebook->pages()->pluck('file_path')->all();
 
-            DB::transaction(function () use ($ebook, $newDirectory, $pages): void {
+            DB::transaction(function () use ($ebook, $newDirectory, $pages, $keepPublished): void {
                 $ebook->pages()->delete();
 
                 foreach ($pages as $page) {
@@ -89,13 +107,16 @@ final class ProcessEbookPdf implements ShouldQueue
                     ]);
                 }
 
-                $ebook->markAsReady(count($pages));
+                $ebook->markAsReady(count($pages), $keepPublished);
             });
         } catch (Throwable $exception) {
             // A transacção reverteu: os registos antigos continuam válidos e só
             // o conjunto novo (ainda não referenciado) pode ser apagado.
             $disk->deleteDirectory($newDirectory);
-            $ebook->markAsFailed($exception->getMessage());
+            $ebook->markAsFailed(
+                $exception->getMessage(),
+                $keepPublished ? EbookStatus::Publicado : null,
+            );
             report($exception);
 
             return;

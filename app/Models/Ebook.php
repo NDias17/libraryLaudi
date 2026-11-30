@@ -80,19 +80,24 @@ class Ebook extends Model
         ])->save();
     }
 
-    public function markAsReady(int $pageCount): void
+    /**
+     * Um Ebook já publicado continua visível enquanto as páginas são
+     * substituídas; nesse caso mantém-se `publicado` em vez de voltar a
+     * `rascunho`.
+     */
+    public function markAsReady(int $pageCount, bool $keepPublished = false): void
     {
         $this->forceFill([
-            'status' => EbookStatus::Rascunho,
+            'status' => $keepPublished ? EbookStatus::Publicado : EbookStatus::Rascunho,
             'page_count' => $pageCount,
             'processing_error' => null,
         ])->save();
     }
 
-    public function markAsFailed(string $message): void
+    public function markAsFailed(string $message, ?EbookStatus $status = null): void
     {
         $this->forceFill([
-            'status' => EbookStatus::Falhou,
+            'status' => $status ?? EbookStatus::Falhou,
             'processing_error' => mb_substr($message, 0, 2000),
         ])->save();
     }
