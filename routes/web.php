@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Reader\EbookPageController;
+use App\Http\Controllers\Reader\EbookReaderController;
 use App\Http\Controllers\Spike\PdfSpikeController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -19,6 +20,13 @@ Route::get('/leitor/{ebook}/paginas/{number}', [EbookPageController::class, 'sho
     ->middleware('throttle:leitor-pagina')
     ->whereNumber('number')
     ->name('leitor.pagina');
+
+// Ecrã do leitor. O conteúdo de cada página continua a ser servido por
+// `leitor.pagina`; esta rota só entrega os metadados e o estado inicial.
+Route::get('/leitor/{ebook}/{number?}', [EbookReaderController::class, 'show'])
+    ->whereNumber('number')
+    ->name('leitor.show');
+
 if (app()->environment(['local', 'testing'])) {
     Route::get('/spike/pdf/{ebook}/{page}', [PdfSpikeController::class, 'show'])
         ->whereNumber('page')
