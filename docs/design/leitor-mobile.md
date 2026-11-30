@@ -1,6 +1,6 @@
 # Leitor móvel — especificação de design
 
-> Issue: [#27](https://github.com/NDias17/libraryLaudi/issues/27) · Marco: M1 · Estado: corrigido para revisão
+> Issue: [#27](https://github.com/NDias17/libraryLaudi/issues/27) · Marco: M1 · Estado: pronto para revisão final
 > Fonte visual: projeto Stitch «Mobile Ebook Reader Design» (ID `17285962212582240978`), com seis ecrãs de referência.
 > Paleta de referência: [`leitor-mobile-tokens.md`](leitor-mobile-tokens.md) — fonte de verdade para a identidade visual.
 > Ecrãs exportados em [`leitor-mobile/`](leitor-mobile/) para revisão sem depender do acesso ao Stitch.
@@ -49,7 +49,7 @@ Usar exclusivamente estes quatro valores, sem branco puro, cinzas, vermelhos, ve
 | Castanho cacau / acção, botões, ícones activos | `#513B2D` |
 | Castanho escuro / texto e ícones em repouso | `#2A1C13` |
 
-A paleta completa, tipografia, espaçamento, forma e elevação estão em [`leitor-mobile-tokens.md`](leitor-mobile-tokens.md). O asset «Haute Editorial Reader» no Stitch ainda contém tokens antigos e não foi possível actualizá-lo por ferramenta; a aplicação do design system ao projeto continua pendente. As exportações em [`leitor-mobile/`](leitor-mobile/) usam a paleta oficial, mas os ecrãs dentro do Stitch mantêm os tokens antigos até essa actualização manual.
+A paleta completa, tipografia, espaçamento, forma e elevação estão em [`leitor-mobile-tokens.md`](leitor-mobile-tokens.md). No Stitch, o asset «Leitor Mobile» (`assets/ebe96504dd0344489a6ce521acb15e73`) contém as quatro cores oficiais com os valores exactos, mas o servidor acrescenta automaticamente 47 tokens Material 3 fora da paleta e a API MCP não permite editá-los nem removê-los. O design system **não está aplicado** ao projeto (`designSystemRef` nulo), pelo que os ecrãs E1–E6 mantêm o HTML actual. As exportações em [`leitor-mobile/`](leitor-mobile/) usam a paleta oficial; a limitação e a via manual de correcção estão descritas em [`leitor-mobile-tokens.md`](leitor-mobile-tokens.md).
 
 ### 4.2 Enquadramento
 

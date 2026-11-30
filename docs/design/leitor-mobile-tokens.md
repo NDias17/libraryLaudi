@@ -1,8 +1,10 @@
 # Leitor móvel — tokens visuais
 
 > Paleta oficial da Laudi Maison, usada nas exportações de referência em [`leitor-mobile/`](leitor-mobile/) e a aplicar na implementação do leitor (#29). Valores em CSS.
-> Valores em CSS.
-> **Nota de estado:** o design system oficial ainda não foi aplicado ao projeto Stitch; o asset «Haute Editorial Reader» contém `namedColors` antigos e não foi possível actualizá-lo por ferramenta. A actualização manual está pendente. Este documento é a fonte de verdade.
+>
+> **Nota de estado — design system:** no Stitch, o asset «Leitor Mobile» (`assets/ebe96504dd0344489a6ce521acb15e73`, projeto `17285962212582240978`) tem as quatro cores oficiais com os valores exactos: marfim `#F9F5E9`, areia `#EFDFC6`, cacau `#513B2D` e escuro `#2A1C13`. O servidor gera automaticamente **47 tokens Material 3** adicionais a partir dessas cores, com valores fora da paleta — por exemplo `error` `#BA1A1A`, `tertiary` `#1A2D31`, `primary` `#392519` e `surface` `#FDF9ED`. A API MCP não expõe escrita para `namedColors` (`update_design_system` rejeita o campo) e não existe operação suportada para remover esses tokens; a correcção teria de ser feita manualmente na interface Theme do Stitch.
+>
+> O design system **não está aplicado** ao projeto (`designSystemRef` nulo): os ecrãs E1–E6 mantêm o HTML actual e não foram recoloriados. Os tokens oficiais abaixo são a fonte de verdade para as exportações e para a implementação (#29); os 47 tokens M3 gerados pelo servidor não fazem parte da identidade oficial.
 
 ## Cor
 
