@@ -150,7 +150,7 @@ O `phpunit.xml` usa SQLite em memória, pelo que não é preciso MySQL para os t
 ## 7. Pendências e fecho
 
 1. Se aparecerem outros tipos de design da Laura, repetir os comandos das secções 2 e 3 com os novos ficheiros. **Não versionar os PDFs reais** (`docs/teste/` está no `.gitignore`); registar apenas resultados agregados no ADR.
-2. Se os PDFs reais não tiverem camada de texto, confirmar o fallback de notas de página e actualizar o ADR. Só depois a #23 pode ser fechada.
+2. Se os próximos PDFs reais não tiverem camada de texto, confirmar o fallback de notas de página e actualizar o ADR; a #23 já pode ser fechada com a amostra representativa actual.
 3. Este PR **#39** segue para `dev`; o #33 já está integrado. Quem abriu o PR não faz o merge — a revisão é de `@Marcilio11-du`, `@NDias17` e `@cleidyDev`, conforme o `CODEOWNERS`.
 4. O ADR `0002` fica reservado para a decisão do PDF.js da issue #28.
 

@@ -71,7 +71,7 @@ Compra **definitiva** (acesso vitalício). **[Decidido]**
 - **Servir página a página**: no upload, o servidor divide o PDF em páginas individuais guardadas em armazenamento **privado**. O leitor pede cada página a uma rota que valida o direito de acesso. A degustação (primeiras N páginas, definidas por livro no painel) é imposta **no servidor**. **[Assumido]** — porque servir o PDF inteiro ao navegador permitiria descarregá-lo pelo separador de rede, contradizendo o requisito central.
 - Motor PDF.js usado como biblioteca, com **interface própria**. **[Assumido]** — o viewer pronto não foi desenhado para telemóvel.
 - Duas vistas: **Página a página** (por defeito no telemóvel, ajustada à largura, com swipe) e **Contínua** (scroll). Zoom por pinça e toque duplo, com deslocamento. **[Decidido]**
-- Os 3 tipos de design de PDF não exigem código distinto: cada página traz as suas dimensões. **[Assumido — ADR 0001]** — confirmado com um PDF real representativo (22 páginas A2, rotação 0) e com fixtures sintéticas; os restantes tipos, se aparecerem, são testados sem alterar o pipeline. Mantém-se "assumido" até os outros tipos serem vistos, como pedido na revisão do Marcilio.
+- Os 3 tipos de design de PDF não exigem código distinto: cada página traz as suas dimensões. **[Decidido no ADR 0001]** — validado com um PDF real representativo (22 páginas A2, rotação 0) e com fixtures sintéticas de dimensões/rotação variadas; novos tipos, se existirem, serão testados sem alterar o código.
 - Continuar onde parou, saltar para página, favoritar.
 - Captura de ecrã não é uma preocupação. **[Decidido]** O objectivo é impedir a partilha casual de ficheiros, não a cópia determinada.
 
