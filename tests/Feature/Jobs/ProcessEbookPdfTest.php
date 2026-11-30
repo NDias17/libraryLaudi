@@ -5,8 +5,10 @@ namespace Tests\Feature\Jobs;
 use App\Enums\EbookStatus;
 use App\Jobs\ProcessEbookPdf;
 use App\Models\Ebook;
+use App\Models\EbookPage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
@@ -128,16 +130,100 @@ class ProcessEbookPdfTest extends TestCase
         $ebook = $this->ebookWithFixture('texto-simples.pdf');
 
         ProcessEbookPdf::dispatchSync($ebook);
+
         $firstIds = $ebook->pages()->pluck('id')->all();
+        $firstPaths = $ebook->pages()->pluck('file_path')->all();
+        $firstDirectory = dirname($firstPaths[0]);
+
+        ProcessEbookPdf::dispatchSync($ebook);
+
+        $ebook->refresh();
+        $newPaths = $ebook->pages()->pluck('file_path')->all();
+
+        $this->assertSame(2, $ebook->page_count);
+        $this->assertCount(2, $ebook->pages);
+        $this->assertNotSame($firstIds, $ebook->pages()->pluck('id')->all());
+        $this->assertNotSame($firstPaths, $newPaths);
+        $this->assertNotSame($firstDirectory, dirname($newPaths[0]));
+
+        foreach ($firstPaths as $path) {
+            Storage::disk(Ebook::CONTENT_DISK)->assertMissing($path);
+        }
+
+        foreach ($newPaths as $path) {
+            Storage::disk(Ebook::CONTENT_DISK)->assertExists($path);
+        }
+
+        $this->assertSame(
+            $this->sorted($newPaths),
+            $this->sorted(Storage::disk(Ebook::CONTENT_DISK)->allFiles('pages/'.$ebook->id)),
+            'A reprocessagem bem-sucedida não deve deixar ficheiros do conjunto anterior.',
+        );
+    }
+
+    public function test_reprocessing_failure_keeps_the_previous_pages_intact(): void
+    {
+        $this->requireQpdf();
+
+        $ebook = $this->ebookWithFixture('texto-simples.pdf');
+        $oldPaths = $this->seedExistingPages($ebook);
+        $oldIds = $ebook->pages()->pluck('id')->all();
+
+        Storage::disk(Ebook::CONTENT_DISK)->put('originals/sample.pdf', 'not a pdf');
 
         ProcessEbookPdf::dispatchSync($ebook);
 
         $ebook->refresh();
 
-        $this->assertSame(2, $ebook->page_count);
-        $this->assertCount(2, $ebook->pages);
-        $this->assertSame(2, Ebook::query()->findOrFail($ebook->id)->pages()->count());
-        $this->assertNotSame($firstIds, $ebook->pages()->pluck('id')->all());
+        $this->assertSame(EbookStatus::Falhou, $ebook->status);
+        $this->assertSame($oldIds, $ebook->pages()->pluck('id')->all());
+
+        foreach ($oldPaths as $path) {
+            Storage::disk(Ebook::CONTENT_DISK)->assertExists($path);
+        }
+
+        $this->assertSame(
+            $this->sorted($oldPaths),
+            $this->sorted(Storage::disk(Ebook::CONTENT_DISK)->allFiles('pages/'.$ebook->id)),
+        );
+    }
+
+    public function test_failure_during_the_swap_rolls_back_and_keeps_the_previous_pages(): void
+    {
+        $this->requireQpdf();
+
+        $ebook = $this->ebookWithFixture('texto-simples.pdf');
+        $oldPaths = $this->seedExistingPages($ebook);
+        $oldIds = $ebook->pages()->pluck('id')->all();
+
+        $created = 0;
+
+        EbookPage::creating(function () use (&$created): void {
+            if (++$created === 2) {
+                throw new RuntimeException('Falha simulada durante a troca de páginas.');
+            }
+        });
+
+        try {
+            ProcessEbookPdf::dispatchSync($ebook);
+        } finally {
+            EbookPage::flushEventListeners();
+        }
+
+        $ebook->refresh();
+
+        $this->assertSame(EbookStatus::Falhou, $ebook->status);
+        $this->assertSame($oldIds, $ebook->pages()->pluck('id')->all());
+
+        foreach ($oldPaths as $path) {
+            Storage::disk(Ebook::CONTENT_DISK)->assertExists($path);
+        }
+
+        $this->assertSame(
+            $this->sorted($oldPaths),
+            $this->sorted(Storage::disk(Ebook::CONTENT_DISK)->allFiles('pages/'.$ebook->id)),
+            'Um rollback não pode deixar ficheiros do conjunto novo.',
+        );
     }
 
     private function ebookWithFixture(string $fixture): Ebook
@@ -151,6 +237,48 @@ class ProcessEbookPdfTest extends TestCase
             'original_path' => 'originals/sample.pdf',
             'page_count' => 0,
         ]);
+    }
+
+    /**
+     * Cria páginas já publicadas, com o formato anterior à pasta versionada.
+     *
+     * @return array<int, string>
+     */
+    private function seedExistingPages(Ebook $ebook, int $count = 2): array
+    {
+        $paths = [];
+
+        for ($number = 1; $number <= $count; $number++) {
+            $path = 'pages/'.$ebook->id.'/'.$number.'.pdf';
+
+            Storage::disk(Ebook::CONTENT_DISK)->put($path, 'página antiga '.$number);
+
+            EbookPage::create([
+                'ebook_id' => $ebook->id,
+                'number' => $number,
+                'width' => 595,
+                'height' => 842,
+                'rotation' => 0,
+                'file_path' => $path,
+            ]);
+
+            $paths[] = $path;
+        }
+
+        $ebook->forceFill(['page_count' => $count])->save();
+
+        return $paths;
+    }
+
+    /**
+     * @param  array<int, string>  $paths
+     * @return array<int, string>
+     */
+    private function sorted(array $paths): array
+    {
+        sort($paths);
+
+        return array_values($paths);
     }
 
     private function requireQpdf(): void

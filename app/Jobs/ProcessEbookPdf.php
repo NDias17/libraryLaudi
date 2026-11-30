@@ -5,6 +5,7 @@ namespace App\Jobs;
 use App\Models\Ebook;
 use App\Models\EbookPage;
 use App\Services\PdfProcessor;
+use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +35,11 @@ final class ProcessEbookPdf implements ShouldQueue
 
         $disk = Storage::disk(Ebook::CONTENT_DISK);
         $tempDirectory = sys_get_temp_dir().'/laudi-ebook-'.$ebook->id.'-'.Str::uuid();
+
+        // Cada execução escreve numa pasta própria. As páginas antigas só são
+        // removidas depois de o novo conjunto estar gravado e a transacção
+        // confirmada, para que uma falha nunca deixe registos sem ficheiros.
+        $newDirectory = 'pages/'.$ebook->id.'/'.Str::uuid();
 
         try {
             if (blank($ebook->original_path) || ! $disk->exists($ebook->original_path)) {
@@ -65,39 +71,105 @@ final class ProcessEbookPdf implements ShouldQueue
 
             $pages = $processor->process($localOriginal, $tempDirectory.'/pages');
 
-            DB::transaction(function () use ($disk, $ebook, $pages): void {
+            $this->storePages($disk, $newDirectory, $pages);
+
+            $oldPaths = $ebook->pages()->pluck('file_path')->all();
+
+            DB::transaction(function () use ($ebook, $newDirectory, $pages): void {
                 $ebook->pages()->delete();
-                $disk->deleteDirectory('pages/'.$ebook->id);
 
                 foreach ($pages as $page) {
-                    $path = 'pages/'.$ebook->id.'/'.$page['number'].'.pdf';
-                    $source = fopen($page['source'], 'rb');
-
-                    if ($source === false) {
-                        throw new RuntimeException('Não foi possível ler a página processada.');
-                    }
-
-                    $disk->put($path, $source);
-                    fclose($source);
-
                     EbookPage::create([
                         'ebook_id' => $ebook->id,
                         'number' => $page['number'],
                         'width' => $page['width'],
                         'height' => $page['height'],
                         'rotation' => $page['rotation'],
-                        'file_path' => $path,
+                        'file_path' => $this->pagePath($newDirectory, $page['number']),
                     ]);
                 }
 
                 $ebook->markAsReady(count($pages));
             });
         } catch (Throwable $exception) {
-            $disk->deleteDirectory('pages/'.$ebook->id);
+            // A transacção reverteu: os registos antigos continuam válidos e só
+            // o conjunto novo (ainda não referenciado) pode ser apagado.
+            $disk->deleteDirectory($newDirectory);
             $ebook->markAsFailed($exception->getMessage());
             report($exception);
+
+            return;
         } finally {
             File::deleteDirectory($tempDirectory);
+        }
+
+        // A partir daqui o novo conjunto já é o oficial. Uma falha na limpeza
+        // só pode deixar ficheiros órfãos; nunca pode apagar as páginas novas
+        // nem marcar o Ebook como falhado.
+        try {
+            $this->deleteOldPages($disk, $ebook, $oldPaths, $newDirectory);
+        } catch (Throwable $exception) {
+            report($exception);
+        }
+    }
+
+    /**
+     * @param  array<int, array{number: int, source: string, width: int, height: int, rotation: int}>  $pages
+     */
+    private function storePages(Filesystem $disk, string $directory, array $pages): void
+    {
+        foreach ($pages as $page) {
+            $source = fopen($page['source'], 'rb');
+
+            if ($source === false) {
+                throw new RuntimeException('Não foi possível ler a página processada.');
+            }
+
+            try {
+                if (! $disk->put($this->pagePath($directory, $page['number']), $source)) {
+                    throw new RuntimeException('Não foi possível gravar a página processada.');
+                }
+            } finally {
+                fclose($source);
+            }
+        }
+    }
+
+    private function pagePath(string $directory, int $number): string
+    {
+        return $directory.'/'.$number.'.pdf';
+    }
+
+    /**
+     * Remove os ficheiros do conjunto anterior apenas depois do commit.
+     *
+     * Pastas de versões antigas são apagadas por inteiro. A pasta base
+     * `pages/{ebook_id}` pode conter o novo conjunto (ou páginas de um
+     * formato anterior), por isso nunca é removida.
+     *
+     * @param  array<int, string>  $oldPaths
+     */
+    private function deleteOldPages(Filesystem $disk, Ebook $ebook, array $oldPaths, string $newDirectory): void
+    {
+        $baseDirectory = 'pages/'.$ebook->id;
+        $oldDirectories = [];
+
+        foreach ($oldPaths as $path) {
+            if ($disk->exists($path)) {
+                $disk->delete($path);
+            }
+
+            $directory = dirname($path);
+
+            if ($directory !== $baseDirectory && str_starts_with($directory, $baseDirectory.'/')) {
+                $oldDirectories[$directory] = true;
+            }
+        }
+
+        foreach (array_keys($oldDirectories) as $directory) {
+            if ($directory !== $newDirectory) {
+                $disk->deleteDirectory($directory);
+            }
         }
     }
 }
