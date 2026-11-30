@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Reader\EbookPageController;
+use App\Http\Controllers\Spike\PdfSpikeController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -18,6 +19,11 @@ Route::get('/leitor/{ebook}/paginas/{number}', [EbookPageController::class, 'sho
     ->middleware('throttle:leitor-pagina')
     ->whereNumber('number')
     ->name('leitor.pagina');
+if (app()->environment(['local', 'testing'])) {
+    Route::get('/spike/pdf/{ebook}/{page}', [PdfSpikeController::class, 'show'])
+        ->whereNumber('page')
+        ->name('spike.pdf');
+}
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
