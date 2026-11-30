@@ -60,6 +60,14 @@ pdftotext tests/Fixtures/pdf/paginas-mistas.pdf -
 
 Os três ficheiros juntos ocupam menos de 100 KB e não contêm dados reais.
 
+Também existe um PDF real em `docs/teste/Laudi Maison.pdf` (22 páginas A2, 37 MB, com texto em todas as páginas). Esse directório está no `.gitignore`: **nunca versionar o ficheiro**. Para repetir a validação com ele (uma repetição, por ser grande):
+
+```bash
+scripts/benchmark-pdf.sh 'docs/teste/Laudi Maison.pdf' /tmp/bench-real 1
+```
+
+O resultado está registado no ADR `0001`.
+
 ## 3. Correr o benchmark das ferramentas de comando
 
 ```bash
@@ -133,7 +141,7 @@ O `phpunit.xml` usa SQLite em memória, pelo que não é preciso MySQL para os t
 
 ## 6. Critérios de aceitação da issue #23
 
-- [ ] 2–3 PDFs de amostra identificados — existem **3 fixtures sintéticas**; os PDFs reais da Laura estão pendentes e passam para a issue #35 (pedido registado como comentário na #23).
+- [ ] 2–3 PDFs de amostra identificados — existem **3 fixtures sintéticas** e **1 PDF real validado** (22 páginas com texto); faltam os restantes tipos de design, acompanhados na issue #35.
 - [x] Presença/ausência de camada de texto registada — ADR e `README` das fixtures.
 - [x] Comparação cobre qpdf, FPDI, Ghostscript e ImageMagick — ADR + secções 3 e 4 deste guia.
 - [x] Decisão escrita com justificação e alternativa — ADR `0001`.
@@ -141,7 +149,7 @@ O `phpunit.xml` usa SQLite em memória, pelo que não é preciso MySQL para os t
 
 ## 7. Pendências e fecho
 
-1. A validação com os PDFs reais ficou na issue **#35**. Quando a Laura enviar os ficheiros, repetir os comandos das secções 3 e 4. **Não versionar os PDFs reais**; registar apenas resultados agregados no ADR.
+1. A validação com os restantes PDFs reais ficou na issue **#35**. Quando a Laura enviar os ficheiros, repetir os comandos das secções 2 e 3. **Não versionar os PDFs reais** (`docs/teste/` está no `.gitignore`); registar apenas resultados agregados no ADR.
 2. Se os PDFs reais não tiverem camada de texto, confirmar o fallback de notas de página e actualizar o ADR. Só depois a #23 pode ser fechada.
 3. O PR **#33** está aberto para `dev` com `Relacionado com #23` (sem `Closes #23`, porque um critério continua pendente). Quem abriu o PR não faz o merge — a revisão é de `@Marcilio11-du`, `@NDias17` e `@cleidyDev`, conforme o `CODEOWNERS`.
 4. O ADR `0002` fica reservado para a decisão do PDF.js da issue #28.
@@ -150,6 +158,6 @@ O `phpunit.xml` usa SQLite em memória, pelo que não é preciso MySQL para os t
 
 - **Tempos inconsistentes:** o benchmark usa apenas 3 repetições e máquinas diferentes dão valores diferentes; comparar texto/dimensões, não milissegundos absolutos.
 - **ImageMagick bloqueado por policy:** se `magick` recusar ler PDF, usar o Ghostscript para essa medição e registar a limitação.
-- **Numeração das páginas no ImageMagick:** começa em 0 (`page-0.pdf`); o script já compensa isso na comparação de texto.
+- **Numeração das páginas:** o ImageMagick começa em 0 e o qpdf preenche com zeros em documentos com 10+ páginas (`page-01.pdf`); o script já normaliza ambos os casos antes de comparar o texto.
 - **`qpdf: command not found`:** o binário foi descarregado para `/tmp/qpdf-bin/bin`; ajustar o `PATH` como na secção 1.
 - **Revisão pendente:** o PR #33 está aberto; o autor não faz o merge. Os PDFs reais são acompanhados na issue #35.

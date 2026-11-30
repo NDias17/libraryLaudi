@@ -1,6 +1,6 @@
 # 0001. Processamento de PDF: divisão em páginas
 
-- **Estado:** Proposta (em revisão no PR #33; validação pendente com os PDFs reais na issue #35)
+- **Estado:** Aceite — validado com um PDF real; a recolha dos restantes tipos de design continua na issue #35
 - **Data:** 2026-11-26
 - **Marco:** M1 · Leitor (teste de risco + MVP)
 - **Issue:** #23 (relacionada) · #35 (validação com PDFs reais) · bloqueia a #25
@@ -33,7 +33,9 @@ Foram usadas três **fixtures sintéticas** em `tests/Fixtures/pdf/` (sem dados 
 | `sem-texto.pdf` | 1 A4 | texto desenhado como imagem, sem camada de texto |
 | `paginas-mistas.pdf` | 3 | A4, carta com rotação 90°, formato 400×700 |
 
-O protocolo está em `scripts/benchmark-pdf.sh`: cada ferramenta divide o PDF, mede-se o tempo em três execuções, soma-se o tamanho dos ficheiros de saída e compara-se o resultado de `pdftotext` de cada página com o da página original. As dimensões/rotação são lidas com `pdfinfo`.
+O protocolo está em `scripts/benchmark-pdf.sh`: cada ferramenta divide o PDF, mede-se o tempo em três execuções, soma-se o tamanho dos ficheiros de saída e compara-se o resultado de `pdftotext` de cada página com o da página original. As dimensões/rotação são lidas com `pdfinfo`. O script normaliza a numeração zero padded do qpdf (`page-01.pdf` → `page-1.pdf`) para documentos com 10 ou mais páginas.
+
+Posteriormente foi validado um **PDF real** da Laura, `docs/teste/Laudi Maison.pdf` (37.330.985 bytes, 22 páginas A2, rotação 0, criado com Canva). O ficheiro **não é versionado** — `docs/teste/` está no `.gitignore`. Por ser um ficheiro grande, o benchmark real correu com uma repetição, em vez de três.
 
 Ambiente: PHP 8.5.13, qpdf 12.4.2 (binário oficial Linux x86_64), FPDI 2.6.10 com FPDF 1.9.0 (instalados em directório temporário, **sem alterar o `composer.json`**), Ghostscript 10.07.1, ImageMagick 7.1.2-35 e Poppler 26.08.0.
 
@@ -71,27 +73,43 @@ Notas sobre os números:
 - O Ghostscript preserva o texto, mas reescreve os objectos e normaliza a rotação; o ImageMagick converte cada página em imagem e depois em PDF, pelo que **destrói a camada de texto** — não serve para as páginas do leitor.
 - O FPDI preserva o texto, mas não transporta a rotação da página e exige duas dependências PHP (FPDI + FPDF, ambas MIT, mantidas em 2026).
 
+### Validação com o PDF real
+
+`qpdf --check` não encontrou erros de sintaxe nem de fluxos no original. Todas as 22 páginas são A2 (1190,25 × 1683,75 pts), com rotação 0, e **todas têm texto seleccionável** (104–952 caracteres por página após remover espaços).
+
+| Ferramenta | Tempo (1 execução) | Tamanho total / por página | Texto | Observações |
+| --- | --- | --- | --- | --- |
+| **qpdf** | 2783 ms | 37.176.051 B (~1,69 MB/pág.) | 22/22 | fidelidade pixel a pixel (RMSE 0 na página 1); dimensões idênticas |
+| FPDI | 1177 ms | 37.175.193 B (~1,69 MB/pág.) | 22/22 | medição directa (fora do script); mesma geometria; exige FPDF |
+| Ghostscript (`pdfwrite`) | 13776 ms | 7.394.843 B (~336 KB/pág.) | 22/22 | recomprime imagens (RMSE ~0,021); avisos de outlines inválidos |
+| ImageMagick | 280527 ms | 34.547.487 B (~1,57 MB/pág.) | 0/22 | páginas rasterizadas; avisos de analyse XML; inviável |
+
+Os tempos de qpdf, Ghostscript e ImageMagick vêm de `scripts/benchmark-pdf.sh` com uma repetição e incluem a limpeza e verificação de cada iteração. O tempo do FPDI foi medido directamente com o mesmo script PHP das fixtures (o benchmark de comandos não o cobre).
+
+O total das páginas divididas com qpdf é praticamente igual ao do original (37,2 MB vs 37,3 MB): não há duplicação de recursos, o tamanho por página é inerente às imagens A2 do PDF de origem. O Ghostscript consegue páginas cerca de 5× mais pequenas porque recomprime as imagens, com uma diferença visual pequena mas mensurável.
+
 ## Decisão
 
-**Usar qpdf 12.4.2 para dividir os PDFs em páginas e `pdfinfo` para ler largura, altura e rotação de cada página.**
+**Usar qpdf 12.4.2 para dividir os PDFs em páginas e `pdfinfo` para ler largura, altura e rotação de cada página.** Decisão mantida após a validação com o PDF real.
 
-Justificação: é a única opção que preserva integralmente texto, dimensões e rotação, é a mais rápida e produz as páginas mais pequenas. É um comando com argumentos explícitos, fácil de invocar de uma tarefa em fila com `Symfony Process` (sem `shell_exec`) e com saída verificável com `qpdf --check`. A licença é Apache-2.0 e o projecto está activo.
+Justificação: preserva integralmente texto (22/22), dimensões e rotação, com fidelidade pixel a pixel, e é a opção mais rápida (2783 ms vs 13776 ms do Ghostscript nas 22 páginas). É um comando com argumentos explícitos, fácil de invocar de uma tarefa em fila com `Symfony Process` (sem `shell_exec`) e com saída verificável com `qpdf --check`. A licença é Apache-2.0 e o projecto está activo. Nas fixtures sintéticas o qpdf produziu também as páginas mais pequenas; no PDF real o Ghostscript produz páginas mais pequenas por recompressão de imagens — ver a alternativa abaixo.
 
 **Alternativas:**
 
-- **FPDI** se a hospedagem não permitir, ao fim e ao cabo, instalar o binário. Mantém o texto, mas exige um mapeamento explícito da rotação e duas dependências Composer; fica como plano B.
-- **Ghostscript** como ferramenta de recuperação para PDFs que o qpdf rejeitar, aceitando a normalização da rotação.
-- **ImageMagick** apenas para miniaturas/capas; nunca para páginas servidas ao leitor.
+- **Ghostscript** como optimização de entrega se o tamanho das páginas se revelar problema na validação em telemóvel (#30): preservou o texto no PDF real e reduziu o tamanho por página cerca de 5×, mas reescreve os conteúdos, normaliza a rotação e emitiu avisos de outlines. Uma mudança tem de repetir o benchmark e a comparação visual.
+- **FPDI** se a hospedagem não permitir, ao fim e ao cabo, instalar o binário. Mantém o texto e, no PDF real, a geometria; fica como plano B, com o custo de duas dependências Composer.
+- **ImageMagick** apenas para miniaturas/capas; nunca para páginas servidas ao leitor (destrói a camada de texto).
 
 ## Consequências para a #25
 
 - A imagem de produção e o Docker Compose têm de instalar o pacote `qpdf` (e `poppler-utils` para `pdfinfo`); os requisitos de hospedagem do `PLANO.md` §5.2 já previam execução de comandos.
 - A tarefa em fila deve verificar o PDF com `qpdf --check` antes de dividir, guardar `width`, `height` e `rotate` por página e marcar falha sem deixar o Ebook num estado inconsistente.
-- Testes de sucesso, falha e repetição usam as fixtures sintéticas; os PDFs reais não são versionados.
+- Testes de sucesso, falha e repetição usam as fixtures sintéticas; os PDFs reais não são versionados (`docs/teste/` está no `.gitignore`).
 
 ## Riscos e pendências
 
-- **Os PDFs reais da Laura ainda não chegaram** (dependência externa da issue #23). Não foi possível confirmar neles a camada de texto nem os três tipos de design; o pedido foi registado como comentário na issue. O critério "2–3 PDFs de amostra identificados" fica **pendente** até à chegada dos ficheiros e à repetição deste benchmark.
-- Se os PDFs reais forem só imagens, não há selecção de texto: o leitor tem de usar o fallback de notas de página (`PLANO.md` §8, risco 2).
-- A decisão será reavaliada se os PDFs reais usarem funcionalidades que o qpdf 12.4.2 não consiga processar; nesse caso entra a alternativa Ghostscript.
+- Foi validado **um** PDF real da Laura, com texto seleccionável em todas as páginas. Ainda faltam PDFs dos três tipos de design para fechar por completo o critério "2–3 PDFs de amostra identificados"; esse acompanhamento continua na issue #35.
+- O tamanho médio de ~1,7 MB por página do PDF real pode penalizar redes lentas. A decisão mantém-se, mas a #30 deve medir a página seguinte em telemóvel; se for lenta, avaliar a alternativa Ghostscript antes de alterar o pipeline.
+- Se os próximos PDFs reais forem só imagens, não há selecção de texto: o leitor tem de usar o fallback de notas de página (`PLANO.md` §8, risco 2).
+- A decisão será reavaliada se um PDF real usar funcionalidades que o qpdf 12.4.2 não consiga processar; nesse caso entra a alternativa Ghostscript.
 - O ADR `0002` fica reservado para a decisão do leitor PDF.js da issue #28.

@@ -71,7 +71,7 @@ Compra **definitiva** (acesso vitalício). **[Decidido]**
 - **Servir página a página**: no upload, o servidor divide o PDF em páginas individuais guardadas em armazenamento **privado**. O leitor pede cada página a uma rota que valida o direito de acesso. A degustação (primeiras N páginas, definidas por livro no painel) é imposta **no servidor**. **[Assumido]** — porque servir o PDF inteiro ao navegador permitiria descarregá-lo pelo separador de rede, contradizendo o requisito central.
 - Motor PDF.js usado como biblioteca, com **interface própria**. **[Assumido]** — o viewer pronto não foi desenhado para telemóvel.
 - Duas vistas: **Página a página** (por defeito no telemóvel, ajustada à largura, com swipe) e **Contínua** (scroll). Zoom por pinça e toque duplo, com deslocamento. **[Decidido]**
-- Os 3 tipos de design de PDF não exigem código distinto: cada página traz as suas dimensões. **[Assumido — proposta no ADR 0001]** — confirmado com fixtures sintéticas; falta validar com os PDFs reais da Laura (issue #35).
+- Os 3 tipos de design de PDF não exigem código distinto: cada página traz as suas dimensões. **[Decidido no ADR 0001]** — confirmado com um PDF real (22 páginas A2, rotação 0) e com fixtures sintéticas; os restantes tipos de design continuam em validação na issue #35.
 - Continuar onde parou, saltar para página, favoritar.
 - Captura de ecrã não é uma preocupação. **[Decidido]** O objectivo é impedir a partilha casual de ficheiros, não a cópia determinada.
 
@@ -185,7 +185,7 @@ Alternativa considerada: Next.js com Nest/Node. Funciona, mas obriga a manter do
 - **Base de dados:** MySQL/MariaDB por defeito (ampla disponibilidade em hospedagens). **[Assumido]**, reavaliar quando houver hospedagem.
 - **Filas e tarefas agendadas:** driver de base de dados + cron, sem Redis na v1.
 - **Armazenamento:** disco **privado**, nunca público; ficheiros servidos só por rotas autorizadas. Pronto para migrar para armazenamento compatível com S3.
-- **Processamento de PDF:** tarefa em fila que divide o PDF em páginas e regista dimensões. **[Assumido — proposta no ADR 0001]:** qpdf 12.4.2 + `pdfinfo`, com FPDI como alternativa se a hospedagem não permitir instalar o binário. Medido com fixtures sintéticas; pendente de validação com os PDFs reais da Laura (issue #35).
+- **Processamento de PDF:** tarefa em fila que divide o PDF em páginas e regista dimensões. **Decidido no ADR 0001:** qpdf 12.4.2 + `pdfinfo`, com FPDI como alternativa se a hospedagem não permitir instalar o binário. Validado com um PDF real; se o tamanho das páginas penalizar o leitor móvel, avaliar Ghostscript como optimização (issue #35).
 - **Rota de página:** `GET /leitor/{livro}/paginas/{n}` valida o acesso; resposta com cache apenas privado (`private`), nunca partilhado; limite de pedidos por minuto contra extracção em massa.
 - **Emails:** SMTP configurável; fornecedor a decidir com a hospedagem; envio sempre por fila.
 - **Hospedagem e domínio:** adiado. **[Decidido]** Requisitos mínimos para quando escolhermos: executar comandos e processos em fila, cron, armazenamento privado com espaço para PDFs, envio de emails, HTTPS, cópias de segurança automáticas.
