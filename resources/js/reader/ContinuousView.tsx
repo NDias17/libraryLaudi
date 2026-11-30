@@ -55,31 +55,40 @@ function ContinuousPage({
             return;
         }
 
-        const observer = new IntersectionObserver(
+        const visibility = new IntersectionObserver(
             (entries) => {
-                const entry = entries[0];
-
-                if (!entry) {
-                    return;
-                }
-
-                if (entry.isIntersecting) {
+                if (entries[0]?.isIntersecting) {
                     setVisible(true);
-                }
-
-                if (entry.intersectionRatio >= 0.5) {
-                    onVisibleRef.current(meta.number);
                 }
             },
             {
                 rootMargin: '250px 0px',
-                threshold: [0, 0.5],
+                threshold: 0,
             },
         );
 
-        observer.observe(container);
+        // A página actual é a que cruza a faixa central da viewport. Funciona
+        // também em páginas mais altas do que o ecrã, ao contrário de um
+        // limiar de 50% da área da página.
+        const current = new IntersectionObserver(
+            (entries) => {
+                if (entries[0]?.isIntersecting) {
+                    onVisibleRef.current(meta.number);
+                }
+            },
+            {
+                rootMargin: '-45% 0px -45% 0px',
+                threshold: 0,
+            },
+        );
 
-        return () => observer.disconnect();
+        visibility.observe(container);
+        current.observe(container);
+
+        return () => {
+            visibility.disconnect();
+            current.disconnect();
+        };
     }, [meta.number]);
 
     return (

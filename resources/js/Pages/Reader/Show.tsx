@@ -69,7 +69,6 @@ export default function Show({
     );
 
     const meta = pageMetaFor(pages, currentPage);
-    const maxPage = Math.max(maxAccessiblePage, 1);
     const previewLimited = maxAccessiblePage < ebook.pageCount;
     const atBookEnd = !previewLimited && currentPage >= ebook.pageCount;
     const nextPageUrl =
@@ -121,16 +120,14 @@ export default function Show({
 
     const goToPage = useCallback(
         (page: number) => {
-            const target = clamp(page, 1, maxPage);
-
-            if (target > maxAccessiblePage) {
-                setCurrentPage(target);
+            if (maxAccessiblePage < 1) {
                 setCanRead(false);
-                setPreviewNotice(false);
                 setControlsOpen(false);
 
                 return;
             }
+
+            const target = clamp(page, 1, maxAccessiblePage);
 
             if (target === currentPage) {
                 setControlsOpen(false);
@@ -148,7 +145,7 @@ export default function Show({
             replaceUrl(target);
             scrollToPage(target);
         },
-        [currentPage, maxAccessiblePage, maxPage, replaceUrl, scrollToPage],
+        [currentPage, maxAccessiblePage, replaceUrl, scrollToPage],
     );
 
     const showPreviewNotice = useCallback(() => {
