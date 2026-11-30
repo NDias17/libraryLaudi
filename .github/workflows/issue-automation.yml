@@ -46,7 +46,11 @@ jobs:
                 return;
               }
 
-              for (const match of (mergedPullRequest.body ?? '').matchAll(closingKeywords)) {
+              const bodyWithoutCode = (mergedPullRequest.body ?? '')
+                .replace(/```[\s\S]*?```/g, '')
+                .replace(/`[^`]*`/g, '');
+
+              for (const match of bodyWithoutCode.matchAll(closingKeywords)) {
                 numbers.add(Number(match[1]));
               }
             } else if (context.eventName === 'issues') {
