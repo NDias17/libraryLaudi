@@ -45,11 +45,12 @@ final class EbookReaderController extends Controller
         $canRead = $number <= $maxAccessiblePage;
 
         $pages = $ebook->pages()
-            ->get(['number', 'width', 'height'])
+            ->get(['number', 'width', 'height', 'rotation'])
             ->map(fn ($ebookPage): array => [
                 'number' => $ebookPage->number,
                 'width' => $ebookPage->width,
                 'height' => $ebookPage->height,
+                'rotation' => $ebookPage->rotation,
             ])
             ->all();
 

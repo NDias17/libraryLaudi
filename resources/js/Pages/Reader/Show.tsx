@@ -25,6 +25,7 @@ import {
     clamp,
     MAX_ZOOM,
     MIN_ZOOM,
+    normalizePageMeta,
     pageMetaFor,
     pageUrlFor,
     type ReaderShowProps,
@@ -68,6 +69,7 @@ export default function Show({
         [readerUrlTemplate],
     );
 
+    const displayPages = pages.map(normalizePageMeta);
     const meta = pageMetaFor(pages, currentPage);
     const previewLimited = maxAccessiblePage < ebook.pageCount;
     const atBookEnd = !previewLimited && currentPage >= ebook.pageCount;
@@ -358,7 +360,7 @@ export default function Show({
                         </>
                     ) : (
                         <ContinuousView
-                            pages={pages}
+                            pages={displayPages}
                             currentPage={currentPage}
                             pageCount={ebook.pageCount}
                             maxAccessiblePage={maxAccessiblePage}

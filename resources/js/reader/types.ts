@@ -15,6 +15,7 @@ export interface ReaderPageMeta {
     number: number;
     width: number;
     height: number;
+    rotation: number;
 }
 
 export interface ReaderShowProps {
@@ -31,14 +32,20 @@ export interface ReaderShowProps {
 export const pageUrlFor = (template: string, page: number): string =>
     template.replace('__page__', String(page));
 
+export const normalizePageMeta = (page: ReaderPageMeta): ReaderPageMeta =>
+    page.rotation % 180 === 0
+        ? page
+        : { ...page, width: page.height, height: page.width };
+
 export const pageMetaFor = (
     pages: ReaderPageMeta[],
     page: number,
 ): ReaderPageMeta =>
-    pages.find((item) => item.number === page) ?? {
+    pages.map(normalizePageMeta).find((item) => item.number === page) ?? {
         number: page,
         width: 595,
         height: 842,
+        rotation: 0,
     };
 
 export const clamp = (value: number, min: number, max: number): number =>

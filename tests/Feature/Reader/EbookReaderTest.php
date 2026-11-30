@@ -47,6 +47,7 @@ class EbookReaderTest extends TestCase
                 ->has('pages', 3)
                 ->where('pages.0.number', 1)
                 ->where('pages.0.width', 600)
+                ->where('pages.0.rotation', 0)
                 ->missing('pages.0.file_path')
                 ->where('pageUrl', route('leitor.pagina', [$ebook, 1]))
                 ->where(
