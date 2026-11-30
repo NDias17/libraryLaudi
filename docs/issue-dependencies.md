@@ -42,6 +42,7 @@ O comentário e as menções geram notificação no GitHub. O envio de email dep
 
 ## Limitações
 
+- As palavras de fecho (`Closes`, `Fixes`, `Resolves`) só contam em texto normal. Dentro de código Markdown são ignoradas: blocos cercados com três crases ou três tis, blocos indentados com quatro espaços ou um tab, código inline com uma ou várias crases e comentários HTML.
 - Se a dependência for fechada como “não planeada”, o aviso não é enviado.
 - O evento `issues` só corre quando o workflow está no ramo por defeito. Enquanto `dev` não for o ramo por defeito, o fecho e o aviso são feitos pelo merge do PR.
 - O workflow pode ser executado manualmente:
@@ -50,3 +51,4 @@ O comentário e as menções geram notificação no GitHub. O envio de email dep
   gh workflow run issue-automation.yml --ref dev -f issue_number=3
   ```
 - As relações têm de ser declaradas; uma dependência escrita apenas no texto da issue não é detectada.
+- A limpeza do corpo do PR está em `.github/scripts/closing-issues.cjs` e tem testes próprios (`node --test .github/scripts/closing-issues.test.cjs`).
