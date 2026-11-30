@@ -23,6 +23,7 @@ As versões exactas estão em `composer.json` e `package.json`.
 ### Sem Docker
 
 - PHP 8.3+ com as extensões `bcmath`, `gd`, `intl`, `mbstring`, `pdo_mysql`, `zip`
+- `qpdf` e `poppler-utils` (o Docker já os inclui)
 - Composer 2
 - Node.js 22.12+ (recomendado 24 LTS)
 - MySQL 8
@@ -85,6 +86,7 @@ composer audit
 vendor/bin/pint --test
 vendor/bin/phpstan analyse --memory-limit=1G --no-progress
 php artisan test          # testes PHP (SQLite em memória localmente)
+                           # os testes de PDF são skipped se qpdf/poppler não estiverem no PATH
 npm run lint              # ESLint
 npm run format:check      # Prettier
 npm run typecheck         # TypeScript

@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property EbookStatus $status
+ * @property string|null $processing_error
  */
 #[Fillable([
     'slug',
@@ -73,7 +74,27 @@ class Ebook extends Model
 
     public function markAsProcessing(): void
     {
-        $this->forceFill(['status' => EbookStatus::AProcessar])->save();
+        $this->forceFill([
+            'status' => EbookStatus::AProcessar,
+            'processing_error' => null,
+        ])->save();
+    }
+
+    public function markAsReady(int $pageCount): void
+    {
+        $this->forceFill([
+            'status' => EbookStatus::Rascunho,
+            'page_count' => $pageCount,
+            'processing_error' => null,
+        ])->save();
+    }
+
+    public function markAsFailed(string $message): void
+    {
+        $this->forceFill([
+            'status' => EbookStatus::Falhou,
+            'processing_error' => mb_substr($message, 0, 2000),
+        ])->save();
     }
 
     public function publish(): void

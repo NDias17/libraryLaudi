@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'number',
     'width',
     'height',
+    'rotation',
     'file_path',
 ])]
 class EbookPage extends Model
@@ -31,6 +32,7 @@ class EbookPage extends Model
             'number' => 'integer',
             'width' => 'integer',
             'height' => 'integer',
+            'rotation' => 'integer',
         ];
     }
 
