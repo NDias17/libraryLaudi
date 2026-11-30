@@ -43,7 +43,20 @@ pdfinfo -f 1 -l "$pages" "$input" | grep -E '^Page +[0-9]+ (size|rot)' || true
 echo
 
 split_qpdf() {
+    local file number target
     qpdf --split-pages=1 "$input" "$output/qpdf/page-%d.pdf"
+
+    # Com 10 ou mais páginas o qpdf escreve page-01.pdf, page-02.pdf, etc.
+    # Normaliza para page-1.pdf para que a comparação de texto funcione.
+    for file in "$output"/qpdf/page-*.pdf; do
+        [[ -e "$file" ]] || continue
+        number=${file##*/page-}
+        number=${number%.pdf}
+        target=$(printf '%s/page-%d.pdf' "$output/qpdf" "$((10#$number))")
+        if [[ "$file" != "$target" ]]; then
+            mv "$file" "$target"
+        fi
+    done
 }
 
 split_ghostscript() {
