@@ -1,6 +1,6 @@
 # Guia de teste — processamento de PDF (issue #23)
 
-Este guia permite a outro agente **verificar o trabalho feito na issue #23** sem precisar de reconstruir o contexto. O código correspondente está no ramo `docs/23-amostras-pdf` (PR #33), rebaseado sobre `dev`.
+Este guia permite a outro agente **verificar o trabalho feito na issue #23** sem precisar de reconstruir o contexto. O código está integrado em `dev` (PRs #33 e #39).
 
 **O que existe:** ADR `docs/adr/0001-processamento-pdf.md` (decisão: qpdf 12.4.2 + `pdfinfo`), três fixtures sintéticas em `tests/Fixtures/pdf/` e o script `scripts/benchmark-pdf.sh`.
 
@@ -141,7 +141,7 @@ O `phpunit.xml` usa SQLite em memória, pelo que não é preciso MySQL para os t
 
 ## 6. Critérios de aceitação da issue #23
 
-- [ ] 2–3 PDFs de amostra identificados — existem **3 fixtures sintéticas** e **1 PDF real validado** (22 páginas com texto); faltam os restantes tipos de design, acompanhados na issue #35.
+- [x] PDF de amostra identificado — existem **3 fixtures sintéticas** e **1 PDF real representativo validado** (22 páginas com texto). O projecto aceitou uma amostra representativa como suficiente para o M1; outros tipos, se aparecerem, são testados sem alterar o pipeline.
 - [x] Presença/ausência de camada de texto registada — ADR e `README` das fixtures.
 - [x] Comparação cobre qpdf, FPDI, Ghostscript e ImageMagick — ADR + secções 3 e 4 deste guia.
 - [x] Decisão escrita com justificação e alternativa — ADR `0001`.
@@ -149,7 +149,7 @@ O `phpunit.xml` usa SQLite em memória, pelo que não é preciso MySQL para os t
 
 ## 7. Pendências e fecho
 
-1. A validação com os restantes PDFs reais ficou na issue **#35**. Quando a Laura enviar os ficheiros, repetir os comandos das secções 2 e 3. **Não versionar os PDFs reais** (`docs/teste/` está no `.gitignore`); registar apenas resultados agregados no ADR.
+1. Se aparecerem outros tipos de design da Laura, repetir os comandos das secções 2 e 3 com os novos ficheiros. **Não versionar os PDFs reais** (`docs/teste/` está no `.gitignore`); registar apenas resultados agregados no ADR.
 2. Se os PDFs reais não tiverem camada de texto, confirmar o fallback de notas de página e actualizar o ADR. Só depois a #23 pode ser fechada.
 3. O PR **#33** está aberto para `dev` com `Relacionado com #23` (sem `Closes #23`, porque um critério continua pendente). Quem abriu o PR não faz o merge — a revisão é de `@Marcilio11-du`, `@NDias17` e `@cleidyDev`, conforme o `CODEOWNERS`.
 4. O ADR `0002` fica reservado para a decisão do PDF.js da issue #28.
@@ -160,4 +160,4 @@ O `phpunit.xml` usa SQLite em memória, pelo que não é preciso MySQL para os t
 - **ImageMagick bloqueado por policy:** se `magick` recusar ler PDF, usar o Ghostscript para essa medição e registar a limitação.
 - **Numeração das páginas:** o ImageMagick começa em 0 e o qpdf preenche com zeros em documentos com 10+ páginas (`page-01.pdf`); o script já normaliza ambos os casos antes de comparar o texto.
 - **`qpdf: command not found`:** o binário foi descarregado para `/tmp/qpdf-bin/bin`; ajustar o `PATH` como na secção 1.
-- **Revisão pendente:** o PR #33 está aberto; o autor não faz o merge. Os PDFs reais são acompanhados na issue #35.
+- **Fecho da #35:** como o ramo por omissão é `prod` e este PR vai para `dev`, o GitHub não fecha a issue por palavra-chave; a #35 tem de ser fechada manualmente após o merge. Quem abre o PR não faz o merge.

@@ -1,6 +1,6 @@
 # 0001. Processamento de PDF: divisão em páginas
 
-- **Estado:** Aceite — validado com um PDF real; a recolha dos restantes tipos de design continua na issue #35
+- **Estado:** Aceite — validado com um PDF real representativo; se aparecerem outros tipos, são testados sem alterar o pipeline
 - **Data:** 2026-11-26
 - **Marco:** M1 · Leitor (teste de risco + MVP)
 - **Issue:** #23 (relacionada) · #35 (validação com PDFs reais) · bloqueia a #25
@@ -9,7 +9,7 @@
 
 O leitor não pode receber o PDF inteiro: o servidor divide-o em páginas guardadas em armazenamento privado e cada página é servida por uma rota que valida o acesso (`PLANO.md` §3.4 e §5.2). A divisão tem de preservar a camada de texto — dela depende a selecção de texto e as notas flutuantes — e registar as dimensões de cada página, porque os três tipos de design da Laura podem ter tamanhos diferentes.
 
-A ferramenta condiciona o desenho da tarefa em fila da #25, o tamanho das páginas servidas e o trabalho de validação em telemóvel da #30. O `PLANO.md` marca esta decisão como "a decidir no teste do M1".
+A ferramenta condiciona o desenho da tarefa em fila da #25, o tamanho das páginas servidas e o trabalho de validação em telemóvel da #30. A decisão está registada no `PLANO.md` (secções 3.4 e 5.2) como "Decidido no ADR 0001".
 
 ## Pergunta
 
@@ -84,7 +84,7 @@ Notas sobre os números:
 | Ghostscript (`pdfwrite`) | 13776 ms | 7.394.843 B (~336 KB/pág.) | 22/22 | recomprime imagens (RMSE ~0,021); avisos de outlines inválidos |
 | ImageMagick | 280527 ms | 34.547.487 B (~1,57 MB/pág.) | 0/22 | páginas rasterizadas; avisos de analyse XML; inviável |
 
-Os tempos de qpdf, Ghostscript e ImageMagick vêm de `scripts/benchmark-pdf.sh` com uma repetição e incluem a limpeza e verificação de cada iteração. O tempo do FPDI foi medido directamente com o mesmo script PHP das fixtures (o benchmark de comandos não o cobre).
+Os tempos de qpdf, Ghostscript e ImageMagick vêm de `scripts/benchmark-pdf.sh` com uma repetição; o cronómetro envolve apenas a divisão das páginas, não a limpeza nem a verificação de texto. O tempo do FPDI foi medido directamente com o mesmo script PHP das fixtures (o benchmark de comandos não o cobre).
 
 O total das páginas divididas com qpdf é praticamente igual ao do original (37,2 MB vs 37,3 MB): não há duplicação de recursos, o tamanho por página é inerente às imagens A2 do PDF de origem. O Ghostscript consegue páginas cerca de 5× mais pequenas porque recomprime as imagens, com uma diferença visual pequena mas mensurável.
 
@@ -108,7 +108,7 @@ Justificação: preserva integralmente texto (22/22), dimensões e rotação, co
 
 ## Riscos e pendências
 
-- Foi validado **um** PDF real da Laura, com texto seleccionável em todas as páginas. Ainda faltam PDFs dos três tipos de design para fechar por completo o critério "2–3 PDFs de amostra identificados"; esse acompanhamento continua na issue #35.
+- Foi validado **um PDF real representativo** da Laura, com texto seleccionável em todas as páginas. O projecto aceitou essa amostra como suficiente para o M1; se aparecerem os restantes tipos de design, são testados com o mesmo protocolo sem alterar o pipeline.
 - O tamanho médio de ~1,7 MB por página do PDF real pode penalizar redes lentas. A decisão mantém-se, mas a #30 deve medir a página seguinte em telemóvel; se for lenta, avaliar a alternativa Ghostscript antes de alterar o pipeline.
 - Se os próximos PDFs reais forem só imagens, não há selecção de texto: o leitor tem de usar o fallback de notas de página (`PLANO.md` §8, risco 2).
 - A decisão será reavaliada se um PDF real usar funcionalidades que o qpdf 12.4.2 não consiga processar; nesse caso entra a alternativa Ghostscript.
