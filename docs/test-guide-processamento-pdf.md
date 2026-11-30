@@ -1,6 +1,6 @@
 # Guia de teste — processamento de PDF (issue #23)
 
-Este guia permite a outro agente **verificar o trabalho feito na issue #23** sem precisar de reconstruir o contexto. O código está integrado em `dev` (PRs #33 e #39).
+Este guia permite a outro agente **verificar o trabalho feito na issue #23** sem precisar de reconstruir o contexto. O spike inicial está integrado em `dev` (PR #33); este PR #39 segue para `dev`.
 
 **O que existe:** ADR `docs/adr/0001-processamento-pdf.md` (decisão: qpdf 12.4.2 + `pdfinfo`), três fixtures sintéticas em `tests/Fixtures/pdf/` e o script `scripts/benchmark-pdf.sh`.
 
@@ -151,7 +151,7 @@ O `phpunit.xml` usa SQLite em memória, pelo que não é preciso MySQL para os t
 
 1. Se aparecerem outros tipos de design da Laura, repetir os comandos das secções 2 e 3 com os novos ficheiros. **Não versionar os PDFs reais** (`docs/teste/` está no `.gitignore`); registar apenas resultados agregados no ADR.
 2. Se os PDFs reais não tiverem camada de texto, confirmar o fallback de notas de página e actualizar o ADR. Só depois a #23 pode ser fechada.
-3. O PR **#33** está aberto para `dev` com `Relacionado com #23` (sem `Closes #23`, porque um critério continua pendente). Quem abriu o PR não faz o merge — a revisão é de `@Marcilio11-du`, `@NDias17` e `@cleidyDev`, conforme o `CODEOWNERS`.
+3. Este PR **#39** segue para `dev`; o #33 já está integrado. Quem abriu o PR não faz o merge — a revisão é de `@Marcilio11-du`, `@NDias17` e `@cleidyDev`, conforme o `CODEOWNERS`.
 4. O ADR `0002` fica reservado para a decisão do PDF.js da issue #28.
 
 ## 8. Problemas conhecidos
