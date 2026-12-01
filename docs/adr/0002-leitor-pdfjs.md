@@ -1,10 +1,10 @@
 # 0002. Leitor de PDF no telemóvel com PDF.js
 
-- **Estado:** Aceite para o spike; validação funcional no Redmi 14C concluída. Medições quantitativas de desempenho e memória **pendentes na #30**
+- **Estado:** Aceite para o spike; validação funcional no Redmi 14C concluída. Medições iniciais de tempo/tamanho recolhidas; memória e mediana **pendentes na #30**
 - **Data:** 2026-11-30
 - **Actualizado:** 2026-12-01
 - **Marco:** M1 · Leitor (teste de risco + MVP)
-- **Issue:** #28 (spike) · relacionada com #26 (servir páginas), #27 (desenho do leitor) e #29 (leitor MVP, concluída) · medições pendentes na #30
+- **Issue:** #28 (spike) · relacionada com #26 (servir páginas), #27 (desenho do leitor) e #29 (leitor MVP, concluída) · medições iniciais recolhidas; memória/mediana pendentes na #30
 
 ## Contexto
 
@@ -58,7 +58,25 @@ Resultados **confirmados pelo utilizador** no Redmi 14C (4 GB de RAM, Android 16
 | Alinhamento da camada de texto com o canvas | Aprovado |
 | Rotação | Aprovada |
 
-Não foram registadas métricas quantitativas de desempenho, tempo de carregamento ou memória. O painel de medições existe no protótipo, mas os valores não foram recolhidos nem reportados; por isso **nenhum número é indicado aqui**.
+### Medições no Redmi 14C
+
+Uma execução no Redmi 14C, com o PDF completo de teste e o servidor Laravel na rede local, registou os seguintes valores no painel do protótipo:
+
+| Métrica | Valor |
+| --- | --- |
+| Documento | 6 113 ms |
+| Obtenção da página | 15 ms |
+| Renderização | 3 128 ms |
+| Camada de texto | 88 ms |
+| PDF transferido | 36 456,0 KB |
+| Worker PDF.js | 1 242,1 KB |
+
+Notas:
+
+- É **uma única execução**, não uma mediana; não foram registadas repetições nem dispersão.
+- O PDF transferido corresponde ao ficheiro completo de 37 330 985 bytes (36 456,0 KiB); o worker corresponde a 1 271 915 bytes (1 242,1 KiB).
+- O tempo de documento (6 113 ms) inclui a transferência e o parse do PDF completo de 22 páginas; a renderização (3 128 ms) é a fase mais lenta a seguir. Estes valores são de **stress**, não de uma página isolada do pipeline da #25.
+- Não foi medida memória. O painel não expõe memória; essa medição continua pendente na #30.
 
 Verificações feitas no código (não no telemóvel):
 
@@ -69,9 +87,10 @@ Verificações feitas no código (não no telemóvel):
 
 Não foi medido nesta issue:
 
-- Tempo de carregamento do documento, da página e de render no Redmi 14C.
-- Consumo de memória e tempos de carregamento no Redmi 14C; o dispositivo foi usado como referência de gama baixa, mas não foram registadas métricas quantitativas.
-- Comportamento com PDFs reais de 2–3 tipos de design (#35) e com páginas divididas (#25).
+- Consumo de memória no Redmi 14C.
+- Repetições para mediana e dispersão; os valores acima são de uma única execução.
+- Comportamento em dispositivos ainda mais fracos.
+- Comportamento com PDFs reais de 2–3 tipos de design (#35) e com páginas divididas pelo pipeline da #25 em condições reais.
 
 ## Decisão
 
@@ -102,12 +121,12 @@ Regras para a #29:
 - Não pré-carregar quando `navigator.connection.saveData` estiver activo ou a ligação for `slow-2g`/`2g`.
 - Cancelar o pedido e libertar o `ArrayBuffer` ao mudar de página, ao mudar de vista ou ao sair do leitor; chamar `page.cleanup()` e `document.destroy()`.
 - Se o pré-carregamento falhar, não bloquear a página actual; tentar de novo apenas quando o utilizador navegar.
-- Medir tempo de render e memória no Redmi 14C e num Android de gama baixa antes de considerar a estratégia fechada.
+- Repetir as medições de tempo e medir memória no Redmi 14C e num Android de gama baixa antes de considerar a estratégia fechada.
 
 ## Riscos e pendências
 
-- **Medições em falta.** Sem tempos nem memória no Redmi 14C, não há base para confirmar o custo do pré-carregamento nem para dimensionar limites de memória. O painel de medições existe no protótipo do spike, não no leitor MVP; terá de ser reintroduzido no leitor ou usado a partir do spike. Medir na #30 e prever o fallback sob pedido.
-- **Gama baixa limitada ao dispositivo de referência.** O Redmi 14C (4 GB de RAM, Android 16, Chrome 158.0.8127.92) foi o dispositivo usado e a validação funcional passou. Não foram testados dispositivos ainda mais fracos nem recolhidas métricas de memória; esses dados continuam em falta para dimensionar o pré-carregamento.
+- **Medições iniciais, não fechadas.** Há uma execução de tempo/tamanho no Redmi 14C (tabela acima), mas não há memória, mediana nem repetições. O painel de medições existe no protótipo do spike, não no leitor MVP; terá de ser reintroduzido no leitor ou usado a partir do spike. Repetir e medir memória na #30 antes de dimensionar o pré-carregamento.
+- **Gama baixa limitada ao dispositivo de referência.** O Redmi 14C (4 GB de RAM, Android 16, Chrome 158.0.8127.92) foi o dispositivo usado; a validação funcional passou e há uma execução de tempos/tamanhos. Não foram testados dispositivos ainda mais fracos nem medidos memória/mediana, que continuam em falta para dimensionar o pré-carregamento.
 - **PDF de teste pesado.** O PDF de teste tem 37 MB com 22 páginas. Em produção, cada página é um ficheiro separado (#25). Os tempos actuais não representam esse cenário e não devem ser usados como referência.
 - **Alinhamento sensível a zoom.** A camada de texto depende de `--total-scale-factor` e do `userUnit`. Mudanças de zoom do browser ou de rotação devem ser testadas de novo na #29.
 - **Selecção de texto em PDFs sem camada.** Um PDF digitalizado não tem texto seleccionável; a #29 tem de usar o fallback de notas de página (`PLANO.md` §8, risco 2).
@@ -123,6 +142,6 @@ Regras para a #29:
 
 - O leitor MVP usa `usePdfPage`/`PdfPageViewer` como ponto de partida; a página de teste `Spike/PdfTest` e a rota `/spike/pdf/...` ficam limitadas a `local`/`testing`.
 - O leitor final usa `leitor.pagina` (#26) e a rota de página do Ebook.
-- O painel de medições existe no protótipo do spike, não no leitor MVP; deve ser reintroduzido ou usado a partir do spike. As medições de tempo/memória e o fallback sob pedido ficam na #30.
+- O painel de medições existe no protótipo do spike, não no leitor MVP; deve ser reintroduzido ou usado a partir do spike. As medições iniciais de tempo/tamanho foram recolhidas; repetir e medir memória na #30, e prever o fallback sob pedido.
 - A divisão de PDFs (#25) deve manter o texto e as dimensões por página, como já definido na `0001`.
 - Testes em telemóvel real, incluindo gama baixa, passam a ser critério de aceitação de cada alteração ao leitor.
