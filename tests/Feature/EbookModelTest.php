@@ -72,9 +72,23 @@ class EbookModelTest extends TestCase
             'page_count' => 2,
             'preview_pages' => 1,
         ]);
-        EbookPage::factory()->for($ebook)->create();
+
+        for ($number = 1; $number <= 2; $number++) {
+            EbookPage::factory()->for($ebook)->create(['number' => $number]);
+        }
 
         $this->assertTrue($ebook->canBePublished());
+    }
+
+    public function test_an_ebook_with_fewer_pages_than_the_page_count_cannot_be_published(): void
+    {
+        $ebook = Ebook::factory()->create([
+            'page_count' => 3,
+            'preview_pages' => 1,
+        ]);
+        EbookPage::factory()->for($ebook)->create(['number' => 1]);
+
+        $this->assertFalse($ebook->canBePublished());
     }
 
     public function test_an_ebook_with_more_preview_pages_than_pages_cannot_be_published(): void

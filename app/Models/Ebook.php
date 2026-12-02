@@ -135,7 +135,7 @@ class Ebook extends Model
         return $this->status !== EbookStatus::AProcessar
             && $this->page_count > 0
             && $this->preview_pages <= $this->page_count
-            && $this->pages()->exists();
+            && $this->pages()->count() === $this->page_count;
     }
 
     /**
