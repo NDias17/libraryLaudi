@@ -45,6 +45,8 @@ Depois do primeiro arranque, cria o link público das capas (necessário para ve
 docker compose exec app php artisan storage:link
 ```
 
+O serviço `queue` processa os PDFs carregados no painel; sobe automaticamente com `docker compose up`. Se usares um proxy inverso, configura `client_max_body_size` (Nginx) ou o equivalente para pelo menos 100 MB, senão o upload é rejeitado antes de chegar ao PHP.
+
 - Aplicação: <http://localhost:8000>
 - Painel: <http://localhost:8000/painel>
 - Vite: <http://localhost:5173>
@@ -76,12 +78,15 @@ php artisan storage:link
 npm ci
 ```
 
-3. Arranca o servidor e o Vite em terminais separados:
+3. Arranca o servidor, o worker de filas e o Vite em terminais separados:
 
 ```bash
 php artisan serve
+php artisan queue:work --tries=1 --timeout=600
 npm run dev
 ```
+
+Sem o worker, o PDF fica na fila e o Ebook nunca é processado. Se usares um proxy inverso, permite uploads de pelo menos 100 MB (`client_max_body_size` no Nginx).
 
 Se quiseres usar apenas o MySQL do Docker com a aplicação nativa, sobe `docker compose up -d mysql` e define `DB_HOST=127.0.0.1`, `DB_PORT=3307`, `DB_PASSWORD=secret` no `.env`.
 

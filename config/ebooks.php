@@ -27,8 +27,8 @@ return [
     |
     */
 
-    'cover_max_kb' => env('EBOOK_COVER_MAX_KB', 5120),
+    'cover_max_kb' => (int) env('EBOOK_COVER_MAX_KB', 5120),
 
-    'pdf_max_kb' => env('EBOOK_PDF_MAX_KB', 102400),
+    'pdf_max_kb' => (int) env('EBOOK_PDF_MAX_KB', 102400),
 
 ];

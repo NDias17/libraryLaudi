@@ -54,6 +54,8 @@ class EbookForm
                     ->image()
                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                     ->maxSize((int) config('ebooks.cover_max_kb'))
+                    ->deletable(false)
+                    ->preventFilePathTampering()
                     ->helperText('JPG, PNG ou WebP até '.((int) config('ebooks.cover_max_kb') / 1024).' MB. A capa anterior é apagada quando é substituída.')
                     ->validationMessages([
                         'image' => 'A capa tem de ser uma imagem.',
@@ -66,6 +68,7 @@ class EbookForm
                     ->directory('originals')
                     ->acceptedFileTypes(['application/pdf'])
                     ->maxSize((int) config('ebooks.pdf_max_kb'))
+                    ->preventFilePathTampering()
                     ->helperText('Apenas PDF até '.((int) config('ebooks.pdf_max_kb') / 1024).' MB. O processamento começa depois de gravar o Ebook.')
                     ->validationMessages([
                         'mimetypes' => 'O ficheiro tem de ser um PDF.',

@@ -6,6 +6,7 @@ use App\Jobs\ProcessEbookPdf;
 use App\Models\Ebook;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -42,7 +43,8 @@ trait HandlesEbookUploads
      */
     protected function mutateFormDataBeforeSave(array $data): array
     {
-        $this->previousCoverPath = $this->ebook()?->cover_path;
+        $ebook = $this->ebook();
+        $this->previousCoverPath = $ebook?->cover_path;
 
         Arr::forget($data, 'cover_path');
         $this->uploadedPdfPath = $this->normalizePath(Arr::pull($data, 'pdf_upload'));
@@ -52,15 +54,19 @@ trait HandlesEbookUploads
 
     protected function afterCreate(): void
     {
-        $this->syncCover();
-        $this->dispatchPdfProcessing();
+        DB::afterCommit(function (): void {
+            $this->syncCover();
+            $this->dispatchPdfProcessing();
+        });
     }
 
     protected function afterSave(): void
     {
-        $this->syncCover();
-        $this->dispatchPdfProcessing();
-        $this->deletePreviousCover();
+        DB::afterCommit(function (): void {
+            $this->syncCover();
+            $this->dispatchPdfProcessing();
+            $this->deletePreviousCover();
+        });
     }
 
     private function ebook(): ?Ebook
@@ -82,7 +88,7 @@ trait HandlesEbookUploads
         // existente recebe um novo upload; o último valor é o novo ficheiro.
         $path = $this->normalizePath(Arr::get($this->form->getRawState(), 'cover_path'));
 
-        if ($path === null || $path === $ebook->cover_path) {
+        if ($path === null || ! str_starts_with($path, 'capas/') || $path === $ebook->cover_path) {
             return;
         }
 
@@ -109,13 +115,14 @@ trait HandlesEbookUploads
             }
         }
 
-        if ($path === null || $path === $ebook->original_path) {
+        if ($path === null || ! str_starts_with($path, 'originals/') || $path === $ebook->original_path) {
             return;
         }
 
+        $previousPath = $ebook->original_path;
         $ebook->setOriginalPath($path);
 
-        ProcessEbookPdf::dispatch($ebook);
+        ProcessEbookPdf::dispatch($ebook, $previousPath);
     }
 
     private function normalizePath(mixed $value): ?string

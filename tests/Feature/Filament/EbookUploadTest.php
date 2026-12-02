@@ -160,6 +160,57 @@ class EbookUploadTest extends TestCase
         Queue::assertNothingPushed();
     }
 
+    public function test_the_cover_cannot_be_removed_from_the_form(): void
+    {
+        $ebook = Ebook::factory()->create(['cover_path' => 'capas/publica.jpg']);
+
+        $this->actingAs(User::factory()->admin()->create());
+
+        Livewire::test(EditEbook::class, ['record' => $ebook->getRouteKey()])
+            ->assertFormFieldExists('cover_path', fn ($field): bool => ! $field->isDeletable());
+    }
+
+    public function test_client_supplied_paths_are_rejected(): void
+    {
+        $ebook = Ebook::factory()->create([
+            'cover_path' => 'capas/publica.jpg',
+            'original_path' => 'originals/antigo.pdf',
+        ]);
+
+        $this->actingAs(User::factory()->admin()->create());
+
+        Livewire::test(EditEbook::class, ['record' => $ebook->getRouteKey()])
+            ->set('data.cover_path', ['capas/de-outro-ebook.jpg'])
+            ->call('save')
+            ->assertHasFormErrors(['cover_path']);
+
+        Livewire::test(EditEbook::class, ['record' => $ebook->getRouteKey()])
+            ->set('data.pdf_upload', ['originals/de-outro-ebook.pdf'])
+            ->call('save')
+            ->assertHasFormErrors(['pdf_upload']);
+
+        $ebook->refresh();
+
+        $this->assertSame('capas/publica.jpg', $ebook->cover_path);
+        $this->assertSame('originals/antigo.pdf', $ebook->original_path);
+        Queue::assertNothingPushed();
+    }
+
+    public function test_upload_limits_are_configured_across_all_layers(): void
+    {
+        $this->assertSame(5120, config('ebooks.cover_max_kb'));
+        $this->assertSame(102400, config('ebooks.pdf_max_kb'));
+        $this->assertContains(
+            'max:'.config('ebooks.pdf_max_kb'),
+            config('livewire.temporary_file_upload.rules'),
+        );
+
+        $ini = file_get_contents(base_path('docker/php/uploads.ini'));
+
+        $this->assertStringContainsString('upload_max_filesize = 128M', $ini);
+        $this->assertStringContainsString('post_max_size = 132M', $ini);
+    }
+
     public function test_private_paths_are_not_shown_in_the_panel(): void
     {
         $ebook = Ebook::factory()->create([
