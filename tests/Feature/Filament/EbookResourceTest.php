@@ -273,8 +273,8 @@ class EbookResourceTest extends TestCase
             ->assertDontSee('detalhe privado do processamento');
 
         Livewire::test(EditEbook::class, ['record' => $ebook->getRouteKey()])
+            ->assertFormFieldExists('cover_path')
             ->assertFormFieldDoesNotExist('original_path')
-            ->assertFormFieldDoesNotExist('cover_path')
             ->assertFormFieldDoesNotExist('processing_error')
             ->assertFormFieldDoesNotExist('page_count')
             ->assertDontSee('ebooks/privado/segredo.pdf');

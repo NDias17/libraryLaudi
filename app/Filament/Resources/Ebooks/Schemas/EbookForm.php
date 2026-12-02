@@ -3,7 +3,9 @@
 namespace App\Filament\Resources\Ebooks\Schemas;
 
 use App\Enums\EbookStatus;
+use App\Models\Ebook;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -44,6 +46,30 @@ class EbookForm
                         'required' => 'O slug é obrigatório.',
                         'unique' => 'Já existe um Ebook com este slug.',
                         'max' => 'O slug não pode ter mais de :max caracteres.',
+                    ]),
+                FileUpload::make('cover_path')
+                    ->label('Capa')
+                    ->disk(Ebook::COVER_DISK)
+                    ->directory('capas')
+                    ->image()
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                    ->maxSize((int) config('ebooks.cover_max_kb'))
+                    ->helperText('JPG, PNG ou WebP até '.((int) config('ebooks.cover_max_kb') / 1024).' MB. A capa anterior é apagada quando é substituída.')
+                    ->validationMessages([
+                        'image' => 'A capa tem de ser uma imagem.',
+                        'mimetypes' => 'A capa deve ser JPG, PNG ou WebP.',
+                        'max' => 'A capa não pode ter mais de :max KB.',
+                    ]),
+                FileUpload::make('pdf_upload')
+                    ->label('PDF do Ebook')
+                    ->disk(Ebook::CONTENT_DISK)
+                    ->directory('originals')
+                    ->acceptedFileTypes(['application/pdf'])
+                    ->maxSize((int) config('ebooks.pdf_max_kb'))
+                    ->helperText('Apenas PDF até '.((int) config('ebooks.pdf_max_kb') / 1024).' MB. O processamento começa depois de gravar o Ebook.')
+                    ->validationMessages([
+                        'mimetypes' => 'O ficheiro tem de ser um PDF.',
+                        'max' => 'O PDF não pode ter mais de :max KB.',
                     ]),
                 Textarea::make('description')
                     ->label('Descrição')

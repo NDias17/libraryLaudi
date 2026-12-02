@@ -39,6 +39,12 @@ Se o teu utilizador Linux não for `1000:1000`, actualiza `LOCAL_UID` e `LOCAL_G
 
 O arranque demora alguns minutos na primeira vez. O serviço `app` instala as dependências PHP, gera a chave da aplicação e corre as migrações. O serviço `vite` instala as dependências Node e serve o frontend.
 
+Depois do primeiro arranque, cria o link público das capas (necessário para ver as imagens carregadas no painel):
+
+```bash
+docker compose exec app php artisan storage:link
+```
+
 - Aplicação: <http://localhost:8000>
 - Painel: <http://localhost:8000/painel>
 - Vite: <http://localhost:5173>
@@ -66,6 +72,7 @@ cp .env.example .env
 composer install
 php artisan key:generate
 php artisan migrate
+php artisan storage:link
 npm ci
 ```
 

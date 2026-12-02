@@ -110,9 +110,20 @@ class Ebook extends Model
         ])->save();
     }
 
+    /**
+     * Regista um novo original e deixa o Ebook pronto para reprocessamento.
+     *
+     * As páginas antigas só são removidas pelo job, depois de o novo conjunto
+     * estar gravado; por isso este método não mexe nas páginas nem apaga
+     * ficheiros.
+     */
     public function setOriginalPath(string $path): void
     {
-        $this->forceFill(['original_path' => $path])->save();
+        $this->forceFill([
+            'original_path' => $path,
+            'page_count' => 0,
+            'processing_error' => null,
+        ])->save();
     }
 
     /**
