@@ -47,6 +47,15 @@ return [
             'report' => false,
         ],
 
+        'proofs' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/proofs'),
+            'serve' => false,
+            'visibility' => 'private',
+            'throw' => true,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
