@@ -43,6 +43,62 @@ class EbookModelTest extends TestCase
         $this->assertNotNull($ebook->published_at);
     }
 
+    public function test_an_ebook_can_be_unpublished_and_keeps_its_pages(): void
+    {
+        $ebook = Ebook::factory()->published()->create();
+        $page = EbookPage::factory()->for($ebook)->create();
+
+        $ebook->unpublish();
+        $ebook->refresh();
+
+        $this->assertSame(EbookStatus::Rascunho, $ebook->status);
+        $this->assertNull($ebook->published_at);
+        $this->assertDatabaseHas('ebook_pages', ['id' => $page->id]);
+    }
+
+    public function test_an_ebook_without_pages_cannot_be_published_from_the_panel(): void
+    {
+        $ebook = Ebook::factory()->create([
+            'page_count' => 0,
+            'preview_pages' => 0,
+        ]);
+
+        $this->assertFalse($ebook->canBePublished());
+    }
+
+    public function test_an_ebook_with_pages_and_valid_preview_can_be_published(): void
+    {
+        $ebook = Ebook::factory()->create([
+            'page_count' => 2,
+            'preview_pages' => 1,
+        ]);
+        EbookPage::factory()->for($ebook)->create();
+
+        $this->assertTrue($ebook->canBePublished());
+    }
+
+    public function test_an_ebook_with_more_preview_pages_than_pages_cannot_be_published(): void
+    {
+        $ebook = Ebook::factory()->create([
+            'page_count' => 1,
+            'preview_pages' => 2,
+        ]);
+        EbookPage::factory()->for($ebook)->create();
+
+        $this->assertFalse($ebook->canBePublished());
+    }
+
+    public function test_a_processing_ebook_cannot_be_published(): void
+    {
+        $ebook = Ebook::factory()->processing()->create([
+            'page_count' => 1,
+            'preview_pages' => 1,
+        ]);
+        EbookPage::factory()->for($ebook)->create();
+
+        $this->assertFalse($ebook->canBePublished());
+    }
+
     public function test_the_route_key_is_the_slug(): void
     {
         $ebook = Ebook::factory()->create(['slug' => 'maquilhagem-de-verao']);

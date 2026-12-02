@@ -118,6 +118,26 @@ class Ebook extends Model
         ])->save();
     }
 
+    public function unpublish(): void
+    {
+        $this->forceFill([
+            'status' => EbookStatus::Rascunho,
+            'published_at' => null,
+        ])->save();
+    }
+
+    /**
+     * Um Ebook só pode ser publicado quando tem páginas processadas e a
+     * degustação não ultrapassa o total de páginas.
+     */
+    public function canBePublished(): bool
+    {
+        return $this->status !== EbookStatus::AProcessar
+            && $this->page_count > 0
+            && $this->preview_pages <= $this->page_count
+            && $this->pages()->exists();
+    }
+
     /**
      * Regista um novo original e limpa o erro anterior.
      *
