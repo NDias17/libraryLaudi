@@ -47,7 +47,11 @@ services:
       QUEUE_CONNECTION: database
     volumes:
       - .:/var/www/html
-    command: php artisan queue:work --tries=1 --timeout=600
+    # O entrypoint da app cria a chave e corre migrações; o worker não deve
+    # repetir essa inicialização em paralelo, por isso entra directamente no PHP.
+    entrypoint: ["php"]
+    command: ["artisan", "queue:work", "--tries=1", "--timeout=600"]
+    restart: unless-stopped
     depends_on:
       mysql:
         condition: service_healthy
