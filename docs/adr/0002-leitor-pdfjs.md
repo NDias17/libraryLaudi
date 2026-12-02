@@ -1,10 +1,10 @@
 # 0002. Leitor de PDF no telemóvel com PDF.js
 
-- **Estado:** Aceite para o spike; validação funcional, tempos e memória medidos no Redmi 14C. Repetições dos tempos e páginas reais **pendentes na #30**
+- **Estado:** Aceite para o spike; validação funcional, tempos e memória medidos no Redmi 14C. Validação do leitor móvel concluída na #30, registada em [`docs/m1-validation.md`](../m1-validation.md). Páginas reais do pipeline da #25 continuam pendentes.
 - **Data:** 2026-11-30
-- **Actualizado:** 2026-12-01
+- **Actualizado:** 2026-12-02
 - **Marco:** M1 · Leitor (teste de risco + MVP)
-- **Issue:** #28 (spike) · relacionada com #26 (servir páginas), #27 (desenho do leitor) e #29 (leitor MVP, concluída) · tempos e memória recolhidos; repetições de tempo e páginas reais pendentes na #30
+- **Issue:** #28 (spike) · relacionada com #26 (servir páginas), #27 (desenho do leitor) e #29 (leitor MVP, concluída) · tempos e memória recolhidos; validação móvel da #30 concluída (PR #51); páginas reais da #25 pendentes
 
 ## Contexto
 
@@ -143,7 +143,7 @@ Justificação:
 
 1. O design aprovado da #27 (PR #37) especifica o pré-carregamento da página seguinte na vista página a página (§5.1) e o pré-carregamento da seguinte na vista contínua (§5.2). O ADR não contradiz o design que a #29 implementou.
 2. O endpoint da #26 responde com `Cache-Control: private, no-store`. Um `<link rel="prefetch">` ou um `fetch` deixado ao cache do browser não seria reutilizado. O pré-carregamento tem de ser explícito: pedir a página N+1, guardar os bytes em memória (`ArrayBuffer`) e entregá-los ao PDF.js com `getDocument({ data })` quando o utilizador navegar. É uma cache da aplicação, não uma cache HTTP.
-3. Cada página é um ficheiro separado (#25), pelo que pré-carregar uma página à frente tem um limite conhecido. Guardar uma página em memória é aceitável: a medição no Redmi 14C deu ~110 MB por página pesada de 36 MB (ver Resultados). Com páginas reais do pipeline da #25 o custo será menor; confirma-se na #30.
+3. Cada página é um ficheiro separado (#25), pelo que pré-carregar uma página à frente tem um limite conhecido. Guardar uma página em memória é aceitável: a medição no Redmi 14C deu ~110 MB por página pesada de 36 MB (ver Resultados). Com páginas reais do pipeline da #25 o custo será menor. A #30 manteve o limite de cache em 3 páginas, sem aumentar o pré-carregamento (ver `docs/m1-validation.md`).
 4. A autorização continua a ser decidida no servidor. Se a página N+1 não estiver disponível (403/404), o pré-carregamento falha em silêncio, mantém a página actual e não mostra erro; o utilizador só vê o erro se navegar para essa página.
 5. O custo de memória foi medido no Redmi 14C (pico de ~693 MB de PSS, ~500 MB de RAM livre). Não foi medido em dispositivos mais fracos. A estratégia mantém-se, com fallback para carregamento sob pedido se a memória ou o tempo de render piorarem.
 
@@ -154,15 +154,15 @@ Regras aplicadas na #29:
 - Não pré-carregar quando `navigator.connection.saveData` estiver activo ou a ligação for `slow-2g`/`2g`.
 - Cancelar o pedido e libertar o `ArrayBuffer` ao mudar de página, ao mudar de vista ou ao sair do leitor; chamar `page.cleanup()` e `document.destroy()`.
 - Se o pré-carregamento falhar, não bloquear a página actual; tentar de novo apenas quando o utilizador navegar.
-- Repetir as medições de tempo no Redmi 14C (a memória já foi medida) e testar num dispositivo mais fraco antes de considerar a estratégia fechada.
+- Repetir as medições de tempo no Redmi 14C (a memória já foi medida) e testar num dispositivo mais fraco antes de considerar a estratégia fechada. A #30 repetiu os tempos em Wi-Fi e Fast 3G, com cache frio e quente; falta um dispositivo mais fraco.
 
 ## Riscos e pendências
 
-- **Memória medida, mas com limitações de método.** As 5 repetições correram na mesma sessão do Chrome, com 15 separadores de fundo, e o PSS de base subiu de 427 para 665 MB ao longo das repetições: o Chrome não devolveu memória ao sair da página. Os valores absolutos misturam o custo do leitor com essa acumulação; o comparável é o delta por repetição (+100,8 a +125,2 MB em 4 de 5). Repetir com o Chrome limpo e com páginas reais da #25 na #30.
+- **Memória medida, mas com limitações de método.** As 5 repetições correram na mesma sessão do Chrome, com 15 separadores de fundo, e o PSS de base subiu de 427 para 665 MB ao longo das repetições: o Chrome não devolveu memória ao sair da página. Os valores absolutos misturam o custo do leitor com essa acumulação; o comparável é o delta por repetição (+100,8 a +125,2 MB em 4 de 5). A #30 não repetiu esta medição; continua a faltar uma medição com o Chrome limpo e com páginas reais da #25.
 - **Gama baixa limitada ao dispositivo de referência.** O Redmi 14C (4 GB de RAM, Android 16, Chrome 158.0.8127.92) foi o único dispositivo usado; a validação funcional passou e há tempos, tamanhos e memória. Não foram testados dispositivos ainda mais fracos.
-- **Cache guarda até 3 páginas.** `MAX_CACHED_PAGES = 3` em `pageCache.ts`, acima da regra de pré-carregar apenas uma página à frente. Com páginas de 36 MB seriam ~109 MB em buffers; com páginas reais da #25 será bastante menos. A #30 deve confirmar se o limite desce para 1–2.
+- **Cache guarda até 3 páginas.** `MAX_CACHED_PAGES = 3` em `pageCache.ts`, acima da regra de pré-carregar apenas uma página à frente. Com páginas de 36 MB seriam ~109 MB em buffers; com páginas reais da #25 será bastante menos. A #30 confirmou o limite em 3 (ver `docs/m1-validation.md`).
 - **PDF de teste pesado.** O PDF de teste tem 37 MB com 22 páginas. Em produção, cada página é um ficheiro separado (#25). Os tempos actuais não representam esse cenário e não devem ser usados como referência.
-- **Alinhamento sensível a zoom.** A camada de texto depende de `--total-scale-factor` e do `userUnit`. Mudanças de zoom do browser ou de rotação devem ser testadas de novo na #30.
+- **Alinhamento sensível a zoom.** A camada de texto depende de `--total-scale-factor` e do `userUnit`. O zoom foi testado na #30 (2,5× e reposição); a rotação continua a ter de ser revista em cada alteração ao leitor.
 - **Selecção de texto em PDFs sem camada.** Um PDF digitalizado não tem texto seleccionável; o leitor deve prever o fallback de notas de página (`PLANO.md` §8, risco 2).
 - **Versão da dependência.** A versão está declarada como `^6.5.438` no `package.json`; qualquer actualização da API de `render` ou `TextLayer` deve ser revista com o protótipo.
 
@@ -176,6 +176,6 @@ Regras aplicadas na #29:
 
 - O leitor MVP usa `usePdfPage`/`PdfPageViewer` como ponto de partida; a página de teste `Spike/PdfTest` e a rota `/spike/pdf/...` ficam limitadas a `local`/`testing`.
 - O leitor final usa `leitor.pagina` (#26) e a rota de página do Ebook.
-- O painel de medições existe no protótipo do spike, não no leitor MVP. Tempos/tamanhos (uma execução) e memória (5 repetições) estão recolhidos; repetir os tempos e validar com páginas reais na #30. O fallback sob pedido continua previsto.
+- O painel de medições existe no protótipo do spike, não no leitor MVP. Tempos/tamanhos (uma execução) e memória (5 repetições) estão recolhidos; os tempos foram repetidos na #30 e falta validar com páginas reais da #25. O fallback sob pedido continua previsto.
 - A divisão de PDFs (#25) deve manter o texto e as dimensões por página, como já definido na `0001`.
 - Testes em telemóvel real, incluindo gama baixa, passam a ser critério de aceitação de cada alteração ao leitor.
