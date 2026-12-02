@@ -92,18 +92,60 @@ class PurchaseModelTest extends TestCase
     public function test_submit_proof_moves_the_purchase_to_validation(): void
     {
         $purchase = Purchase::factory()->create();
+        $proof = PaymentProof::factory()->for($purchase)->create();
 
-        $purchase->submitProof();
+        $purchase->submitProof($proof);
         $purchase->refresh();
 
         $this->assertSame(PurchaseStatus::EmValidacao, $purchase->status);
     }
 
+    public function test_submit_proof_without_a_persisted_proof_is_rejected(): void
+    {
+        $purchase = Purchase::factory()->create();
+
+        try {
+            $purchase->submitProof();
+            $this->fail('A submissão sem comprovativo devia ter falhado.');
+        } catch (DomainException) {
+            // Esperado.
+        }
+
+        $this->assertSame(PurchaseStatus::AguardaComprovativo, $purchase->fresh()->status);
+    }
+
+    public function test_submit_proof_rejects_a_proof_from_another_purchase(): void
+    {
+        $purchase = Purchase::factory()->create();
+        $other = Purchase::factory()->create();
+        $proof = PaymentProof::factory()->for($other)->create();
+
+        $this->expectException(DomainException::class);
+
+        $purchase->submitProof($proof);
+    }
+
+    public function test_submit_proof_rejects_an_unsaved_proof(): void
+    {
+        $purchase = Purchase::factory()->create();
+        $proof = new PaymentProof([
+            'purchase_id' => $purchase->id,
+            'file_path' => 'purchases/unsaved.pdf',
+            'mime_type' => 'application/pdf',
+            'size_bytes' => 1024,
+        ]);
+
+        $this->expectException(DomainException::class);
+
+        $purchase->submitProof($proof);
+    }
+
     public function test_a_rejected_purchase_can_submit_a_new_proof(): void
     {
         $purchase = Purchase::factory()->rejected()->create();
+        $proof = PaymentProof::factory()->for($purchase)->create();
 
-        $purchase->submitProof();
+        $purchase->submitProof($proof);
         $purchase->refresh();
 
         $this->assertSame(PurchaseStatus::EmValidacao, $purchase->status);

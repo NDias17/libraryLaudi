@@ -102,9 +102,23 @@ class Purchase extends Model
         return $this->status === PurchaseStatus::Aprovada;
     }
 
-    public function submitProof(): void
+    /**
+     * O comprovativo tem de estar persistido e pertencer a esta compra.
+     *
+     * A criação do comprovativo e esta transição devem correr na mesma
+     * transacção; a #59 é responsável por esse limite.
+     */
+    public function submitProof(?PaymentProof $proof = null): void
     {
         $this->assertStatus(PurchaseStatus::AguardaComprovativo, PurchaseStatus::Rejeitada);
+
+        if (
+            ! $proof instanceof PaymentProof
+            || ! $proof->exists
+            || (int) $proof->purchase_id !== (int) $this->id
+        ) {
+            throw new DomainException('É necessário anexar um comprovativo persistido a esta compra.');
+        }
 
         $this->forceFill([
             'status' => PurchaseStatus::EmValidacao,
