@@ -7,8 +7,8 @@ use App\Models\Ebook;
 use App\Models\EbookPage;
 use App\Services\PdfProcessor;
 use Illuminate\Contracts\Filesystem\Filesystem;
-use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -17,7 +17,12 @@ use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
 
-final class ProcessEbookPdf implements ShouldBeUnique, ShouldQueue
+/**
+ * Não é ShouldBeUnique: um re-upload enquanto um job está na fila tem de
+ * gerar um novo job, senão o `original_path` novo ficaria sem processamento.
+ * Cada execução trabalha num directório próprio e a troca é transaccional.
+ */
+final class ProcessEbookPdf implements ShouldQueue, ShouldQueueAfterCommit
 {
     use Queueable;
 
@@ -25,14 +30,10 @@ final class ProcessEbookPdf implements ShouldBeUnique, ShouldQueue
 
     public int $timeout = 600;
 
-    public int $uniqueFor = 3600;
-
-    public function __construct(public Ebook $ebook) {}
-
-    public function uniqueId(): string
-    {
-        return 'ebook-'.$this->ebook->id;
-    }
+    public function __construct(
+        public Ebook $ebook,
+        public ?string $previousOriginalPath = null,
+    ) {}
 
     public function handle(PdfProcessor $processor): void
     {
@@ -131,6 +132,18 @@ final class ProcessEbookPdf implements ShouldBeUnique, ShouldQueue
             $this->deleteOldPages($disk, $ebook, $oldPaths, $newDirectory);
         } catch (Throwable $exception) {
             report($exception);
+        }
+
+        // O original anterior só é removido depois de o novo conjunto estar
+        // confirmado; uma falha de limpeza nunca invalida o processamento.
+        if ($this->previousOriginalPath !== null && $this->previousOriginalPath !== $ebook->original_path) {
+            try {
+                if ($disk->exists($this->previousOriginalPath)) {
+                    $disk->delete($this->previousOriginalPath);
+                }
+            } catch (Throwable $exception) {
+                report($exception);
+            }
         }
     }
 

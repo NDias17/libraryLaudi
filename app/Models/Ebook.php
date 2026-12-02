@@ -110,9 +110,18 @@ class Ebook extends Model
         ])->save();
     }
 
+    /**
+     * Regista um novo original e limpa o erro anterior.
+     *
+     * `page_count` e as páginas antigas só mudam quando o job termina com
+     * sucesso: se falhar, o Ebook continua a servir o conjunto anterior.
+     */
     public function setOriginalPath(string $path): void
     {
-        $this->forceFill(['original_path' => $path])->save();
+        $this->forceFill([
+            'original_path' => $path,
+            'processing_error' => null,
+        ])->save();
     }
 
     /**

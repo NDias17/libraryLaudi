@@ -104,6 +104,35 @@ class ProcessEbookPdfTest extends TestCase
         $this->assertDatabaseCount('ebook_pages', 0);
     }
 
+    public function test_a_failed_reprocessing_keeps_the_previous_page_count(): void
+    {
+        $this->requireQpdf();
+
+        $ebook = Ebook::factory()->create(['original_path' => 'originals/missing.pdf']);
+        $this->seedExistingPages($ebook, 2);
+
+        ProcessEbookPdf::dispatchSync($ebook);
+
+        $ebook->refresh();
+
+        $this->assertSame(EbookStatus::Falhou, $ebook->status);
+        $this->assertSame(2, $ebook->page_count);
+        $this->assertCount(2, $ebook->pages);
+    }
+
+    public function test_the_previous_original_is_deleted_after_a_successful_processing(): void
+    {
+        $this->requireQpdf();
+
+        Storage::disk(Ebook::CONTENT_DISK)->put('originals/antigo.pdf', 'antigo');
+        $ebook = $this->ebookWithFixture('texto-simples.pdf');
+
+        ProcessEbookPdf::dispatchSync($ebook, 'originals/antigo.pdf');
+
+        Storage::disk(Ebook::CONTENT_DISK)->assertMissing('originals/antigo.pdf');
+        Storage::disk(Ebook::CONTENT_DISK)->assertExists($ebook->original_path);
+    }
+
     public function test_invalid_pdf_marks_the_ebook_as_failed(): void
     {
         $this->requireQpdf();
