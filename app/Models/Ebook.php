@@ -62,6 +62,14 @@ class Ebook extends Model
         return $this->hasMany(EbookPage::class)->orderBy('number');
     }
 
+    /**
+     * @return HasMany<Purchase, $this>
+     */
+    public function purchases(): HasMany
+    {
+        return $this->hasMany(Purchase::class);
+    }
+
     public function getRouteKeyName(): string
     {
         return 'slug';
