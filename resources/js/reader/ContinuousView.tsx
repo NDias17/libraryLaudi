@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { PdfPageCanvas } from './PdfPageCanvas';
 import { AccessPanel, BookEnd, PageSkeleton } from './ReaderStates';
 import type { ReaderPageMeta } from './types';
@@ -163,13 +163,38 @@ export function ContinuousView({
     onGoToPage,
     reducedMotion,
 }: ContinuousViewProps) {
+    const scrollRef = useRef<HTMLDivElement | null>(null);
+    const initialPageRef = useRef(currentPage);
     const accessiblePages = pages
         .filter((page) => page.number <= maxAccessiblePage)
         .sort((a, b) => a.number - b.number);
     const hasFullAccess = maxAccessiblePage >= pageCount;
 
+    // Posiciona a vista já na página actual, antes de o browser calcular as
+    // interseções. Sem isto, o observador da página 1 dispara no primeiro
+    // frame e repõe a página actual ao entrar na vista contínua.
+    useLayoutEffect(() => {
+        const container = scrollRef.current;
+        const target = container?.querySelector<HTMLElement>(
+            `#reader-page-${initialPageRef.current}`,
+        );
+
+        if (!container || !target) {
+            return;
+        }
+
+        const top =
+            target.getBoundingClientRect().top -
+            container.getBoundingClientRect().top +
+            container.scrollTop -
+            8;
+
+        container.scrollTo({ top, behavior: 'auto' });
+    }, []);
+
     return (
         <div
+            ref={scrollRef}
             id="reader-scroll"
             className="h-full overflow-x-hidden overflow-y-auto"
         >

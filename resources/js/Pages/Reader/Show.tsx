@@ -1,12 +1,6 @@
 import type { PageProps } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
-import {
-    useCallback,
-    useEffect,
-    useRef,
-    useState,
-    type ReactNode,
-} from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import '../../../css/reader.css';
 import { ContinuousView } from '../../reader/ContinuousView';
 import {
@@ -58,7 +52,6 @@ export default function Show({
     const [controlsOpen, setControlsOpen] = useState(false);
     const [previewNotice, setPreviewNotice] = useState(false);
     const [bookEndNotice, setBookEndNotice] = useState(false);
-    const previousView = useRef<ReaderView>(view);
 
     const pageUrl = useCallback(
         (page: number) => pageUrlFor(pageUrlTemplate, page),
@@ -225,14 +218,6 @@ export default function Show({
     );
 
     useEffect(() => () => clearPageCache(), []);
-
-    useEffect(() => {
-        if (previousView.current !== 'continuous' && view === 'continuous') {
-            scrollToPage(currentPage);
-        }
-
-        previousView.current = view;
-    }, [view, currentPage, scrollToPage]);
 
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
