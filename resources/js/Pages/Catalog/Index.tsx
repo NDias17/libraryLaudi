@@ -27,6 +27,7 @@ type CatalogProps = PageProps<{
 
 const priceFormatter = new Intl.NumberFormat('pt-PT', {
     maximumFractionDigits: 0,
+    useGrouping: 'always',
 });
 
 function formatPrice(value: number): string {

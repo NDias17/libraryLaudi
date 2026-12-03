@@ -16,6 +16,9 @@ Route::get('/', function () {
 Route::get('/biblioteca', [CatalogController::class, 'index'])
     ->name('biblioteca.index');
 
+Route::get('/biblioteca/{ebook:slug}', [CatalogController::class, 'show'])
+    ->name('biblioteca.show');
+
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth'])->name('dashboard');
