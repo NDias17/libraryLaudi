@@ -6,8 +6,11 @@ use App\Contracts\PurchaseReviewNotifier;
 use App\Exceptions\Purchases\PurchaseException;
 use App\Models\PaymentProof;
 use App\Models\Purchase;
+use App\Models\User;
+use App\Notifications\Purchases\PurchaseProofSubmitted;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Throwable;
@@ -93,10 +96,21 @@ final class SubmitPaymentProof
 
         $purchase->refresh();
 
-        // A notificação é acessória: uma falha não pode invalidar uma
-        // submissão já gravada nem devolver 500 ao leitor.
+        // Cada canal é independente: a notificação no painel e o email não
+        // podem impedir um ao outro, nem invalidar a submissão gravada.
         try {
             $this->notifier->notify($purchase);
+        } catch (Throwable $exception) {
+            report($exception);
+        }
+
+        try {
+            DB::afterCommit(function () use ($purchase): void {
+                $roles = (array) config('purchases.review_roles', []);
+                $reviewers = User::query()->whereIn('role', $roles)->get();
+
+                Notification::send($reviewers, new PurchaseProofSubmitted($purchase));
+            });
         } catch (Throwable $exception) {
             report($exception);
         }
