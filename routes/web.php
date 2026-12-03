@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Reader\EbookPageController;
 use App\Http\Controllers\Reader\EbookReaderController;
@@ -10,6 +11,9 @@ use Inertia\Inertia;
 Route::get('/', function () {
     return Inertia::render('Welcome');
 })->name('home');
+
+Route::get('/biblioteca', [CatalogController::class, 'index'])
+    ->name('biblioteca.index');
 
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
