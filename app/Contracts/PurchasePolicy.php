@@ -8,8 +8,8 @@ use App\Models\User;
 /**
  * Regra de acesso às páginas pagas de um Ebook.
  *
- * A ligação às compras reais entra no M3; até lá existe uma implementação
- * provisória que não liberta nenhuma página paga.
+ * A implementação consulta as compras aprovadas do leitor. A degustação
+ * continua a ser decidida pelo total de páginas de pré-visualização.
  */
 interface PurchasePolicy
 {

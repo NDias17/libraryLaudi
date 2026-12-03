@@ -90,6 +90,18 @@ Sem o worker, o PDF fica na fila e o Ebook nunca é processado. Se usares um pro
 
 Se quiseres usar apenas o MySQL do Docker com a aplicação nativa, sobe `docker compose up -d mysql` e define `DB_HOST=127.0.0.1`, `DB_PORT=3307`, `DB_PASSWORD=secret` no `.env`.
 
+## Compras manuais
+
+A página de compra mostra o código de referência, o estado e as instruções de pagamento configuradas. Preenche no `.env`:
+
+- `PURCHASE_PAYMENT_PHONE` — número Multicaixa Express;
+- `PURCHASE_PAYMENT_IBAN`, `PURCHASE_PAYMENT_BANK_NAME` e `PURCHASE_PAYMENT_ACCOUNT_NAME` — transferência bancária;
+- `PURCHASE_PAYMENT_INSTRUCTIONS` — texto de instruções;
+- `PURCHASE_SUPPORT_WHATSAPP` e `PURCHASE_SUPPORT_HOURS` — apoio ao leitor;
+- `PURCHASE_PROOF_MAX_KB` — limite do comprovativo (5 MB por omissão).
+
+Sem dados bancários configurados, a página não inventa valores: indica que o concierge confirma os dados antes da transferência.
+
 ## Testes e qualidade
 
 ```bash

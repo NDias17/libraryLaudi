@@ -12,13 +12,37 @@ return [
     |
     */
 
-    'proof_max_kb' => (int) env('PURCHASE_PROOF_MAX_KB', 10240),
+    'proof_max_kb' => (int) env('PURCHASE_PROOF_MAX_KB', 5120),
 
     'proof_mime_types' => [
         'application/pdf',
         'image/jpeg',
         'image/jpg',
         'image/png',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Dados de pagamento manual
+    |--------------------------------------------------------------------------
+    |
+    | Os dados bancários não são inventados nem versionados. Preenche as
+    | variáveis de ambiente com os dados reais antes de abrir as compras.
+    | Os campos vazios não aparecem na interface.
+    |
+    */
+
+    'payment' => [
+        'instructions' => env(
+            'PURCHASE_PAYMENT_INSTRUCTIONS',
+            'Liquide através de canais bancários angolanos e conserve o recibo oficial.',
+        ),
+        'bank_name' => env('PURCHASE_PAYMENT_BANK_NAME'),
+        'account_name' => env('PURCHASE_PAYMENT_ACCOUNT_NAME'),
+        'iban' => env('PURCHASE_PAYMENT_IBAN'),
+        'phone' => env('PURCHASE_PAYMENT_PHONE'),
+        'support_hours' => env('PURCHASE_SUPPORT_HOURS'),
+        'whatsapp' => env('PURCHASE_SUPPORT_WHATSAPP'),
     ],
 
 ];

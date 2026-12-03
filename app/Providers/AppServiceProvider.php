@@ -3,7 +3,7 @@
 namespace App\Providers;
 
 use App\Contracts\PurchasePolicy;
-use App\Policies\PendingPurchasePolicy;
+use App\Policies\ApprovedPurchasePolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -17,7 +17,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->bind(PurchasePolicy::class, PendingPurchasePolicy::class);
+        $this->app->bind(PurchasePolicy::class, ApprovedPurchasePolicy::class);
     }
 
     /**

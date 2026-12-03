@@ -10,14 +10,17 @@ import { FormEventHandler } from 'react';
 export default function Login({
     status,
     canResetPassword,
+    redirect,
 }: {
     status?: string;
     canResetPassword: boolean;
+    redirect?: string | null;
 }) {
     const { data, setData, post, processing, errors, reset } = useForm({
         email: '',
         password: '',
         remember: false as boolean,
+        redirect: redirect ?? '',
     });
 
     const submit: FormEventHandler = (e) => {
@@ -27,6 +30,10 @@ export default function Login({
             onFinish: () => reset('password'),
         });
     };
+
+    const registerHref = redirect
+        ? route('register', { redirect })
+        : route('register');
 
     return (
         <GuestLayout>
@@ -105,6 +112,16 @@ export default function Login({
                     </PrimaryButton>
                 </div>
             </form>
+
+            <p className="mt-6 text-center text-sm text-gray-600">
+                Ainda não tens conta?{' '}
+                <Link
+                    href={registerHref}
+                    className="font-medium text-gray-900 underline hover:text-gray-700"
+                >
+                    Criar conta
+                </Link>
+            </p>
         </GuestLayout>
     );
 }
