@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Purchases;
 
+use App\Contracts\PurchaseReviewNotifier;
 use App\Enums\PurchaseStatus;
 use App\Filament\Resources\Purchases\Pages\ViewPurchase;
 use App\Models\Ebook;
@@ -15,12 +16,14 @@ use App\Notifications\Purchases\PurchaseRejected;
 use App\Services\Purchases\CreatePurchase;
 use App\Services\Purchases\SubmitPaymentProof;
 use Filament\Facades\Filament;
+use Illuminate\Contracts\Notifications\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
+use RuntimeException;
 use Tests\TestCase;
 
 class PurchaseEmailsTest extends TestCase
@@ -50,6 +53,39 @@ class PurchaseEmailsTest extends TestCase
                 && $data['referenceCode'] === $purchase->reference_code
                 && str_contains($data['instructions'], (string) config('purchases.payment.instructions'));
         });
+    }
+
+    public function test_a_failure_to_queue_the_creation_email_does_not_fail_the_purchase(): void
+    {
+        $this->mock(Dispatcher::class)
+            ->shouldReceive('send')
+            ->andThrow(new RuntimeException('Fila indisponível.'));
+
+        $reader = User::factory()->create();
+        $ebook = Ebook::factory()->published()->create();
+
+        $purchase = app(CreatePurchase::class)->handle($reader, $ebook);
+
+        $this->assertDatabaseHas('purchases', ['id' => $purchase->id]);
+        $this->assertSame(PurchaseStatus::AguardaComprovativo, $purchase->fresh()->status);
+    }
+
+    public function test_a_failure_in_the_panel_notifier_does_not_stop_the_review_email(): void
+    {
+        config()->set('purchases.review_roles', ['admin', 'developer']);
+
+        $admin = User::factory()->admin()->create();
+        $purchase = Purchase::factory()->create();
+
+        $this->mock(PurchaseReviewNotifier::class)
+            ->shouldReceive('notify')
+            ->once()
+            ->andThrow(new RuntimeException('Painel indisponível.'));
+
+        app(SubmitPaymentProof::class)->handle($purchase, $this->pdfProof());
+
+        Notification::assertSentTo($admin, PurchaseProofSubmitted::class);
+        $this->assertSame(PurchaseStatus::EmValidacao, $purchase->fresh()->status);
     }
 
     public function test_reviewers_are_emailed_when_a_proof_is_submitted_without_attaching_it(): void

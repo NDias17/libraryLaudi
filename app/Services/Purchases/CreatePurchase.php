@@ -9,6 +9,7 @@ use App\Models\Purchase;
 use App\Models\User;
 use App\Notifications\Purchases\PurchaseCreated;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 final class CreatePurchase
 {
@@ -71,7 +72,13 @@ final class CreatePurchase
 
         // Um Ebook rejeitado voltar a ser usado não gera novo email de criação.
         if ($purchase->wasRecentlyCreated) {
-            DB::afterCommit(fn () => $user->notify(new PurchaseCreated($purchase)));
+            // O email é acessório: falha ao enfileirar não pode invalidar a
+            // compra já gravada nem devolver erro ao leitor.
+            try {
+                DB::afterCommit(fn () => $user->notify(new PurchaseCreated($purchase)));
+            } catch (Throwable $exception) {
+                report($exception);
+            }
         }
 
         return $purchase;

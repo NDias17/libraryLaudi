@@ -96,11 +96,15 @@ final class SubmitPaymentProof
 
         $purchase->refresh();
 
-        // Notificações são acessórias: uma falha não pode invalidar uma
-        // submissão já gravada nem devolver 500 ao leitor.
+        // Cada canal é independente: a notificação no painel e o email não
+        // podem impedir um ao outro, nem invalidar a submissão gravada.
         try {
             $this->notifier->notify($purchase);
+        } catch (Throwable $exception) {
+            report($exception);
+        }
 
+        try {
             DB::afterCommit(function () use ($purchase): void {
                 $roles = (array) config('purchases.review_roles', []);
                 $reviewers = User::query()->whereIn('role', $roles)->get();
