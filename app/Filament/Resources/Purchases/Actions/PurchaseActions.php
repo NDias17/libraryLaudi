@@ -4,11 +4,14 @@ namespace App\Filament\Resources\Purchases\Actions;
 
 use App\Models\Purchase;
 use App\Models\User;
+use App\Notifications\Purchases\PurchaseApproved;
+use App\Notifications\Purchases\PurchaseRejected;
 use DomainException;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 final class PurchaseActions
@@ -39,6 +42,8 @@ final class PurchaseActions
 
                     return;
                 }
+
+                DB::afterCommit(fn () => $record->user->notify(new PurchaseApproved($record)));
 
                 Notification::make()
                     ->title('Compra aprovada')
@@ -80,6 +85,8 @@ final class PurchaseActions
 
                     return;
                 }
+
+                DB::afterCommit(fn () => $record->user->notify(new PurchaseRejected($record)));
 
                 Notification::make()
                     ->title('Compra rejeitada')

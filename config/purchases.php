@@ -1,5 +1,7 @@
 <?php
 
+use App\Enums\UserRole;
+
 return [
 
     /*
@@ -20,6 +22,17 @@ return [
         'image/jpg',
         'image/png',
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Destinatários das notificações de revisão
+    |--------------------------------------------------------------------------
+    |
+    | A equipa é resolvida por papel, não por emails fixos no código.
+    |
+    */
+
+    'review_roles' => [UserRole::Admin->value, UserRole::Developer->value],
 
     /*
     |--------------------------------------------------------------------------
