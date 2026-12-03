@@ -41,6 +41,31 @@ final class CatalogController extends Controller
         ]);
     }
 
+    /**
+     * Apresenta a página pública de um Ebook publicado.
+     *
+     * Um Ebook não publicado responde 404, tal como um slug inexistente.
+     * O caminho do original e os detalhes de processamento nunca saem daqui.
+     */
+    public function show(Ebook $ebook): Response
+    {
+        abort_unless($ebook->isPublished(), 404);
+
+        return Inertia::render('Catalog/Show', [
+            'ebook' => [
+                'slug' => $ebook->slug,
+                'title' => $ebook->title,
+                'description' => $ebook->description,
+                'cover_url' => $this->coverUrl($ebook),
+                'price_kz' => $ebook->price_kz,
+                'page_count' => $ebook->page_count,
+                'preview_pages' => $ebook->preview_pages,
+                'sample_url' => route('leitor.show', [$ebook, 1]),
+            ],
+            'library_url' => route('biblioteca.index'),
+        ]);
+    }
+
     private function summary(?string $description): ?string
     {
         if ($description === null || trim($description) === '') {
