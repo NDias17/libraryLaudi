@@ -7,6 +7,7 @@ use App\Models\Ebook;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Str;
 
 class EbookInfolist
 {
@@ -40,6 +41,11 @@ class EbookInfolist
                 TextEntry::make('preview_pages')
                     ->label('Páginas de degustação')
                     ->numeric(),
+                TextEntry::make('processing_error')
+                    ->label('Erro de processamento')
+                    ->placeholder('—')
+                    ->formatStateUsing(fn (?string $state): ?string => $state === null ? null : Str::limit($state, 500))
+                    ->columnSpanFull(),
                 TextEntry::make('published_at')
                     ->label('Publicado em')
                     ->dateTime('d/m/Y H:i')

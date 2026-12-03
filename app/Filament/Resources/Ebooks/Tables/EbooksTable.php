@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Ebooks\Tables;
 
 use App\Enums\EbookStatus;
+use App\Filament\Resources\Ebooks\Actions\EbookActions;
 use App\Models\Ebook;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
@@ -60,6 +61,8 @@ class EbooksTable
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),
-            ]);
+                ...EbookActions::all(),
+            ])
+            ->poll('10s');
     }
 }

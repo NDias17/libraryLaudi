@@ -100,6 +100,13 @@ class EbookForm
                         'integer' => 'O número de páginas de degustação deve ser um número inteiro.',
                         'min' => 'O número de páginas de degustação não pode ser negativo.',
                     ]),
+                TextInput::make('page_count')
+                    ->label('Páginas processadas')
+                    ->numeric()
+                    ->disabled()
+                    ->dehydrated(false)
+                    ->helperText('Preenchido pelo processamento do PDF.'),
+
                 Select::make('status')
                     ->label('Estado')
                     ->options(EbookStatus::options())
@@ -112,6 +119,15 @@ class EbookForm
                     ->disabled()
                     ->dehydrated(false)
                     ->helperText('Preenchido quando o Ebook é publicado.'),
+                Textarea::make('processing_error')
+                    ->label('Erro de processamento')
+                    ->disabled()
+                    ->dehydrated(false)
+                    ->formatStateUsing(fn (?string $state): ?string => $state === null ? null : Str::limit($state, 500))
+                    ->placeholder('—')
+                    ->columnSpanFull()
+                    ->helperText('Visível apenas no painel; o texto é truncado.'),
+
             ]);
     }
 }
