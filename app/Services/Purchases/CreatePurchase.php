@@ -7,7 +7,9 @@ use App\Exceptions\Purchases\PurchaseException;
 use App\Models\Ebook;
 use App\Models\Purchase;
 use App\Models\User;
+use App\Notifications\Purchases\PurchaseCreated;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 final class CreatePurchase
 {
@@ -23,7 +25,7 @@ final class CreatePurchase
             throw PurchaseException::ebookNotPublished();
         }
 
-        return DB::transaction(function () use ($user, $ebook): Purchase {
+        $purchase = DB::transaction(function () use ($user, $ebook): Purchase {
             // Bloquear o Ebook serializa as criações para o mesmo livro,
             // incluindo quando ainda não existe nenhuma compra para este par.
             $lockedEbook = Ebook::query()
@@ -67,5 +69,18 @@ final class CreatePurchase
                 'final_price_kz' => $price,
             ]);
         }, 3);
+
+        // Um Ebook rejeitado voltar a ser usado não gera novo email de criação.
+        if ($purchase->wasRecentlyCreated) {
+            // O email é acessório: falha ao enfileirar não pode invalidar a
+            // compra já gravada nem devolver erro ao leitor.
+            try {
+                DB::afterCommit(fn () => $user->notify(new PurchaseCreated($purchase)));
+            } catch (Throwable $exception) {
+                report($exception);
+            }
+        }
+
+        return $purchase;
     }
 }
