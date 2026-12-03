@@ -60,21 +60,36 @@ final class SubmitPaymentProof
         }
 
         try {
-            return DB::transaction(function () use ($purchase, $file, $path, $mimeType): PaymentProof {
-                $proof = $purchase->proofs()->create([
+            $proof = DB::transaction(function () use ($purchase, $file, $path, $mimeType): PaymentProof {
+                // Revalidar depois de bloquear a linha: duas submissões
+                // simultâneas não podem ambas observar `aguarda_comprovativo`.
+                $lockedPurchase = Purchase::query()
+                    ->whereKey($purchase->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                if (! $lockedPurchase->status->canSubmitProof()) {
+                    throw PurchaseException::notAwaitingProof();
+                }
+
+                $proof = $lockedPurchase->proofs()->create([
                     'file_path' => $path,
                     'mime_type' => $mimeType,
                     'size_bytes' => $file->getSize(),
                 ]);
 
-                $purchase->submitProof($proof);
+                $lockedPurchase->submitProof($proof);
 
                 return $proof;
-            });
+            }, 3);
         } catch (Throwable $exception) {
             $disk->delete($path);
 
             throw $exception;
         }
+
+        $purchase->refresh();
+
+        return $proof;
     }
 }

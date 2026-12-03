@@ -24,10 +24,20 @@ final class CreatePurchase
         }
 
         return DB::transaction(function () use ($user, $ebook): Purchase {
+            // Bloquear o Ebook serializa as criações para o mesmo livro,
+            // incluindo quando ainda não existe nenhuma compra para este par.
+            $lockedEbook = Ebook::query()
+                ->whereKey($ebook->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if (! $lockedEbook->isPublished()) {
+                throw PurchaseException::ebookNotPublished();
+            }
+
             $purchases = Purchase::query()
                 ->where('user_id', $user->id)
-                ->where('ebook_id', $ebook->id)
-                ->lockForUpdate()
+                ->where('ebook_id', $lockedEbook->id)
                 ->get();
 
             if ($purchases->contains(fn (Purchase $purchase): bool => $purchase->isApproved())) {
@@ -46,16 +56,16 @@ final class CreatePurchase
                 return $rejected;
             }
 
-            $price = $ebook->price_kz;
+            $price = $lockedEbook->price_kz;
 
             return Purchase::create([
                 'user_id' => $user->id,
-                'ebook_id' => $ebook->id,
+                'ebook_id' => $lockedEbook->id,
                 'reference_code' => Purchase::generateReferenceCode(),
                 'original_price_kz' => $price,
                 'discount_kz' => 0,
                 'final_price_kz' => $price,
             ]);
-        });
+        }, 3);
     }
 }
