@@ -6,6 +6,7 @@ use App\Enums\PurchaseStatus;
 use App\Exceptions\Purchases\PurchaseException;
 use App\Models\PaymentProof;
 use App\Models\Purchase;
+use App\Models\User;
 use App\Services\Purchases\SubmitPaymentProof;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -35,6 +36,29 @@ class SubmitPaymentProofTest extends TestCase
         $this->assertStringStartsWith('purchases/'.$purchase->id.'/', $proof->file_path);
         Storage::disk(PaymentProof::DISK)->assertExists($proof->file_path);
         $this->assertSame(PurchaseStatus::EmValidacao, $purchase->fresh()->status);
+    }
+
+    public function test_reviewers_are_notified_when_a_proof_is_submitted(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $developer = User::factory()->developer()->create();
+        $reader = User::factory()->create();
+
+        app(SubmitPaymentProof::class)->handle(Purchase::factory()->create(), $this->pdfProof());
+
+        $this->assertDatabaseCount('notifications', 2);
+        $this->assertDatabaseHas('notifications', [
+            'notifiable_type' => User::class,
+            'notifiable_id' => $admin->id,
+        ]);
+        $this->assertDatabaseHas('notifications', [
+            'notifiable_type' => User::class,
+            'notifiable_id' => $developer->id,
+        ]);
+        $this->assertDatabaseMissing('notifications', [
+            'notifiable_type' => User::class,
+            'notifiable_id' => $reader->id,
+        ]);
     }
 
     public function test_jpg_and_png_proofs_are_accepted(): void
