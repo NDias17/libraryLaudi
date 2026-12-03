@@ -48,29 +48,37 @@ export default function Welcome({ auth }: PageProps) {
                     </h1>
                     <p className="mt-6 max-w-2xl text-lg leading-relaxed text-stone-600">
                         Ebooks de maquilhagem da Laudi Maison, para ler
-                        directamente no telemóvel. A plataforma está a ser
-                        preparada.
+                        directamente no telemóvel. Descobre os livros já
+                        publicados na biblioteca.
                     </p>
 
                     <div className="mt-10 flex flex-wrap gap-3">
+                        <Link
+                            href={route('biblioteca.index')}
+                            className="rounded-md bg-stone-900 px-5 py-3 font-medium text-white transition hover:bg-stone-700"
+                        >
+                            Explorar biblioteca
+                        </Link>
                         <Link
                             href={
                                 auth.user
                                     ? route('dashboard')
                                     : route('register')
                             }
-                            className="rounded-md bg-stone-900 px-5 py-3 font-medium text-white transition hover:bg-stone-700"
+                            className="rounded-md border border-stone-300 px-5 py-3 font-medium text-stone-800 transition hover:border-stone-500"
                         >
                             {auth.user
                                 ? 'Ir para a minha conta'
                                 : 'Começar agora'}
                         </Link>
-                        <Link
-                            href={route('login')}
-                            className="rounded-md border border-stone-300 px-5 py-3 font-medium text-stone-800 transition hover:border-stone-500"
-                        >
-                            Já tenho conta
-                        </Link>
+                        {!auth.user && (
+                            <Link
+                                href={route('login')}
+                                className="rounded-md px-5 py-3 font-medium text-stone-700 transition hover:text-stone-950"
+                            >
+                                Já tenho conta
+                            </Link>
+                        )}
                     </div>
                 </main>
             </div>
