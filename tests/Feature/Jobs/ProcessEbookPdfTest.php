@@ -148,7 +148,7 @@ class ProcessEbookPdfTest extends TestCase
         $ebook->refresh();
 
         $this->assertSame(EbookStatus::Falhou, $ebook->status);
-        $this->assertNotNull($ebook->processing_error);
+        $this->assertSame('O PDF não pôde ser lido. Verifica se está danificado ou protegido e volta a carregá-lo.', $ebook->processing_error);
         $this->assertDatabaseCount('ebook_pages', 0);
     }
 
