@@ -24,7 +24,7 @@ A sessão com a Laura ainda não foi possível. A issue admite «a Laura (ou uma
 | Base de dados local | SQLite com WAL |
 | Navegador | Chrome 158 (headless, 1920×1080 no painel e iPhone 13 emulado no leitor) |
 | PDF | qpdf 12.4.2 e Poppler/pdfinfo 26.09.0, portáteis fora do repositório |
-| Servidor | `http://192.168.100.119:8001`, ligado a `0.0.0.0` para a rede local |
+| Servidor | ligado a `0.0.0.0:8001` na rede local (no ensaio, `192.168.100.119`) |
 | Conta | `admin57@example.com`, criada a partir de `ADMIN_EMAIL`/`ADMIN_PASSWORD` no `.env` local |
 
 Notas de ambiente:
@@ -73,7 +73,7 @@ A biblioteca, a página do livro e o leitor foram abertos em emulação de iPhon
 - [`livro-mobile-validacao.png`](qa/catalogo/livro-mobile-validacao.png)
 - [`leitor-amostra-mobile.png`](qa/catalogo/leitor-amostra-mobile.png)
 
-O servidor ficou acessível na rede local em `http://192.168.100.119:8001/leitor/validacao-m2/1` para confirmação num telemóvel físico. Essa confirmação fica registada quando for feita; a emulação cobre o layout, mas não substitui um dispositivo real.
+O servidor ficou acessível na rede local em `/leitor/validacao-m2/1` para confirmação num telemóvel físico. O IP depende da rede (no ensaio foi `192.168.100.119:8001`); confirma-o com `ipconfig` antes de abrir. Essa confirmação fica registada quando for feita; a emulação cobre o layout, mas não substitui um dispositivo real.
 
 ## Problemas encontrados e correcções
 
