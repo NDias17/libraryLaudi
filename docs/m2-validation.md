@@ -73,7 +73,7 @@ A biblioteca, a página do livro e o leitor foram abertos em emulação de iPhon
 - [`livro-mobile-validacao.png`](qa/catalogo/livro-mobile-validacao.png)
 - [`leitor-amostra-mobile.png`](qa/catalogo/leitor-amostra-mobile.png)
 
-O servidor ficou acessível na rede local em `/leitor/validacao-m2/1` para confirmação num telemóvel físico. O IP depende da rede (no ensaio foi `192.168.100.119:8001`); confirma-o com `ipconfig` antes de abrir. Essa confirmação fica registada quando for feita; a emulação cobre o layout, mas não substitui um dispositivo real.
+A amostra foi também aberta num telemóvel físico ligado à mesma rede Wi-Fi e abriu a página 1 de 3, com a navegação funcional. Confirmado em 2026-12-03. O IP depende da rede (no ensaio foi `192.168.100.119:8001`); confirma-o com `ipconfig` antes de abrir. A emulação serviu para as capturas; a confirmação em dispositivo físico foi feita à parte.
 
 ## Problemas encontrados e correcções
 
@@ -91,7 +91,7 @@ Observações para a sessão com a Laura:
 
 - A sessão com a Laura ainda não foi possível; o ensaio usou uma conta administradora, como a issue permite. A validação de linguagem e de expectativas com a Laura fica pendente.
 - Não foi usado um PDF real da Laura (o ficheiro de 37 MB não está no repositório); o ensaio usou a fixture sintética de 3 páginas. O desempenho com livros reais continua por medir.
-- O telemóvel foi emulado. A confirmação em dispositivo físico está identificada acima.
+- As capturas móveis foram feitas em emulação; a abertura em telemóvel físico foi confirmada à parte, em 2026-12-03.
 - O ambiente local é SQLite e PHP nativo; o Docker usa MySQL. Os tempos e a concorrência não são directamente comparáveis com produção.
 - Compras, cupões e emails são M3 e ficam fora desta validação.
 
@@ -99,11 +99,11 @@ Observações para a sessão com a Laura:
 
 - [x] Uma conta admin cria, processa e publica um livro sem usar `tinker` nem a base de dados durante o percurso.
 - [x] O livro aparece na biblioteca e na página pública.
-- [x] A amostra abre no leitor em emulação de telemóvel; a confirmação em dispositivo físico fica registada quando for feita.
+- [x] A amostra abre no leitor em telemóvel físico (confirmado em 2026-12-03) e em emulação para as capturas.
 - [x] Os casos de erro têm mensagens claras e recuperação.
 - [x] Existem capturas em [`qa/catalogo/`](qa/catalogo/) e este registo.
 - [x] Os bloqueios encontrados foram corrigidos (idioma e mensagem de erro) ou documentados (ambiente local).
-- [ ] Sessão de validação com a Laura — continua a fazer sentido, mas não bloqueia o ensaio técnico.
+- [ ] Seguimento recomendado (não bloqueia): sessão com a Laura para validar linguagem e expectativas.
 
 ## Capturas
 
