@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
 use Symfony\Component\Process\Process;
 
@@ -18,7 +19,7 @@ final class PdfProcessor
         // PDFs com erros continuam a falhar com exit 2.
         $this->run(
             [$this->binary('qpdf_binary'), '--check', '--warning-exit-0', $inputPath],
-            'O PDF não passou na validação do qpdf.',
+            'O PDF não pôde ser lido. Verifica se está danificado ou protegido e volta a carregá-lo.',
         );
 
         $metadata = $this->pageMetadata($inputPath);
@@ -164,7 +165,14 @@ final class PdfProcessor
         if (! $process->isSuccessful()) {
             $details = trim($process->getErrorOutput().' '.$process->getOutput());
 
-            throw new RuntimeException($message.' '.$details);
+            // O detalhe técnico fica no log. O painel mostra só uma mensagem
+            // accionável, sem caminhos temporários nem saída em inglês.
+            Log::warning('Falha ao executar um comando de processamento de PDF.', [
+                'binary' => $command[0] ?? null,
+                'details' => $details,
+            ]);
+
+            throw new RuntimeException($message);
         }
 
         return $process->getOutput();
