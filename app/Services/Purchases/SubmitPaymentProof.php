@@ -95,7 +95,13 @@ final class SubmitPaymentProof
 
         $purchase->refresh();
 
-        $this->notifyReviewers($purchase);
+        // A notificação é acessória: uma falha não pode invalidar uma
+        // submissão já gravada nem devolver 500 ao leitor.
+        try {
+            $this->notifyReviewers($purchase);
+        } catch (Throwable $exception) {
+            report($exception);
+        }
 
         return $proof;
     }

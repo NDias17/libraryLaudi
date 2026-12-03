@@ -59,7 +59,11 @@ class ApprovedPurchaseAccessTest extends TestCase
     public function test_another_readers_approved_purchase_does_not_unlock_the_page(): void
     {
         $ebook = $this->ebookWithPage(0);
-        Purchase::factory()->approved()->create();
+        Purchase::factory()
+            ->for($ebook, 'ebook')
+            ->for(User::factory(), 'user')
+            ->approved()
+            ->create();
 
         $this->actingAs(User::factory()->create())
             ->get(route('leitor.pagina', [$ebook, 1]))

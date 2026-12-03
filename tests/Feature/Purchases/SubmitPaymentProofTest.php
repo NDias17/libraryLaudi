@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\Purchases\SubmitPaymentProof;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -44,7 +45,10 @@ class SubmitPaymentProofTest extends TestCase
         $developer = User::factory()->developer()->create();
         $reader = User::factory()->create();
 
-        app(SubmitPaymentProof::class)->handle(Purchase::factory()->create(), $this->pdfProof());
+        app(SubmitPaymentProof::class)->handle(
+            Purchase::factory()->for($reader, 'user')->create(),
+            $this->pdfProof(),
+        );
 
         $this->assertDatabaseCount('notifications', 2);
         $this->assertDatabaseHas('notifications', [
@@ -59,6 +63,18 @@ class SubmitPaymentProofTest extends TestCase
             'notifiable_type' => User::class,
             'notifiable_id' => $reader->id,
         ]);
+    }
+
+    public function test_a_notification_failure_does_not_reject_the_proof(): void
+    {
+        Schema::dropIfExists('notifications');
+
+        $purchase = Purchase::factory()->create();
+
+        $proof = app(SubmitPaymentProof::class)->handle($purchase, $this->pdfProof());
+
+        $this->assertSame(PurchaseStatus::EmValidacao, $purchase->fresh()->status);
+        Storage::disk(PaymentProof::DISK)->assertExists($proof->file_path);
     }
 
     public function test_jpg_and_png_proofs_are_accepted(): void
