@@ -2,7 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\PurchaseStatus;
 use App\Models\Ebook;
+use App\Models\Purchase;
+use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -47,9 +51,20 @@ final class CatalogController extends Controller
      * Um Ebook não publicado responde 404, tal como um slug inexistente.
      * O caminho do original e os detalhes de processamento nunca saem daqui.
      */
-    public function show(Ebook $ebook): Response
+    public function show(Request $request, Ebook $ebook): Response
     {
         abort_unless($ebook->isPublished(), 404);
+
+        $user = $request->user();
+        $purchase = null;
+
+        if ($user instanceof User) {
+            $purchase = Purchase::query()
+                ->where('user_id', $user->id)
+                ->where('ebook_id', $ebook->id)
+                ->latest('id')
+                ->first();
+        }
 
         return Inertia::render('Catalog/Show', [
             'ebook' => [
@@ -62,8 +77,63 @@ final class CatalogController extends Controller
                 'preview_pages' => $ebook->preview_pages,
                 'sample_url' => route('leitor.show', [$ebook, 1]),
             ],
+            'purchase' => $purchase === null
+                ? null
+                : [
+                    'status' => $purchase->status->value,
+                    'status_label' => $purchase->status->label(),
+                    'url' => route('purchases.show', $purchase),
+                ],
+            'purchase_cta' => $this->purchaseCta($purchase, $ebook, $user),
             'library_url' => route('biblioteca.index'),
         ]);
+    }
+
+    /**
+     * @return array{state: string, label: string, url: string, method: string}
+     */
+    private function purchaseCta(?Purchase $purchase, Ebook $ebook, ?User $user): array
+    {
+        if ($purchase?->isApproved()) {
+            return [
+                'state' => 'approved',
+                'label' => 'Ler Ebook',
+                'url' => route('leitor.show', [$ebook, 1]),
+                'method' => 'get',
+            ];
+        }
+
+        if (
+            $purchase instanceof Purchase
+            && ($purchase->isActive() || $purchase->status === PurchaseStatus::Rejeitada)
+        ) {
+            return [
+                'state' => $purchase->status->value,
+                'label' => $purchase->status === PurchaseStatus::Rejeitada
+                    ? 'Completar'
+                    : 'Ver estado',
+                'url' => route('purchases.show', $purchase),
+                'method' => 'get',
+            ];
+        }
+
+        if ($user instanceof User) {
+            return [
+                'state' => 'buy',
+                'label' => 'Comprar',
+                'url' => route('purchases.store', $ebook),
+                'method' => 'post',
+            ];
+        }
+
+        return [
+            'state' => 'guest',
+            'label' => 'Comprar',
+            'url' => route('login', [
+                'redirect' => route('biblioteca.show', $ebook, false),
+            ]),
+            'method' => 'get',
+        ];
     }
 
     private function summary(?string $description): ?string

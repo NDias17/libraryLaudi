@@ -22,6 +22,12 @@ final class PurchasePolicy
         return $this->isStaff($user);
     }
 
+    public function submitProof(User $user, Purchase $purchase): bool
+    {
+        return $purchase->user_id === $user->id
+            && $purchase->status->canSubmitProof();
+    }
+
     private function isStaff(User $user): bool
     {
         return $user->role->canAccessPanel();

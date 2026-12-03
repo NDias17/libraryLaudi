@@ -3,6 +3,7 @@
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Purchases\PaymentProofController;
+use App\Http\Controllers\Purchases\PurchaseController;
 use App\Http\Controllers\Reader\EbookPageController;
 use App\Http\Controllers\Reader\EbookReaderController;
 use App\Http\Controllers\Spike\PdfSpikeController;
@@ -47,7 +48,20 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     Route::get('/compras/{purchase}/comprovativos/{proof}', [PaymentProofController::class, 'show'])
+        ->whereNumber('purchase')
+        ->whereNumber('proof')
         ->name('purchases.proof');
+
+    Route::post('/compras/{ebook:slug}', [PurchaseController::class, 'store'])
+        ->name('purchases.store');
+
+    Route::get('/compras/{purchase}', [PurchaseController::class, 'show'])
+        ->whereNumber('purchase')
+        ->name('purchases.show');
+
+    Route::post('/compras/{purchase}/comprovativo', [PurchaseController::class, 'storeProof'])
+        ->whereNumber('purchase')
+        ->name('purchases.proofs.store');
 });
 
 require __DIR__.'/auth.php';

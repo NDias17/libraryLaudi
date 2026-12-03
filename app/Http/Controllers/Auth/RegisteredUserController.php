@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Http\Controllers\Auth\Concerns\RedirectsAfterAuthentication;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
@@ -16,12 +17,16 @@ use Inertia\Response;
 
 class RegisteredUserController extends Controller
 {
+    use RedirectsAfterAuthentication;
+
     /**
      * Display the registration view.
      */
-    public function create(): Response
+    public function create(Request $request): Response
     {
-        return Inertia::render('Auth/Register');
+        return Inertia::render('Auth/Register', [
+            'redirect' => $this->safeRedirect($request->query('redirect')),
+        ]);
     }
 
     /**
@@ -47,6 +52,10 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return redirect(route('dashboard', absolute: false));
+        $redirect = $this->safeRedirect($request->input('redirect'));
+
+        return $redirect !== null
+            ? redirect()->to($redirect)
+            : redirect(route('dashboard', absolute: false));
     }
 }
