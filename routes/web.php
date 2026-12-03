@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Purchases\PaymentProofController;
 use App\Http\Controllers\Reader\EbookPageController;
 use App\Http\Controllers\Reader\EbookReaderController;
 use App\Http\Controllers\Spike\PdfSpikeController;
@@ -44,6 +45,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    Route::get('/compras/{purchase}/comprovativos/{proof}', [PaymentProofController::class, 'show'])
+        ->name('purchases.proof');
 });
 
 require __DIR__.'/auth.php';
