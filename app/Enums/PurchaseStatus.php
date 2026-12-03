@@ -21,6 +21,34 @@ enum PurchaseStatus: string
         };
     }
 
+    /**
+     * Cor usada pelos badges do painel.
+     */
+    public function color(): string
+    {
+        return match ($this) {
+            self::AguardaComprovativo => 'gray',
+            self::EmValidacao => 'warning',
+            self::Aprovada => 'success',
+            self::Rejeitada => 'danger',
+            self::Cancelada => 'gray',
+        };
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function options(): array
+    {
+        $options = [];
+
+        foreach (self::cases() as $status) {
+            $options[$status->value] = $status->label();
+        }
+
+        return $options;
+    }
+
     public function isFinal(): bool
     {
         return in_array($this, [self::Aprovada, self::Cancelada], true);

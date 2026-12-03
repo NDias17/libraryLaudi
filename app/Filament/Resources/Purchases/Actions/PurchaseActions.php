@@ -1,0 +1,101 @@
+<?php
+
+namespace App\Filament\Resources\Purchases\Actions;
+
+use App\Models\Purchase;
+use App\Models\User;
+use DomainException;
+use Filament\Actions\Action;
+use Filament\Forms\Components\Textarea;
+use Filament\Notifications\Notification;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
+
+final class PurchaseActions
+{
+    public static function approve(): Action
+    {
+        return Action::make('approve')
+            ->label('Aprovar')
+            ->icon('heroicon-o-check-badge')
+            ->color('success')
+            ->requiresConfirmation()
+            ->modalHeading('Aprovar esta compra?')
+            ->modalDescription('O leitor passa a ter acesso às páginas do Ebook.')
+            ->visible(fn (Purchase $record): bool => $record->status->canBeReviewed())
+            ->action(function (Purchase $record): void {
+                $reviewer = Auth::user();
+
+                if (! $reviewer instanceof User) {
+                    return;
+                }
+
+                Gate::authorize('review', $record);
+
+                try {
+                    $record->approve($reviewer);
+                } catch (DomainException $exception) {
+                    Notification::make()->title($exception->getMessage())->danger()->send();
+
+                    return;
+                }
+
+                Notification::make()
+                    ->title('Compra aprovada')
+                    ->success()
+                    ->send();
+            });
+    }
+
+    public static function reject(): Action
+    {
+        return Action::make('reject')
+            ->label('Rejeitar')
+            ->icon('heroicon-o-x-circle')
+            ->color('danger')
+            ->visible(fn (Purchase $record): bool => $record->status->canBeReviewed())
+            ->form([
+                Textarea::make('reason')
+                    ->label('Motivo da rejeição')
+                    ->required()
+                    ->rows(4)
+                    ->validationMessages([
+                        'required' => 'É necessário indicar o motivo da rejeição.',
+                    ]),
+            ])
+            ->modalHeading('Rejeitar esta compra?')
+            ->action(function (Purchase $record, array $data): void {
+                $reviewer = Auth::user();
+
+                if (! $reviewer instanceof User) {
+                    return;
+                }
+
+                Gate::authorize('review', $record);
+
+                try {
+                    $record->reject($reviewer, (string) ($data['reason'] ?? ''));
+                } catch (DomainException $exception) {
+                    Notification::make()->title($exception->getMessage())->danger()->send();
+
+                    return;
+                }
+
+                Notification::make()
+                    ->title('Compra rejeitada')
+                    ->success()
+                    ->send();
+            });
+    }
+
+    /**
+     * @return array<int, Action>
+     */
+    public static function all(): array
+    {
+        return [
+            self::approve(),
+            self::reject(),
+        ];
+    }
+}

@@ -2,6 +2,7 @@
 
 namespace App\Services\Purchases;
 
+use App\Contracts\PurchaseReviewNotifier;
 use App\Exceptions\Purchases\PurchaseException;
 use App\Models\PaymentProof;
 use App\Models\Purchase;
@@ -13,6 +14,8 @@ use Throwable;
 
 final class SubmitPaymentProof
 {
+    public function __construct(private readonly PurchaseReviewNotifier $notifier) {}
+
     /**
      * @var array<string, string>
      */
@@ -89,6 +92,14 @@ final class SubmitPaymentProof
         }
 
         $purchase->refresh();
+
+        // A notificação é acessória: uma falha não pode invalidar uma
+        // submissão já gravada nem devolver 500 ao leitor.
+        try {
+            $this->notifier->notify($purchase);
+        } catch (Throwable $exception) {
+            report($exception);
+        }
 
         return $proof;
     }
