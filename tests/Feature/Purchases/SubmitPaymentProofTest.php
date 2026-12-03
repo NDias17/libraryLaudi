@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Purchases;
 
+use App\Contracts\PurchaseReviewNotifier;
 use App\Enums\PurchaseStatus;
 use App\Exceptions\Purchases\PurchaseException;
 use App\Models\PaymentProof;
@@ -10,8 +11,8 @@ use App\Models\User;
 use App\Services\Purchases\SubmitPaymentProof;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 use Tests\TestCase;
 
 class SubmitPaymentProofTest extends TestCase
@@ -67,7 +68,14 @@ class SubmitPaymentProofTest extends TestCase
 
     public function test_a_notification_failure_does_not_reject_the_proof(): void
     {
-        Schema::dropIfExists('notifications');
+        // Garante que o caminho de envio seria chamado: existe um revisor e o
+        // notificador é substituído por um duplo que falha.
+        User::factory()->admin()->create();
+
+        $this->mock(PurchaseReviewNotifier::class)
+            ->shouldReceive('notify')
+            ->once()
+            ->andThrow(new RuntimeException('Falha ao notificar.'));
 
         $purchase = Purchase::factory()->create();
 

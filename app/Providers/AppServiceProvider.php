@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Contracts\PurchasePolicy;
+use App\Contracts\PurchaseReviewNotifier;
 use App\Policies\ApprovedPurchasePolicy;
+use App\Services\Purchases\FilamentPurchaseReviewNotifier;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -18,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(PurchasePolicy::class, ApprovedPurchasePolicy::class);
+        $this->app->bind(PurchaseReviewNotifier::class, FilamentPurchaseReviewNotifier::class);
     }
 
     /**
