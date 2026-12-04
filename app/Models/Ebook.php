@@ -70,6 +70,30 @@ class Ebook extends Model
         return $this->hasMany(Purchase::class);
     }
 
+    /**
+     * @return HasMany<Note, $this>
+     */
+    public function notes(): HasMany
+    {
+        return $this->hasMany(Note::class);
+    }
+
+    /**
+     * @return HasMany<Favorite, $this>
+     */
+    public function favorites(): HasMany
+    {
+        return $this->hasMany(Favorite::class);
+    }
+
+    /**
+     * @return HasMany<ReadingProgress, $this>
+     */
+    public function readingProgresses(): HasMany
+    {
+        return $this->hasMany(ReadingProgress::class);
+    }
+
     public function getRouteKeyName(): string
     {
         return 'slug';
