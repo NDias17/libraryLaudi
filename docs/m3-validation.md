@@ -20,7 +20,7 @@ Este documento regista a validação da issue #63: uma compra manual completa, d
 | Sistema | Windows 11, PHP 8.4.24 |
 | Aplicação | Laravel 13, Inertia/React 19, Filament 5 |
 | Base de dados local | SQLite com WAL |
-| Navegador | Chrome 158; iPhone 13 emulado (390×844, DPR 3) para o leitor; 1440×1000 no painel |
+| Navegador | Chrome 158; iPhone 13 emulado (390×844, DPR 3) para as capturas do leitor; 1440×1000 no painel; confirmação final em telemóvel físico |
 | Servidor | `http://localhost:8001`, ligado a `0.0.0.0` na rede local |
 | Contas | Admin `admin57@example.com`; leitores `leitor63@example.com` e `leitor63-b@example.com`, criados em `/register` |
 | Email | Receptor SMTP local em `127.0.0.1:2525`; mensagens guardadas em `.eml` |
@@ -57,6 +57,10 @@ Tempos observados:
 - Compra 14: criada às 10:09:15, comprovativo às 10:09:43, aprovada às 10:10:24.
 - Compra 15: criada às 10:10:47, primeiro comprovativo às 10:10:52, re-submissão às 10:11:16, aprovada às 10:11:29.
 - Ensaio completo, com dois registos, capturas e esperas: **190,2 s**.
+
+## Telemóvel
+
+A compra aprovada em `/compras/14` e a página 2 de `/leitor/validacao-m2/2` foram abertas num telemóvel físico ligado à mesma rede Wi-Fi, em 2026-12-04. O checkout e a leitura apareceram corretamente, sem erros de rede. As capturas móveis continuam a ser de emulação de iPhone 13.
 
 ## Emails
 
@@ -101,7 +105,7 @@ O comprovativo mais recente é o mostrado depois da re-submissão (foi verificad
 
 - O email foi entregue num receptor SMTP local, não numa caixa real; não foram testados SPF, DKIM ou entregabilidade.
 - A fila local correu em `sync`; o caminho `ShouldQueue` está coberto por testes, mas não foi exercitado com um worker neste ensaio.
-- O fluxo do leitor foi emulado em iPhone 13. A confirmação num telemóvel físico é acompanhada na #87; o servidor ficou acessível em `http://localhost:8001` na máquina e na rede local (o IP varia com a rede).
+- As capturas do leitor foram feitas em emulação de iPhone 13; a compra e a leitura foram confirmadas num telemóvel físico em 2026-12-04. O servidor ficou acessível em `http://localhost:8001` na máquina e na rede local (o IP varia com a rede).
 - O comprovativo usado é a fixture PDF sintética, não um talão bancário real.
 - O ambiente local é SQLite/PHP nativo; Docker/MySQL difere na concorrência e nos tempos.
 - Cupões, notas e pagamentos automáticos ficam fora do âmbito.
@@ -115,11 +119,11 @@ O comprovativo mais recente é o mostrado depois da re-submissão (foi verificad
 - [x] Um leitor não acede a compras nem comprovativos de outro (bloqueio correto; apresentação na #84).
 - [x] Existem capturas e este registo.
 - [x] Os bloqueios encontrados foram registados em issues (#83 e #84); não foi encontrado um bloqueio funcional no fluxo.
-- [ ] Confirmação num telemóvel físico — seguimento na #87; a #63 fica aberta até lá.
+- [x] Confirmação num telemóvel físico em 2026-12-04.
 
 ## Seguimento
 
-- #87 — confirmar a compra e a leitura num telemóvel físico. Este PR não fecha a #63; a issue fecha depois dessa confirmação.
+- Confirmação em telemóvel físico feita em 2026-12-04: a compra aprovada e a página 2 do livro abriram sem erros de rede.
 
 ## Capturas
 
