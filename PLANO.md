@@ -76,10 +76,10 @@ Compra **definitiva** (acesso vitalício). **[Decidido]**
 - Captura de ecrã não é uma preocupação. **[Decidido]** O objectivo é impedir a partilha casual de ficheiros, não a cópia determinada.
 
 ### 3.5 Notas
-- Seleccionar texto → barra flutuante → escolher cor e escrever a nota; ou nota da página inteira.
+- Modo **Notas** dedicado: seleccionar texto → barra flutuante → escolher cor e escrever a nota; ou nota da página inteira. Swipe, pinça, duplo toque e pan ficam suspensos enquanto o modo está activo.
 - Ícone sobre o trecho indica que ali há uma nota; clicar abre-a.
 - Lista "As minhas notas": texto seleccionado (se houver), página, cor, data; filtros por livro e cor.
-- 5 cores na v1. Exportação fica para depois.
+- 4 cores na v1, todas da paleta oficial. Exportação fica para depois.
 - A nota guarda página + posição **relativa** à página, para sobreviver a qualquer zoom.
 
 ### 3.6 Progresso, streak e medalhas

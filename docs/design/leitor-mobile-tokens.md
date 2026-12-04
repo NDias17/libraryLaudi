@@ -128,7 +128,59 @@ Botões, chips, indicador de página e gaveta usam `radius-full` (12px); cartõe
 - **Cartão de erro:** superfície `#F9F5E9` sobre fundo `#EFDFC6`, ícone e texto em `#2A1C13`, acção em `#513B2D`.
 - **Selo de conclusão:** monograma `#EFDFC6` sobre `#513B2D`, usado no fim do livro.
 
-Não existem, neste âmbito, régua/barra de progresso, marcador de página nem gaveta de tipografia.
+No âmbito da M1 não existem régua/barra de progresso, marcador de página nem gaveta de tipografia. A extensão M4 acrescenta progresso, marcadores e notas, definidos abaixo.
+
+## Notas, progresso e favoritos (M4)
+
+A extensão da M4 mantém a paleta oficial. O realce e o marcador usam opacidades derivadas dos quatro valores base; não há cores novas.
+
+### Cores de nota
+
+| Token | Amostra | Realce | Sublinhado | Marcador | Uso |
+|---|---|---|---|---|---|
+| `ivory` | `#F9F5E9` | `rgba(249, 245, 233, 0.90)` | `#513B2D` | fundo marfim, contorno cacau, ícone cacau | Notas discretas; o contorno garante visibilidade |
+| `sand` | `#EFDFC6` | `rgba(239, 223, 198, 0.92)` | `#513B2D` | fundo areia, ícone cacau | Cor por omissão |
+| `cocoa` | `#513B2D` | `rgba(81, 59, 45, 0.18)` | `#513B2D` | fundo cacau, ícone marfim | Realce médio |
+| `espresso` | `#2A1C13` | `rgba(42, 28, 19, 0.14)` | `#2A1C13` | fundo escuro, ícone marfim | Realce forte, para uso pontual |
+
+O nome persistido é `ivory`, `sand`, `cocoa` ou `espresso`. `clay` deixa de ser usado na interface.
+
+### Componentes M4
+
+| Componente | Valores |
+|---|---|
+| Marcador de texto | 22×22 px visuais, raio 5 px, área de toque 44×44 px, deslocamento de 2 px do último rectângulo |
+| Barra flutuante | Fundo `#F9F5E9`, contorno `#EFDFC6`, raio 12 px, sombra `0 14px 40px rgba(42, 28, 19, 0.16)` |
+| Sheet do editor | Fundo `#F9F5E9`, canto superior 16 px, sombra `0 -14px 44px rgba(42, 28, 19, 0.18)` |
+| Trecho citado | Fundo `#EFDFC6`, barra esquerda de 2 px `#513B2D`, raio 4 px |
+| Progresso | Linha de 3 px `#EFDFC6` com preenchimento `#513B2D`; etiqueta 9–11 px em Plus Jakarta Sans |
+| Coração de favorito | Contorno `#513B2D`; preenchido `#513B2D`; 44×44 px de toque |
+| Chips de filtro | Areia em repouso; `#513B2D` com texto `#F9F5E9` quando activos |
+| Estado vazio | Contorno tracejado `#EFDFC6`, ícone em círculo areia, título Playfair, corpo `#2A1C13` a 60% |
+
+### CSS
+
+```css
+--note-ivory: #F9F5E9;
+--note-sand: #EFDFC6;
+--note-cocoa: #513B2D;
+--note-espresso: #2A1C13;
+--note-highlight-sand: rgba(239, 223, 198, 0.92);
+--note-highlight-cocoa: rgba(81, 59, 45, 0.18);
+--note-highlight-espresso: rgba(42, 28, 19, 0.14);
+--note-marker-size: 22px;
+--note-marker-hit: 44px;
+--progress-track: #EFDFC6;
+--progress-fill: #513B2D;
+```
+
+### Regras de implementação
+
+- O marcador é uma `Note` sem `body`; não criar tabela de bookmarks.
+- A posição é uma lista de rectângulos normalizados (0–1) relativa à página; `position = null` para notas de página.
+- O ícone do marcador é contra-escalado para manter o tamanho visual e a área de toque durante zoom.
+- Nenhum estado usa vermelho; erro e sucesso distinguem-se por ícone, texto e posição.
+- `prefers-reduced-motion` remove animações de sheet, barra, marcador e progresso.
 
 ## Largura de leitura
 
