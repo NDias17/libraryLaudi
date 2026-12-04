@@ -68,4 +68,28 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     {
         return $this->hasMany(Purchase::class, 'reviewed_by');
     }
+
+    /**
+     * @return HasMany<Note, $this>
+     */
+    public function notes(): HasMany
+    {
+        return $this->hasMany(Note::class);
+    }
+
+    /**
+     * @return HasMany<Favorite, $this>
+     */
+    public function favorites(): HasMany
+    {
+        return $this->hasMany(Favorite::class);
+    }
+
+    /**
+     * @return HasMany<ReadingProgress, $this>
+     */
+    public function readingProgresses(): HasMany
+    {
+        return $this->hasMany(ReadingProgress::class);
+    }
 }
