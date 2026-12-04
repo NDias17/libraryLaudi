@@ -21,7 +21,7 @@ Este documento regista a validação da issue #63: uma compra manual completa, d
 | Aplicação | Laravel 13, Inertia/React 19, Filament 5 |
 | Base de dados local | SQLite com WAL |
 | Navegador | Chrome 158; iPhone 13 emulado (390×844, DPR 3) para o leitor; 1440×1000 no painel |
-| Servidor | ligado a `0.0.0.0:8001` na rede local (no ensaio, `192.168.0.187`) |
+| Servidor | `http://localhost:8001`, ligado a `0.0.0.0` na rede local |
 | Contas | Admin `admin57@example.com`; leitores `leitor63@example.com` e `leitor63-b@example.com`, criados em `/register` |
 | Email | Receptor SMTP local em `127.0.0.1:2525`; mensagens guardadas em `.eml` |
 | Dados | `validacao-m2` (3 páginas, 14.500 Kz, 1 de degustação) e `rejeicao-63` (2 páginas, 9.000 Kz, 1 de degustação) |
@@ -101,7 +101,7 @@ O comprovativo mais recente é o mostrado depois da re-submissão (foi verificad
 
 - O email foi entregue num receptor SMTP local, não numa caixa real; não foram testados SPF, DKIM ou entregabilidade.
 - A fila local correu em `sync`; o caminho `ShouldQueue` está coberto por testes, mas não foi exercitado com um worker neste ensaio.
-- O fluxo do leitor foi emulado em iPhone 13. A confirmação num telemóvel físico fica como seguimento; o servidor ficou acessível na rede local (o IP depende da rede; no ensaio, `192.168.0.187:8001`).
+- O fluxo do leitor foi emulado em iPhone 13. A confirmação num telemóvel físico é acompanhada na #87; o servidor ficou acessível em `http://localhost:8001` na máquina e na rede local (o IP varia com a rede).
 - O comprovativo usado é a fixture PDF sintética, não um talão bancário real.
 - O ambiente local é SQLite/PHP nativo; Docker/MySQL difere na concorrência e nos tempos.
 - Cupões, notas e pagamentos automáticos ficam fora do âmbito.
@@ -115,7 +115,11 @@ O comprovativo mais recente é o mostrado depois da re-submissão (foi verificad
 - [x] Um leitor não acede a compras nem comprovativos de outro (bloqueio correto; apresentação na #84).
 - [x] Existem capturas e este registo.
 - [x] Os bloqueios encontrados foram registados em issues (#83 e #84); não foi encontrado um bloqueio funcional no fluxo.
-- [ ] Confirmação num telemóvel físico — seguimento, tal como no M2.
+- [ ] Confirmação num telemóvel físico — seguimento na #87; a #63 fica aberta até lá.
+
+## Seguimento
+
+- #87 — confirmar a compra e a leitura num telemóvel físico. Este PR não fecha a #63; a issue fecha depois dessa confirmação.
 
 ## Capturas
 
