@@ -14,12 +14,14 @@ import {
     BookOpenIcon,
     ChevronLeftIcon,
     ChevronRightIcon,
+    NoteIcon,
     RowsIcon,
     SlidersIcon,
 } from '../../reader/icons';
 import { clearPageCache } from '../../reader/pageCache';
 import { PagedView } from '../../reader/PagedView';
 import { ReaderControls } from '../../reader/ReaderControls';
+import { ReaderNotes } from '../../reader/ReaderNotes';
 import { AccessPanel, BookEnd } from '../../reader/ReaderStates';
 import {
     clamp,
@@ -37,6 +39,9 @@ import { useViewportWidth } from '../../reader/useViewportWidth';
 export default function Show({
     ebook,
     pages,
+    notes,
+    notesUrl,
+    noteStoreUrl,
     initialPage,
     canRead: initialCanRead,
     maxAccessiblePage,
@@ -51,6 +56,12 @@ export default function Show({
         auth.user && auth.user.role === 'leitor'
             ? route('library.index')
             : route('biblioteca.index');
+    const canUseNotes = auth.user !== null && auth.user.role === 'leitor';
+    const noteCounts = notes.reduce<Record<number, number>>((counts, note) => {
+        counts[note.page] = (counts[note.page] ?? 0) + 1;
+
+        return counts;
+    }, {});
 
     const [view, setView] = useState<ReaderView>('paged');
     const [currentPage, setCurrentPage] = useState(() =>
@@ -60,6 +71,9 @@ export default function Show({
     const [zoom, setZoom] = useState(MIN_ZOOM);
     const [offset, setOffset] = useState({ x: 0, y: 0 });
     const [controlsOpen, setControlsOpen] = useState(false);
+    const [notesOpen, setNotesOpen] = useState(false);
+    const closeNotes = useCallback(() => setNotesOpen(false), []);
+    const openNotes = useCallback(() => setNotesOpen(true), []);
     const [previewNotice, setPreviewNotice] = useState(false);
     const [bookEndNotice, setBookEndNotice] = useState(false);
     const progressPendingPage = useRef<number | null>(null);
@@ -364,6 +378,10 @@ export default function Show({
                                 onOffsetChange={setOffset}
                                 onSwipe={handleSwipe}
                                 reducedMotion={reducedMotion}
+                                pageNoteCount={noteCounts[currentPage] ?? 0}
+                                onOpenPageNotes={
+                                    canUseNotes ? openNotes : undefined
+                                }
                             />
 
                             {zoom <= MIN_ZOOM && (
@@ -428,6 +446,10 @@ export default function Show({
                             onCurrentPageChange={handleCurrentPageChange}
                             onGoToPage={goToPage}
                             reducedMotion={reducedMotion}
+                            pageNoteCounts={noteCounts}
+                            onOpenPageNotes={
+                                canUseNotes ? openNotes : undefined
+                            }
                         />
                     )
                 ) : (
@@ -507,15 +529,32 @@ export default function Show({
                             </button>
                         </div>
 
-                        <button
-                            type="button"
-                            onClick={() => setControlsOpen(true)}
-                            className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-2 text-xs font-semibold"
-                            aria-label="Abrir controlos"
-                        >
-                            <SlidersIcon className="h-5 w-5" />
-                            <span className="hidden sm:inline">Controlos</span>
-                        </button>
+                        <div className="flex shrink-0 items-center gap-1">
+                            {canUseNotes && (
+                                <button
+                                    type="button"
+                                    onClick={openNotes}
+                                    className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-2 text-xs font-semibold"
+                                    aria-label={`Abrir notas do livro (${notes.length})`}
+                                >
+                                    <NoteIcon className="h-5 w-5" />
+                                    <span className="hidden sm:inline">
+                                        Notas
+                                    </span>
+                                </button>
+                            )}
+                            <button
+                                type="button"
+                                onClick={() => setControlsOpen(true)}
+                                className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-2 text-xs font-semibold"
+                                aria-label="Abrir controlos"
+                            >
+                                <SlidersIcon className="h-5 w-5" />
+                                <span className="hidden sm:inline">
+                                    Controlos
+                                </span>
+                            </button>
+                        </div>
                     </footer>
                 </>
             )}
@@ -534,6 +573,20 @@ export default function Show({
                 libraryUrl={libraryUrl}
                 reducedMotion={reducedMotion}
             />
+
+            {canUseNotes && (
+                <ReaderNotes
+                    open={notesOpen}
+                    onClose={closeNotes}
+                    ebook={ebook}
+                    currentPage={currentPage}
+                    notes={notes}
+                    notesUrl={notesUrl}
+                    storeUrl={noteStoreUrl}
+                    onGoToPage={goToPage}
+                    reducedMotion={reducedMotion}
+                />
+            )}
 
             <p className="sr-only" aria-live="polite">
                 Página {currentPage} de {ebook.pageCount}

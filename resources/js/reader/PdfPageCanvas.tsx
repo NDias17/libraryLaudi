@@ -1,5 +1,6 @@
 import { TextLayer } from 'pdfjs-dist';
 import { useEffect, useRef, useState } from 'react';
+import { NoteIcon } from './icons';
 import { prefetchPage } from './pageCache';
 import { PageErrorCard, PageSkeleton } from './ReaderStates';
 import { usePdfPage } from './usePdfPage';
@@ -12,6 +13,8 @@ interface PdfPageCanvasProps {
     availableWidth: number;
     nextPageUrl?: string | null;
     libraryUrl: string;
+    pageNoteCount?: number;
+    onOpenPageNotes?: () => void;
 }
 
 export function PdfPageCanvas({
@@ -22,6 +25,8 @@ export function PdfPageCanvas({
     availableWidth,
     nextPageUrl,
     libraryUrl,
+    pageNoteCount = 0,
+    onOpenPageNotes,
 }: PdfPageCanvasProps) {
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const textLayerRef = useRef<HTMLDivElement | null>(null);
@@ -202,6 +207,18 @@ export function PdfPageCanvas({
                 <canvas ref={canvasRef} aria-hidden="true" />
                 <div ref={textLayerRef} className="reader-text-layer" />
             </div>
+
+            {pageNoteCount > 0 && onOpenPageNotes !== undefined && (
+                <button
+                    type="button"
+                    onClick={onOpenPageNotes}
+                    className="absolute top-2 right-2 z-10 inline-flex min-h-9 items-center gap-1 rounded-full border border-[var(--reader-cocoa)] bg-[var(--reader-ivory)]/95 px-2.5 text-[10px] font-semibold text-[var(--reader-cocoa)] shadow-sm"
+                    aria-label={`Abrir ${pageNoteCount} ${pageNoteCount === 1 ? 'nota' : 'notas'} desta página`}
+                >
+                    <NoteIcon className="h-3.5 w-3.5" />
+                    Nota{pageNoteCount > 1 ? ` (${pageNoteCount})` : ''}
+                </button>
+            )}
 
             {rendering && (
                 <div className="pointer-events-none absolute inset-0 bg-[var(--reader-sand)]">

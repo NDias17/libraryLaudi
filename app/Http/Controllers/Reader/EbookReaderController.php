@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Reader;
 
 use App\Contracts\PurchasePolicy;
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Ebook;
+use App\Models\Note;
 use App\Models\ReadingProgress;
 use App\Models\User;
+use App\Support\Notes\NotePresenter;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -79,14 +82,30 @@ final class EbookReaderController extends Controller
             ])
             ->all();
 
+        $notes = $user instanceof User && $user->role === UserRole::Leitor
+            ? $user->notes()
+                ->with('ebook')
+                ->where('ebook_id', $ebook->id)
+                ->latest('created_at')
+                ->latest('id')
+                ->get()
+                ->map(fn (Note $note): array => NotePresenter::toArray($note))
+                ->values()
+                ->all()
+            : [];
+
         return Inertia::render('Reader/Show', [
             'ebook' => [
+                'id' => $ebook->id,
                 'slug' => $ebook->slug,
                 'title' => $ebook->title,
                 'pageCount' => $totalPages,
                 'previewPages' => $ebook->preview_pages,
             ],
             'pages' => $pages,
+            'notes' => $notes,
+            'notesUrl' => route('notes.index'),
+            'noteStoreUrl' => route('notes.store'),
             'initialPage' => $number,
             'canRead' => $canRead,
             'maxAccessiblePage' => $maxAccessiblePage,

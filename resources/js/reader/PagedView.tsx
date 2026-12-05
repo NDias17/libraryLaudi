@@ -15,6 +15,8 @@ interface PagedViewProps {
     onOffsetChange: (offset: { x: number; y: number }) => void;
     onSwipe: (direction: 'next' | 'prev') => void;
     reducedMotion: boolean;
+    pageNoteCount?: number;
+    onOpenPageNotes?: () => void;
 }
 
 export function PagedView({
@@ -30,6 +32,8 @@ export function PagedView({
     onOffsetChange,
     onSwipe,
     reducedMotion,
+    pageNoteCount = 0,
+    onOpenPageNotes,
 }: PagedViewProps) {
     return (
         <ZoomablePage
@@ -51,6 +55,8 @@ export function PagedView({
                 availableWidth={availableWidth}
                 nextPageUrl={nextPageUrl}
                 libraryUrl={libraryUrl}
+                pageNoteCount={pageNoteCount}
+                onOpenPageNotes={onOpenPageNotes}
             />
         </ZoomablePage>
     );

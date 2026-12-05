@@ -3,6 +3,7 @@
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\LibraryController;
+use App\Http\Controllers\Notes\NoteController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Purchases\PaymentProofController;
 use App\Http\Controllers\Purchases\PurchaseController;
@@ -78,6 +79,15 @@ Route::middleware('auth')->group(function () {
     Route::post('/compras/{purchase}/comprovativo', [PurchaseController::class, 'storeProof'])
         ->whereNumber('purchase')
         ->name('purchases.proofs.store');
+
+    Route::get('/notas', [NoteController::class, 'index'])->name('notes.index');
+    Route::post('/notas', [NoteController::class, 'store'])->name('notes.store');
+    Route::patch('/notas/{note}', [NoteController::class, 'update'])
+        ->whereNumber('note')
+        ->name('notes.update');
+    Route::delete('/notas/{note}', [NoteController::class, 'destroy'])
+        ->whereNumber('note')
+        ->name('notes.destroy');
 });
 
 require __DIR__.'/auth.php';
