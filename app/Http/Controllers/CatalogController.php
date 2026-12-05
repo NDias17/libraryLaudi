@@ -7,7 +7,9 @@ use App\Enums\UserRole;
 use App\Models\Ebook;
 use App\Models\Favorite;
 use App\Models\Purchase;
+use App\Models\ReadingProgress;
 use App\Models\User;
+use App\Services\Reading\ReadingProgressPresenter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -16,6 +18,10 @@ use Inertia\Response;
 
 final class CatalogController extends Controller
 {
+    public function __construct(
+        private readonly ReadingProgressPresenter $progressPresenter,
+    ) {}
+
     /**
      * Apresenta a biblioteca pública com os Ebooks publicados.
      *
@@ -36,7 +42,7 @@ final class CatalogController extends Controller
                 'summary' => $this->summary($ebook->description),
                 'cover_url' => $this->coverUrl($ebook),
                 'price_kz' => $ebook->price_kz,
-                'page_count' => $ebook->page_count,
+                'page_count' => $ebook->effectivePageCount(),
                 // A página de detalhe é entregue pela #56; centralizar o URL
                 // aqui evita repetir o caminho em cada cartão.
                 'url' => url('/biblioteca/'.$ebook->slug),
@@ -68,6 +74,9 @@ final class CatalogController extends Controller
                 ->first();
         }
 
+        $progress = $this->readingProgress($user, $ebook);
+        $pageCount = $ebook->effectivePageCount();
+
         return Inertia::render('Catalog/Show', [
             'ebook' => [
                 'slug' => $ebook->slug,
@@ -75,7 +84,7 @@ final class CatalogController extends Controller
                 'description' => $ebook->description,
                 'cover_url' => $this->coverUrl($ebook),
                 'price_kz' => $ebook->price_kz,
-                'page_count' => $ebook->page_count,
+                'page_count' => $pageCount,
                 'preview_pages' => $ebook->preview_pages,
                 'sample_url' => route('leitor.show', [$ebook, 1]),
             ],
@@ -86,8 +95,11 @@ final class CatalogController extends Controller
                     'status_label' => $purchase->status->label(),
                     'url' => route('purchases.show', $purchase),
                 ],
-            'purchase_cta' => $this->purchaseCta($purchase, $ebook, $user),
+            'purchase_cta' => $this->purchaseCta($purchase, $ebook, $user, $progress),
             'favorite' => $this->favoriteState($user, $ebook),
+            'reading_progress' => $progress === null
+                ? null
+                : $this->progressPresenter->present($progress, $ebook, $pageCount),
             'library_url' => route('biblioteca.index'),
         ]);
     }
@@ -95,13 +107,19 @@ final class CatalogController extends Controller
     /**
      * @return array{state: string, label: string, url: string, method: string}
      */
-    private function purchaseCta(?Purchase $purchase, Ebook $ebook, ?User $user): array
-    {
+    private function purchaseCta(
+        ?Purchase $purchase,
+        Ebook $ebook,
+        ?User $user,
+        ?ReadingProgress $progress,
+    ): array {
         if ($purchase?->isApproved()) {
             return [
                 'state' => 'approved',
-                'label' => 'Ler Ebook',
-                'url' => route('leitor.show', [$ebook, 1]),
+                'label' => $progress === null
+                    ? 'Ler Ebook'
+                    : ($progress->isCompleted() ? 'Reler' : 'Continuar a ler'),
+                'url' => route('leitor.show', $ebook),
                 'method' => 'get',
             ];
         }
@@ -137,6 +155,18 @@ final class CatalogController extends Controller
             ]),
             'method' => 'get',
         ];
+    }
+
+    private function readingProgress(?User $user, Ebook $ebook): ?ReadingProgress
+    {
+        if (! $user instanceof User || $user->role !== UserRole::Leitor) {
+            return null;
+        }
+
+        return ReadingProgress::query()
+            ->where('user_id', $user->id)
+            ->where('ebook_id', $ebook->id)
+            ->first();
     }
 
     /**

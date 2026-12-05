@@ -1,6 +1,12 @@
 import type { PageProps } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import {
+    useCallback,
+    useEffect,
+    useRef,
+    useState,
+    type ReactNode,
+} from 'react';
 import '../../../css/reader.css';
 import { ContinuousView } from '../../reader/ContinuousView';
 import {
@@ -36,11 +42,15 @@ export default function Show({
     maxAccessiblePage,
     pageUrlTemplate,
     readerUrlTemplate,
+    progressUrl,
 }: ReaderShowProps) {
     const { auth } = usePage<PageProps>().props;
     const reducedMotion = useReducedMotion();
     const availableWidth = useViewportWidth();
-    const libraryUrl = route('home');
+    const libraryUrl =
+        auth.user && auth.user.role === 'leitor'
+            ? route('library.index')
+            : route('biblioteca.index');
 
     const [view, setView] = useState<ReaderView>('paged');
     const [currentPage, setCurrentPage] = useState(() =>
@@ -52,6 +62,8 @@ export default function Show({
     const [controlsOpen, setControlsOpen] = useState(false);
     const [previewNotice, setPreviewNotice] = useState(false);
     const [bookEndNotice, setBookEndNotice] = useState(false);
+    const progressPendingPage = useRef<number | null>(null);
+    const progressSending = useRef(false);
 
     const pageUrl = useCallback(
         (page: number) => pageUrlFor(pageUrlTemplate, page),
@@ -66,6 +78,9 @@ export default function Show({
     const meta = pageMetaFor(pages, currentPage);
     const previewLimited = maxAccessiblePage < ebook.pageCount;
     const atBookEnd = !previewLimited && currentPage >= ebook.pageCount;
+    const progressPercent = Math.round(
+        (Math.min(currentPage, ebook.pageCount) / ebook.pageCount) * 100,
+    );
     const nextPageUrl =
         currentPage < maxAccessiblePage ? pageUrl(currentPage + 1) : null;
     const canGoNext =
@@ -241,6 +256,60 @@ export default function Show({
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [controlsOpen, handleSwipe]);
 
+    const flushProgress = useCallback(async () => {
+        if (progressSending.current) {
+            return;
+        }
+
+        progressSending.current = true;
+
+        try {
+            while (progressPendingPage.current !== null) {
+                const token = readCsrfToken();
+
+                if (token === '') {
+                    break;
+                }
+
+                const page = progressPendingPage.current;
+                progressPendingPage.current = null;
+
+                try {
+                    await fetch(progressUrl, {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        keepalive: true,
+                        headers: {
+                            'Content-Type': 'application/json',
+                            Accept: 'application/json',
+                            'X-XSRF-TOKEN': token,
+                        },
+                        body: JSON.stringify({ page }),
+                    });
+                } catch {
+                    // A falha de rede não bloqueia a leitura; a próxima
+                    // navegação volta a tentar.
+                }
+            }
+        } finally {
+            progressSending.current = false;
+        }
+    }, [progressUrl]);
+
+    useEffect(() => {
+        if (!auth.user || auth.user.role !== 'leitor' || !canRead) {
+            return;
+        }
+
+        const delay = currentPage >= ebook.pageCount ? 0 : 1200;
+        const timer = window.setTimeout(() => {
+            progressPendingPage.current = currentPage;
+            void flushProgress();
+        }, delay);
+
+        return () => window.clearTimeout(timer);
+    }, [auth.user, canRead, currentPage, ebook.pageCount, flushProgress]);
+
     const userName = auth.user ? auth.user.name : null;
     const initials = userName
         ? userName
@@ -382,56 +451,73 @@ export default function Show({
             </main>
 
             {canRead && (
-                <footer className="reader-hud z-30 flex min-h-16 shrink-0 items-center justify-between gap-2 border-t px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-                    <div className="flex shrink-0 items-center gap-1">
-                        <ViewButton
-                            active={view === 'paged'}
-                            label="Página"
-                            icon={<BookOpenIcon className="h-4 w-4" />}
-                            onClick={() => handleViewChange('paged')}
-                        />
-                        <ViewButton
-                            active={view === 'continuous'}
-                            label="Contínua"
-                            icon={<RowsIcon className="h-4 w-4" />}
-                            onClick={() => handleViewChange('continuous')}
-                        />
-                    </div>
-
-                    <div className="flex shrink-0 items-center gap-1">
-                        <button
-                            type="button"
-                            onClick={() => handleSwipe('prev')}
-                            disabled={currentPage <= 1}
-                            className="inline-flex h-11 w-11 items-center justify-center rounded-full disabled:opacity-30"
-                            aria-label="Página anterior"
-                        >
-                            <ChevronLeftIcon className="h-5 w-5" />
-                        </button>
-                        <span className="font-reader-display min-w-16 text-center text-sm">
-                            {currentPage} / {ebook.pageCount}
-                        </span>
-                        <button
-                            type="button"
-                            onClick={() => handleSwipe('next')}
-                            disabled={!canGoNext}
-                            className="inline-flex h-11 w-11 items-center justify-center rounded-full disabled:opacity-30"
-                            aria-label="Página seguinte"
-                        >
-                            <ChevronRightIcon className="h-5 w-5" />
-                        </button>
-                    </div>
-
-                    <button
-                        type="button"
-                        onClick={() => setControlsOpen(true)}
-                        className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-2 text-xs font-semibold"
-                        aria-label="Abrir controlos"
+                <>
+                    <div
+                        className="h-[3px] w-full shrink-0 bg-[var(--reader-sand)]"
+                        role="progressbar"
+                        aria-label="Progresso de leitura"
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={progressPercent}
                     >
-                        <SlidersIcon className="h-5 w-5" />
-                        <span className="hidden sm:inline">Controlos</span>
-                    </button>
-                </footer>
+                        <span
+                            className="block h-full bg-[var(--reader-cocoa)] transition-[width] duration-300 motion-reduce:transition-none"
+                            style={{ width: `${progressPercent}%` }}
+                        />
+                    </div>
+
+                    <footer className="reader-hud z-30 flex min-h-16 shrink-0 items-center justify-between gap-2 border-t px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+                        <div className="flex shrink-0 items-center gap-1">
+                            <ViewButton
+                                active={view === 'paged'}
+                                label="Página"
+                                icon={<BookOpenIcon className="h-4 w-4" />}
+                                onClick={() => handleViewChange('paged')}
+                            />
+                            <ViewButton
+                                active={view === 'continuous'}
+                                label="Contínua"
+                                icon={<RowsIcon className="h-4 w-4" />}
+                                onClick={() => handleViewChange('continuous')}
+                            />
+                        </div>
+
+                        <div className="flex shrink-0 items-center gap-1">
+                            <button
+                                type="button"
+                                onClick={() => handleSwipe('prev')}
+                                disabled={currentPage <= 1}
+                                className="inline-flex h-11 w-11 items-center justify-center rounded-full disabled:opacity-30"
+                                aria-label="Página anterior"
+                            >
+                                <ChevronLeftIcon className="h-5 w-5" />
+                            </button>
+                            <span className="font-reader-display min-w-20 text-center text-xs sm:text-sm">
+                                {progressPercent}% · {currentPage}/
+                                {ebook.pageCount}
+                            </span>
+                            <button
+                                type="button"
+                                onClick={() => handleSwipe('next')}
+                                disabled={!canGoNext}
+                                className="inline-flex h-11 w-11 items-center justify-center rounded-full disabled:opacity-30"
+                                aria-label="Página seguinte"
+                            >
+                                <ChevronRightIcon className="h-5 w-5" />
+                            </button>
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={() => setControlsOpen(true)}
+                            className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-2 text-xs font-semibold"
+                            aria-label="Abrir controlos"
+                        >
+                            <SlidersIcon className="h-5 w-5" />
+                            <span className="hidden sm:inline">Controlos</span>
+                        </button>
+                    </footer>
+                </>
             )}
 
             <ReaderControls
@@ -454,6 +540,12 @@ export default function Show({
             </p>
         </div>
     );
+}
+
+function readCsrfToken(): string {
+    const match = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]+)/);
+
+    return match ? decodeURIComponent(match[1]) : '';
 }
 
 function ViewButton({
