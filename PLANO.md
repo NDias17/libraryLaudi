@@ -76,14 +76,14 @@ Compra **definitiva** (acesso vitalício). **[Decidido]**
 - Captura de ecrã não é uma preocupação. **[Decidido]** O objectivo é impedir a partilha casual de ficheiros, não a cópia determinada.
 
 ### 3.5 Notas
-- Seleccionar texto → barra flutuante → escolher cor e escrever a nota; ou nota da página inteira.
+- Modo **Notas** dedicado: seleccionar texto → barra flutuante → escolher cor e escrever a nota; ou nota da página inteira. Swipe, pinça, duplo toque e pan ficam suspensos enquanto o modo está activo.
 - Ícone sobre o trecho indica que ali há uma nota; clicar abre-a.
 - Lista "As minhas notas": texto seleccionado (se houver), página, cor, data; filtros por livro e cor.
-- 5 cores na v1. Exportação fica para depois.
+- 4 cores na v1, todas da paleta oficial. Exportação fica para depois.
 - A nota guarda página + posição **relativa** à página, para sobreviver a qualquer zoom.
 
 ### 3.6 Progresso, streak e medalhas
-- **Progresso:** última página e percentagem de páginas distintas lidas, por livro.
+- **Progresso:** última página e, na M4, percentagem linear (`last_page / page_count`) por livro. A percentagem por páginas distintas (`PageRead`) fica para a M5 (#80).
 - **Dia lido:** pelo menos **N páginas distintas** lidas nesse dia (N configurável no painel, por defeito 5). Uma página só conta se ficou visível um mínimo de segundos (por defeito 5) e se passou esse tempo desde o registo anterior, verificado no servidor. **[Assumido]** — o pedido era "X páginas por dia"; estes limites evitam que folhear conte como ler.
 - **Dia** segundo o fuso de Luanda. **[Assumido]** (um único fuso, sem horário de verão).
 - **Folga:** 1 dia de graça automático por semana (de segunda a domingo) que não quebra a sequência. **[Assumido]** — investigação citada pelo Duolingo indica que alguma folga motiva mais do que regras rígidas; sem moeda nem compra.

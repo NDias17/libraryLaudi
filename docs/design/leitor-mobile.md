@@ -4,6 +4,7 @@
 > Fonte visual: projeto Stitch «Mobile Ebook Reader Design» (ID `17285962212582240978`), com seis ecrãs de referência.
 > Paleta de referência: [`leitor-mobile-tokens.md`](leitor-mobile-tokens.md) — fonte de verdade para a identidade visual.
 > Ecrãs exportados em [`leitor-mobile/`](leitor-mobile/) para revisão sem depender do acesso ao Stitch.
+> Extensão M4: [`notas-mobile.md`](notas-mobile.md) — notas, marcadores, progresso e favoritos.
 
 ## 1. Objetivo
 
@@ -125,6 +126,7 @@ Regras:
 - Indicador de página (`14 / 64`).
 - Acesso ao painel «Controlos».
 - Fundo marfim translúcido com desfoque.
+- **M4:** separador «Notas» para entrar no modo de selecção; ver [`notas-mobile.md`](notas-mobile.md).
 
 ### 7.3 Painel «Controlos» (gaveta inferior)
 
@@ -191,7 +193,7 @@ Regras:
 
 ## 12. Fora do âmbito / futuro
 
-- **M4:** progresso persistente (`ReadingProgress`), retoma da última página, barra/percentagem de progresso, favoritos/marcadores, notas e selecção de texto.
+- **M4:** progresso persistente (`ReadingProgress`), retoma da última página, barra/percentagem de progresso, favoritos/marcadores, notas e selecção de texto. Especificado em [`notas-mobile.md`](notas-mobile.md).
 - **M5:** sequência de leitura, medalhas e recompensas.
 - **M6:** avaliações e cupões.
 - **M3:** chamada comercial de compra a partir do estado de acesso não autorizado.

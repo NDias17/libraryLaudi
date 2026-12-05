@@ -1,0 +1,2665 @@
+<!doctype html>
+<html lang="pt">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>M4 — Notas, progresso e favoritos</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            :root {
+                --ivory: #f9f5e9;
+                --sand: #efdfc6;
+                --cocoa: #513b2d;
+                --ink: #2a1c13;
+                --cocoa-04: rgba(81, 59, 45, 0.04);
+                --cocoa-08: rgba(81, 59, 45, 0.08);
+                --cocoa-12: rgba(81, 59, 45, 0.12);
+                --cocoa-16: rgba(81, 59, 45, 0.16);
+                --cocoa-28: rgba(81, 59, 45, 0.28);
+                --ink-60: rgba(42, 28, 19, 0.6);
+                --ink-70: rgba(42, 28, 19, 0.7);
+                --hud-bg: rgba(249, 245, 233, 0.92);
+                --hud-border: rgba(239, 223, 198, 0.7);
+                --shadow-soft: 0 8px 30px rgba(42, 28, 19, 0.06);
+                --shadow-sheet: 0 -14px 44px rgba(42, 28, 19, 0.18);
+                --display: 'Playfair Display', Georgia, serif;
+                --reading: 'EB Garamond', Georgia, serif;
+                --ui: 'Plus Jakarta Sans', system-ui, sans-serif;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+            html,
+            body {
+                margin: 0;
+                padding: 0;
+            }
+            body {
+                width: 390px;
+                height: 844px;
+                overflow: hidden;
+                background: var(--ivory);
+                color: var(--ink);
+                font-family: var(--ui);
+                -webkit-font-smoothing: antialiased;
+                text-rendering: optimizeLegibility;
+            }
+
+            .screen {
+                display: none;
+                position: relative;
+                width: 390px;
+                height: 844px;
+                overflow: hidden;
+                background: var(--ivory);
+            }
+            body[data-screen='1'] #s1,
+            body[data-screen='2'] #s2,
+            body[data-screen='3'] #s3,
+            body[data-screen='4'] #s4,
+            body[data-screen='5'] #s5,
+            body[data-screen='6'] #s6,
+            body[data-screen='7'] #s7,
+            body[data-screen='8'] #s8,
+            body[data-screen='9'] #s9,
+            body[data-screen='10'] #s10,
+            body[data-screen='11'] #s11,
+            body[data-screen='12'] #s12,
+            body[data-screen='13'] #s13,
+            body[data-screen='14'] #s14 {
+                display: block;
+            }
+
+            svg.icon {
+                width: 20px;
+                height: 20px;
+                display: inline-block;
+                flex: 0 0 auto;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 1.6;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+            svg.icon.sm {
+                width: 16px;
+                height: 16px;
+            }
+            svg.icon.lg {
+                width: 24px;
+                height: 24px;
+            }
+            svg.icon.filled {
+                fill: currentColor;
+                stroke: none;
+            }
+
+            .reader-top {
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 56px;
+                z-index: 30;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 0 12px;
+                background: var(--hud-bg);
+                border-bottom: 1px solid var(--hud-border);
+                backdrop-filter: blur(16px);
+            }
+            .reader-top .top-label {
+                font-size: 12px;
+                font-weight: 600;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: var(--cocoa);
+            }
+            .icon-btn {
+                width: 36px;
+                height: 36px;
+                border: 0;
+                border-radius: 999px;
+                background: transparent;
+                color: var(--ink);
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                padding: 0;
+            }
+            .text-btn {
+                border: 0;
+                background: transparent;
+                font-family: var(--ui);
+                font-size: 12px;
+                font-weight: 600;
+                color: var(--cocoa);
+                padding: 8px 10px;
+                border-radius: 999px;
+            }
+            .text-btn.quiet {
+                color: var(--ink-70);
+                font-weight: 500;
+            }
+
+            .reader-page {
+                position: absolute;
+                top: 68px;
+                left: 20px;
+                right: 20px;
+                bottom: 76px;
+                background: var(--ivory);
+                border: 1px solid var(--sand);
+                border-radius: 4px;
+                box-shadow: var(--shadow-soft);
+                padding: 30px 24px 24px;
+                overflow: hidden;
+            }
+            .reader-page.page-with-instruction {
+                bottom: 128px;
+            }
+            .page-kicker {
+                font-size: 10px;
+                font-weight: 600;
+                letter-spacing: 0.16em;
+                text-transform: uppercase;
+                color: var(--cocoa);
+                margin-bottom: 10px;
+            }
+            .page-title {
+                margin: 0 0 18px;
+                font-family: var(--display);
+                font-size: 24px;
+                line-height: 30px;
+                font-weight: 600;
+                letter-spacing: -0.01em;
+                color: var(--ink);
+            }
+            .page-body {
+                font-family: var(--reading);
+                font-size: 15.5px;
+                line-height: 1.62;
+                color: var(--ink);
+                text-align: justify;
+                hyphens: auto;
+            }
+            .page-body p {
+                margin: 0 0 14px;
+            }
+            .page-body p:last-child {
+                margin-bottom: 0;
+            }
+            .page-body .lead::first-letter {
+                float: left;
+                font-family: var(--display);
+                font-size: 44px;
+                line-height: 38px;
+                padding: 2px 8px 0 0;
+                color: var(--cocoa);
+            }
+            .page-number {
+                position: absolute;
+                bottom: 14px;
+                left: 0;
+                right: 0;
+                text-align: center;
+                font-family: var(--display);
+                font-size: 11px;
+                letter-spacing: 0.12em;
+                color: var(--cocoa);
+                opacity: 0.65;
+            }
+            .selection {
+                background: rgba(239, 223, 198, 0.92);
+                box-shadow: inset 0 -2px 0 var(--cocoa);
+                border-radius: 2px;
+                position: relative;
+            }
+            .selection-wrap {
+                position: relative;
+                display: inline;
+            }
+            .handle {
+                position: absolute;
+                width: 11px;
+                height: 11px;
+                border-radius: 999px;
+                background: var(--cocoa);
+                border: 2px solid var(--ivory);
+                box-shadow: 0 1px 4px rgba(42, 28, 19, 0.22);
+            }
+            .handle.start {
+                left: -6px;
+                top: -3px;
+            }
+            .handle.end {
+                right: -6px;
+                bottom: -4px;
+            }
+
+            .reader-hud {
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                height: 64px;
+                z-index: 30;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 0 14px;
+                background: var(--hud-bg);
+                border-top: 1px solid var(--hud-border);
+                backdrop-filter: blur(16px);
+            }
+            .page-indicator {
+                width: 64px;
+                font-size: 11px;
+                font-weight: 600;
+                color: var(--cocoa);
+                font-variant-numeric: tabular-nums;
+            }
+            .segmented {
+                display: flex;
+                align-items: center;
+                gap: 2px;
+                padding: 3px;
+                background: var(--cocoa-04);
+                border-radius: 999px;
+            }
+            .segmented span {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                padding: 7px 10px;
+                border-radius: 999px;
+                font-size: 11px;
+                font-weight: 500;
+                color: var(--ink-60);
+            }
+            .segmented span.active {
+                background: var(--cocoa-12);
+                color: var(--cocoa);
+                font-weight: 600;
+            }
+            .hud-actions {
+                width: 64px;
+                display: flex;
+                justify-content: flex-end;
+                gap: 4px;
+            }
+            .instruction {
+                position: absolute;
+                left: 20px;
+                right: 20px;
+                bottom: 78px;
+                z-index: 31;
+                display: flex;
+                justify-content: center;
+            }
+            .instruction span {
+                display: inline-flex;
+                align-items: center;
+                gap: 7px;
+                padding: 8px 14px;
+                border-radius: 999px;
+                background: var(--sand);
+                color: var(--cocoa);
+                font-size: 11px;
+                font-weight: 600;
+                letter-spacing: 0.01em;
+                box-shadow: 0 2px 10px rgba(42, 28, 19, 0.05);
+            }
+
+            .floating-bar {
+                position: absolute;
+                left: 20px;
+                right: 20px;
+                top: 420px;
+                z-index: 35;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 8px 10px;
+                background: var(--ivory);
+                border: 1px solid var(--sand);
+                border-radius: 12px;
+                box-shadow: 0 14px 40px rgba(42, 28, 19, 0.16);
+            }
+            .swatches {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            }
+            .swatch {
+                width: 21px;
+                height: 21px;
+                border-radius: 999px;
+                border: 1.5px solid var(--cocoa);
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                flex: 0 0 auto;
+            }
+            .swatch.ivory {
+                background: var(--ivory);
+            }
+            .swatch.sand {
+                background: var(--sand);
+            }
+            .swatch.cocoa {
+                background: var(--cocoa);
+            }
+            .swatch.ink {
+                background: var(--ink);
+            }
+            .swatch.selected {
+                box-shadow:
+                    0 0 0 2px var(--ivory),
+                    0 0 0 4px var(--cocoa);
+            }
+            .bar-divider {
+                width: 1px;
+                height: 24px;
+                background: var(--cocoa-12);
+                margin: 0 2px;
+            }
+            .bar-action {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                border: 0;
+                background: transparent;
+                color: var(--cocoa);
+                font-family: var(--ui);
+                font-size: 11px;
+                font-weight: 600;
+                padding: 7px 7px;
+                border-radius: 8px;
+                white-space: nowrap;
+            }
+            .bar-icon {
+                width: 30px;
+                height: 30px;
+                border: 0;
+                border-radius: 8px;
+                background: transparent;
+                color: var(--ink-70);
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                padding: 0;
+                margin-left: auto;
+            }
+            .bar-icon + .bar-icon {
+                margin-left: 0;
+            }
+
+            .note-marker {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 22px;
+                height: 22px;
+                margin-left: 3px;
+                vertical-align: -4px;
+                border-radius: 5px;
+                background: var(--cocoa);
+                color: var(--ivory);
+                box-shadow: 0 2px 6px rgba(42, 28, 19, 0.18);
+            }
+            .note-marker svg {
+                width: 13px;
+                height: 13px;
+            }
+            .marker-anchor {
+                position: relative;
+                display: inline;
+            }
+            .note-marker.absolute {
+                position: absolute;
+                top: -27px;
+                right: -2px;
+                margin-left: 0;
+                vertical-align: 0;
+            }
+            .page-note-tab {
+                position: absolute;
+                top: 8px;
+                right: 8px;
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                padding: 5px 7px;
+                border-radius: 6px;
+                background: var(--sand);
+                color: var(--cocoa);
+                font-size: 9px;
+                font-weight: 700;
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+            }
+            .page-note-tab svg {
+                width: 12px;
+                height: 12px;
+            }
+
+            .popover {
+                position: absolute;
+                left: 40px;
+                right: 40px;
+                top: 386px;
+                z-index: 40;
+                padding: 14px;
+                background: var(--ivory);
+                border: 1px solid var(--sand);
+                border-radius: 12px;
+                box-shadow: 0 18px 46px rgba(42, 28, 19, 0.18);
+            }
+            .popover::after {
+                content: '';
+                position: absolute;
+                bottom: -6px;
+                left: 48px;
+                width: 12px;
+                height: 12px;
+                background: var(--ivory);
+                border-right: 1px solid var(--sand);
+                border-bottom: 1px solid var(--sand);
+                transform: rotate(45deg);
+            }
+            .popover-head {
+                display: flex;
+                align-items: center;
+                gap: 7px;
+                margin-bottom: 10px;
+            }
+            .popover-head .dot {
+                width: 9px;
+                height: 9px;
+                border-radius: 999px;
+                background: var(--sand);
+                border: 1px solid var(--cocoa);
+            }
+            .popover-head .label {
+                font-size: 10px;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: var(--cocoa);
+            }
+            .popover-head .close {
+                margin-left: auto;
+                color: var(--ink-60);
+            }
+            .popover-quote {
+                font-family: var(--reading);
+                font-size: 14.5px;
+                line-height: 1.45;
+                color: var(--ink-70);
+                border-left: 2px solid var(--sand);
+                padding-left: 9px;
+                margin-bottom: 10px;
+            }
+            .popover-body {
+                font-size: 12px;
+                line-height: 18px;
+                color: var(--ink);
+                margin-bottom: 12px;
+            }
+            .popover-actions {
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                padding-top: 10px;
+                border-top: 1px solid var(--cocoa-08);
+            }
+            .popover-actions .link {
+                font-size: 11px;
+                font-weight: 600;
+                color: var(--cocoa);
+            }
+            .popover-actions .trash {
+                margin-left: auto;
+                color: var(--ink-60);
+            }
+
+            .overlay {
+                position: absolute;
+                inset: 0;
+                background: rgba(42, 28, 19, 0.36);
+                z-index: 45;
+            }
+            .sheet {
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                z-index: 50;
+                background: var(--ivory);
+                border-top: 1px solid var(--sand);
+                border-radius: 16px 16px 0 0;
+                box-shadow: var(--shadow-sheet);
+                padding: 10px 20px 22px;
+            }
+            .sheet-handle {
+                width: 36px;
+                height: 4px;
+                border-radius: 999px;
+                background: var(--sand);
+                margin: 0 auto 14px;
+            }
+            .sheet-head {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 12px;
+                margin-bottom: 14px;
+            }
+            .sheet-title {
+                font-family: var(--display);
+                font-size: 22px;
+                line-height: 27px;
+                font-weight: 600;
+                margin: 0;
+                color: var(--ink);
+            }
+            .sheet-sub {
+                margin: 4px 0 0;
+                font-size: 10px;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: var(--cocoa);
+            }
+            .sheet-close {
+                color: var(--ink-60);
+            }
+            .quote-box {
+                background: var(--sand);
+                border-left: 2px solid var(--cocoa);
+                border-radius: 4px;
+                padding: 10px 11px;
+                margin-bottom: 14px;
+                font-family: var(--reading);
+                font-size: 14px;
+                line-height: 19px;
+                color: var(--ink-70);
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+            .field-label {
+                font-size: 10px;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: var(--cocoa);
+                margin-bottom: 8px;
+            }
+            .color-row {
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                margin-bottom: 16px;
+            }
+            .color-row .swatch {
+                width: 26px;
+                height: 26px;
+            }
+            .color-row .swatch.selected {
+                box-shadow:
+                    0 0 0 3px var(--ivory),
+                    0 0 0 5px var(--cocoa);
+            }
+            .note-input {
+                min-height: 92px;
+                border-radius: 8px;
+                border: 1px solid var(--sand);
+                background: rgba(239, 223, 198, 0.26);
+                padding: 12px;
+                font-family: var(--reading);
+                font-size: 16px;
+                line-height: 23px;
+                color: var(--ink);
+                margin-bottom: 18px;
+            }
+            .note-input.placeholder {
+                color: var(--ink-60);
+            }
+            .sheet-actions {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+            }
+            .sheet-actions .ghost {
+                border: 0;
+                background: transparent;
+                font-family: var(--ui);
+                font-size: 12px;
+                font-weight: 600;
+                color: var(--ink-70);
+                padding: 10px 0;
+            }
+            .btn-primary {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 7px;
+                border: 0;
+                border-radius: 999px;
+                background: var(--cocoa);
+                color: var(--ivory);
+                font-family: var(--ui);
+                font-size: 12px;
+                font-weight: 600;
+                padding: 11px 18px;
+                min-height: 40px;
+            }
+            .btn-primary.wide {
+                width: 100%;
+            }
+            .btn-ghost {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 7px;
+                border: 1px solid var(--sand);
+                border-radius: 999px;
+                background: transparent;
+                color: var(--cocoa);
+                font-family: var(--ui);
+                font-size: 12px;
+                font-weight: 600;
+                padding: 10px 16px;
+                min-height: 40px;
+            }
+            .sheet-meta {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                margin-bottom: 14px;
+                font-size: 11px;
+                color: var(--ink-60);
+            }
+            .sheet-meta svg {
+                width: 15px;
+                height: 15px;
+                color: var(--cocoa);
+            }
+
+            .app-header {
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 64px;
+                z-index: 20;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 0 20px;
+                background: var(--hud-bg);
+                border-bottom: 1px solid var(--hud-border);
+                backdrop-filter: blur(16px);
+            }
+            .app-header h1 {
+                margin: 0;
+                font-family: var(--display);
+                font-size: 22px;
+                line-height: 26px;
+                font-weight: 600;
+                letter-spacing: -0.01em;
+            }
+            .app-header .eyebrow {
+                font-size: 9px;
+                font-weight: 700;
+                letter-spacing: 0.16em;
+                text-transform: uppercase;
+                color: var(--cocoa);
+                margin-bottom: 2px;
+            }
+            .avatar {
+                width: 32px;
+                height: 32px;
+                border-radius: 999px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                background: var(--sand);
+                color: var(--cocoa);
+                font-family: var(--display);
+                font-size: 14px;
+                font-weight: 600;
+            }
+            .app-content {
+                position: absolute;
+                top: 64px;
+                left: 0;
+                right: 0;
+                bottom: 64px;
+                padding: 16px 20px 24px;
+                overflow: hidden;
+            }
+            .app-content.flush {
+                padding-left: 0;
+                padding-right: 0;
+            }
+            .section-head {
+                display: flex;
+                align-items: baseline;
+                justify-content: space-between;
+                gap: 12px;
+                margin: 18px 0 10px;
+            }
+            .section-head h2 {
+                margin: 0;
+                font-family: var(--display);
+                font-size: 18px;
+                line-height: 23px;
+                font-weight: 600;
+            }
+            .section-head .count {
+                font-size: 10px;
+                font-weight: 600;
+                letter-spacing: 0.06em;
+                color: var(--cocoa);
+            }
+            .section-head .link {
+                font-size: 11px;
+                font-weight: 600;
+                color: var(--cocoa);
+            }
+
+            .bottom-nav {
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                height: 64px;
+                z-index: 25;
+                display: flex;
+                align-items: center;
+                justify-content: space-around;
+                background: var(--hud-bg);
+                border-top: 1px solid var(--hud-border);
+                backdrop-filter: blur(16px);
+            }
+            .nav-item {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 3px;
+                font-size: 9px;
+                font-weight: 600;
+                letter-spacing: 0.03em;
+                color: var(--ink-60);
+                min-width: 64px;
+            }
+            .nav-item svg {
+                width: 20px;
+                height: 20px;
+            }
+            .nav-item.active {
+                color: var(--cocoa);
+            }
+            .nav-item.active svg {
+                stroke-width: 1.9;
+            }
+
+            .chip-row {
+                display: flex;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 7px;
+                row-gap: 6px;
+                overflow: visible;
+            }
+            .color-chips .chip {
+                padding: 6px 8px;
+                font-size: 9px;
+                gap: 4px;
+            }
+            .chip {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                white-space: nowrap;
+                padding: 7px 10px;
+                border-radius: 999px;
+                border: 1px solid var(--sand);
+                background: transparent;
+                color: var(--ink-70);
+                font-size: 10px;
+                font-weight: 600;
+            }
+            .chip.active {
+                background: var(--cocoa);
+                border-color: var(--cocoa);
+                color: var(--ivory);
+            }
+            .chip .dot {
+                width: 8px;
+                height: 8px;
+                border-radius: 999px;
+                border: 1px solid var(--cocoa);
+            }
+            .chip .dot.ivory {
+                background: var(--ivory);
+            }
+            .chip .dot.sand {
+                background: var(--sand);
+            }
+            .chip .dot.cocoa {
+                background: var(--cocoa);
+            }
+            .chip .dot.ink {
+                background: var(--ink);
+            }
+
+            .note-book {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin: 16px 0 8px;
+            }
+            .note-book .thumb {
+                width: 26px;
+                height: 34px;
+                border-radius: 3px;
+                background: linear-gradient(135deg, var(--sand), var(--ivory));
+                border: 1px solid var(--sand);
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                color: var(--cocoa);
+            }
+            .note-book .thumb svg {
+                width: 14px;
+                height: 14px;
+            }
+            .note-book .title {
+                font-family: var(--display);
+                font-size: 14px;
+                font-weight: 600;
+                line-height: 17px;
+            }
+            .note-book .count {
+                margin-left: auto;
+                font-size: 9px;
+                font-weight: 600;
+                color: var(--cocoa);
+            }
+            .note-card {
+                position: relative;
+                display: flex;
+                gap: 10px;
+                padding: 10px 10px 10px 13px;
+                border: 1px solid var(--sand);
+                border-radius: 8px;
+                background: rgba(249, 245, 233, 0.6);
+                margin-bottom: 8px;
+            }
+            .note-card::before {
+                content: '';
+                position: absolute;
+                left: 0;
+                top: 10px;
+                bottom: 10px;
+                width: 3px;
+                border-radius: 0 3px 3px 0;
+                background: var(--note-color, var(--sand));
+            }
+            .note-card .main {
+                min-width: 0;
+                flex: 1;
+            }
+            .note-card .excerpt {
+                font-family: var(--reading);
+                font-size: 14px;
+                line-height: 18px;
+                color: var(--ink);
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+            .note-card .body-snippet {
+                margin-top: 4px;
+                font-size: 11px;
+                line-height: 16px;
+                color: var(--ink-60);
+                display: -webkit-box;
+                -webkit-line-clamp: 1;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+            .note-card .meta {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                margin-top: 7px;
+                font-size: 9px;
+                font-weight: 600;
+                letter-spacing: 0.04em;
+                color: var(--cocoa);
+            }
+            .note-card .more {
+                color: var(--ink-60);
+                align-self: flex-start;
+                margin-top: 2px;
+            }
+            .note-card .page-note-icon {
+                color: var(--cocoa);
+                margin-right: 3px;
+            }
+
+            .skeleton {
+                display: block;
+                background: var(--sand);
+                border-radius: 3px;
+            }
+            .skeleton-book {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin: 18px 0 10px;
+            }
+            .skeleton-thumb {
+                width: 26px;
+                height: 34px;
+                border-radius: 3px;
+            }
+            .skeleton-title {
+                width: 132px;
+                height: 13px;
+            }
+            .skeleton-card {
+                border: 1px solid var(--sand);
+                border-radius: 8px;
+                padding: 14px 12px;
+                margin-bottom: 9px;
+            }
+            .skeleton-line {
+                height: 12px;
+                margin-bottom: 9px;
+            }
+            .skeleton-meta {
+                width: 72px;
+                height: 8px;
+                margin-top: 12px;
+            }
+
+            .empty-state {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                padding: 34px 22px;
+                border: 1px dashed var(--sand);
+                border-radius: 12px;
+                background: rgba(239, 223, 198, 0.2);
+            }
+            .empty-state .icon-wrap {
+                width: 46px;
+                height: 46px;
+                border-radius: 999px;
+                background: var(--sand);
+                color: var(--cocoa);
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                margin-bottom: 12px;
+            }
+            .empty-state h3 {
+                margin: 0 0 6px;
+                font-family: var(--display);
+                font-size: 18px;
+                line-height: 22px;
+            }
+            .empty-state p {
+                margin: 0 0 14px;
+                font-size: 11px;
+                line-height: 17px;
+                color: var(--ink-60);
+                max-width: 240px;
+            }
+            .empty-state .btn-ghost {
+                font-size: 11px;
+            }
+
+            .continue-card {
+                display: flex;
+                gap: 13px;
+                padding: 12px;
+                border: 1px solid var(--sand);
+                border-radius: 12px;
+                background: rgba(239, 223, 198, 0.32);
+                box-shadow: var(--shadow-soft);
+            }
+            .cover {
+                width: 74px;
+                height: 104px;
+                border-radius: 4px;
+                background:
+                    radial-gradient(
+                        circle at 30% 20%,
+                        rgba(249, 245, 233, 0.65),
+                        transparent 40%
+                    ),
+                    linear-gradient(145deg, var(--sand), rgba(81, 59, 45, 0.22));
+                border: 1px solid rgba(81, 59, 45, 0.18);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 5px;
+                color: var(--cocoa);
+                flex: 0 0 auto;
+                text-align: center;
+                padding: 6px;
+            }
+            .cover svg {
+                width: 22px;
+                height: 22px;
+            }
+            .cover .cover-brand {
+                font-size: 7px;
+                font-weight: 700;
+                letter-spacing: 0.12em;
+                line-height: 9px;
+                text-transform: uppercase;
+            }
+            .continue-card .info {
+                min-width: 0;
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+            }
+            .continue-card .kicker {
+                font-size: 9px;
+                font-weight: 700;
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                color: var(--cocoa);
+                margin-bottom: 4px;
+            }
+            .continue-card h3 {
+                margin: 0;
+                font-family: var(--display);
+                font-size: 17px;
+                line-height: 21px;
+                font-weight: 600;
+            }
+            .continue-card .author {
+                margin: 2px 0 8px;
+                font-size: 10px;
+                color: var(--ink-60);
+            }
+            .progress-row {
+                display: flex;
+                align-items: center;
+                gap: 7px;
+                margin-top: auto;
+            }
+            .progress-track {
+                height: 3px;
+                flex: 1;
+                background: var(--sand);
+                border-radius: 999px;
+                overflow: hidden;
+            }
+            .progress-fill {
+                height: 100%;
+                border-radius: 999px;
+                background: var(--cocoa);
+            }
+            .progress-label {
+                font-size: 9px;
+                font-weight: 600;
+                color: var(--cocoa);
+                white-space: nowrap;
+            }
+            .continue-card .btn-primary {
+                align-self: flex-start;
+                margin-top: 9px;
+                min-height: 32px;
+                padding: 8px 13px;
+                font-size: 10px;
+            }
+
+            .book-card {
+                display: flex;
+                gap: 11px;
+                padding: 10px;
+                border: 1px solid var(--sand);
+                border-radius: 10px;
+                background: rgba(249, 245, 233, 0.55);
+                margin-bottom: 9px;
+            }
+            .book-card .cover {
+                width: 52px;
+                height: 72px;
+            }
+            .book-card .cover svg {
+                width: 17px;
+                height: 17px;
+            }
+            .book-card .cover .cover-brand {
+                font-size: 6px;
+                line-height: 8px;
+            }
+            .book-card .info {
+                min-width: 0;
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+            }
+            .book-card .title-row {
+                display: flex;
+                align-items: flex-start;
+                gap: 6px;
+            }
+            .book-card h3 {
+                margin: 0;
+                font-family: var(--display);
+                font-size: 14px;
+                line-height: 18px;
+                font-weight: 600;
+                flex: 1;
+            }
+            .book-card .heart {
+                color: var(--cocoa);
+            }
+            .book-card .meta {
+                margin: 3px 0 7px;
+                font-size: 9px;
+                color: var(--ink-60);
+            }
+            .book-card .footer {
+                display: flex;
+                align-items: center;
+                gap: 7px;
+                margin-top: auto;
+            }
+            .book-card .status {
+                font-size: 9px;
+                font-weight: 600;
+                color: var(--cocoa);
+            }
+            .seal {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                padding: 3px 6px;
+                border-radius: 999px;
+                background: var(--cocoa);
+                color: var(--ivory);
+                font-size: 8px;
+                font-weight: 700;
+                letter-spacing: 0.04em;
+                text-transform: uppercase;
+            }
+            .seal svg {
+                width: 10px;
+                height: 10px;
+            }
+            .catalogue-link {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 5px;
+                margin-top: 14px;
+                font-size: 10px;
+                font-weight: 600;
+                color: var(--cocoa);
+            }
+
+            .progress-line {
+                position: absolute;
+                top: 56px;
+                left: 0;
+                right: 0;
+                height: 3px;
+                background: var(--sand);
+                z-index: 31;
+            }
+            .progress-line .fill {
+                height: 100%;
+                background: var(--cocoa);
+            }
+            .reader-progress-label {
+                position: absolute;
+                right: 20px;
+                top: 64px;
+                z-index: 31;
+                font-size: 9px;
+                font-weight: 600;
+                letter-spacing: 0.06em;
+                color: var(--cocoa);
+                background: var(--ivory);
+                padding: 3px 6px;
+                border-radius: 999px;
+                border: 1px solid var(--sand);
+            }
+            .end-sheet {
+                height: 318px;
+                text-align: center;
+            }
+            .end-sheet .monogram {
+                width: 54px;
+                height: 54px;
+                border-radius: 999px;
+                background: var(--cocoa);
+                color: var(--ivory);
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-family: var(--display);
+                font-size: 20px;
+                font-weight: 600;
+                margin: 0 auto 12px;
+            }
+            .end-sheet h2 {
+                margin: 0;
+                font-family: var(--display);
+                font-size: 25px;
+                line-height: 30px;
+                font-weight: 600;
+            }
+            .end-sheet .sub {
+                margin: 6px auto 18px;
+                max-width: 260px;
+                font-size: 11px;
+                line-height: 17px;
+                color: var(--ink-60);
+            }
+            .end-sheet .actions {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+            }
+            .end-sheet .btn-primary,
+            .end-sheet .btn-ghost {
+                width: 100%;
+            }
+
+            .favorites-list .book-card {
+                padding: 11px;
+            }
+            .favorites-list .book-card .heart {
+                color: var(--cocoa);
+            }
+            .favorites-list .book-card .progress-track {
+                width: 100%;
+            }
+
+            .state-composite {
+                background: var(--sand);
+            }
+            .state-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 0;
+                width: 780px;
+                height: 1688px;
+            }
+            .state-cell {
+                position: relative;
+                width: 390px;
+                height: 844px;
+                background: var(--ivory);
+                overflow: hidden;
+            }
+            .state-label {
+                position: absolute;
+                top: 10px;
+                left: 12px;
+                z-index: 5;
+                padding: 3px 7px;
+                border-radius: 999px;
+                background: var(--cocoa);
+                color: var(--ivory);
+                font-size: 8px;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+            }
+            .state-cell .app-content {
+                top: 0;
+                bottom: 0;
+            }
+            .state-cell .app-header {
+                position: relative;
+                height: 64px;
+            }
+            .state-cell .app-content {
+                position: relative;
+                top: auto;
+                height: 780px;
+            }
+            .state-cell .empty-state {
+                margin-top: 30px;
+            }
+        </style>
+    </head>
+    <body>
+        <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+            <symbol id="i-back" viewBox="0 0 24 24">
+                <path d="M15 18l-6-6 6-6" />
+            </symbol>
+            <symbol id="i-close" viewBox="0 0 24 24">
+                <path d="M6 6l12 12M18 6L6 18" />
+            </symbol>
+            <symbol id="i-note" viewBox="0 0 24 24">
+                <path d="M5 4.5h11l3 3v12H5z" />
+                <path d="M8 9h8M8 13h6M8 17h4" />
+            </symbol>
+            <symbol id="i-bookmark" viewBox="0 0 24 24">
+                <path d="M6 4.5h12v15l-6-4-6 4z" />
+            </symbol>
+            <symbol id="i-heart" viewBox="0 0 24 24">
+                <path
+                    d="M20.8 5.9a5 5 0 0 0-7.1 0L12 7.6l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21l8.8-8a5 5 0 0 0 0-7.1z"
+                />
+            </symbol>
+            <symbol id="i-check" viewBox="0 0 24 24">
+                <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </symbol>
+            <symbol id="i-more" viewBox="0 0 24 24">
+                <circle cx="5" cy="12" r="1" />
+                <circle cx="12" cy="12" r="1" />
+                <circle cx="19" cy="12" r="1" />
+            </symbol>
+            <symbol id="i-arrow" viewBox="0 0 24 24">
+                <path d="M5 12h13M13 6l6 6-6 6" />
+            </symbol>
+            <symbol id="i-book" viewBox="0 0 24 24">
+                <path
+                    d="M12 6.5C10.5 4.8 8.4 4 6 4H3v14h3c2.4 0 4.5.8 6 2.5 1.5-1.7 3.6-2.5 6-2.5h3V4h-3c-2.4 0-4.5.8-6 2.5Z"
+                />
+                <path d="M12 6.5V20" />
+            </symbol>
+            <symbol id="i-user" viewBox="0 0 24 24">
+                <circle cx="12" cy="8" r="3.5" />
+                <path d="M5 20c.8-3.5 3.3-5.5 7-5.5s6.2 2 7 5.5" />
+            </symbol>
+            <symbol id="i-list" viewBox="0 0 24 24">
+                <path d="M8 6h12M8 12h12M8 18h12" />
+                <circle cx="4" cy="6" r="1" />
+                <circle cx="4" cy="12" r="1" />
+                <circle cx="4" cy="18" r="1" />
+            </symbol>
+            <symbol id="i-lock" viewBox="0 0 24 24">
+                <rect x="5" y="10" width="14" height="10" rx="2" />
+                <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+            </symbol>
+            <symbol id="i-trash" viewBox="0 0 24 24">
+                <path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5" />
+            </symbol>
+            <symbol id="i-edit" viewBox="0 0 24 24">
+                <path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z" />
+                <path d="M13.5 7.5l3 3" />
+            </symbol>
+            <symbol id="i-page" viewBox="0 0 24 24">
+                <path d="M6 3h8l4 4v14H6z" />
+                <path d="M14 3v4h4" />
+            </symbol>
+            <symbol id="i-text-select" viewBox="0 0 24 24">
+                <path
+                    d="M4 7V4h6M4 17v3h6M20 7V4h-6M20 17v3h-6M9 9h6M9 12h6M9 15h3"
+                />
+            </symbol>
+            <symbol id="i-chevron-down" viewBox="0 0 24 24">
+                <path d="M6 9l6 6 6-6" />
+            </symbol>
+            <symbol id="i-tune" viewBox="0 0 24 24">
+                <path d="M4 7h16M4 12h16M4 17h16" />
+                <circle cx="9" cy="7" r="2" fill="currentColor" stroke="none" />
+                <circle
+                    cx="15"
+                    cy="12"
+                    r="2"
+                    fill="currentColor"
+                    stroke="none"
+                />
+                <circle
+                    cx="7"
+                    cy="17"
+                    r="2"
+                    fill="currentColor"
+                    stroke="none"
+                />
+            </symbol>
+        </svg>
+
+        <!-- 1. Leitor — modo Notas (sem selecção) -->
+        <section class="screen" id="s1">
+            <header class="reader-top">
+                <button class="icon-btn" aria-label="Voltar à biblioteca">
+                    <svg class="icon"><use href="#i-back" /></svg>
+                </button>
+                <span class="top-label">Modo Notas</span>
+                <button class="text-btn">Sair</button>
+            </header>
+
+            <article class="reader-page page-with-instruction">
+                <div class="page-kicker">Capítulo III</div>
+                <h1 class="page-title">A quietude do cuidado diário</h1>
+                <div class="page-body">
+                    <p class="lead">
+                        A verdadeira beleza raramente habita a pressa. Quando
+                        transformamos os pequenos gestos da manhã em rituais de
+                        presença, a pele responde não apenas aos óleos botânicos
+                        ou à água morna, mas à pausa silenciosa que oferecemos
+                        ao espírito antes que o dia comece a exigir respostas.
+                    </p>
+                    <p>
+                        Cuidar de si é um exercício de escuta atenta. Ao aplicar
+                        um bálsamo com a ponta dos dedos, sem o olhar crítico do
+                        espelho, recuperamos a intimidade com o próprio corpo. O
+                        toque torna-se leve, quase meditativo, dissolvendo a
+                        tensão acumulada nos ombros e na fronte.
+                    </p>
+                    <p>
+                        Na tradição editorial do bem-estar, o luxo nunca foi o
+                        excesso, mas a clareza: escolher menos fórmulas e
+                        permitir que o tempo faça o seu trabalho.
+                    </p>
+                </div>
+                <div class="page-number">14</div>
+            </article>
+
+            <div class="instruction">
+                <span
+                    ><svg class="icon sm"><use href="#i-text-select" /></svg
+                    >Toque e arraste para seleccionar um trecho</span
+                >
+            </div>
+
+            <nav class="reader-hud" aria-label="Navegação de leitura">
+                <span class="page-indicator">14 / 64</span>
+                <div class="segmented">
+                    <span
+                        ><svg class="icon sm"><use href="#i-book" /></svg
+                        >Página</span
+                    >
+                    <span class="active"
+                        ><svg class="icon sm"><use href="#i-note" /></svg
+                        >Notas</span
+                    >
+                </div>
+                <div class="hud-actions">
+                    <button class="icon-btn" aria-label="Controlos">
+                        <svg class="icon sm"><use href="#i-tune" /></svg>
+                    </button>
+                </div>
+            </nav>
+        </section>
+
+        <!-- 2. Selecção + barra flutuante -->
+        <section class="screen" id="s2">
+            <header class="reader-top">
+                <button class="icon-btn" aria-label="Voltar à biblioteca">
+                    <svg class="icon"><use href="#i-back" /></svg>
+                </button>
+                <span class="top-label">Modo Notas</span>
+                <button class="text-btn">Sair</button>
+            </header>
+
+            <article class="reader-page page-with-instruction">
+                <div class="page-kicker">Capítulo III</div>
+                <h1 class="page-title">A quietude do cuidado diário</h1>
+                <div class="page-body">
+                    <p class="lead">
+                        A verdadeira beleza raramente habita a pressa. Quando
+                        transformamos os pequenos gestos da manhã em rituais de
+                        presença, a pele responde não apenas aos óleos botânicos
+                        ou à água morna, mas
+                        <span class="selection-wrap"
+                            ><span class="selection"
+                                >à pausa silenciosa que oferecemos ao
+                                espírito</span
+                            ><span class="handle start"></span
+                            ><span class="handle end"></span
+                        ></span>
+                        antes que o dia comece a exigir respostas.
+                    </p>
+                    <p>
+                        Cuidar de si é um exercício de escuta atenta. Ao aplicar
+                        um bálsamo com a ponta dos dedos, sem o olhar crítico do
+                        espelho, recuperamos a intimidade com o próprio corpo. O
+                        toque torna-se leve, quase meditativo, dissolvendo a
+                        tensão acumulada nos ombros e na fronte.
+                    </p>
+                    <p>
+                        Na tradição editorial do bem-estar, o luxo nunca foi o
+                        excesso, mas a clareza: escolher menos fórmulas e
+                        permitir que o tempo faça o seu trabalho.
+                    </p>
+                </div>
+                <div class="page-number">14</div>
+            </article>
+
+            <div
+                class="floating-bar"
+                role="toolbar"
+                aria-label="Acções da selecção"
+            >
+                <div class="swatches" aria-label="Cor da nota">
+                    <span class="swatch ivory" title="Marfim"></span>
+                    <span class="swatch sand selected" title="Areia"></span>
+                    <span class="swatch cocoa" title="Cacau"></span>
+                    <span class="swatch ink" title="Escuro"></span>
+                </div>
+                <div class="bar-divider"></div>
+                <button class="bar-action">
+                    <svg class="icon sm"><use href="#i-note" /></svg>Escrever
+                    nota
+                </button>
+                <button class="bar-icon" aria-label="Marcador">
+                    <svg class="icon sm"><use href="#i-bookmark" /></svg>
+                </button>
+                <button class="bar-icon" aria-label="Cancelar selecção">
+                    <svg class="icon sm"><use href="#i-close" /></svg>
+                </button>
+            </div>
+
+            <div class="instruction">
+                <span
+                    ><svg class="icon sm"><use href="#i-text-select" /></svg
+                    >Solte para manter a selecção</span
+                >
+            </div>
+
+            <nav class="reader-hud" aria-label="Navegação de leitura">
+                <span class="page-indicator">14 / 64</span>
+                <div class="segmented">
+                    <span
+                        ><svg class="icon sm"><use href="#i-book" /></svg
+                        >Página</span
+                    >
+                    <span class="active"
+                        ><svg class="icon sm"><use href="#i-note" /></svg
+                        >Notas</span
+                    >
+                </div>
+                <div class="hud-actions">
+                    <button class="icon-btn" aria-label="Controlos">
+                        <svg class="icon sm"><use href="#i-tune" /></svg>
+                    </button>
+                </div>
+            </nav>
+        </section>
+
+        <!-- 3. Editor de nota de selecção -->
+        <section class="screen" id="s3">
+            <header class="reader-top">
+                <button class="icon-btn" aria-label="Voltar à biblioteca">
+                    <svg class="icon"><use href="#i-back" /></svg>
+                </button>
+                <span class="top-label">Modo Notas</span>
+                <button class="text-btn">Sair</button>
+            </header>
+
+            <article class="reader-page page-with-instruction">
+                <div class="page-kicker">Capítulo III</div>
+                <h1 class="page-title">A quietude do cuidado diário</h1>
+                <div class="page-body">
+                    <p class="lead">
+                        A verdadeira beleza raramente habita a pressa. Quando
+                        transformamos os pequenos gestos da manhã em rituais de
+                        presença, a pele responde não apenas aos óleos botânicos
+                        ou à água morna, mas
+                        <span class="selection"
+                            >à pausa silenciosa que oferecemos ao espírito</span
+                        >
+                        antes que o dia comece a exigir respostas.
+                    </p>
+                    <p>
+                        Cuidar de si é um exercício de escuta atenta. Ao aplicar
+                        um bálsamo com a ponta dos dedos, sem o olhar crítico do
+                        espelho, recuperamos a intimidade com o próprio corpo.
+                    </p>
+                </div>
+                <div class="page-number">14</div>
+            </article>
+
+            <div class="overlay"></div>
+            <div class="sheet" style="height: 440px">
+                <div class="sheet-handle"></div>
+                <div class="sheet-head">
+                    <div>
+                        <h2 class="sheet-title">Nova nota</h2>
+                        <p class="sheet-sub">Página 14 · selecção</p>
+                    </div>
+                    <button class="icon-btn sheet-close" aria-label="Fechar">
+                        <svg class="icon"><use href="#i-close" /></svg>
+                    </button>
+                </div>
+
+                <div class="quote-box">
+                    “à pausa silenciosa que oferecemos ao espírito”
+                </div>
+
+                <div class="field-label">Cor</div>
+                <div class="color-row" aria-label="Cor da nota">
+                    <span class="swatch ivory" title="Marfim"></span>
+                    <span class="swatch sand selected" title="Areia"></span>
+                    <span class="swatch cocoa" title="Cacau"></span>
+                    <span class="swatch ink" title="Escuro"></span>
+                </div>
+
+                <div class="note-input">
+                    Guardar este ritual para reler devagar, antes de começar o
+                    dia.
+                </div>
+                <div class="sheet-actions">
+                    <button class="ghost">Cancelar</button>
+                    <button class="btn-primary">
+                        <svg class="icon sm"><use href="#i-check" /></svg
+                        >Guardar nota
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Editor de nota de página -->
+        <section class="screen" id="s4">
+            <header class="reader-top">
+                <button class="icon-btn" aria-label="Voltar à biblioteca">
+                    <svg class="icon"><use href="#i-back" /></svg>
+                </button>
+                <span class="top-label">Modo Notas</span>
+                <button class="text-btn">Sair</button>
+            </header>
+
+            <article class="reader-page page-with-instruction">
+                <div class="page-note-tab">
+                    <svg class="icon"><use href="#i-note" /></svg>Nota
+                </div>
+                <div class="page-kicker">Capítulo III</div>
+                <h1 class="page-title">A quietude do cuidado diário</h1>
+                <div class="page-body">
+                    <p class="lead">
+                        A verdadeira beleza raramente habita a pressa. Quando
+                        transformamos os pequenos gestos da manhã em rituais de
+                        presença, a pele responde não apenas aos óleos botânicos
+                        ou à água morna, mas à pausa silenciosa que oferecemos
+                        ao espírito antes que o dia comece a exigir respostas.
+                    </p>
+                    <p>
+                        Cuidar de si é um exercício de escuta atenta. Ao aplicar
+                        um bálsamo com a ponta dos dedos, sem o olhar crítico do
+                        espelho, recuperamos a intimidade com o próprio corpo.
+                    </p>
+                </div>
+                <div class="page-number">14</div>
+            </article>
+
+            <div class="overlay"></div>
+            <div class="sheet" style="height: 398px">
+                <div class="sheet-handle"></div>
+                <div class="sheet-head">
+                    <div>
+                        <h2 class="sheet-title">Nota da página</h2>
+                        <p class="sheet-sub">Página 14 · sem selecção</p>
+                    </div>
+                    <button class="icon-btn sheet-close" aria-label="Fechar">
+                        <svg class="icon"><use href="#i-close" /></svg>
+                    </button>
+                </div>
+
+                <div class="sheet-meta">
+                    <svg class="icon"><use href="#i-page" /></svg>Esta nota fica
+                    ligada à página inteira, não a um trecho.
+                </div>
+
+                <div class="field-label">Cor</div>
+                <div class="color-row" aria-label="Cor da nota">
+                    <span class="swatch ivory" title="Marfim"></span>
+                    <span class="swatch sand" title="Areia"></span>
+                    <span class="swatch cocoa selected" title="Cacau"></span>
+                    <span class="swatch ink" title="Escuro"></span>
+                </div>
+
+                <div class="note-input">
+                    Voltar a este parágrafo quando precisar de respirar. A
+                    clareza também é uma forma de luxo.
+                </div>
+                <div class="sheet-actions">
+                    <button class="ghost">Cancelar</button>
+                    <button class="btn-primary">
+                        <svg class="icon sm"><use href="#i-check" /></svg
+                        >Guardar nota
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Nota guardada + marcador -->
+        <section class="screen" id="s5">
+            <header class="reader-top">
+                <button class="icon-btn" aria-label="Voltar à biblioteca">
+                    <svg class="icon"><use href="#i-back" /></svg>
+                </button>
+                <span class="top-label">Modo Notas</span>
+                <button class="text-btn">Sair</button>
+            </header>
+
+            <article class="reader-page page-with-instruction">
+                <div class="page-kicker">Capítulo III</div>
+                <h1 class="page-title">A quietude do cuidado diário</h1>
+                <div class="page-body">
+                    <p class="lead">
+                        A verdadeira beleza raramente habita a pressa. Quando
+                        transformamos os pequenos gestos da manhã em rituais de
+                        presença, a pele responde não apenas aos óleos botânicos
+                        ou à água morna, mas
+                        <span class="selection"
+                            >à pausa silenciosa que oferecemos ao
+                            <span class="marker-anchor"
+                                >espírito<span class="note-marker absolute"
+                                    ><svg class="icon">
+                                        <use
+                                            href="#i-note"
+                                        /></svg></span></span
+                        ></span>
+                        antes que o dia comece a exigir respostas.
+                    </p>
+                    <p>
+                        Cuidar de si é um exercício de escuta atenta. Ao aplicar
+                        um bálsamo com a ponta dos dedos, sem o olhar crítico do
+                        espelho, recuperamos a intimidade com o próprio corpo. O
+                        toque torna-se leve, quase meditativo, dissolvendo a
+                        tensão acumulada nos ombros e na fronte.
+                    </p>
+                    <p>
+                        Na tradição editorial do bem-estar, o luxo nunca foi o
+                        excesso, mas a clareza.
+                    </p>
+                </div>
+                <div class="page-number">14</div>
+            </article>
+
+            <div class="popover" role="dialog" aria-label="Nota guardada">
+                <div class="popover-head">
+                    <span class="dot"></span>
+                    <span class="label">Nota · p. 14</span>
+                    <button class="icon-btn close" aria-label="Fechar nota">
+                        <svg class="icon sm"><use href="#i-close" /></svg>
+                    </button>
+                </div>
+                <div class="popover-quote">
+                    “à pausa silenciosa que oferecemos ao espírito”
+                </div>
+                <div class="popover-body">
+                    Guardar este ritual para reler devagar, antes de começar o
+                    dia.
+                </div>
+                <div class="popover-actions">
+                    <span class="link">Editar</span>
+                    <span class="link">Mudar cor</span>
+                    <button class="icon-btn trash" aria-label="Apagar nota">
+                        <svg class="icon sm"><use href="#i-trash" /></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="instruction">
+                <span
+                    ><svg class="icon sm"><use href="#i-note" /></svg>Toque no
+                    marcador para abrir a nota</span
+                >
+            </div>
+
+            <nav class="reader-hud" aria-label="Navegação de leitura">
+                <span class="page-indicator">14 / 64</span>
+                <div class="segmented">
+                    <span
+                        ><svg class="icon sm"><use href="#i-book" /></svg
+                        >Página</span
+                    >
+                    <span class="active"
+                        ><svg class="icon sm"><use href="#i-note" /></svg
+                        >Notas</span
+                    >
+                </div>
+                <div class="hud-actions">
+                    <button class="icon-btn" aria-label="Controlos">
+                        <svg class="icon sm"><use href="#i-tune" /></svg>
+                    </button>
+                </div>
+            </nav>
+        </section>
+
+        <!-- 6. Lista «As minhas notas» -->
+        <section class="screen" id="s6">
+            <header class="app-header">
+                <button class="icon-btn" aria-label="Voltar">
+                    <svg class="icon"><use href="#i-back" /></svg>
+                </button>
+                <div style="text-align: center; flex: 1">
+                    <div class="eyebrow">A minha leitura</div>
+                    <h1>As minhas notas</h1>
+                </div>
+                <span
+                    style="
+                        width: 36px;
+                        text-align: right;
+                        font-size: 11px;
+                        font-weight: 600;
+                        color: var(--cocoa);
+                    "
+                    >12</span
+                >
+            </header>
+
+            <div class="app-content">
+                <div class="chip-row" aria-label="Filtro por livro">
+                    <span class="chip active"
+                        ><svg class="icon sm"><use href="#i-book" /></svg>Todos
+                        os livros<svg class="icon sm">
+                            <use href="#i-chevron-down" /></svg
+                    ></span>
+                </div>
+                <div class="chip-row color-chips" aria-label="Filtros de cor">
+                    <span class="chip active">Todas</span>
+                    <span class="chip"
+                        ><span class="dot ivory"></span>Marfim</span
+                    >
+                    <span class="chip"
+                        ><span class="dot sand"></span>Areia</span
+                    >
+                    <span class="chip"
+                        ><span class="dot cocoa"></span>Cacau</span
+                    >
+                    <span class="chip"
+                        ><span class="dot ink"></span>Escuro</span
+                    >
+                </div>
+
+                <div class="note-book">
+                    <span class="thumb"
+                        ><svg class="icon"><use href="#i-book" /></svg
+                    ></span>
+                    <span class="title">Rituais de Beleza</span>
+                    <span class="count">4 notas</span>
+                </div>
+
+                <div class="note-card" style="--note-color: var(--sand)">
+                    <div class="main">
+                        <div class="excerpt">
+                            “à pausa silenciosa que oferecemos ao espírito”
+                        </div>
+                        <div class="body-snippet">
+                            Guardar este ritual para reler devagar, antes de
+                            começar o dia.
+                        </div>
+                        <div class="meta">
+                            <span>p. 14</span><span>·</span><span>4 dez</span>
+                        </div>
+                    </div>
+                    <button class="icon-btn more" aria-label="Mais opções">
+                        <svg class="icon sm"><use href="#i-more" /></svg>
+                    </button>
+                </div>
+
+                <div class="note-card" style="--note-color: var(--cocoa)">
+                    <div class="main">
+                        <div class="excerpt">
+                            <span class="page-note-icon"
+                                ><svg
+                                    class="icon sm"
+                                    style="vertical-align: -3px"
+                                >
+                                    <use href="#i-page" /></svg></span
+                            >Nota da página 18
+                        </div>
+                        <div class="body-snippet">
+                            Voltar a este parágrafo quando precisar de respirar.
+                        </div>
+                        <div class="meta">
+                            <span>p. 18</span><span>·</span><span>3 dez</span>
+                        </div>
+                    </div>
+                    <button class="icon-btn more" aria-label="Mais opções">
+                        <svg class="icon sm"><use href="#i-more" /></svg>
+                    </button>
+                </div>
+
+                <div class="note-card" style="--note-color: var(--ink)">
+                    <div class="main">
+                        <div class="excerpt">
+                            “o luxo nunca foi o excesso, mas a clareza”
+                        </div>
+                        <div class="body-snippet">
+                            A frase que quero lembrar quando a rotina apertar.
+                        </div>
+                        <div class="meta">
+                            <span>p. 21</span><span>·</span><span>1 dez</span>
+                        </div>
+                    </div>
+                    <button class="icon-btn more" aria-label="Mais opções">
+                        <svg class="icon sm"><use href="#i-more" /></svg>
+                    </button>
+                </div>
+
+                <div class="note-book">
+                    <span class="thumb"
+                        ><svg class="icon"><use href="#i-book" /></svg
+                    ></span>
+                    <span class="title">O Gesto Lento</span>
+                    <span class="count">2 notas</span>
+                </div>
+
+                <div class="note-card" style="--note-color: var(--sand)">
+                    <div class="main">
+                        <div class="excerpt">
+                            “a pele responde à pausa que oferecemos ao espírito”
+                        </div>
+                        <div class="meta">
+                            <span>p. 32</span><span>·</span><span>28 nov</span>
+                        </div>
+                    </div>
+                    <button class="icon-btn more" aria-label="Mais opções">
+                        <svg class="icon sm"><use href="#i-more" /></svg>
+                    </button>
+                </div>
+            </div>
+
+            <nav class="bottom-nav" aria-label="Navegação principal">
+                <span class="nav-item"
+                    ><svg class="icon"><use href="#i-book" /></svg
+                    >Biblioteca</span
+                >
+                <span class="nav-item"
+                    ><svg class="icon"><use href="#i-heart" /></svg
+                    >Favoritos</span
+                >
+                <span class="nav-item active"
+                    ><svg class="icon"><use href="#i-note" /></svg>Notas</span
+                >
+                <span class="nav-item"
+                    ><svg class="icon"><use href="#i-user" /></svg>Conta</span
+                >
+            </nav>
+        </section>
+
+        <!-- 7. A minha biblioteca -->
+        <section class="screen" id="s7">
+            <header class="app-header">
+                <div>
+                    <div class="eyebrow">A minha leitura</div>
+                    <h1>A minha biblioteca</h1>
+                </div>
+                <span class="avatar">L</span>
+            </header>
+
+            <div class="app-content">
+                <div class="section-head" style="margin-top: 0">
+                    <h2>Continuar a ler</h2>
+                    <span class="link">Ver tudo</span>
+                </div>
+
+                <div class="continue-card">
+                    <div class="cover">
+                        <svg class="icon"><use href="#i-book" /></svg>
+                        <span class="cover-brand">Laudi<br />Maison</span>
+                    </div>
+                    <div class="info">
+                        <div class="kicker">Último livro</div>
+                        <h3>Rituais de Beleza</h3>
+                        <div class="author">Laura Marques</div>
+                        <div class="progress-row">
+                            <div class="progress-track">
+                                <div
+                                    class="progress-fill"
+                                    style="width: 22%"
+                                ></div>
+                            </div>
+                            <span class="progress-label">22%</span>
+                        </div>
+                        <button class="btn-primary">
+                            Continuar<svg class="icon sm">
+                                <use href="#i-arrow" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="section-head">
+                    <h2>Os meus livros</h2>
+                    <span class="count">3 livros</span>
+                </div>
+
+                <div class="chip-row" style="margin-bottom: 10px">
+                    <span class="chip active">Todos</span>
+                    <span class="chip">A ler</span>
+                    <span class="chip">Concluídos</span>
+                    <span class="chip"
+                        ><svg class="icon sm"><use href="#i-heart" /></svg
+                        >Favoritos</span
+                    >
+                </div>
+
+                <div class="book-card">
+                    <div class="cover">
+                        <svg class="icon"><use href="#i-book" /></svg>
+                        <span class="cover-brand">Laudi<br />Maison</span>
+                    </div>
+                    <div class="info">
+                        <div class="title-row">
+                            <h3>O Gesto Lento</h3>
+                            <svg class="icon sm heart filled">
+                                <use href="#i-heart" />
+                            </svg>
+                        </div>
+                        <div class="meta">Laura Marques · 48 páginas</div>
+                        <div class="footer">
+                            <span class="seal"
+                                ><svg class="icon"><use href="#i-check" /></svg
+                                >Concluído</span
+                            >
+                            <span class="status" style="margin-left: auto"
+                                >Reler</span
+                            >
+                        </div>
+                    </div>
+                </div>
+
+                <div class="book-card">
+                    <div class="cover">
+                        <svg class="icon"><use href="#i-book" /></svg>
+                        <span class="cover-brand">Laudi<br />Maison</span>
+                    </div>
+                    <div class="info">
+                        <div class="title-row">
+                            <h3>Rituais de Beleza</h3>
+                            <svg class="icon sm heart">
+                                <use href="#i-heart" />
+                            </svg>
+                        </div>
+                        <div class="meta">Laura Marques · 64 páginas</div>
+                        <div class="footer">
+                            <div class="progress-track">
+                                <div
+                                    class="progress-fill"
+                                    style="width: 22%"
+                                ></div>
+                            </div>
+                            <span class="status">22%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="book-card">
+                    <div class="cover">
+                        <svg class="icon"><use href="#i-book" /></svg>
+                        <span class="cover-brand">Laudi<br />Maison</span>
+                    </div>
+                    <div class="info">
+                        <div class="title-row">
+                            <h3>Pele & Presença</h3>
+                            <svg class="icon sm heart">
+                                <use href="#i-heart" />
+                            </svg>
+                        </div>
+                        <div class="meta">Laura Marques · 36 páginas</div>
+                        <div class="footer">
+                            <span class="status">Ainda não começaste</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="catalogue-link">
+                    Explorar catálogo<svg class="icon sm">
+                        <use href="#i-arrow" />
+                    </svg>
+                </div>
+            </div>
+
+            <nav class="bottom-nav" aria-label="Navegação principal">
+                <span class="nav-item active"
+                    ><svg class="icon"><use href="#i-book" /></svg
+                    >Biblioteca</span
+                >
+                <span class="nav-item"
+                    ><svg class="icon"><use href="#i-heart" /></svg
+                    >Favoritos</span
+                >
+                <span class="nav-item"
+                    ><svg class="icon"><use href="#i-note" /></svg>Notas</span
+                >
+                <span class="nav-item"
+                    ><svg class="icon"><use href="#i-user" /></svg>Conta</span
+                >
+            </nav>
+        </section>
+
+        <!-- 8. Progresso no leitor + concluído -->
+        <section class="screen" id="s8">
+            <header class="reader-top">
+                <button class="icon-btn" aria-label="Voltar à biblioteca">
+                    <svg class="icon"><use href="#i-back" /></svg>
+                </button>
+                <span class="top-label">Leitor</span>
+                <button class="text-btn">Índice</button>
+            </header>
+            <div class="progress-line">
+                <div class="fill" style="width: 100%"></div>
+            </div>
+            <div class="reader-progress-label">100% · 64 / 64</div>
+
+            <article class="reader-page" style="bottom: 76px; top: 80px">
+                <div class="page-kicker">Capítulo XII</div>
+                <h1 class="page-title">O tempo justo</h1>
+                <div class="page-body">
+                    <p class="lead">
+                        Há uma beleza que só aparece quando paramos de correr
+                        atrás dela. O cuidado diário não é uma corrida contra o
+                        espelho, mas uma conversa demorada com o corpo.
+                    </p>
+                    <p>
+                        No fim de cada capítulo, resta a certeza de que o luxo
+                        verdadeiro é feito de atenção. Não de mais produtos, mas
+                        de mais presença.
+                    </p>
+                </div>
+                <div class="page-number">64</div>
+            </article>
+
+            <div
+                class="overlay"
+                style="background: rgba(42, 28, 19, 0.42)"
+            ></div>
+            <div class="sheet end-sheet">
+                <div class="sheet-handle"></div>
+                <div class="monogram">LM</div>
+                <h2>Chegaste ao fim</h2>
+                <p class="sub">
+                    Leste as 64 páginas de <em>Rituais de Beleza</em>. As tuas
+                    notas e favoritos ficam guardados.
+                </p>
+                <div class="actions">
+                    <button class="btn-primary">
+                        <svg class="icon sm"><use href="#i-note" /></svg>Rever
+                        as minhas notas
+                    </button>
+                    <button class="btn-ghost">Voltar à biblioteca</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 9. Favoritos -->
+        <section class="screen" id="s9">
+            <header class="app-header">
+                <button class="icon-btn" aria-label="Voltar">
+                    <svg class="icon"><use href="#i-back" /></svg>
+                </button>
+                <div style="text-align: center; flex: 1">
+                    <div class="eyebrow">A minha leitura</div>
+                    <h1>Favoritos</h1>
+                </div>
+                <span
+                    style="
+                        width: 36px;
+                        text-align: right;
+                        font-size: 11px;
+                        font-weight: 600;
+                        color: var(--cocoa);
+                    "
+                    >3</span
+                >
+            </header>
+
+            <div class="app-content favorites-list">
+                <div class="chip-row" style="margin-bottom: 12px">
+                    <span class="chip active"
+                        ><svg class="icon sm"><use href="#i-heart" /></svg
+                        >Todos</span
+                    >
+                    <span class="chip">A ler</span>
+                    <span class="chip">Concluídos</span>
+                </div>
+
+                <div class="book-card">
+                    <div class="cover">
+                        <svg class="icon"><use href="#i-book" /></svg>
+                        <span class="cover-brand">Laudi<br />Maison</span>
+                    </div>
+                    <div class="info">
+                        <div class="title-row">
+                            <h3>Rituais de Beleza</h3>
+                            <svg class="icon sm heart filled">
+                                <use href="#i-heart" />
+                            </svg>
+                        </div>
+                        <div class="meta">Laura Marques · 64 páginas</div>
+                        <div class="footer">
+                            <div class="progress-track">
+                                <div
+                                    class="progress-fill"
+                                    style="width: 22%"
+                                ></div>
+                            </div>
+                            <span class="status">22%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="book-card">
+                    <div class="cover">
+                        <svg class="icon"><use href="#i-book" /></svg>
+                        <span class="cover-brand">Laudi<br />Maison</span>
+                    </div>
+                    <div class="info">
+                        <div class="title-row">
+                            <h3>O Gesto Lento</h3>
+                            <svg class="icon sm heart filled">
+                                <use href="#i-heart" />
+                            </svg>
+                        </div>
+                        <div class="meta">Laura Marques · 48 páginas</div>
+                        <div class="footer">
+                            <span class="seal"
+                                ><svg class="icon"><use href="#i-check" /></svg
+                                >Concluído</span
+                            >
+                            <span class="status" style="margin-left: auto"
+                                >Reler</span
+                            >
+                        </div>
+                    </div>
+                </div>
+
+                <div class="book-card">
+                    <div class="cover">
+                        <svg class="icon"><use href="#i-book" /></svg>
+                        <span class="cover-brand">Laudi<br />Maison</span>
+                    </div>
+                    <div class="info">
+                        <div class="title-row">
+                            <h3>Pele & Presença</h3>
+                            <svg class="icon sm heart filled">
+                                <use href="#i-heart" />
+                            </svg>
+                        </div>
+                        <div class="meta">Laura Marques · 36 páginas</div>
+                        <div class="footer">
+                            <span class="status">Ainda não começaste</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="catalogue-link">
+                    Explorar catálogo<svg class="icon sm">
+                        <use href="#i-arrow" />
+                    </svg>
+                </div>
+            </div>
+
+            <nav class="bottom-nav" aria-label="Navegação principal">
+                <span class="nav-item"
+                    ><svg class="icon"><use href="#i-book" /></svg
+                    >Biblioteca</span
+                >
+                <span class="nav-item active"
+                    ><svg class="icon"><use href="#i-heart" /></svg
+                    >Favoritos</span
+                >
+                <span class="nav-item"
+                    ><svg class="icon"><use href="#i-note" /></svg>Notas</span
+                >
+                <span class="nav-item"
+                    ><svg class="icon"><use href="#i-user" /></svg>Conta</span
+                >
+            </nav>
+        </section>
+
+        <!-- 10. Estado vazio — notas -->
+        <section class="screen" id="s10">
+            <header class="app-header">
+                <button class="icon-btn" aria-label="Voltar">
+                    <svg class="icon"><use href="#i-back" /></svg>
+                </button>
+                <div style="text-align: center; flex: 1">
+                    <div class="eyebrow">A minha leitura</div>
+                    <h1>As minhas notas</h1>
+                </div>
+                <span
+                    style="
+                        width: 36px;
+                        text-align: right;
+                        font-size: 11px;
+                        font-weight: 600;
+                        color: var(--cocoa);
+                    "
+                    >0</span
+                >
+            </header>
+
+            <div class="app-content">
+                <div class="empty-state" style="margin-top: 42px">
+                    <div class="icon-wrap">
+                        <svg class="icon"><use href="#i-note" /></svg>
+                    </div>
+                    <h3>Ainda não tens notas</h3>
+                    <p>
+                        As notas que escreveres no leitor aparecem aqui,
+                        agrupadas por livro.
+                    </p>
+                    <button class="btn-ghost">
+                        Ir para a biblioteca
+                        <svg class="icon sm"><use href="#i-arrow" /></svg>
+                    </button>
+                </div>
+            </div>
+
+            <nav class="bottom-nav" aria-label="Navegação principal">
+                <span class="nav-item"
+                    ><svg class="icon"><use href="#i-book" /></svg
+                    >Biblioteca</span
+                >
+                <span class="nav-item"
+                    ><svg class="icon"><use href="#i-heart" /></svg
+                    >Favoritos</span
+                >
+                <span class="nav-item active"
+                    ><svg class="icon"><use href="#i-note" /></svg>Notas</span
+                >
+                <span class="nav-item"
+                    ><svg class="icon"><use href="#i-user" /></svg>Conta</span
+                >
+            </nav>
+        </section>
+
+        <!-- 11. Estado vazio — filtros sem resultados -->
+        <section class="screen" id="s11">
+            <header class="app-header">
+                <button class="icon-btn" aria-label="Voltar">
+                    <svg class="icon"><use href="#i-back" /></svg>
+                </button>
+                <div style="text-align: center; flex: 1">
+                    <div class="eyebrow">A minha leitura</div>
+                    <h1>As minhas notas</h1>
+                </div>
+                <span
+                    style="
+                        width: 36px;
+                        text-align: right;
+                        font-size: 11px;
+                        font-weight: 600;
+                        color: var(--cocoa);
+                    "
+                    >12</span
+                >
+            </header>
+
+            <div class="app-content">
+                <div class="chip-row" aria-label="Filtro por livro">
+                    <span class="chip active"
+                        ><svg class="icon sm"><use href="#i-book" /></svg>Todos
+                        os livros<svg class="icon sm">
+                            <use href="#i-chevron-down" /></svg
+                    ></span>
+                </div>
+                <div class="chip-row color-chips" aria-label="Filtros de cor">
+                    <span class="chip">Todas</span>
+                    <span class="chip"
+                        ><span class="dot ivory"></span>Marfim</span
+                    >
+                    <span class="chip active"
+                        ><span class="dot sand"></span>Areia</span
+                    >
+                    <span class="chip"
+                        ><span class="dot cocoa"></span>Cacau</span
+                    >
+                    <span class="chip"
+                        ><span class="dot ink"></span>Escuro</span
+                    >
+                </div>
+
+                <div class="empty-state" style="margin-top: 42px">
+                    <div class="icon-wrap">
+                        <svg class="icon"><use href="#i-note" /></svg>
+                    </div>
+                    <h3>Sem notas para estes filtros</h3>
+                    <p>
+                        Não há notas deste livro com a cor seleccionada.
+                        Experimenta outro filtro.
+                    </p>
+                    <button class="btn-ghost">Limpar filtros</button>
+                </div>
+            </div>
+
+            <nav class="bottom-nav" aria-label="Navegação principal">
+                <span class="nav-item"
+                    ><svg class="icon"><use href="#i-book" /></svg
+                    >Biblioteca</span
+                >
+                <span class="nav-item"
+                    ><svg class="icon"><use href="#i-heart" /></svg
+                    >Favoritos</span
+                >
+                <span class="nav-item active"
+                    ><svg class="icon"><use href="#i-note" /></svg>Notas</span
+                >
+                <span class="nav-item"
+                    ><svg class="icon"><use href="#i-user" /></svg>Conta</span
+                >
+            </nav>
+        </section>
+
+        <!-- 12. Estado de erro — notas -->
+        <section class="screen" id="s12">
+            <header class="app-header">
+                <button class="icon-btn" aria-label="Voltar">
+                    <svg class="icon"><use href="#i-back" /></svg>
+                </button>
+                <div style="text-align: center; flex: 1">
+                    <div class="eyebrow">A minha leitura</div>
+                    <h1>As minhas notas</h1>
+                </div>
+                <span style="width: 36px"></span>
+            </header>
+
+            <div class="app-content">
+                <div class="empty-state" style="margin-top: 42px">
+                    <div class="icon-wrap">
+                        <svg class="icon"><use href="#i-close" /></svg>
+                    </div>
+                    <h3>Não foi possível carregar as tuas notas</h3>
+                    <p>
+                        Verifica a ligação e tenta novamente. As tuas notas
+                        continuam guardadas.
+                    </p>
+                    <button class="btn-primary">
+                        <svg class="icon sm"><use href="#i-arrow" /></svg>
+                        Tentar novamente
+                    </button>
+                </div>
+            </div>
+
+            <nav class="bottom-nav" aria-label="Navegação principal">
+                <span class="nav-item"
+                    ><svg class="icon"><use href="#i-book" /></svg
+                    >Biblioteca</span
+                >
+                <span class="nav-item"
+                    ><svg class="icon"><use href="#i-heart" /></svg
+                    >Favoritos</span
+                >
+                <span class="nav-item active"
+                    ><svg class="icon"><use href="#i-note" /></svg>Notas</span
+                >
+                <span class="nav-item"
+                    ><svg class="icon"><use href="#i-user" /></svg>Conta</span
+                >
+            </nav>
+        </section>
+
+        <!-- 13. Estado vazio — favoritos -->
+        <section class="screen" id="s13">
+            <header class="app-header">
+                <button class="icon-btn" aria-label="Voltar">
+                    <svg class="icon"><use href="#i-back" /></svg>
+                </button>
+                <div style="text-align: center; flex: 1">
+                    <div class="eyebrow">A minha leitura</div>
+                    <h1>Favoritos</h1>
+                </div>
+                <span
+                    style="
+                        width: 36px;
+                        text-align: right;
+                        font-size: 11px;
+                        font-weight: 600;
+                        color: var(--cocoa);
+                    "
+                    >0</span
+                >
+            </header>
+
+            <div class="app-content">
+                <div class="empty-state" style="margin-top: 42px">
+                    <div class="icon-wrap">
+                        <svg class="icon"><use href="#i-heart" /></svg>
+                    </div>
+                    <h3>Ainda não tens favoritos</h3>
+                    <p>
+                        Toca no coração de um livro para o guardares aqui e
+                        voltares a ele num instante.
+                    </p>
+                    <button class="btn-ghost">
+                        Explorar catálogo
+                        <svg class="icon sm"><use href="#i-arrow" /></svg>
+                    </button>
+                </div>
+            </div>
+
+            <nav class="bottom-nav" aria-label="Navegação principal">
+                <span class="nav-item"
+                    ><svg class="icon"><use href="#i-book" /></svg
+                    >Biblioteca</span
+                >
+                <span class="nav-item active"
+                    ><svg class="icon"><use href="#i-heart" /></svg
+                    >Favoritos</span
+                >
+                <span class="nav-item"
+                    ><svg class="icon"><use href="#i-note" /></svg>Notas</span
+                >
+                <span class="nav-item"
+                    ><svg class="icon"><use href="#i-user" /></svg>Conta</span
+                >
+            </nav>
+        </section>
+
+        <!-- 14. Estado de carregamento — notas -->
+        <section class="screen" id="s14">
+            <header class="app-header">
+                <button class="icon-btn" aria-label="Voltar">
+                    <svg class="icon"><use href="#i-back" /></svg>
+                </button>
+                <div style="text-align: center; flex: 1">
+                    <div class="eyebrow">A minha leitura</div>
+                    <h1>As minhas notas</h1>
+                </div>
+                <span style="width: 36px"></span>
+            </header>
+
+            <div class="app-content">
+                <div class="chip-row" aria-label="Filtro por livro">
+                    <span class="chip active"
+                        ><svg class="icon sm"><use href="#i-book" /></svg>Todos
+                        os livros<svg class="icon sm">
+                            <use href="#i-chevron-down" /></svg
+                    ></span>
+                </div>
+                <div class="chip-row color-chips" aria-label="Filtros de cor">
+                    <span class="chip active">Todas</span>
+                    <span class="chip"
+                        ><span class="dot ivory"></span>Marfim</span
+                    >
+                    <span class="chip"
+                        ><span class="dot sand"></span>Areia</span
+                    >
+                    <span class="chip"
+                        ><span class="dot cocoa"></span>Cacau</span
+                    >
+                    <span class="chip"
+                        ><span class="dot ink"></span>Escuro</span
+                    >
+                </div>
+
+                <div class="skeleton-book">
+                    <span class="skeleton skeleton-thumb"></span>
+                    <span class="skeleton skeleton-title"></span>
+                </div>
+
+                <div class="skeleton-card">
+                    <span
+                        class="skeleton skeleton-line"
+                        style="width: 82%"
+                    ></span>
+                    <span
+                        class="skeleton skeleton-line"
+                        style="width: 58%"
+                    ></span>
+                    <span class="skeleton skeleton-meta"></span>
+                </div>
+                <div class="skeleton-card">
+                    <span
+                        class="skeleton skeleton-line"
+                        style="width: 74%"
+                    ></span>
+                    <span
+                        class="skeleton skeleton-line"
+                        style="width: 64%"
+                    ></span>
+                    <span class="skeleton skeleton-meta"></span>
+                </div>
+                <div class="skeleton-card">
+                    <span
+                        class="skeleton skeleton-line"
+                        style="width: 88%"
+                    ></span>
+                    <span class="skeleton skeleton-meta"></span>
+                </div>
+            </div>
+
+            <nav class="bottom-nav" aria-label="Navegação principal">
+                <span class="nav-item"
+                    ><svg class="icon"><use href="#i-book" /></svg
+                    >Biblioteca</span
+                >
+                <span class="nav-item"
+                    ><svg class="icon"><use href="#i-heart" /></svg
+                    >Favoritos</span
+                >
+                <span class="nav-item active"
+                    ><svg class="icon"><use href="#i-note" /></svg>Notas</span
+                >
+                <span class="nav-item"
+                    ><svg class="icon"><use href="#i-user" /></svg>Conta</span
+                >
+            </nav>
+        </section>
+
+        <script>
+            const params = new URLSearchParams(location.search);
+            const screen = params.get('screen') || '1';
+            document.body.dataset.screen = screen;
+        </script>
+    </body>
+</html>
