@@ -1,6 +1,14 @@
 export type ReaderView = 'paged' | 'continuous';
 
-export type NoteColorValue = 'ivory' | 'sand' | 'cocoa' | 'espresso';
+export type NoteColor = 'ivory' | 'sand' | 'cocoa' | 'espresso';
+export type NoteColorValue = NoteColor;
+
+export interface NoteRect {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+}
 
 export interface ReaderNote {
     id: number;
@@ -8,6 +16,7 @@ export interface ReaderNote {
     color: NoteColorValue;
     color_label: string;
     selected_text: string | null;
+    position: NoteRect[] | null;
     body: string | null;
     created_at: string | null;
     updated_at: string | null;

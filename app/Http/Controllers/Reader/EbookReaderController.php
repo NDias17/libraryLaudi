@@ -86,6 +86,7 @@ final class EbookReaderController extends Controller
             ? $user->notes()
                 ->with('ebook')
                 ->where('ebook_id', $ebook->id)
+                ->where('page', '<=', $maxAccessiblePage)
                 ->latest('created_at')
                 ->latest('id')
                 ->get()

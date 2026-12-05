@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { ReaderNote } from './notes';
 import { PdfPageCanvas } from './PdfPageCanvas';
 import { AccessPanel, BookEnd, PageSkeleton } from './ReaderStates';
 import type { ReaderPageMeta } from './types';
@@ -18,6 +19,9 @@ interface ContinuousPageProps {
     onVisible: (page: number) => void;
     onActivate: (page: number) => void;
     reducedMotion: boolean;
+    notes: ReaderNote[];
+    onOpenNote: (note: ReaderNote) => void;
+    selectionMode: boolean;
     noteCount: number;
     onOpenPageNotes?: () => void;
 }
@@ -36,6 +40,9 @@ function ContinuousPage({
     onVisible,
     onActivate,
     reducedMotion,
+    notes,
+    onOpenNote,
+    selectionMode,
     noteCount,
     onOpenPageNotes,
 }: ContinuousPageProps) {
@@ -112,6 +119,7 @@ function ContinuousPage({
                     onOffsetChange={onOffsetChange}
                     onActivate={() => onActivate(meta.number)}
                     reducedMotion={reducedMotion}
+                    selectionMode={selectionMode}
                 >
                     <PdfPageCanvas
                         pageUrl={pageUrl}
@@ -121,6 +129,9 @@ function ContinuousPage({
                         availableWidth={availableWidth}
                         nextPageUrl={nextPageUrl}
                         libraryUrl={libraryUrl}
+                        zoom={isCurrent ? zoom : 1}
+                        notes={notes}
+                        onOpenNote={onOpenNote}
                         pageNoteCount={noteCount}
                         onOpenPageNotes={onOpenPageNotes}
                     />
@@ -151,6 +162,9 @@ interface ContinuousViewProps {
     onCurrentPageChange: (page: number) => void;
     onGoToPage: (page: number) => void;
     reducedMotion: boolean;
+    notes: ReaderNote[];
+    onOpenNote: (note: ReaderNote) => void;
+    selectionMode: boolean;
     pageNoteCounts: Record<number, number>;
     onOpenPageNotes?: () => void;
 }
@@ -170,6 +184,9 @@ export function ContinuousView({
     onCurrentPageChange,
     onGoToPage,
     reducedMotion,
+    notes,
+    onOpenNote,
+    selectionMode,
     pageNoteCounts,
     onOpenPageNotes,
 }: ContinuousViewProps) {
@@ -232,6 +249,11 @@ export function ContinuousView({
                         onVisible={onCurrentPageChange}
                         onActivate={onCurrentPageChange}
                         reducedMotion={reducedMotion}
+                        notes={notes.filter(
+                            (note) => note.page === meta.number,
+                        )}
+                        onOpenNote={onOpenNote}
+                        selectionMode={selectionMode}
                         noteCount={pageNoteCounts[meta.number] ?? 0}
                         onOpenPageNotes={onOpenPageNotes}
                     />

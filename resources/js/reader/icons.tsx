@@ -135,6 +135,14 @@ export function NoteIcon(props: IconProps) {
     );
 }
 
+export function BookmarkIcon(props: IconProps) {
+    return (
+        <svg {...base} {...props}>
+            <path d="M6 4.5h12v15l-6-4-6 4z" />
+        </svg>
+    );
+}
+
 export function MoreIcon(props: IconProps) {
     return (
         <svg {...base} {...props}>
