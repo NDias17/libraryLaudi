@@ -530,7 +530,7 @@ export default function Show({
 
     return (
         <div
-            className={`reader-root flex h-[100dvh] flex-col overflow-hidden${
+            className={`reader-root flex h-[100dvh] flex-col overflow-hidden ${
                 notesMode ? 'reader-notes-mode' : ''
             }`}
         >
