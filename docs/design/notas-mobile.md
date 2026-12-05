@@ -64,7 +64,7 @@ O texto é seleccionável na leitura normal, sem um botão de modo.
 - **Mobile:** long-press selecciona a palavra e abre a barra; arrastar os handles ajusta o início/fim.
 - **Desktop:** arrastar sobre o texto selecciona; a barra aparece junto à selecção.
 - **Enquanto há selecção ou editor aberto:** swipe, pinça, duplo toque e pan ficam suspensos. Ao cancelar, guardar ou fechar, os gestos voltam imediatamente.
-- **Editor:** em mobile, diálogo centrado com overlay e foco automático na textarea/teclado; em desktop, painel lateral direito sem overlay, para a página continuar visível. Não é uma folha inferior.
+- **Editor:** em mobile, cartão centrado sem overlay e com foco automático na textarea/teclado; em desktop, painel lateral direito sem overlay. A página continua visível e não há backdrop a escurecer o leitor. Não é uma folha inferior.
 - **Navegação:** com selecção ou editor aberto, as setas e o painel de controlos ficam bloqueados para não perder a nota.
 - **Nota de página:** continua a entrar pelo painel de notas do livro, sem selecção.
 
@@ -227,7 +227,7 @@ Regras:
 - Áreas de toque mínimas de **44×44 px**: corações, «Mais opções», handles, marcadores e botões do diálogo.
 - Todos os controlos têm rótulo acessível; os swatches têm nome («Marfim», «Areia», «Cacau», «Escuro») e estado seleccionado.
 - A selecção é anunciada: «3 palavras seleccionadas»; a barra flutuante é um `toolbar` com nome.
-- O editor é um `dialog` com foco preso, título associado, labels para cor e texto, e devolução do foco ao fechar.
+- O editor é um `dialog` não-modal com foco automático, título associado, labels para cor e texto, e devolução do foco ao fechar; `Escape` ou clique fora fecham.
 - A cor não é o único indicador: o marcador tem forma, a lista tem nome da cor e o sublinhado acompanha o realce.
 - Contraste: texto escuro sobre marfim/areia; marfim sobre cacau/escuro; o realce translúcido nunca substitui o contraste do texto.
 - Texto com tamanho dinâmico: a lista e o editor crescem sem cortar o corpo da nota; o diálogo passa a scroll interno.
@@ -252,7 +252,7 @@ Os valores completos estão em [`leitor-mobile-tokens.md`](leitor-mobile-tokens.
 - **Tipografia:** Playfair Display em títulos; EB Garamond na leitura e no corpo das notas; Plus Jakarta Sans na interface.
 - **Marcador:** 22×22 px visuais, raio 5 px, área de toque 44×44 px.
 - **Barra flutuante:** fundo marfim, contorno areia, raio 12 px, sombra `0 14px 40px rgba(42, 28, 19, 0.16)`.
-- **Editor:** mobile com diálogo centrado, largura `min(92vw, 460px)`, overlay e sombra forte; desktop com painel lateral direito de `min(360px, 38vw)`, sem overlay e sombra leve.
+- **Editor:** mobile com cartão centrado, largura `min(92vw, 460px)`, sem overlay e sombra leve; desktop com painel lateral direito de `min(360px, 38vw)`, sem overlay.
 - **Progresso:** linha de 3 px areia com preenchimento cacau; etiqueta em Plus Jakarta Sans 9–11 px.
 - **Coração:** contorno cacau em repouso; preenchido cacau quando favorito; 44×44 px de toque.
 - **Chips:** areia em repouso; cacau com texto marfim quando activo.

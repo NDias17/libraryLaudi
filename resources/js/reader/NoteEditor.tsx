@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { CheckIcon, CloseIcon, TrashIcon } from './icons';
 import { NOTE_COLORS, type NoteColor } from './notes';
 
@@ -19,15 +19,6 @@ interface NoteEditorProps {
     onClose: () => void;
 }
 
-const FOCUSABLE_SELECTOR = [
-    'a[href]',
-    'button:not([disabled])',
-    'textarea:not([disabled])',
-    'input:not([disabled])',
-    'select:not([disabled])',
-    '[tabindex]:not([tabindex="-1"])',
-].join(',');
-
 export function NoteEditor({
     open,
     edit,
@@ -46,27 +37,12 @@ export function NoteEditor({
 }: NoteEditorProps) {
     const panelRef = useRef<HTMLElement | null>(null);
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-    const [isDesktop, setIsDesktop] = useState(() =>
-        typeof window === 'undefined'
-            ? false
-            : window.matchMedia('(min-width: 768px)').matches,
-    );
     const previousFocusRef = useRef<HTMLElement | null>(null);
     const onCloseRef = useRef(onClose);
 
     useEffect(() => {
         onCloseRef.current = onClose;
     });
-
-    useEffect(() => {
-        const media = window.matchMedia('(min-width: 768px)');
-        const update = () => setIsDesktop(media.matches);
-
-        update();
-        media.addEventListener('change', update);
-
-        return () => media.removeEventListener('change', update);
-    }, []);
 
     useEffect(() => {
         if (!open) {
@@ -93,45 +69,6 @@ export function NoteEditor({
 
                 return;
             }
-
-            if (event.key !== 'Tab' || isDesktop) {
-                return;
-            }
-
-            const panel = panelRef.current;
-
-            if (panel === null) {
-                return;
-            }
-
-            const focusable = Array.from(
-                panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-            ).filter((element) => element.offsetParent !== null);
-
-            if (focusable.length === 0) {
-                event.preventDefault();
-                panel.focus();
-
-                return;
-            }
-
-            const first = focusable[0];
-            const last = focusable[focusable.length - 1];
-            const active = document.activeElement;
-
-            if (event.shiftKey) {
-                if (active === first || !panel.contains(active)) {
-                    event.preventDefault();
-                    last.focus();
-                }
-
-                return;
-            }
-
-            if (active === last || !panel.contains(active)) {
-                event.preventDefault();
-                first.focus();
-            }
         };
 
         window.addEventListener('keydown', handleKeyDown);
@@ -147,7 +84,30 @@ export function NoteEditor({
                 previous.focus();
             }
         };
-    }, [open, reducedMotion, isDesktop]);
+    }, [open, reducedMotion]);
+
+    useEffect(() => {
+        if (!open) {
+            return;
+        }
+
+        const handlePointerDown = (event: PointerEvent) => {
+            const panel = panelRef.current;
+
+            if (
+                panel !== null &&
+                event.target instanceof Node &&
+                !panel.contains(event.target)
+            ) {
+                onCloseRef.current();
+            }
+        };
+
+        document.addEventListener('pointerdown', handlePointerDown);
+
+        return () =>
+            document.removeEventListener('pointerdown', handlePointerDown);
+    }, [open]);
 
     if (!open) {
         return null;
@@ -155,18 +115,10 @@ export function NoteEditor({
 
     return (
         <>
-            {!isDesktop && (
-                <div
-                    className="reader-note-overlay fixed inset-0 z-[60] bg-[#2A1C13]/35"
-                    onClick={onClose}
-                    aria-hidden="true"
-                />
-            )}
             <section
                 ref={panelRef}
                 tabIndex={-1}
                 role="dialog"
-                aria-modal={isDesktop ? undefined : true}
                 aria-labelledby="reader-note-title"
                 className={`reader-note-editor ${
                     reducedMotion ? '' : 'reader-note-dialog-enter'

@@ -4,7 +4,7 @@ Validação visual feita em 2026-12-05, no ambiente local da M4.
 
 ## Actualização #95
 
-A experiência foi simplificada depois da validação: o modo Notas dedicado foi removido. O texto é seleccionável na leitura normal e o editor passou a ser flutuante com foco automático na textarea: centrado em mobile, painel lateral sem overlay em desktop. As capturas 01–07 são a referência histórica do modo anterior; as capturas 08–09 mostram a nova experiência.
+A experiência foi simplificada depois da validação: o modo Notas dedicado foi removido. O texto é seleccionável na leitura normal e o editor passou a ser flutuante com foco automático na textarea: cartão centrado sem overlay em mobile e painel lateral sem overlay em desktop. A página e os controlos do leitor ficam visíveis. As capturas 01–07 são a referência histórica do modo anterior; as capturas 08–09 mostram a nova experiência.
 
 ## Cenário
 
@@ -31,7 +31,7 @@ A classe `reader-notes-mode` não estava separada da classe anterior no root do 
 | `06-nota-recarregada-mobile.png` | Depois de recarregar a página, o realce e o marcador continuam na posição correcta. |
 | `07-outro-leitor-sem-notas-mobile.png` | Outro leitor no mesmo Ebook em Modo Notas, sem marcadores privados. |
 | `08-selecao-direta-mobile.png` | Selecção directa, sem botão «Anotar»; barra flutuante visível. |
-| `09-editor-flutuante-mobile.png` | Editor flutuante em mobile, centrado, com `textarea` focada (foco automático). |
+| `09-editor-flutuante-mobile.png` | Editor flutuante em mobile, centrado, sem overlay, com `textarea` focada. |
 | `08-selecao-direta-desktop.png` | Selecção directa em desktop. |
 | `09-editor-flutuante-desktop.png` | Editor lateral em desktop, sem overlay e com a página visível. |
 
