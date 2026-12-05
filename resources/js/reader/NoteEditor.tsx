@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CheckIcon, CloseIcon, TrashIcon } from './icons';
 import { NOTE_COLORS, type NoteColor } from './notes';
 
@@ -44,14 +44,29 @@ export function NoteEditor({
     onDelete,
     onClose,
 }: NoteEditorProps) {
-    const closeRef = useRef<HTMLButtonElement | null>(null);
     const panelRef = useRef<HTMLElement | null>(null);
+    const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+    const [isDesktop, setIsDesktop] = useState(() =>
+        typeof window === 'undefined'
+            ? false
+            : window.matchMedia('(min-width: 768px)').matches,
+    );
     const previousFocusRef = useRef<HTMLElement | null>(null);
     const onCloseRef = useRef(onClose);
 
     useEffect(() => {
         onCloseRef.current = onClose;
     });
+
+    useEffect(() => {
+        const media = window.matchMedia('(min-width: 768px)');
+        const update = () => setIsDesktop(media.matches);
+
+        update();
+        media.addEventListener('change', update);
+
+        return () => media.removeEventListener('change', update);
+    }, []);
 
     useEffect(() => {
         if (!open) {
@@ -62,7 +77,15 @@ export function NoteEditor({
             document.activeElement instanceof HTMLElement
                 ? document.activeElement
                 : null;
-        closeRef.current?.focus();
+        textareaRef.current?.focus();
+
+        const focusTimer = window.setTimeout(() => {
+            textareaRef.current?.focus();
+            textareaRef.current?.scrollIntoView({
+                block: 'center',
+                behavior: reducedMotion ? 'auto' : 'smooth',
+            });
+        }, 50);
 
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
@@ -71,7 +94,7 @@ export function NoteEditor({
                 return;
             }
 
-            if (event.key !== 'Tab') {
+            if (event.key !== 'Tab' || isDesktop) {
                 return;
             }
 
@@ -114,6 +137,7 @@ export function NoteEditor({
         window.addEventListener('keydown', handleKeyDown);
 
         return () => {
+            window.clearTimeout(focusTimer);
             window.removeEventListener('keydown', handleKeyDown);
 
             const previous = previousFocusRef.current;
@@ -123,7 +147,7 @@ export function NoteEditor({
                 previous.focus();
             }
         };
-    }, [open]);
+    }, [open, reducedMotion, isDesktop]);
 
     if (!open) {
         return null;
@@ -131,26 +155,23 @@ export function NoteEditor({
 
     return (
         <>
-            <div
-                className="fixed inset-0 z-[60] bg-[#2A1C13]/35"
-                onClick={onClose}
-                aria-hidden="true"
-            />
+            {!isDesktop && (
+                <div
+                    className="reader-note-overlay fixed inset-0 z-[60] bg-[#2A1C13]/35"
+                    onClick={onClose}
+                    aria-hidden="true"
+                />
+            )}
             <section
                 ref={panelRef}
                 tabIndex={-1}
                 role="dialog"
-                aria-modal="true"
+                aria-modal={isDesktop ? undefined : true}
                 aria-labelledby="reader-note-title"
                 className={`reader-note-editor ${
-                    reducedMotion ? '' : 'reader-sheet-enter'
+                    reducedMotion ? '' : 'reader-note-dialog-enter'
                 }`}
             >
-                <div
-                    className="reader-note-editor__handle"
-                    aria-hidden="true"
-                />
-
                 <div className="reader-note-editor__head">
                     <div>
                         <h2
@@ -165,7 +186,6 @@ export function NoteEditor({
                         </p>
                     </div>
                     <button
-                        ref={closeRef}
                         type="button"
                         className="reader-note-editor__close"
                         onClick={onClose}
@@ -208,10 +228,15 @@ export function NoteEditor({
                     Nota
                 </label>
                 <textarea
+                    ref={textareaRef}
                     id="note-body"
                     className="reader-note-editor__textarea"
                     value={body}
                     maxLength={5000}
+                    autoFocus
+                    inputMode="text"
+                    autoCapitalize="sentences"
+                    enterKeyHint="done"
                     onChange={(event) => onBody(event.target.value)}
                     placeholder="Escreve a tua nota…"
                     rows={4}
