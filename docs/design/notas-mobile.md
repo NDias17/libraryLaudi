@@ -64,7 +64,7 @@ O texto é seleccionável na leitura normal, sem um botão de modo.
 - **Mobile:** long-press selecciona a palavra e abre a barra; arrastar os handles ajusta o início/fim.
 - **Desktop:** arrastar sobre o texto selecciona; a barra aparece junto à selecção.
 - **Enquanto há selecção ou editor aberto:** swipe, pinça, duplo toque e pan ficam suspensos. Ao cancelar, guardar ou fechar, os gestos voltam imediatamente.
-- **Editor:** diálogo flutuante, centrado, com foco automático na textarea e teclado em mobile; não é uma folha inferior.
+- **Editor:** em mobile, diálogo centrado com overlay e foco automático na textarea/teclado; em desktop, painel lateral direito sem overlay, para a página continuar visível. Não é uma folha inferior.
 - **Navegação:** com selecção ou editor aberto, as setas e o painel de controlos ficam bloqueados para não perder a nota.
 - **Nota de página:** continua a entrar pelo painel de notas do livro, sem selecção.
 
@@ -106,7 +106,7 @@ Na lista, o rótulo depende do que existe: com selecção e sem corpo é «Marca
 2. O texto fica realçado com handles e aparece a barra flutuante acima da selecção.
 3. A barra mostra as quatro cores, «Escrever nota», «Marcador» e «Cancelar».
 4. Tocar numa cor muda o realce imediatamente, como pré-visualização.
-5. «Escrever nota» abre um diálogo flutuante com o trecho citado. «Marcador» guarda uma nota sem corpo. «Cancelar» limpa a selecção e devolve os gestos.
+5. «Escrever nota» abre o editor flutuante (centrado em mobile, lateral em desktop) com o trecho citado. «Marcador» guarda uma nota sem corpo. «Cancelar» limpa a selecção e devolve os gestos.
 6. O foco vai automaticamente para a textarea e o teclado abre em mobile.
 7. Guardar fecha o diálogo, mantém o realce e o marcador, e mostra uma confirmação discreta.
 
@@ -252,7 +252,7 @@ Os valores completos estão em [`leitor-mobile-tokens.md`](leitor-mobile-tokens.
 - **Tipografia:** Playfair Display em títulos; EB Garamond na leitura e no corpo das notas; Plus Jakarta Sans na interface.
 - **Marcador:** 22×22 px visuais, raio 5 px, área de toque 44×44 px.
 - **Barra flutuante:** fundo marfim, contorno areia, raio 12 px, sombra `0 14px 40px rgba(42, 28, 19, 0.16)`.
-- **Diálogo do editor:** fundo marfim, raio 16 px, largura `min(92vw, 460px)`, sombra `0 24px 60px rgba(42, 28, 19, 0.24)`, centrado com overlay.
+- **Editor:** mobile com diálogo centrado, largura `min(92vw, 460px)`, overlay e sombra forte; desktop com painel lateral direito de `min(360px, 38vw)`, sem overlay e sombra leve.
 - **Progresso:** linha de 3 px areia com preenchimento cacau; etiqueta em Plus Jakarta Sans 9–11 px.
 - **Coração:** contorno cacau em repouso; preenchido cacau quando favorito; 44×44 px de toque.
 - **Chips:** areia em repouso; cacau com texto marfim quando activo.

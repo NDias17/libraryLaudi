@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CheckIcon, CloseIcon, TrashIcon } from './icons';
 import { NOTE_COLORS, type NoteColor } from './notes';
 
@@ -46,12 +46,27 @@ export function NoteEditor({
 }: NoteEditorProps) {
     const panelRef = useRef<HTMLElement | null>(null);
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+    const [isDesktop, setIsDesktop] = useState(() =>
+        typeof window === 'undefined'
+            ? false
+            : window.matchMedia('(min-width: 768px)').matches,
+    );
     const previousFocusRef = useRef<HTMLElement | null>(null);
     const onCloseRef = useRef(onClose);
 
     useEffect(() => {
         onCloseRef.current = onClose;
     });
+
+    useEffect(() => {
+        const media = window.matchMedia('(min-width: 768px)');
+        const update = () => setIsDesktop(media.matches);
+
+        update();
+        media.addEventListener('change', update);
+
+        return () => media.removeEventListener('change', update);
+    }, []);
 
     useEffect(() => {
         if (!open) {
@@ -79,7 +94,7 @@ export function NoteEditor({
                 return;
             }
 
-            if (event.key !== 'Tab') {
+            if (event.key !== 'Tab' || isDesktop) {
                 return;
             }
 
@@ -132,7 +147,7 @@ export function NoteEditor({
                 previous.focus();
             }
         };
-    }, [open, reducedMotion]);
+    }, [open, reducedMotion, isDesktop]);
 
     if (!open) {
         return null;
@@ -140,16 +155,18 @@ export function NoteEditor({
 
     return (
         <>
-            <div
-                className="fixed inset-0 z-[60] bg-[#2A1C13]/35"
-                onClick={onClose}
-                aria-hidden="true"
-            />
+            {!isDesktop && (
+                <div
+                    className="reader-note-overlay fixed inset-0 z-[60] bg-[#2A1C13]/35"
+                    onClick={onClose}
+                    aria-hidden="true"
+                />
+            )}
             <section
                 ref={panelRef}
                 tabIndex={-1}
                 role="dialog"
-                aria-modal="true"
+                aria-modal={isDesktop ? undefined : true}
                 aria-labelledby="reader-note-title"
                 className={`reader-note-editor ${
                     reducedMotion ? '' : 'reader-note-dialog-enter'

@@ -153,7 +153,7 @@ O nome persistido é `ivory`, `sand`, `cocoa` ou `espresso`. `clay` deixa de ser
 |---|---|
 | Marcador de texto | 22×22 px visuais, raio 5 px, área de toque 44×44 px, deslocamento de 2 px do último rectângulo |
 | Barra flutuante | Fundo `#F9F5E9`, contorno `#EFDFC6`, raio 12 px, sombra `0 14px 40px rgba(42, 28, 19, 0.16)` |
-| Diálogo do editor | Fundo `#F9F5E9`, raio 16 px, largura `min(92vw, 460px)`, sombra `0 24px 60px rgba(42, 28, 19, 0.24)`, centrado com overlay |
+| Editor | Mobile: diálogo centrado `min(92vw, 460px)`, overlay, sombra `0 24px 60px rgba(42, 28, 19, 0.24)`. Desktop: painel lateral direito `min(360px, 38vw)`, sem overlay, sombra `0 12px 32px rgba(42, 28, 19, 0.16)` |
 | Trecho citado | Fundo `#EFDFC6`, barra esquerda de 2 px `#513B2D`, raio 4 px |
 | Progresso | Linha de 3 px `#EFDFC6` com preenchimento `#513B2D`; etiqueta 9–11 px em Plus Jakarta Sans |
 | Coração de favorito | Contorno `#513B2D`; preenchido `#513B2D`; 44×44 px de toque |
