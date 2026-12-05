@@ -96,6 +96,7 @@ export default function Show({
     const [controlsOpen, setControlsOpen] = useState(false);
     const [notesOpen, setNotesOpen] = useState(false);
     const closeNotes = useCallback(() => setNotesOpen(false), []);
+    const openNotes = useCallback(() => setNotesOpen(true), []);
     const [previewNotice, setPreviewNotice] = useState(false);
     const [bookEndNotice, setBookEndNotice] = useState(false);
     const noteCounts = notes.reduce<Record<number, number>>((counts, note) => {
@@ -103,6 +104,7 @@ export default function Show({
 
         return counts;
     }, {});
+    const [notesMode, setNotesMode] = useState(false);
     const [selection, setSelectionState] = useState<ReaderSelection | null>(
         null,
     );
@@ -112,21 +114,12 @@ export default function Show({
         selectionRef.current = next;
         setSelectionState(next);
     }, []);
-
     const [selectedColor, setSelectedColor] = useState<NoteColor>('sand');
     const [draft, setDraft] = useState<NoteDraft | null>(null);
     const [savingNote, setSavingNote] = useState(false);
     const [noteError, setNoteError] = useState<string | null>(null);
 
     const canNote = auth.user !== null && auth.user.role === 'leitor';
-
-    const openNotes = useCallback(() => {
-        setSelection(null);
-        setDraft(null);
-        setNoteError(null);
-        clearNativeSelection();
-        setNotesOpen(true);
-    }, [setSelection]);
 
     const progressPendingPage = useRef<number | null>(null);
     const progressSending = useRef(false);
@@ -216,6 +209,7 @@ export default function Show({
             setCanRead(true);
             setPreviewNotice(false);
             setBookEndNotice(false);
+            setNotesMode(false);
             setSelection(null);
             setDraft(null);
             setNoteError(null);
@@ -232,8 +226,6 @@ export default function Show({
             replaceUrl,
             scrollToPage,
             setSelection,
-            setDraft,
-            setNoteError,
         ],
     );
 
@@ -246,7 +238,7 @@ export default function Show({
 
     const handleSwipe = useCallback(
         (direction: 'next' | 'prev') => {
-            if (selection !== null || draft !== null || zoom > MIN_ZOOM) {
+            if (notesMode || zoom > MIN_ZOOM) {
                 return;
             }
 
@@ -267,8 +259,7 @@ export default function Show({
             }
         },
         [
-            selection,
-            draft,
+            notesMode,
             zoom,
             currentPage,
             maxAccessiblePage,
@@ -286,6 +277,7 @@ export default function Show({
         setPreviewNotice(false);
         setBookEndNotice(false);
         setControlsOpen(false);
+        setNotesMode(false);
         setSelection(null);
         setDraft(null);
         setNoteError(null);
@@ -318,11 +310,30 @@ export default function Show({
             setOffset({ x: 0, y: 0 });
             replaceUrl(page);
         },
-        [currentPage, replaceUrl, setSelection, setDraft, setNoteError],
+        [currentPage, replaceUrl, setSelection],
     );
 
+    const closeNotesMode = useCallback(() => {
+        setNotesMode(false);
+        setSelection(null);
+        setDraft(null);
+        setNoteError(null);
+        clearNativeSelection();
+    }, [setSelection]);
+
+    const toggleNotesMode = () => {
+        if (notesMode) {
+            closeNotesMode();
+
+            return;
+        }
+
+        setNoteError(null);
+        setNotesMode(true);
+    };
+
     useEffect(() => {
-        if (!canNote || draft !== null) {
+        if (!notesMode || draft !== null) {
             return;
         }
 
@@ -339,7 +350,7 @@ export default function Show({
 
         return () =>
             document.removeEventListener('selectionchange', handleSelection);
-    }, [canNote, draft, setSelection]);
+    }, [notesMode, draft, setSelection]);
 
     const openSelectionEditor = () => {
         const current = selectionRef.current;
@@ -502,12 +513,7 @@ export default function Show({
 
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
-            if (
-                controlsOpen ||
-                notesOpen ||
-                selection !== null ||
-                draft !== null
-            ) {
+            if (controlsOpen || notesOpen || notesMode || draft !== null) {
                 return;
             }
 
@@ -525,7 +531,7 @@ export default function Show({
         window.addEventListener('keydown', handleKeyDown);
 
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [controlsOpen, notesOpen, handleSwipe, selection, draft]);
+    }, [controlsOpen, notesOpen, handleSwipe, notesMode, draft]);
 
     const flushProgress = useCallback(async () => {
         if (progressSending.current) {
@@ -599,7 +605,9 @@ export default function Show({
 
     return (
         <div
-            className="reader-root flex h-[100dvh] flex-col overflow-hidden"
+            className={`reader-root flex h-[100dvh] flex-col overflow-hidden ${
+                notesMode ? 'reader-notes-mode' : ''
+            }`}
             style={selectionStyle}
         >
             <Head title={`${ebook.title} — Leitor`} />
@@ -615,7 +623,7 @@ export default function Show({
                 </Link>
 
                 <p className="shrink-0 text-[10px] font-bold tracking-[0.18em] uppercase">
-                    Leitor Ativo
+                    {notesMode ? 'Modo Notas' : 'Leitor Ativo'}
                 </p>
 
                 <div
@@ -645,39 +653,31 @@ export default function Show({
                                 reducedMotion={reducedMotion}
                                 notes={currentPageNotes}
                                 onOpenNote={openNote}
-                                selectionMode={
-                                    selection !== null || draft !== null
-                                }
+                                selectionMode={notesMode}
                                 pageNoteCount={noteCounts[currentPage] ?? 0}
                                 onOpenPageNotes={
                                     canUseNotes ? openNotes : undefined
                                 }
                             />
 
-                            {zoom <= MIN_ZOOM &&
-                                selection === null &&
-                                draft === null && (
-                                    <>
-                                        {currentPage > 1 && (
-                                            <PageNavButton
-                                                side="left"
-                                                label="Página anterior"
-                                                onClick={() =>
-                                                    handleSwipe('prev')
-                                                }
-                                            />
-                                        )}
-                                        {canGoNext && (
-                                            <PageNavButton
-                                                side="right"
-                                                label="Página seguinte"
-                                                onClick={() =>
-                                                    handleSwipe('next')
-                                                }
-                                            />
-                                        )}
-                                    </>
-                                )}
+                            {zoom <= MIN_ZOOM && !notesMode && (
+                                <>
+                                    {currentPage > 1 && (
+                                        <PageNavButton
+                                            side="left"
+                                            label="Página anterior"
+                                            onClick={() => handleSwipe('prev')}
+                                        />
+                                    )}
+                                    {canGoNext && (
+                                        <PageNavButton
+                                            side="right"
+                                            label="Página seguinte"
+                                            onClick={() => handleSwipe('next')}
+                                        />
+                                    )}
+                                </>
+                            )}
 
                             {bookEndNotice && atBookEnd && (
                                 <div className="absolute inset-x-0 bottom-3 z-30 flex justify-center px-3">
@@ -724,7 +724,7 @@ export default function Show({
                             reducedMotion={reducedMotion}
                             notes={notes}
                             onOpenNote={openNote}
-                            selectionMode={selection !== null || draft !== null}
+                            selectionMode={notesMode}
                             pageNoteCounts={noteCounts}
                             onOpenPageNotes={
                                 canUseNotes ? openNotes : undefined
@@ -781,17 +781,21 @@ export default function Show({
                                 icon={<RowsIcon className="h-4 w-4" />}
                                 onClick={() => handleViewChange('continuous')}
                             />
+                            {canNote && (
+                                <ViewButton
+                                    active={notesMode}
+                                    label="Anotar"
+                                    icon={<NoteIcon className="h-4 w-4" />}
+                                    onClick={toggleNotesMode}
+                                />
+                            )}
                         </div>
 
                         <div className="flex shrink-0 items-center gap-1">
                             <button
                                 type="button"
                                 onClick={() => handleSwipe('prev')}
-                                disabled={
-                                    selection !== null ||
-                                    draft !== null ||
-                                    currentPage <= 1
-                                }
+                                disabled={notesMode || currentPage <= 1}
                                 className="inline-flex h-11 w-11 items-center justify-center rounded-full disabled:opacity-30"
                                 aria-label="Página anterior"
                             >
@@ -804,11 +808,7 @@ export default function Show({
                             <button
                                 type="button"
                                 onClick={() => handleSwipe('next')}
-                                disabled={
-                                    selection !== null ||
-                                    draft !== null ||
-                                    !canGoNext
-                                }
+                                disabled={notesMode || !canGoNext}
                                 className="inline-flex h-11 w-11 items-center justify-center rounded-full disabled:opacity-30"
                                 aria-label="Página seguinte"
                             >
@@ -833,7 +833,10 @@ export default function Show({
                             <button
                                 type="button"
                                 onClick={() => setControlsOpen(true)}
-                                disabled={selection !== null || draft !== null}
+                                disabled={
+                                    notesMode &&
+                                    (selection !== null || draft !== null)
+                                }
                                 className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-2 text-xs font-semibold disabled:opacity-30"
                                 aria-label="Abrir controlos"
                             >
@@ -847,7 +850,14 @@ export default function Show({
                 </>
             )}
 
-            {selection !== null && draft === null && canNote && (
+            {notesMode && selection === null && draft === null && canNote && (
+                <p className="reader-notes-instruction" role="status">
+                    <NoteIcon className="h-4 w-4" />
+                    Toque e arraste para seleccionar um trecho
+                </p>
+            )}
+
+            {notesMode && selection !== null && draft === null && canNote && (
                 <NoteToolbar
                     selection={selection}
                     color={selectedColor}
