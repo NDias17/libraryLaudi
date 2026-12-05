@@ -153,7 +153,7 @@ O nome persistido é `ivory`, `sand`, `cocoa` ou `espresso`. `clay` deixa de ser
 |---|---|
 | Marcador de texto | 22×22 px visuais, raio 5 px, área de toque 44×44 px, deslocamento de 2 px do último rectângulo |
 | Barra flutuante | Fundo `#F9F5E9`, contorno `#EFDFC6`, raio 12 px, sombra `0 14px 40px rgba(42, 28, 19, 0.16)` |
-| Sheet do editor | Fundo `#F9F5E9`, canto superior 16 px, sombra `0 -14px 44px rgba(42, 28, 19, 0.18)` |
+| Diálogo do editor | Fundo `#F9F5E9`, raio 16 px, largura `min(92vw, 460px)`, sombra `0 24px 60px rgba(42, 28, 19, 0.24)`, centrado com overlay |
 | Trecho citado | Fundo `#EFDFC6`, barra esquerda de 2 px `#513B2D`, raio 4 px |
 | Progresso | Linha de 3 px `#EFDFC6` com preenchimento `#513B2D`; etiqueta 9–11 px em Plus Jakarta Sans |
 | Coração de favorito | Contorno `#513B2D`; preenchido `#513B2D`; 44×44 px de toque |
@@ -182,7 +182,7 @@ O nome persistido é `ivory`, `sand`, `cocoa` ou `espresso`. `clay` deixa de ser
 - A posição é uma lista de rectângulos normalizados (0–1) relativa à página; `position = null` para notas de página.
 - O ícone do marcador é contra-escalado para manter o tamanho visual e a área de toque durante zoom.
 - Nenhum estado usa vermelho; erro e sucesso distinguem-se por ícone, texto e posição.
-- `prefers-reduced-motion` remove animações de sheet, barra, marcador e progresso.
+- `prefers-reduced-motion` remove animações do diálogo, barra, marcador e progresso.
 
 ## Largura de leitura
 

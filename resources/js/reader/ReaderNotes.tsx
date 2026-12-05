@@ -390,6 +390,9 @@ export function ReaderNotes({
                                     onChange={(event) =>
                                         form.setData('body', event.target.value)
                                     }
+                                    autoFocus
+                                    inputMode="text"
+                                    enterKeyHint="done"
                                     rows={4}
                                     maxLength={2000}
                                     className="mt-2 w-full rounded-xl border border-[var(--reader-sand)] bg-[var(--reader-ivory)] px-3 py-2 text-sm leading-6 text-[var(--reader-ink)]"
