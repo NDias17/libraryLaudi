@@ -42,7 +42,7 @@ final class CatalogController extends Controller
                 'summary' => $this->summary($ebook->description),
                 'cover_url' => $this->coverUrl($ebook),
                 'price_kz' => $ebook->price_kz,
-                'page_count' => $ebook->page_count,
+                'page_count' => $ebook->effectivePageCount(),
                 // A página de detalhe é entregue pela #56; centralizar o URL
                 // aqui evita repetir o caminho em cada cartão.
                 'url' => url('/biblioteca/'.$ebook->slug),
@@ -75,6 +75,7 @@ final class CatalogController extends Controller
         }
 
         $progress = $this->readingProgress($user, $ebook);
+        $pageCount = $ebook->effectivePageCount();
 
         return Inertia::render('Catalog/Show', [
             'ebook' => [
@@ -83,7 +84,7 @@ final class CatalogController extends Controller
                 'description' => $ebook->description,
                 'cover_url' => $this->coverUrl($ebook),
                 'price_kz' => $ebook->price_kz,
-                'page_count' => $ebook->page_count,
+                'page_count' => $pageCount,
                 'preview_pages' => $ebook->preview_pages,
                 'sample_url' => route('leitor.show', [$ebook, 1]),
             ],
@@ -98,7 +99,7 @@ final class CatalogController extends Controller
             'favorite' => $this->favoriteState($user, $ebook),
             'reading_progress' => $progress === null
                 ? null
-                : $this->progressPresenter->present($progress, $ebook),
+                : $this->progressPresenter->present($progress, $ebook, $pageCount),
             'library_url' => route('biblioteca.index'),
         ]);
     }

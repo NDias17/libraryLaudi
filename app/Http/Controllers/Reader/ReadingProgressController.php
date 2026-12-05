@@ -43,13 +43,19 @@ final class ReadingProgressController extends Controller
         ]);
 
         $page = $validated['page'];
-        $lastAvailablePage = (int) ($ebook->pages()->max('number') ?? 0);
-        $totalPages = max($ebook->page_count, $lastAvailablePage);
+        $totalPages = $ebook->effectivePageCount();
+        $pageExists = $ebook->pages()->where('number', $page)->exists();
         $hasPurchase = $this->purchases->hasApprovedPurchase($user, $ebook);
         $maxAccessiblePage = min(
             $hasPurchase ? $totalPages : $ebook->preview_pages,
             $totalPages,
         );
+
+        if (! $pageExists) {
+            throw ValidationException::withMessages([
+                'page' => 'Página não existe neste Ebook.',
+            ]);
+        }
 
         if ($page > $maxAccessiblePage) {
             throw ValidationException::withMessages([
@@ -67,13 +73,12 @@ final class ReadingProgressController extends Controller
         }
 
         $progress->last_page = $page;
-
-        if ($page >= $totalPages) {
-            $progress->completed_at = now();
-        }
+        $progress->completed_at = $page >= $totalPages ? now() : null;
 
         $progress->save();
 
-        return response()->json($this->presenter->present($progress, $ebook));
+        return response()->json(
+            $this->presenter->present($progress, $ebook, $totalPages),
+        );
     }
 }

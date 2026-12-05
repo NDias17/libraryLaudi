@@ -49,17 +49,22 @@ final class LibraryController extends Controller
             ->first(fn (ReadingProgress $progress): bool => $progress->ebook instanceof Ebook
                 && $progress->ebook->isPublished());
 
-        $continueReadingPayload = $continueReading instanceof ReadingProgress
+        $continueReadingPayload = null;
+
+        if (
+            $continueReading instanceof ReadingProgress
             && $continueReading->ebook instanceof Ebook
-                ? [
-                    'title' => $continueReading->ebook->title,
-                    'cover_url' => $this->coverUrl($continueReading->ebook),
-                    'progress' => $this->progressPresenter->present(
-                        $continueReading,
-                        $continueReading->ebook,
-                    ),
-                ]
-                : null;
+        ) {
+            $continueReadingPayload = [
+                'title' => $continueReading->ebook->title,
+                'cover_url' => $this->coverUrl($continueReading->ebook),
+                'progress' => $this->progressPresenter->present(
+                    $continueReading,
+                    $continueReading->ebook,
+                    $continueReading->ebook->effectivePageCount(),
+                ),
+            ];
+        }
 
         $favorites = Favorite::query()
             ->where('user_id', $user->id)
@@ -71,18 +76,23 @@ final class LibraryController extends Controller
             ->values()
             ->map(function (Ebook $ebook) use ($progressByEbook): array {
                 $progress = $progressByEbook->get($ebook->id);
+                $pageCount = $ebook->effectivePageCount();
 
                 return [
                     'slug' => $ebook->slug,
                     'title' => $ebook->title,
                     'summary' => $this->summary($ebook->description),
                     'cover_url' => $this->coverUrl($ebook),
-                    'page_count' => $ebook->page_count,
+                    'page_count' => $pageCount,
                     'url' => route('biblioteca.show', $ebook),
                     'store_url' => route('favorites.store', $ebook),
                     'remove_url' => route('favorites.destroy', $ebook),
                     'progress' => $progress instanceof ReadingProgress
-                        ? $this->progressPresenter->present($progress, $ebook)
+                        ? $this->progressPresenter->present(
+                            $progress,
+                            $ebook,
+                            $pageCount,
+                        )
                         : null,
                 ];
             })

@@ -16,9 +16,12 @@ final class ReadingProgressPresenter
      *     reader_url: string
      * }
      */
-    public function present(ReadingProgress $progress, Ebook $ebook): array
-    {
-        $pageCount = max($ebook->page_count, 1);
+    public function present(
+        ReadingProgress $progress,
+        Ebook $ebook,
+        ?int $pageCount = null,
+    ): array {
+        $pageCount = max($pageCount ?? $ebook->effectivePageCount(), 1);
         $lastPage = max(1, min($progress->last_page, $pageCount));
         $completed = $progress->isCompleted();
 

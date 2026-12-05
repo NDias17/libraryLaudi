@@ -62,8 +62,7 @@ final class EbookReaderController extends Controller
         $hasPurchase = $user !== null
             && $this->purchases->hasApprovedPurchase($user, $ebook);
 
-        $lastAvailablePage = (int) ($ebook->pages()->max('number') ?? 0);
-        $totalPages = max($ebook->page_count, $lastAvailablePage);
+        $totalPages = $ebook->effectivePageCount();
         $maxAccessiblePage = min(
             $hasPurchase ? $totalPages : $ebook->preview_pages,
             $totalPages,

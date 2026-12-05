@@ -86,6 +86,82 @@ class ReadingProgressTest extends TestCase
         $this->assertDatabaseCount('reading_progress', 0);
     }
 
+    public function test_progress_rejects_a_page_that_does_not_exist_even_if_page_count_is_higher(): void
+    {
+        $reader = User::factory()->create();
+        $ebook = Ebook::factory()->published()->create([
+            'page_count' => 5,
+            'preview_pages' => 5,
+        ]);
+
+        for ($number = 1; $number <= 3; $number++) {
+            EbookPage::factory()->for($ebook)->number($number)->create();
+        }
+
+        $this->approve($reader, $ebook);
+
+        $this->actingAs($reader)
+            ->postJson(route('leitor.progresso', $ebook), ['page' => 4])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('page');
+
+        $this->assertDatabaseCount('reading_progress', 0);
+    }
+
+    public function test_completion_uses_the_last_existing_page_when_page_count_is_stale(): void
+    {
+        $reader = User::factory()->create();
+        $ebook = Ebook::factory()->published()->create([
+            'page_count' => 5,
+            'preview_pages' => 5,
+        ]);
+
+        for ($number = 1; $number <= 3; $number++) {
+            EbookPage::factory()->for($ebook)->number($number)->create();
+        }
+
+        $this->approve($reader, $ebook);
+
+        $this->actingAs($reader)
+            ->postJson(route('leitor.progresso', $ebook), ['page' => 3])
+            ->assertOk()
+            ->assertJsonPath('page_count', 3)
+            ->assertJsonPath('percentage', 100)
+            ->assertJsonPath('completed', true);
+
+        $this->assertDatabaseHas('reading_progress', [
+            'user_id' => $reader->id,
+            'ebook_id' => $ebook->id,
+            'last_page' => 3,
+        ]);
+    }
+
+    public function test_reopening_a_completed_book_clears_completion(): void
+    {
+        $reader = User::factory()->create();
+        $ebook = $this->ebookWithPages(pageCount: 3);
+        $this->approve($reader, $ebook);
+
+        ReadingProgress::factory()
+            ->for($reader, 'user')
+            ->for($ebook, 'ebook')
+            ->atPage(3)
+            ->completed()
+            ->create();
+
+        $this->actingAs($reader)
+            ->postJson(route('leitor.progresso', $ebook), ['page' => 1])
+            ->assertOk()
+            ->assertJsonPath('last_page', 1)
+            ->assertJsonPath('percentage', 33)
+            ->assertJsonPath('completed', false);
+
+        $progress = ReadingProgress::query()->firstOrFail();
+
+        $this->assertNull($progress->completed_at);
+        $this->assertFalse($progress->isCompleted());
+    }
+
     public function test_a_purchase_unlocks_the_last_page_and_marks_the_book_completed(): void
     {
         $reader = User::factory()->create();

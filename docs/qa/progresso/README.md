@@ -21,6 +21,11 @@ Validação visual feita em 2026-12-05, no ambiente local da M4.
 | `06-livro-reler-mobile.png` | Página do livro com estado concluído e CTA «Reler». |
 | `07-biblioteca-concluido-desktop.png` | A mesma biblioteca em desktop. |
 | `08-livro-reler-desktop.png` | A mesma página de livro em desktop. |
+| `09-leitor-reler-mobile.png` | «Reler» abre a página 1 e o progresso regressa a `33% · 1/3`. |
+| `10-biblioteca-reler-mobile.png` | Biblioteca depois de «Reler»: `33% · p. 1 de 3` e «Continuar», sem estado «Concluído». |
+| `11-livro-reler-progresso-mobile.png` | Página do livro depois de «Reler»: `33% · p. 1 de 3` e «Continuar a ler». |
+
+As capturas 09–11 confirmam que iniciar uma releitura limpa `completed_at` e não deixa o livro com 100% concluído na página 1.
 
 ## Testes automatizados
 

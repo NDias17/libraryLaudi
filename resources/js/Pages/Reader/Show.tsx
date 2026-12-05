@@ -1,6 +1,12 @@
 import type { PageProps } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import {
+    useCallback,
+    useEffect,
+    useRef,
+    useState,
+    type ReactNode,
+} from 'react';
 import '../../../css/reader.css';
 import { ContinuousView } from '../../reader/ContinuousView';
 import {
@@ -56,6 +62,8 @@ export default function Show({
     const [controlsOpen, setControlsOpen] = useState(false);
     const [previewNotice, setPreviewNotice] = useState(false);
     const [bookEndNotice, setBookEndNotice] = useState(false);
+    const progressPendingPage = useRef<number | null>(null);
+    const progressSending = useRef(false);
 
     const pageUrl = useCallback(
         (page: number) => pageUrlFor(pageUrlTemplate, page),
@@ -248,34 +256,59 @@ export default function Show({
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [controlsOpen, handleSwipe]);
 
+    const flushProgress = useCallback(async () => {
+        if (progressSending.current) {
+            return;
+        }
+
+        progressSending.current = true;
+
+        try {
+            while (progressPendingPage.current !== null) {
+                const token = readCsrfToken();
+
+                if (token === '') {
+                    break;
+                }
+
+                const page = progressPendingPage.current;
+                progressPendingPage.current = null;
+
+                try {
+                    await fetch(progressUrl, {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        keepalive: true,
+                        headers: {
+                            'Content-Type': 'application/json',
+                            Accept: 'application/json',
+                            'X-XSRF-TOKEN': token,
+                        },
+                        body: JSON.stringify({ page }),
+                    });
+                } catch {
+                    // A falha de rede não bloqueia a leitura; a próxima
+                    // navegação volta a tentar.
+                }
+            }
+        } finally {
+            progressSending.current = false;
+        }
+    }, [progressUrl]);
+
     useEffect(() => {
         if (!auth.user || auth.user.role !== 'leitor' || !canRead) {
             return;
         }
 
-        const token = readCsrfToken();
-
-        if (token === '') {
-            return;
-        }
-
         const delay = currentPage >= ebook.pageCount ? 0 : 1200;
         const timer = window.setTimeout(() => {
-            void fetch(progressUrl, {
-                method: 'POST',
-                credentials: 'same-origin',
-                keepalive: true,
-                headers: {
-                    'Content-Type': 'application/json',
-                    Accept: 'application/json',
-                    'X-XSRF-TOKEN': token,
-                },
-                body: JSON.stringify({ page: currentPage }),
-            });
+            progressPendingPage.current = currentPage;
+            void flushProgress();
         }, delay);
 
         return () => window.clearTimeout(timer);
-    }, [auth.user, canRead, currentPage, ebook.pageCount, progressUrl]);
+    }, [auth.user, canRead, currentPage, ebook.pageCount, flushProgress]);
 
     const userName = auth.user ? auth.user.name : null;
     const initials = userName
