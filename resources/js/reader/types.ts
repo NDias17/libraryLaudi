@@ -30,6 +30,7 @@ export interface ReaderShowProps {
     pageUrl: string | null;
     pageUrlTemplate: string;
     readerUrlTemplate: string;
+    progressUrl: string;
 }
 
 export const pageUrlFor = (template: string, page: number): string =>

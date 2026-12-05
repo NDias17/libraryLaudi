@@ -128,7 +128,7 @@ class PurchaseFlowTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->where('purchase_cta.state', 'approved')
                 ->where('purchase_cta.label', 'Ler Ebook')
-                ->where('purchase_cta.url', route('leitor.show', [$ebook, 1]))
+                ->where('purchase_cta.url', route('leitor.show', $ebook))
             );
 
         $this->actingAs($reader)

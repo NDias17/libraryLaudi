@@ -1,12 +1,15 @@
 <?php
 
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Purchases\PaymentProofController;
 use App\Http\Controllers\Purchases\PurchaseController;
 use App\Http\Controllers\Reader\EbookPageController;
 use App\Http\Controllers\Reader\EbookReaderController;
 use App\Http\Controllers\Reader\NoteController;
+use App\Http\Controllers\Reader\ReadingProgressController;
 use App\Http\Controllers\Spike\PdfSpikeController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -44,6 +47,19 @@ if (app()->environment(['local', 'testing'])) {
 }
 
 Route::middleware('auth')->group(function () {
+    Route::get('/minha-biblioteca', [LibraryController::class, 'index'])
+        ->name('library.index');
+
+    Route::post('/favoritos/{ebook:slug}', [FavoriteController::class, 'store'])
+        ->name('favorites.store');
+
+    Route::delete('/favoritos/{ebook:slug}', [FavoriteController::class, 'destroy'])
+        ->name('favorites.destroy');
+
+    Route::post('/leitor/{ebook:slug}/progresso', [ReadingProgressController::class, 'store'])
+        ->middleware('throttle:leitor-progresso')
+        ->name('leitor.progresso');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

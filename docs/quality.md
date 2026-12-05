@@ -64,7 +64,7 @@ Uma issue só está concluída quando:
 - a documentação foi actualizada, incluindo `PLANO.md` se uma decisão mudou;
 - não há segredos, dados reais ou dependências não verificadas;
 - as migrações são reversíveis;
-- há capturas em ecrã de telemóvel quando há interface.
+- há capturas reais da UI em `docs/qa/<área>/` e embutidas no PR, com mobile e desktop quando aplicável; não são mockups.
 
 ## Código e testes gerados por IA
 

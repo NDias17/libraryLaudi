@@ -96,12 +96,22 @@ export default function Index({ auth, ebooks }: CatalogProps) {
 
                         <nav className="flex items-center gap-2 text-sm sm:gap-3">
                             {auth.user ? (
-                                <Link
-                                    href={route('dashboard')}
-                                    className="rounded-md px-3 py-2 font-medium text-stone-700 transition hover:text-stone-950"
-                                >
-                                    A minha conta
-                                </Link>
+                                <>
+                                    {auth.user.role === 'leitor' && (
+                                        <Link
+                                            href={route('library.index')}
+                                            className="rounded-md px-3 py-2 font-medium text-stone-700 transition hover:text-stone-950"
+                                        >
+                                            A minha biblioteca
+                                        </Link>
+                                    )}
+                                    <Link
+                                        href={route('dashboard')}
+                                        className="rounded-md px-3 py-2 font-medium text-stone-700 transition hover:text-stone-950"
+                                    >
+                                        A minha conta
+                                    </Link>
+                                </>
                             ) : (
                                 <>
                                     <Link

@@ -8,6 +8,7 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Ebook;
 use App\Models\Note;
+use App\Models\ReadingProgress;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -27,21 +28,44 @@ final class EbookReaderController extends Controller
      */
     public function show(Request $request, Ebook $ebook, ?int $number = null): Response
     {
-        $number ??= 1;
-
         abort_unless($ebook->isPublished(), 404);
+
+        $user = $request->user();
+
+        $progress = $user instanceof User
+            ? ReadingProgress::query()
+                ->where('user_id', $user->id)
+                ->where('ebook_id', $ebook->id)
+                ->first()
+            : null;
+
+        if ($number === null) {
+            $number = $progress instanceof ReadingProgress && ! $progress->isCompleted()
+                ? $progress->last_page
+                : 1;
+        }
+
         abort_if($number < 1, 404);
 
         $page = $ebook->pages()->where('number', $number)->first();
 
+        // Se o PDF foi reprocessado e a página guardada já não existe,
+        // recomeça na primeira página em vez de deixar o leitor bloqueado.
+        if (
+            $page === null
+            && $progress instanceof ReadingProgress
+            && $progress->last_page === $number
+        ) {
+            $number = 1;
+            $page = $ebook->pages()->where('number', $number)->first();
+        }
+
         abort_if($page === null, 404);
 
-        $user = $request->user();
         $hasPurchase = $user !== null
             && $this->purchases->hasApprovedPurchase($user, $ebook);
 
-        $lastAvailablePage = (int) ($ebook->pages()->max('number') ?? 0);
-        $totalPages = max($ebook->page_count, $lastAvailablePage);
+        $totalPages = $ebook->effectivePageCount();
         $maxAccessiblePage = min(
             $hasPurchase ? $totalPages : $ebook->preview_pages,
             $totalPages,
@@ -96,6 +120,7 @@ final class EbookReaderController extends Controller
                 : null,
             'pageUrlTemplate' => route('leitor.pagina', [$ebook, '__page__']),
             'readerUrlTemplate' => route('leitor.show', [$ebook, '__page__']),
+            'progressUrl' => route('leitor.progresso', $ebook),
         ]);
     }
 }

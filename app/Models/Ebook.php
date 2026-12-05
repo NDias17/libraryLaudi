@@ -99,6 +99,19 @@ class Ebook extends Model
         return 'slug';
     }
 
+    /**
+     * Total de páginas que o leitor consegue realmente abrir.
+     *
+     * `page_count` pode ficar temporariamente acima das páginas processadas;
+     * nesse caso o leitor e o progresso usam o maior número existente.
+     */
+    public function effectivePageCount(): int
+    {
+        $available = (int) ($this->pages()->max('number') ?? 0);
+
+        return $available > 0 ? $available : $this->page_count;
+    }
+
     public function isPublished(): bool
     {
         return $this->status->isPublished();
