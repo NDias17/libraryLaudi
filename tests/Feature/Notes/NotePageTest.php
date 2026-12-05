@@ -6,6 +6,7 @@ use App\Enums\NoteColor;
 use App\Models\Ebook;
 use App\Models\EbookPage;
 use App\Models\Note;
+use App\Models\Purchase;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -15,11 +16,11 @@ class NotePageTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function ebookWithPages(int $pageCount = 5): Ebook
+    private function ebookWithPages(int $pageCount = 5, ?int $previewPages = null): Ebook
     {
         $ebook = Ebook::factory()->published()->create([
             'page_count' => $pageCount,
-            'preview_pages' => $pageCount,
+            'preview_pages' => $previewPages ?? $pageCount,
         ]);
 
         for ($number = 1; $number <= $pageCount; $number++) {
@@ -173,6 +174,51 @@ class NotePageTest extends TestCase
         $this->assertSame('Guardar esta ideia.', $note->body);
         $this->assertNull($note->selected_text);
         $this->assertNull($note->position);
+    }
+
+    public function test_a_reader_cannot_note_a_paid_page_without_an_approved_purchase(): void
+    {
+        $reader = User::factory()->create();
+        $ebook = $this->ebookWithPages(3, 1);
+
+        $this->actingAs($reader)
+            ->post(route('notes.store'), [
+                'ebook_id' => $ebook->id,
+                'page' => 2,
+                'color' => 'sand',
+                'body' => 'Página paga.',
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseCount('notes', 0);
+    }
+
+    public function test_a_reader_with_an_approved_purchase_can_note_a_paid_page(): void
+    {
+        $reader = User::factory()->create();
+        $ebook = $this->ebookWithPages(3, 1);
+
+        Purchase::factory()
+            ->approved()
+            ->for($reader, 'user')
+            ->for($ebook, 'ebook')
+            ->create();
+
+        $this->actingAs($reader)
+            ->post(route('notes.store'), [
+                'ebook_id' => $ebook->id,
+                'page' => 2,
+                'color' => 'cocoa',
+                'body' => 'Página comprada.',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('notes', [
+            'user_id' => $reader->id,
+            'ebook_id' => $ebook->id,
+            'page' => 2,
+        ]);
     }
 
     public function test_a_page_note_requires_a_body_colour_and_an_existing_page(): void

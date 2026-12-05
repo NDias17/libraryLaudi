@@ -132,6 +132,8 @@ export default function Index({
             },
             onFinish: () => setLoading(false),
             onError: () => setLoadError(true),
+            onHttpException: () => setLoadError(true),
+            onNetworkError: () => setLoadError(true),
         });
     };
 

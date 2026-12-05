@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Notes;
 
+use App\Contracts\PurchasePolicy;
 use App\Enums\EbookStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Ebook;
@@ -21,6 +22,8 @@ use Inertia\Response;
 
 final class NoteController extends Controller
 {
+    public function __construct(private readonly PurchasePolicy $purchases) {}
+
     /**
      * Lista «As minhas notas», agrupável por livro e filtrável por cor.
      *
@@ -111,6 +114,14 @@ final class NoteController extends Controller
                 'page' => 'A página indicada não existe neste Ebook.',
             ]);
         }
+
+        // A nota pertence à página tal como o leitor a vê: só é permitida em
+        // páginas de degustação ou quando existe uma compra aprovada. Sem
+        // isto, a API deixaria criar notas em páginas pagas.
+        $isPreview = $page <= $ebook->preview_pages;
+        $hasPurchase = $this->purchases->hasApprovedPurchase($user, $ebook);
+
+        abort_unless($isPreview || $hasPurchase, 403);
 
         $user->notes()->create([
             'ebook_id' => $ebook->id,
