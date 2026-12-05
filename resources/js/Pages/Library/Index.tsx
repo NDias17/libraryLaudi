@@ -2,6 +2,14 @@ import FavoriteButton from '@/Components/FavoriteButton';
 import type { PageProps } from '@/types';
 import { Head, Link } from '@inertiajs/react';
 
+interface ReadingProgressState {
+    last_page: number;
+    page_count: number;
+    percentage: number;
+    completed: boolean;
+    reader_url: string;
+}
+
 interface FavoriteBook {
     slug: string;
     title: string;
@@ -11,10 +19,18 @@ interface FavoriteBook {
     url: string;
     store_url: string;
     remove_url: string;
+    progress: ReadingProgressState | null;
+}
+
+interface ContinueReading {
+    title: string;
+    cover_url: string | null;
+    progress: ReadingProgressState;
 }
 
 type LibraryProps = PageProps<{
     favorites: FavoriteBook[];
+    continue_reading: ContinueReading | null;
     catalog_url: string;
 }>;
 
@@ -57,7 +73,11 @@ function HeartIcon({ className = '' }: { className?: string }) {
     );
 }
 
-function FavoriteCover({ book }: { book: FavoriteBook }) {
+function FavoriteCover({
+    book,
+}: {
+    book: { title: string; cover_url: string | null };
+}) {
     if (book.cover_url === null) {
         return (
             <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-[#F9F5E9] via-[#EFDFC6] to-[#D8C2A4] p-5 text-center text-[#513B2D]">
@@ -80,7 +100,12 @@ function FavoriteCover({ book }: { book: FavoriteBook }) {
     );
 }
 
-export default function Index({ favorites, catalog_url, flash }: LibraryProps) {
+export default function Index({
+    favorites,
+    continue_reading,
+    catalog_url,
+    flash,
+}: LibraryProps) {
     return (
         <>
             <Head title="A minha biblioteca" />
@@ -122,8 +147,8 @@ export default function Index({ favorites, catalog_url, flash }: LibraryProps) {
                                 A minha biblioteca
                             </h1>
                             <p className="mt-4 text-base leading-relaxed text-[#2A1C13]/70 sm:text-lg">
-                                Os livros que guardaste com um coração, prontos
-                                para voltar quando quiseres.
+                                Os teus favoritos e as leituras em curso,
+                                prontos para voltar quando quiseres.
                             </p>
                         </div>
 
@@ -149,6 +174,62 @@ export default function Index({ favorites, catalog_url, flash }: LibraryProps) {
                         >
                             {flash.error}
                         </div>
+                    )}
+
+                    {continue_reading !== null && (
+                        <section className="mt-8 rounded-2xl border border-[#EFDFC6] bg-[#FDF9ED] p-4 shadow-sm sm:p-5">
+                            <div className="flex gap-4">
+                                <Link
+                                    href={continue_reading.progress.reader_url}
+                                    className="hidden w-20 shrink-0 overflow-hidden rounded-lg bg-[#EFDFC6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D] sm:block"
+                                    tabIndex={-1}
+                                    aria-label={`Continuar ${continue_reading.title}`}
+                                >
+                                    <div className="aspect-[3/4]">
+                                        <FavoriteCover
+                                            book={continue_reading}
+                                        />
+                                    </div>
+                                </Link>
+
+                                <div className="min-w-0 flex-1">
+                                    <p className="text-[10px] font-semibold tracking-[0.16em] text-[#8A6A3A] uppercase">
+                                        Continuar a ler
+                                    </p>
+                                    <h2 className="mt-1 font-serif text-xl font-semibold sm:text-2xl">
+                                        {continue_reading.title}
+                                    </h2>
+
+                                    <div className="mt-3">
+                                        <div className="h-[3px] w-full rounded-full bg-[#EFDFC6]">
+                                            <div
+                                                className="h-full rounded-full bg-[#513B2D]"
+                                                style={{
+                                                    width: `${continue_reading.progress.percentage}%`,
+                                                }}
+                                            />
+                                        </div>
+                                        <p className="mt-1 text-[11px] text-[#2A1C13]/60">
+                                            {continue_reading.progress.completed
+                                                ? 'Concluído'
+                                                : `${continue_reading.progress.percentage}% · p. ${continue_reading.progress.last_page} de ${continue_reading.progress.page_count}`}
+                                        </p>
+                                    </div>
+
+                                    <Link
+                                        href={
+                                            continue_reading.progress.reader_url
+                                        }
+                                        className="mt-4 inline-flex min-h-11 items-center rounded-full bg-[#513B2D] px-4 text-sm font-semibold text-[#F9F5E9] transition hover:bg-[#3E2D23] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
+                                    >
+                                        {continue_reading.progress.completed
+                                            ? 'Reler'
+                                            : 'Continuar'}
+                                        <span aria-hidden="true"> →</span>
+                                    </Link>
+                                </div>
+                            </div>
+                        </section>
                     )}
 
                     {favorites.length === 0 ? (
@@ -211,6 +292,24 @@ export default function Index({ favorites, catalog_url, flash }: LibraryProps) {
                                             {book.summary ??
                                                 'Sem descrição disponível.'}
                                         </p>
+
+                                        {book.progress !== null && (
+                                            <div className="mt-3">
+                                                <div className="h-[3px] w-full rounded-full bg-[#EFDFC6]">
+                                                    <div
+                                                        className="h-full rounded-full bg-[#513B2D]"
+                                                        style={{
+                                                            width: `${book.progress.percentage}%`,
+                                                        }}
+                                                    />
+                                                </div>
+                                                <p className="mt-1 text-[11px] text-[#2A1C13]/60">
+                                                    {book.progress.completed
+                                                        ? 'Concluído'
+                                                        : `${book.progress.percentage}% · p. ${book.progress.last_page} de ${book.progress.page_count}`}
+                                                </p>
+                                            </div>
+                                        )}
 
                                         <div className="mt-auto flex items-end justify-between gap-3 border-t border-[#EFDFC6] pt-4">
                                             <p className="text-xs text-[#2A1C13]/60">

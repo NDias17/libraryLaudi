@@ -8,6 +8,7 @@ use App\Http\Controllers\Purchases\PaymentProofController;
 use App\Http\Controllers\Purchases\PurchaseController;
 use App\Http\Controllers\Reader\EbookPageController;
 use App\Http\Controllers\Reader\EbookReaderController;
+use App\Http\Controllers\Reader\ReadingProgressController;
 use App\Http\Controllers\Spike\PdfSpikeController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -53,6 +54,10 @@ Route::middleware('auth')->group(function () {
 
     Route::delete('/favoritos/{ebook:slug}', [FavoriteController::class, 'destroy'])
         ->name('favorites.destroy');
+
+    Route::post('/leitor/{ebook:slug}/progresso', [ReadingProgressController::class, 'store'])
+        ->middleware('throttle:leitor-progresso')
+        ->name('leitor.progresso');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

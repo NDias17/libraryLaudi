@@ -58,6 +58,7 @@ class EbookReaderTest extends TestCase
                     'readerUrlTemplate',
                     route('leitor.show', [$ebook, '__page__']),
                 )
+                ->where('progressUrl', route('leitor.progresso', $ebook))
             );
     }
 

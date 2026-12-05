@@ -32,11 +32,20 @@ interface FavoriteState {
     remove_url: string;
 }
 
+interface ReadingProgressState {
+    last_page: number;
+    page_count: number;
+    percentage: number;
+    completed: boolean;
+    reader_url: string;
+}
+
 type ShowProps = PageProps<{
     ebook: EbookDetail;
     purchase: PurchaseState | null;
     purchase_cta: PurchaseCta;
     favorite: FavoriteState | null;
+    reading_progress: ReadingProgressState | null;
     library_url: string;
 }>;
 
@@ -165,6 +174,7 @@ export default function Show({
     library_url,
     purchase,
     purchase_cta,
+    reading_progress,
 }: ShowProps) {
     const metaDescription = ebook.description?.trim()
         ? ebook.description.trim().slice(0, 160)
@@ -293,6 +303,24 @@ export default function Show({
                             <p className="mt-6 font-serif text-3xl font-semibold text-stone-900">
                                 {formatPrice(ebook.price_kz)}
                             </p>
+
+                            {reading_progress !== null && (
+                                <div className="mt-4 max-w-md">
+                                    <div className="h-[3px] w-full rounded-full bg-[#EFDFC6]">
+                                        <div
+                                            className="h-full rounded-full bg-[#513B2D]"
+                                            style={{
+                                                width: `${reading_progress.percentage}%`,
+                                            }}
+                                        />
+                                    </div>
+                                    <p className="mt-1 text-xs text-stone-500">
+                                        {reading_progress.completed
+                                            ? 'Concluído'
+                                            : `${reading_progress.percentage}% · p. ${reading_progress.last_page} de ${reading_progress.page_count}`}
+                                    </p>
+                                </div>
+                            )}
 
                             <p className="mt-6 max-w-2xl text-base leading-relaxed whitespace-pre-line text-stone-700">
                                 {ebook.description?.trim()

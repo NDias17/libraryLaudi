@@ -32,5 +32,8 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('leitor-pagina', fn (Request $request): Limit => Limit::perMinute(60)
             ->by($request->user()?->id ?: $request->ip()));
+
+        RateLimiter::for('leitor-progresso', fn (Request $request): Limit => Limit::perMinute(60)
+            ->by($request->user()?->id ?: $request->ip()));
     }
 }
