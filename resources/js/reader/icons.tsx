@@ -127,8 +127,10 @@ export function CheckIcon(props: IconProps) {
 export function NoteIcon(props: IconProps) {
     return (
         <svg {...base} {...props}>
-            <path d="M5 4.5h11l3 3v12H5z" />
-            <path d="M8 9h8M8 13h6M8 17h4" />
+            <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h9l5-5V5a2 2 0 0 0-2-2Z" />
+            <path d="M14 21v-5h5" />
+            <path d="M8 8h8" />
+            <path d="M8 12h5" />
         </svg>
     );
 }
@@ -141,10 +143,32 @@ export function BookmarkIcon(props: IconProps) {
     );
 }
 
+export function MoreIcon(props: IconProps) {
+    return (
+        <svg {...base} {...props}>
+            <circle cx="12" cy="5" r="1" fill="currentColor" stroke="none" />
+            <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none" />
+            <circle cx="12" cy="19" r="1" fill="currentColor" stroke="none" />
+        </svg>
+    );
+}
+
 export function TrashIcon(props: IconProps) {
     return (
         <svg {...base} {...props}>
-            <path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5" />
+            <path d="M3 6h18" />
+            <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+            <path d="M10 11v6" />
+            <path d="M14 11v6" />
+        </svg>
+    );
+}
+
+export function ChevronDownIcon(props: IconProps) {
+    return (
+        <svg {...base} {...props}>
+            <path d="m6 9 6 6 6-6" />
         </svg>
     );
 }

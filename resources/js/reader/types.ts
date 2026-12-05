@@ -1,12 +1,51 @@
-import type { ReaderNote } from './notes';
-
 export type ReaderView = 'paged' | 'continuous';
+
+export type NoteColor = 'ivory' | 'sand' | 'cocoa' | 'espresso';
+export type NoteColorValue = NoteColor;
+
+export interface NoteRect {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+}
+
+export interface ReaderNote {
+    id: number;
+    page: number;
+    color: NoteColorValue;
+    color_label: string;
+    selected_text: string | null;
+    position: NoteRect[] | null;
+    body: string | null;
+    created_at: string | null;
+    updated_at: string | null;
+    ebook: {
+        slug: string;
+        title: string;
+    };
+    reader_url: string;
+    update_url: string;
+    delete_url: string;
+}
+
+export const NOTE_COLORS: readonly {
+    value: NoteColorValue;
+    label: string;
+    hex: string;
+}[] = [
+    { value: 'ivory', label: 'Marfim', hex: '#F9F5E9' },
+    { value: 'sand', label: 'Areia', hex: '#EFDFC6' },
+    { value: 'cocoa', label: 'Cacau', hex: '#513B2D' },
+    { value: 'espresso', label: 'Escuro', hex: '#2A1C13' },
+];
 
 export const MIN_ZOOM = 1;
 export const MAX_ZOOM = 4;
 export const DOUBLE_TAP_ZOOM = 2.5;
 
 export interface ReaderEbook {
+    id: number;
     slug: string;
     title: string;
     pageCount: number;
@@ -24,6 +63,8 @@ export interface ReaderShowProps {
     ebook: ReaderEbook;
     pages: ReaderPageMeta[];
     notes: ReaderNote[];
+    notesUrl: string;
+    noteStoreUrl: string;
     initialPage: number;
     canRead: boolean;
     maxAccessiblePage: number;

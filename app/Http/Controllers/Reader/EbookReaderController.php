@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\Reader;
 
 use App\Contracts\PurchasePolicy;
-use App\Enums\NoteColor;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Ebook;
 use App\Models\Note;
 use App\Models\ReadingProgress;
 use App\Models\User;
+use App\Support\Notes\NotePresenter;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -83,28 +83,21 @@ final class EbookReaderController extends Controller
             ->all();
 
         $notes = $user instanceof User && $user->role === UserRole::Leitor
-            ? Note::query()
-                ->where('user_id', $user->id)
+            ? $user->notes()
+                ->with('ebook')
                 ->where('ebook_id', $ebook->id)
                 ->where('page', '<=', $maxAccessiblePage)
-                ->orderBy('id')
+                ->latest('created_at')
+                ->latest('id')
                 ->get()
-                ->map(fn (Note $note): array => [
-                    'id' => $note->id,
-                    'page' => $note->page,
-                    'color' => ($note->color === NoteColor::Clay
-                        ? NoteColor::Sand
-                        : $note->color)->value,
-                    'selected_text' => $note->selected_text,
-                    'position' => $note->position,
-                    'body' => $note->body,
-                ])
+                ->map(fn (Note $note): array => NotePresenter::toArray($note))
                 ->values()
                 ->all()
             : [];
 
         return Inertia::render('Reader/Show', [
             'ebook' => [
+                'id' => $ebook->id,
                 'slug' => $ebook->slug,
                 'title' => $ebook->title,
                 'pageCount' => $totalPages,
@@ -112,6 +105,8 @@ final class EbookReaderController extends Controller
             ],
             'pages' => $pages,
             'notes' => $notes,
+            'notesUrl' => route('notes.index'),
+            'noteStoreUrl' => route('notes.store'),
             'initialPage' => $number,
             'canRead' => $canRead,
             'maxAccessiblePage' => $maxAccessiblePage,

@@ -1,20 +1,11 @@
-export type NoteColor = 'ivory' | 'sand' | 'cocoa' | 'espresso';
+import { NOTE_COLORS, type NoteColor, type NoteRect } from './types';
 
-export interface NoteRect {
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-}
-
-export interface ReaderNote {
-    id: number;
-    page: number;
-    color: NoteColor;
-    selected_text: string | null;
-    position: NoteRect[] | null;
-    body: string | null;
-}
+export {
+    NOTE_COLORS,
+    type NoteColor,
+    type NoteRect,
+    type ReaderNote,
+} from './types';
 
 export interface ReaderSelection {
     page: number;
@@ -24,16 +15,6 @@ export interface ReaderSelection {
     left: number;
     bottom: number;
 }
-
-export const NOTE_COLORS: ReadonlyArray<{
-    value: NoteColor;
-    label: string;
-}> = [
-    { value: 'ivory', label: 'Marfim' },
-    { value: 'sand', label: 'Areia' },
-    { value: 'cocoa', label: 'Cacau' },
-    { value: 'espresso', label: 'Escuro' },
-];
 
 export const noteColorLabel = (color: NoteColor): string =>
     NOTE_COLORS.find((item) => item.value === color)?.label ?? 'Areia';

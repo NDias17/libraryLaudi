@@ -1,5 +1,5 @@
 import type { PageProps } from '@/types';
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     useCallback,
     useEffect,
@@ -36,6 +36,7 @@ import { NoteToolbar } from '../../reader/NoteToolbar';
 import { clearPageCache } from '../../reader/pageCache';
 import { PagedView } from '../../reader/PagedView';
 import { ReaderControls } from '../../reader/ReaderControls';
+import { ReaderNotes } from '../../reader/ReaderNotes';
 import { AccessPanel, BookEnd } from '../../reader/ReaderStates';
 import {
     clamp,
@@ -66,7 +67,9 @@ interface NoteResponse {
 export default function Show({
     ebook,
     pages,
-    notes: initialNotes,
+    notes,
+    notesUrl,
+    noteStoreUrl,
     initialPage,
     canRead: initialCanRead,
     maxAccessiblePage,
@@ -81,6 +84,7 @@ export default function Show({
         auth.user && auth.user.role === 'leitor'
             ? route('library.index')
             : route('biblioteca.index');
+    const canUseNotes = auth.user !== null && auth.user.role === 'leitor';
 
     const [view, setView] = useState<ReaderView>('paged');
     const [currentPage, setCurrentPage] = useState(() =>
@@ -90,9 +94,16 @@ export default function Show({
     const [zoom, setZoom] = useState(MIN_ZOOM);
     const [offset, setOffset] = useState({ x: 0, y: 0 });
     const [controlsOpen, setControlsOpen] = useState(false);
+    const [notesOpen, setNotesOpen] = useState(false);
+    const closeNotes = useCallback(() => setNotesOpen(false), []);
+    const openNotes = useCallback(() => setNotesOpen(true), []);
     const [previewNotice, setPreviewNotice] = useState(false);
     const [bookEndNotice, setBookEndNotice] = useState(false);
-    const [notes, setNotes] = useState<ReaderNote[]>(initialNotes);
+    const noteCounts = notes.reduce<Record<number, number>>((counts, note) => {
+        counts[note.page] = (counts[note.page] ?? 0) + 1;
+
+        return counts;
+    }, {});
     const [notesMode, setNotesMode] = useState(false);
     const [selection, setSelectionState] = useState<ReaderSelection | null>(
         null,
@@ -386,7 +397,7 @@ export default function Show({
         setNoteError(null);
 
         try {
-            const data = await requestJson<NoteResponse>(
+            await requestJson<NoteResponse>(
                 route('leitor.notas.store', ebook.slug),
                 {
                     method: 'POST',
@@ -400,9 +411,9 @@ export default function Show({
                 },
             );
 
-            setNotes((current) => [...current, data.note]);
             setSelection(null);
             clearNativeSelection();
+            router.reload({ only: ['notes'] });
         } catch (error) {
             setNoteError(
                 error instanceof Error
@@ -424,7 +435,7 @@ export default function Show({
 
         try {
             if (draft.note !== null) {
-                const data = await requestJson<NoteResponse>(
+                await requestJson<NoteResponse>(
                     route('leitor.notas.update', [ebook.slug, draft.note.id]),
                     {
                         method: 'PATCH',
@@ -434,14 +445,8 @@ export default function Show({
                         }),
                     },
                 );
-
-                setNotes((current) =>
-                    current.map((note) =>
-                        note.id === data.note.id ? data.note : note,
-                    ),
-                );
             } else {
-                const data = await requestJson<NoteResponse>(
+                await requestJson<NoteResponse>(
                     route('leitor.notas.store', ebook.slug),
                     {
                         method: 'POST',
@@ -454,13 +459,12 @@ export default function Show({
                         }),
                     },
                 );
-
-                setNotes((current) => [...current, data.note]);
             }
 
             setDraft(null);
             setSelection(null);
             clearNativeSelection();
+            router.reload({ only: ['notes'] });
         } catch (error) {
             setNoteError(
                 error instanceof Error
@@ -492,10 +496,8 @@ export default function Show({
                 { method: 'DELETE' },
             );
 
-            setNotes((current) =>
-                current.filter((item) => item.id !== note.id),
-            );
             setDraft(null);
+            router.reload({ only: ['notes'] });
         } catch (error) {
             setNoteError(
                 error instanceof Error
@@ -511,7 +513,7 @@ export default function Show({
 
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
-            if (controlsOpen || notesMode || draft !== null) {
+            if (controlsOpen || notesOpen || notesMode || draft !== null) {
                 return;
             }
 
@@ -529,7 +531,7 @@ export default function Show({
         window.addEventListener('keydown', handleKeyDown);
 
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [controlsOpen, handleSwipe, notesMode, draft]);
+    }, [controlsOpen, notesOpen, handleSwipe, notesMode, draft]);
 
     const flushProgress = useCallback(async () => {
         if (progressSending.current) {
@@ -652,6 +654,10 @@ export default function Show({
                                 notes={currentPageNotes}
                                 onOpenNote={openNote}
                                 selectionMode={notesMode}
+                                pageNoteCount={noteCounts[currentPage] ?? 0}
+                                onOpenPageNotes={
+                                    canUseNotes ? openNotes : undefined
+                                }
                             />
 
                             {zoom <= MIN_ZOOM && !notesMode && (
@@ -719,6 +725,10 @@ export default function Show({
                             notes={notes}
                             onOpenNote={openNote}
                             selectionMode={notesMode}
+                            pageNoteCounts={noteCounts}
+                            onOpenPageNotes={
+                                canUseNotes ? openNotes : undefined
+                            }
                         />
                     )
                 ) : (
@@ -774,7 +784,7 @@ export default function Show({
                             {canNote && (
                                 <ViewButton
                                     active={notesMode}
-                                    label="Notas"
+                                    label="Anotar"
                                     icon={<NoteIcon className="h-4 w-4" />}
                                     onClick={toggleNotesMode}
                                 />
@@ -806,19 +816,36 @@ export default function Show({
                             </button>
                         </div>
 
-                        <button
-                            type="button"
-                            onClick={() => setControlsOpen(true)}
-                            disabled={
-                                notesMode &&
-                                (selection !== null || draft !== null)
-                            }
-                            className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-2 text-xs font-semibold disabled:opacity-30"
-                            aria-label="Abrir controlos"
-                        >
-                            <SlidersIcon className="h-5 w-5" />
-                            <span className="hidden sm:inline">Controlos</span>
-                        </button>
+                        <div className="flex shrink-0 items-center gap-1">
+                            {canUseNotes && (
+                                <button
+                                    type="button"
+                                    onClick={openNotes}
+                                    className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-2 text-xs font-semibold"
+                                    aria-label={`Abrir notas do livro (${notes.length})`}
+                                >
+                                    <NoteIcon className="h-5 w-5" />
+                                    <span className="hidden sm:inline">
+                                        Notas
+                                    </span>
+                                </button>
+                            )}
+                            <button
+                                type="button"
+                                onClick={() => setControlsOpen(true)}
+                                disabled={
+                                    notesMode &&
+                                    (selection !== null || draft !== null)
+                                }
+                                className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-2 text-xs font-semibold disabled:opacity-30"
+                                aria-label="Abrir controlos"
+                            >
+                                <SlidersIcon className="h-5 w-5" />
+                                <span className="hidden sm:inline">
+                                    Controlos
+                                </span>
+                            </button>
+                        </div>
                     </footer>
                 </>
             )}
@@ -913,6 +940,20 @@ export default function Show({
                 libraryUrl={libraryUrl}
                 reducedMotion={reducedMotion}
             />
+
+            {canUseNotes && (
+                <ReaderNotes
+                    open={notesOpen}
+                    onClose={closeNotes}
+                    ebook={ebook}
+                    currentPage={currentPage}
+                    notes={notes}
+                    notesUrl={notesUrl}
+                    storeUrl={noteStoreUrl}
+                    onGoToPage={goToPage}
+                    reducedMotion={reducedMotion}
+                />
+            )}
 
             <p className="sr-only" aria-live="polite">
                 Página {currentPage} de {ebook.pageCount}

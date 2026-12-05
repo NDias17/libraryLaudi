@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Reader;
 
 use App\Contracts\PurchasePolicy;
-use App\Enums\NoteColor;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Ebook;
 use App\Models\Note;
 use App\Models\User;
+use App\Support\Notes\NotePresenter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -166,17 +166,8 @@ final class NoteController extends Controller
      */
     private function payload(Note $note): array
     {
-        $color = $note->color === NoteColor::Clay
-            ? NoteColor::Sand
-            : $note->color;
+        $note->loadMissing('ebook');
 
-        return [
-            'id' => $note->id,
-            'page' => $note->page,
-            'color' => $color->value,
-            'selected_text' => $note->selected_text,
-            'position' => $note->position,
-            'body' => $note->body,
-        ];
+        return NotePresenter::toArray($note);
     }
 }

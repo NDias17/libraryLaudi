@@ -3,12 +3,13 @@
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\LibraryController;
+use App\Http\Controllers\Notes\NoteController as NotesController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Purchases\PaymentProofController;
 use App\Http\Controllers\Purchases\PurchaseController;
 use App\Http\Controllers\Reader\EbookPageController;
 use App\Http\Controllers\Reader\EbookReaderController;
-use App\Http\Controllers\Reader\NoteController;
+use App\Http\Controllers\Reader\NoteController as ReaderNoteController;
 use App\Http\Controllers\Reader\ReadingProgressController;
 use App\Http\Controllers\Spike\PdfSpikeController;
 use Illuminate\Support\Facades\Route;
@@ -80,16 +81,25 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('purchase')
         ->name('purchases.proofs.store');
 
-    Route::post('/leitor/{ebook}/notas', [NoteController::class, 'store'])
+    Route::post('/leitor/{ebook}/notas', [ReaderNoteController::class, 'store'])
         ->name('leitor.notas.store');
 
-    Route::patch('/leitor/{ebook}/notas/{note}', [NoteController::class, 'update'])
+    Route::patch('/leitor/{ebook}/notas/{note}', [ReaderNoteController::class, 'update'])
         ->whereNumber('note')
         ->name('leitor.notas.update');
 
-    Route::delete('/leitor/{ebook}/notas/{note}', [NoteController::class, 'destroy'])
+    Route::delete('/leitor/{ebook}/notas/{note}', [ReaderNoteController::class, 'destroy'])
         ->whereNumber('note')
         ->name('leitor.notas.destroy');
+
+    Route::get('/notas', [NotesController::class, 'index'])->name('notes.index');
+    Route::post('/notas', [NotesController::class, 'store'])->name('notes.store');
+    Route::patch('/notas/{note}', [NotesController::class, 'update'])
+        ->whereNumber('note')
+        ->name('notes.update');
+    Route::delete('/notas/{note}', [NotesController::class, 'destroy'])
+        ->whereNumber('note')
+        ->name('notes.destroy');
 });
 
 require __DIR__.'/auth.php';

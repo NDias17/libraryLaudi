@@ -22,6 +22,8 @@ interface ContinuousPageProps {
     notes: ReaderNote[];
     onOpenNote: (note: ReaderNote) => void;
     selectionMode: boolean;
+    noteCount: number;
+    onOpenPageNotes?: () => void;
 }
 
 function ContinuousPage({
@@ -41,6 +43,8 @@ function ContinuousPage({
     notes,
     onOpenNote,
     selectionMode,
+    noteCount,
+    onOpenPageNotes,
 }: ContinuousPageProps) {
     const containerRef = useRef<HTMLDivElement | null>(null);
     const [visible, setVisible] = useState(false);
@@ -128,6 +132,8 @@ function ContinuousPage({
                         zoom={isCurrent ? zoom : 1}
                         notes={notes}
                         onOpenNote={onOpenNote}
+                        pageNoteCount={noteCount}
+                        onOpenPageNotes={onOpenPageNotes}
                     />
                 </ZoomablePage>
             ) : (
@@ -159,6 +165,8 @@ interface ContinuousViewProps {
     notes: ReaderNote[];
     onOpenNote: (note: ReaderNote) => void;
     selectionMode: boolean;
+    pageNoteCounts: Record<number, number>;
+    onOpenPageNotes?: () => void;
 }
 
 export function ContinuousView({
@@ -179,6 +187,8 @@ export function ContinuousView({
     notes,
     onOpenNote,
     selectionMode,
+    pageNoteCounts,
+    onOpenPageNotes,
 }: ContinuousViewProps) {
     const scrollRef = useRef<HTMLDivElement | null>(null);
     const initialPageRef = useRef(currentPage);
@@ -244,6 +254,8 @@ export function ContinuousView({
                         )}
                         onOpenNote={onOpenNote}
                         selectionMode={selectionMode}
+                        noteCount={pageNoteCounts[meta.number] ?? 0}
+                        onOpenPageNotes={onOpenPageNotes}
                     />
                 ))}
 
