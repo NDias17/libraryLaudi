@@ -95,6 +95,17 @@ final class NoteController extends Controller
             array_values($data['position']),
         );
 
+        foreach ($position as $rect) {
+            if (
+                $rect['x'] + $rect['width'] > 1.000001
+                || $rect['y'] + $rect['height'] > 1.000001
+            ) {
+                throw ValidationException::withMessages([
+                    'position' => 'Cada rectângulo da selecção tem de caber dentro da página.',
+                ]);
+            }
+        }
+
         $note = $ebook->notes()->create([
             'user_id' => $user->id,
             'page' => $page,

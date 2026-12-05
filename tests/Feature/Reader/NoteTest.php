@@ -134,6 +134,32 @@ class NoteTest extends TestCase
             ->assertJsonValidationErrors('position.0.x');
     }
 
+    public function test_position_rectangle_must_fit_inside_the_page(): void
+    {
+        $ebook = $this->ebookWithPages();
+        $reader = User::factory()->create();
+
+        $horizontalOverflow = $this->payload();
+        $horizontalOverflow['position'][0]['x'] = 0.8;
+        $horizontalOverflow['position'][0]['width'] = 0.4;
+
+        $this->actingAs($reader)
+            ->postJson(route('leitor.notas.store', $ebook), $horizontalOverflow)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('position');
+
+        $verticalOverflow = $this->payload();
+        $verticalOverflow['position'][0]['y'] = 0.8;
+        $verticalOverflow['position'][0]['height'] = 0.4;
+
+        $this->actingAs($reader)
+            ->postJson(route('leitor.notas.store', $ebook), $verticalOverflow)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('position');
+
+        $this->assertDatabaseCount('notes', 0);
+    }
+
     public function test_selected_text_and_position_are_required(): void
     {
         $ebook = $this->ebookWithPages();
