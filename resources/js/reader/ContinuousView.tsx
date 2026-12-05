@@ -18,6 +18,8 @@ interface ContinuousPageProps {
     onVisible: (page: number) => void;
     onActivate: (page: number) => void;
     reducedMotion: boolean;
+    noteCount: number;
+    onOpenPageNotes?: () => void;
 }
 
 function ContinuousPage({
@@ -34,6 +36,8 @@ function ContinuousPage({
     onVisible,
     onActivate,
     reducedMotion,
+    noteCount,
+    onOpenPageNotes,
 }: ContinuousPageProps) {
     const containerRef = useRef<HTMLDivElement | null>(null);
     const [visible, setVisible] = useState(false);
@@ -117,6 +121,8 @@ function ContinuousPage({
                         availableWidth={availableWidth}
                         nextPageUrl={nextPageUrl}
                         libraryUrl={libraryUrl}
+                        pageNoteCount={noteCount}
+                        onOpenPageNotes={onOpenPageNotes}
                     />
                 </ZoomablePage>
             ) : (
@@ -145,6 +151,8 @@ interface ContinuousViewProps {
     onCurrentPageChange: (page: number) => void;
     onGoToPage: (page: number) => void;
     reducedMotion: boolean;
+    pageNoteCounts: Record<number, number>;
+    onOpenPageNotes?: () => void;
 }
 
 export function ContinuousView({
@@ -162,6 +170,8 @@ export function ContinuousView({
     onCurrentPageChange,
     onGoToPage,
     reducedMotion,
+    pageNoteCounts,
+    onOpenPageNotes,
 }: ContinuousViewProps) {
     const scrollRef = useRef<HTMLDivElement | null>(null);
     const initialPageRef = useRef(currentPage);
@@ -222,6 +232,8 @@ export function ContinuousView({
                         onVisible={onCurrentPageChange}
                         onActivate={onCurrentPageChange}
                         reducedMotion={reducedMotion}
+                        noteCount={pageNoteCounts[meta.number] ?? 0}
+                        onOpenPageNotes={onOpenPageNotes}
                     />
                 ))}
 

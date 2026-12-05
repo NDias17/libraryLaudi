@@ -10,6 +10,7 @@ export default function Authenticated({
 }: PropsWithChildren<{ header?: ReactNode }>) {
     const user = usePage().props.auth.user;
     const canAccessPanel = user.role === 'admin' || user.role === 'developer';
+    const isReader = user.role === 'leitor';
 
     const [showingNavigationDropdown, setShowingNavigationDropdown] =
         useState(false);
@@ -37,15 +38,23 @@ export default function Authenticated({
                                     A minha conta
                                 </NavLink>
 
-                                {user.role === 'leitor' && (
-                                    <NavLink
-                                        href={route('library.index')}
-                                        active={route().current(
-                                            'library.index',
-                                        )}
-                                    >
-                                        A minha biblioteca
-                                    </NavLink>
+                                {isReader && (
+                                    <>
+                                        <NavLink
+                                            href={route('library.index')}
+                                            active={route().current(
+                                                'library.index',
+                                            )}
+                                        >
+                                            A minha biblioteca
+                                        </NavLink>
+                                        <NavLink
+                                            href={route('notes.index')}
+                                            active={route().current('notes.*')}
+                                        >
+                                            As minhas notas
+                                        </NavLink>
+                                    </>
                                 )}
 
                                 {canAccessPanel && (
@@ -161,13 +170,21 @@ export default function Authenticated({
                             A minha conta
                         </ResponsiveNavLink>
 
-                        {user.role === 'leitor' && (
-                            <ResponsiveNavLink
-                                href={route('library.index')}
-                                active={route().current('library.index')}
-                            >
-                                A minha biblioteca
-                            </ResponsiveNavLink>
+                        {isReader && (
+                            <>
+                                <ResponsiveNavLink
+                                    href={route('library.index')}
+                                    active={route().current('library.index')}
+                                >
+                                    A minha biblioteca
+                                </ResponsiveNavLink>
+                                <ResponsiveNavLink
+                                    href={route('notes.index')}
+                                    active={route().current('notes.*')}
+                                >
+                                    As minhas notas
+                                </ResponsiveNavLink>
+                            </>
                         )}
 
                         {canAccessPanel && (
