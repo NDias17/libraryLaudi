@@ -20,7 +20,7 @@ A classe `reader-notes-mode` não estava separada da classe anterior no root do 
 | Ficheiro | Evidência |
 | --- | --- |
 | `01-modo-notas-mobile.png` | Leitor em Modo Notas com a instrução «Toque e arraste para seleccionar um trecho». |
-| `02-selecao-barra-mobile.png` | Trecho seleccionado e barra flutuante com as quatro cores, «Escrever nota», marcador e cancelar. |
+| `02-selecao-barra-mobile.png` | Trecho seleccionado com realce visível (cor cacau como pré-visualização) e barra flutuante com as quatro cores, «Escrever nota», marcador e cancelar. |
 | `03-editor-nota-selecao-mobile.png` | Editor de nota de selecção com trecho citado, cor cacau e texto preenchido. |
 | `04-nota-guardada-mobile.png` | Nota guardada: realce no trecho e marcador no fim da selecção. |
 | `05-editar-nota-mobile.png` | Abertura do marcador para editar a nota, com acção de apagar. |
@@ -54,4 +54,5 @@ Todos verdes, incluindo o `build` depois da correcção da classe `reader-notes-
 
 - As capturas são da aplicação real, com sessão de leitor, não são mockups.
 - A selecção foi feita com o rato no Chrome headless sobre a camada de texto real da página.
+- A captura 02 usa a cor cacau como pré-visualização para o realce da selecção ficar visível sobre o fundo da página.
 - Não foram usados dados reais, comprovativos reais ou credenciais de produção.
