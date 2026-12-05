@@ -53,7 +53,9 @@ Regras:
 - **Marfim** usa contorno visível, porque o preenchimento coincide com o papel. Serve para notas discretas e não deve ser a única indicação de selecção.
 - **Cacau e escuro** usam realce translúcido; o sublinhado e o marcador carregam o contraste.
 - A cor nunca é o único sinal: cada opção tem nome acessível e o marcador tem forma própria.
-- O nome persistido mantém-se `ivory`, `sand`, `cocoa`, `espresso`; `clay` deixa de ser usado na interface.
+- O nome persistido mantém-se `ivory`, `sand`, `cocoa` ou `espresso`; `clay` deixa de ser usado na interface.
+
+**Contrato com o modelo (#77):** a UI da M4 usa uma lista explícita de quatro cores e não chama `NoteColor::options()`, que ainda devolve os cinco casos do modelo. `clay` é tratado como legado: não é criado nem mostrado; se existir uma nota antiga com esse valor, é apresentada como `sand`. A remoção de `clay` do enum, da factory e dos testes está na #90.
 
 ### 4.2 Modo Notas dedicado
 
@@ -133,9 +135,9 @@ Na lista, o rótulo depende do que existe: com selecção e sem corpo é «Marca
 ### 5.5 Fluxo de progresso e retoma
 
 - A «A minha biblioteca» mostra «Continuar a ler» com o último livro, a página e a percentagem.
-- A percentagem é calculada no servidor a partir de páginas distintas lidas; a UI não a inventa nem a ajusta localmente.
+- A percentagem da M4 é **linear**: `last_page / page_count`, arredondada ao inteiro. Páginas distintas e `PageRead` ficam para a M5 (#80); a UI não lê nem calcula esse modelo.
 - «Continuar» abre a última página registada. Se o livro estiver concluído, a acção passa a «Reler» e começa na página 1.
-- O leitor mostra uma linha de progresso de 2 px e a etiqueta `42% · p. 14 de 64`; não há controlo interactivo nessa linha.
+- O leitor mostra uma linha de progresso de 3 px e a etiqueta `22% · p. 14 de 64`; não há controlo interactivo nessa linha.
 - No fim, a folha «Chegaste ao fim» mostra 100%, o selo de conclusão e «Rever as minhas notas».
 
 ### 5.6 Fluxo de favoritos

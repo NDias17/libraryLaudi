@@ -145,6 +145,8 @@ A extensão da M4 mantém a paleta oficial. O realce e o marcador usam opacidade
 
 O nome persistido é `ivory`, `sand`, `cocoa` ou `espresso`. `clay` deixa de ser usado na interface.
 
+**Contrato com o modelo (#77):** a UI usa uma lista explícita de quatro cores e não chama `NoteColor::options()` enquanto o enum ainda tiver cinco casos. Uma nota antiga com `clay` é apresentada como areia. A limpeza do enum e dos testes está na #90.
+
 ### Componentes M4
 
 | Componente | Valores |

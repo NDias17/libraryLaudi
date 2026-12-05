@@ -83,7 +83,7 @@ Compra **definitiva** (acesso vitalício). **[Decidido]**
 - A nota guarda página + posição **relativa** à página, para sobreviver a qualquer zoom.
 
 ### 3.6 Progresso, streak e medalhas
-- **Progresso:** última página e percentagem de páginas distintas lidas, por livro.
+- **Progresso:** última página e, na M4, percentagem linear (`last_page / page_count`) por livro. A percentagem por páginas distintas (`PageRead`) fica para a M5 (#80).
 - **Dia lido:** pelo menos **N páginas distintas** lidas nesse dia (N configurável no painel, por defeito 5). Uma página só conta se ficou visível um mínimo de segundos (por defeito 5) e se passou esse tempo desde o registo anterior, verificado no servidor. **[Assumido]** — o pedido era "X páginas por dia"; estes limites evitam que folhear conte como ler.
 - **Dia** segundo o fuso de Luanda. **[Assumido]** (um único fuso, sem horário de verão).
 - **Folga:** 1 dia de graça automático por semana (de segunda a domingo) que não quebra a sequência. **[Assumido]** — investigação citada pelo Duolingo indica que alguma folga motiva mais do que regras rígidas; sem moeda nem compra.
