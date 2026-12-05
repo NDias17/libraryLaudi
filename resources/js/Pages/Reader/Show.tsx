@@ -5,6 +5,7 @@ import {
     useEffect,
     useRef,
     useState,
+    type CSSProperties,
     type ReactNode,
 } from 'react';
 import '../../../css/reader-notes.css';
@@ -24,6 +25,7 @@ import { NoteEditor } from '../../reader/NoteEditor';
 import {
     clearNativeSelection,
     normalizeSelection,
+    NOTE_SELECTION_BACKGROUNDS,
     requestJson,
     type NoteColor,
     type NoteRect,
@@ -186,6 +188,7 @@ export default function Show({
             setCanRead(true);
             setPreviewNotice(false);
             setBookEndNotice(false);
+            setNotesMode(false);
             setSelection(null);
             setDraft(null);
             setNoteError(null);
@@ -214,7 +217,7 @@ export default function Show({
 
     const handleSwipe = useCallback(
         (direction: 'next' | 'prev') => {
-            if (zoom > MIN_ZOOM) {
+            if (notesMode || zoom > MIN_ZOOM) {
                 return;
             }
 
@@ -235,6 +238,7 @@ export default function Show({
             }
         },
         [
+            notesMode,
             zoom,
             currentPage,
             maxAccessiblePage,
@@ -528,11 +532,17 @@ export default function Show({
               .toUpperCase()
         : 'LM';
 
+    const selectionStyle = {
+        '--reader-selection-background':
+            NOTE_SELECTION_BACKGROUNDS[selectedColor],
+    } as CSSProperties;
+
     return (
         <div
             className={`reader-root flex h-[100dvh] flex-col overflow-hidden ${
                 notesMode ? 'reader-notes-mode' : ''
             }`}
+            style={selectionStyle}
         >
             <Head title={`${ebook.title} — Leitor`} />
 
@@ -696,7 +706,7 @@ export default function Show({
                         <button
                             type="button"
                             onClick={() => handleSwipe('prev')}
-                            disabled={currentPage <= 1}
+                            disabled={notesMode || currentPage <= 1}
                             className="inline-flex h-11 w-11 items-center justify-center rounded-full disabled:opacity-30"
                             aria-label="Página anterior"
                         >
@@ -708,7 +718,7 @@ export default function Show({
                         <button
                             type="button"
                             onClick={() => handleSwipe('next')}
-                            disabled={!canGoNext}
+                            disabled={notesMode || !canGoNext}
                             className="inline-flex h-11 w-11 items-center justify-center rounded-full disabled:opacity-30"
                             aria-label="Página seguinte"
                         >

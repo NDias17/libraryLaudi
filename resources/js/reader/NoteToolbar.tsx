@@ -44,7 +44,7 @@ export function NoteToolbar({
                     <button
                         key={item.value}
                         type="button"
-                        className={`reader-note-swatch${
+                        className={`reader-note-swatch ${
                             color === item.value ? 'is-selected' : ''
                         }`}
                         data-color={item.value}

@@ -11,8 +11,8 @@
 }
 
 .reader-notes-mode .reader-text-layer ::selection {
-    background: rgba(239, 223, 198, 0.92);
-    color: transparent;
+    background: var(--reader-selection-background, rgba(239, 223, 198, 0.92));
+    color: var(--reader-ink);
 }
 
 .reader-notes-mode #reader-scroll {

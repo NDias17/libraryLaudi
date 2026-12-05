@@ -38,6 +38,18 @@ export const NOTE_COLORS: ReadonlyArray<{
 export const noteColorLabel = (color: NoteColor): string =>
     NOTE_COLORS.find((item) => item.value === color)?.label ?? 'Areia';
 
+/**
+ * Fundo da selecção nativa enquanto se escolhe a cor da nota. A selecção é
+ * pintada por cima do texto do canvas, por isso a cor escolhida funciona como
+ * pré-visualização imediata antes de guardar.
+ */
+export const NOTE_SELECTION_BACKGROUNDS: Record<NoteColor, string> = {
+    ivory: 'rgba(249, 245, 233, 0.9)',
+    sand: 'rgba(239, 223, 198, 0.92)',
+    cocoa: 'rgba(81, 59, 45, 0.18)',
+    espresso: 'rgba(42, 28, 19, 0.14)',
+};
+
 const clamp01 = (value: number): number =>
     Math.round(Math.min(Math.max(value, 0), 1) * 10000) / 10000;
 

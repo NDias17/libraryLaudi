@@ -19,6 +19,15 @@ interface NoteEditorProps {
     onClose: () => void;
 }
 
+const FOCUSABLE_SELECTOR = [
+    'a[href]',
+    'button:not([disabled])',
+    'textarea:not([disabled])',
+    'input:not([disabled])',
+    'select:not([disabled])',
+    '[tabindex]:not([tabindex="-1"])',
+].join(',');
+
 export function NoteEditor({
     open,
     edit,
@@ -36,6 +45,8 @@ export function NoteEditor({
     onClose,
 }: NoteEditorProps) {
     const closeRef = useRef<HTMLButtonElement | null>(null);
+    const panelRef = useRef<HTMLElement | null>(null);
+    const previousFocusRef = useRef<HTMLElement | null>(null);
     const onCloseRef = useRef(onClose);
 
     useEffect(() => {
@@ -47,16 +58,71 @@ export function NoteEditor({
             return;
         }
 
+        previousFocusRef.current =
+            document.activeElement instanceof HTMLElement
+                ? document.activeElement
+                : null;
+        closeRef.current?.focus();
+
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
                 onCloseRef.current();
+
+                return;
+            }
+
+            if (event.key !== 'Tab') {
+                return;
+            }
+
+            const panel = panelRef.current;
+
+            if (panel === null) {
+                return;
+            }
+
+            const focusable = Array.from(
+                panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+            ).filter((element) => element.offsetParent !== null);
+
+            if (focusable.length === 0) {
+                event.preventDefault();
+                panel.focus();
+
+                return;
+            }
+
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            const active = document.activeElement;
+
+            if (event.shiftKey) {
+                if (active === first || !panel.contains(active)) {
+                    event.preventDefault();
+                    last.focus();
+                }
+
+                return;
+            }
+
+            if (active === last || !panel.contains(active)) {
+                event.preventDefault();
+                first.focus();
             }
         };
 
         window.addEventListener('keydown', handleKeyDown);
-        closeRef.current?.focus();
 
-        return () => window.removeEventListener('keydown', handleKeyDown);
+        return () => {
+            window.removeEventListener('keydown', handleKeyDown);
+
+            const previous = previousFocusRef.current;
+            previousFocusRef.current = null;
+
+            if (previous !== null && document.contains(previous)) {
+                previous.focus();
+            }
+        };
     }, [open]);
 
     if (!open) {
@@ -71,6 +137,8 @@ export function NoteEditor({
                 aria-hidden="true"
             />
             <section
+                ref={panelRef}
+                tabIndex={-1}
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="reader-note-title"
@@ -122,7 +190,7 @@ export function NoteEditor({
                         <button
                             key={item.value}
                             type="button"
-                            className={`reader-note-swatch reader-note-swatch--large${
+                            className={`reader-note-swatch reader-note-swatch--large ${
                                 color === item.value ? 'is-selected' : ''
                             }`}
                             data-color={item.value}
