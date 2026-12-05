@@ -1,3 +1,4 @@
+import FavoriteButton from '@/Components/FavoriteButton';
 import { PageProps } from '@/types';
 import { Head, Link } from '@inertiajs/react';
 
@@ -25,10 +26,17 @@ interface PurchaseState {
     url: string;
 }
 
+interface FavoriteState {
+    is_favorite: boolean;
+    store_url: string;
+    remove_url: string;
+}
+
 type ShowProps = PageProps<{
     ebook: EbookDetail;
     purchase: PurchaseState | null;
     purchase_cta: PurchaseCta;
+    favorite: FavoriteState | null;
     library_url: string;
 }>;
 
@@ -152,6 +160,7 @@ function PurchaseActions({
 export default function Show({
     auth,
     ebook,
+    favorite,
     flash,
     library_url,
     purchase,
@@ -185,12 +194,22 @@ export default function Show({
 
                         <nav className="flex items-center gap-2 text-sm sm:gap-3">
                             {auth.user ? (
-                                <Link
-                                    href={route('dashboard')}
-                                    className="rounded-md px-3 py-2 font-medium text-stone-700 transition hover:text-stone-950"
-                                >
-                                    A minha conta
-                                </Link>
+                                <>
+                                    {auth.user.role === 'leitor' && (
+                                        <Link
+                                            href={route('library.index')}
+                                            className="rounded-md px-3 py-2 font-medium text-stone-700 transition hover:text-stone-950"
+                                        >
+                                            A minha biblioteca
+                                        </Link>
+                                    )}
+                                    <Link
+                                        href={route('dashboard')}
+                                        className="rounded-md px-3 py-2 font-medium text-stone-700 transition hover:text-stone-950"
+                                    >
+                                        A minha conta
+                                    </Link>
+                                </>
                             ) : (
                                 <>
                                     <Link
@@ -220,6 +239,15 @@ export default function Show({
                         Biblioteca
                     </Link>
 
+                    {flash.success !== null && (
+                        <div
+                            role="status"
+                            className="mt-4 rounded-xl border border-[#D8C2A4] bg-[#EFDFC6] px-4 py-3 text-sm text-[#2A1C13]"
+                        >
+                            {flash.success}
+                        </div>
+                    )}
+
                     {flash.error !== null && (
                         <div
                             role="alert"
@@ -240,9 +268,18 @@ export default function Show({
                             <p className="text-xs font-semibold tracking-[0.2em] text-amber-700 uppercase">
                                 Ebook
                             </p>
-                            <h1 className="mt-3 font-serif text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">
-                                {ebook.title}
-                            </h1>
+                            <div className="mt-3 flex items-start justify-between gap-4">
+                                <h1 className="font-serif text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">
+                                    {ebook.title}
+                                </h1>
+                                {favorite !== null && (
+                                    <FavoriteButton
+                                        isFavorite={favorite.is_favorite}
+                                        storeUrl={favorite.store_url}
+                                        removeUrl={favorite.remove_url}
+                                    />
+                                )}
+                            </div>
 
                             <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-stone-600">
                                 <span className="rounded-full border border-stone-300 px-3 py-1">

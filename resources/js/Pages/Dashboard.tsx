@@ -25,6 +25,28 @@ export default function Dashboard({ auth }: PageProps) {
                         </div>
                     </div>
 
+                    {auth.user.role === 'leitor' && (
+                        <div className="overflow-hidden bg-white shadow-sm sm:rounded-lg">
+                            <div className="flex flex-wrap items-center justify-between gap-4 p-6">
+                                <div>
+                                    <h3 className="font-semibold text-gray-900">
+                                        A minha biblioteca
+                                    </h3>
+                                    <p className="text-sm text-gray-600">
+                                        Vê os Ebooks que guardaste como
+                                        favoritos.
+                                    </p>
+                                </div>
+                                <Link
+                                    href={route('library.index')}
+                                    className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-700"
+                                >
+                                    Abrir biblioteca
+                                </Link>
+                            </div>
+                        </div>
+                    )}
+
                     {canAccessPanel && (
                         <div className="overflow-hidden bg-white shadow-sm sm:rounded-lg">
                             <div className="flex flex-wrap items-center justify-between gap-4 p-6">

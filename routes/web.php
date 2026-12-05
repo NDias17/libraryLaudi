@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Purchases\PaymentProofController;
 use App\Http\Controllers\Purchases\PurchaseController;
@@ -43,6 +45,15 @@ if (app()->environment(['local', 'testing'])) {
 }
 
 Route::middleware('auth')->group(function () {
+    Route::get('/minha-biblioteca', [LibraryController::class, 'index'])
+        ->name('library.index');
+
+    Route::post('/favoritos/{ebook:slug}', [FavoriteController::class, 'store'])
+        ->name('favorites.store');
+
+    Route::delete('/favoritos/{ebook:slug}', [FavoriteController::class, 'destroy'])
+        ->name('favorites.destroy');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

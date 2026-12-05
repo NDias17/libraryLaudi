@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Enums\PurchaseStatus;
+use App\Enums\UserRole;
 use App\Models\Ebook;
+use App\Models\Favorite;
 use App\Models\Purchase;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -85,6 +87,7 @@ final class CatalogController extends Controller
                     'url' => route('purchases.show', $purchase),
                 ],
             'purchase_cta' => $this->purchaseCta($purchase, $ebook, $user),
+            'favorite' => $this->favoriteState($user, $ebook),
             'library_url' => route('biblioteca.index'),
         ]);
     }
@@ -133,6 +136,25 @@ final class CatalogController extends Controller
                 'redirect' => route('biblioteca.show', $ebook, false),
             ]),
             'method' => 'get',
+        ];
+    }
+
+    /**
+     * @return array{is_favorite: bool, store_url: string, remove_url: string}|null
+     */
+    private function favoriteState(?User $user, Ebook $ebook): ?array
+    {
+        if (! $user instanceof User || $user->role !== UserRole::Leitor) {
+            return null;
+        }
+
+        return [
+            'is_favorite' => Favorite::query()
+                ->where('user_id', $user->id)
+                ->where('ebook_id', $ebook->id)
+                ->exists(),
+            'store_url' => route('favorites.store', $ebook),
+            'remove_url' => route('favorites.destroy', $ebook),
         ];
     }
 
