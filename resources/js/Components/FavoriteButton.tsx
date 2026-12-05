@@ -34,20 +34,31 @@ export default function FavoriteButton({
     onChange,
 }: FavoriteButtonProps) {
     const [favorite, setFavorite] = useState(isFavorite);
+    const [processing, setProcessing] = useState(false);
 
     const toggle = () => {
+        if (processing) {
+            return;
+        }
+
         const next = !favorite;
         const previous = favorite;
 
         setFavorite(next);
+        setProcessing(true);
         onChange?.(next);
+
+        const rollback = () => {
+            setFavorite(previous);
+            onChange?.(previous);
+        };
 
         const options = {
             preserveScroll: true,
-            onError: () => {
-                setFavorite(previous);
-                onChange?.(previous);
-            },
+            onError: rollback,
+            onHttpException: rollback,
+            onNetworkError: rollback,
+            onFinish: () => setProcessing(false),
         };
 
         if (next) {
@@ -65,6 +76,8 @@ export default function FavoriteButton({
         <button
             type="button"
             onClick={toggle}
+            disabled={processing}
+            aria-busy={processing}
             aria-pressed={favorite}
             aria-label={
                 favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'
@@ -72,7 +85,7 @@ export default function FavoriteButton({
             title={
                 favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'
             }
-            className={`inline-flex shrink-0 items-center justify-center rounded-full border transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D] motion-reduce:transition-none ${sizeClass} ${
+            className={`inline-flex shrink-0 items-center justify-center rounded-full border transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D] disabled:cursor-wait disabled:opacity-60 motion-reduce:transition-none ${sizeClass} ${
                 favorite
                     ? 'border-[#513B2D] bg-[#513B2D] text-[#F9F5E9] hover:bg-[#3E2D23]'
                     : 'border-[#D8C2A4] bg-[#F9F5E9] text-[#513B2D] hover:bg-[#F3E8D3]'
