@@ -37,6 +37,17 @@ export default function Authenticated({
                                     A minha conta
                                 </NavLink>
 
+                                {user.role === 'leitor' && (
+                                    <NavLink
+                                        href={route('library.index')}
+                                        active={route().current(
+                                            'library.index',
+                                        )}
+                                    >
+                                        A minha biblioteca
+                                    </NavLink>
+                                )}
+
                                 {canAccessPanel && (
                                     <NavLink
                                         href="/painel"
@@ -149,6 +160,15 @@ export default function Authenticated({
                         >
                             A minha conta
                         </ResponsiveNavLink>
+
+                        {user.role === 'leitor' && (
+                            <ResponsiveNavLink
+                                href={route('library.index')}
+                                active={route().current('library.index')}
+                            >
+                                A minha biblioteca
+                            </ResponsiveNavLink>
+                        )}
 
                         {canAccessPanel && (
                             <ResponsiveNavLink
