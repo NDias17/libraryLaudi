@@ -1,3 +1,5 @@
+import type { ReaderNote } from './notes';
+
 export type ReaderView = 'paged' | 'continuous';
 
 export const MIN_ZOOM = 1;
@@ -21,6 +23,7 @@ export interface ReaderPageMeta {
 export interface ReaderShowProps {
     ebook: ReaderEbook;
     pages: ReaderPageMeta[];
+    notes: ReaderNote[];
     initialPage: number;
     canRead: boolean;
     maxAccessiblePage: number;

@@ -24,6 +24,7 @@ interface ZoomablePageProps {
     onActivate?: () => void;
     mode: ReaderView;
     reducedMotion: boolean;
+    selectionMode?: boolean;
     className?: string;
 }
 
@@ -63,6 +64,9 @@ const midpoint = (a: Touch, b: Touch): { x: number; y: number } => ({
     y: (a.clientY + b.clientY) / 2,
 });
 
+const isNoteMarker = (target: EventTarget | null): boolean =>
+    target instanceof Element && target.closest('.reader-note-marker') !== null;
+
 export function ZoomablePage({
     children,
     zoom,
@@ -73,6 +77,7 @@ export function ZoomablePage({
     onActivate,
     mode,
     reducedMotion,
+    selectionMode = false,
     className,
 }: ZoomablePageProps) {
     const containerRef = useRef<HTMLDivElement | null>(null);
@@ -180,11 +185,15 @@ export function ZoomablePage({
     useEffect(() => {
         const container = containerRef.current;
 
-        if (!container) {
+        if (!container || selectionMode) {
             return;
         }
 
         const handleTouchStart = (event: TouchEvent): void => {
+            if (isNoteMarker(event.target)) {
+                return;
+            }
+
             const state = stateRef.current;
             state.onActivate?.();
 
@@ -395,12 +404,17 @@ export function ZoomablePage({
             container.removeEventListener('touchend', handleTouchEnd);
             container.removeEventListener('touchcancel', handleTouchEnd);
         };
-    }, [applyZoom, clampOffset]);
+    }, [applyZoom, clampOffset, selectionMode]);
 
     const handlePointerDown = (
         event: ReactPointerEvent<HTMLDivElement>,
     ): void => {
-        if (event.pointerType !== 'mouse' || event.button !== 0) {
+        if (
+            selectionMode ||
+            isNoteMarker(event.target) ||
+            event.pointerType !== 'mouse' ||
+            event.button !== 0
+        ) {
             return;
         }
 
@@ -464,6 +478,10 @@ export function ZoomablePage({
     const handleDoubleClick = (
         event: React.MouseEvent<HTMLDivElement>,
     ): void => {
+        if (selectionMode) {
+            return;
+        }
+
         event.preventDefault();
         applyZoom(zoom > MIN_ZOOM ? MIN_ZOOM : DOUBLE_TAP_ZOOM, {
             x: event.clientX,
@@ -471,7 +489,11 @@ export function ZoomablePage({
         });
     };
 
-    const touchAction = mode === 'paged' || zoom > MIN_ZOOM ? 'none' : 'pan-y';
+    const touchAction = selectionMode
+        ? 'none'
+        : mode === 'paged' || zoom > MIN_ZOOM
+          ? 'none'
+          : 'pan-y';
 
     return (
         <div

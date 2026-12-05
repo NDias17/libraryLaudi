@@ -6,6 +6,7 @@ use App\Http\Controllers\Purchases\PaymentProofController;
 use App\Http\Controllers\Purchases\PurchaseController;
 use App\Http\Controllers\Reader\EbookPageController;
 use App\Http\Controllers\Reader\EbookReaderController;
+use App\Http\Controllers\Reader\NoteController;
 use App\Http\Controllers\Spike\PdfSpikeController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -62,6 +63,17 @@ Route::middleware('auth')->group(function () {
     Route::post('/compras/{purchase}/comprovativo', [PurchaseController::class, 'storeProof'])
         ->whereNumber('purchase')
         ->name('purchases.proofs.store');
+
+    Route::post('/leitor/{ebook}/notas', [NoteController::class, 'store'])
+        ->name('leitor.notas.store');
+
+    Route::patch('/leitor/{ebook}/notas/{note}', [NoteController::class, 'update'])
+        ->whereNumber('note')
+        ->name('leitor.notas.update');
+
+    Route::delete('/leitor/{ebook}/notas/{note}', [NoteController::class, 'destroy'])
+        ->whereNumber('note')
+        ->name('leitor.notas.destroy');
 });
 
 require __DIR__.'/auth.php';

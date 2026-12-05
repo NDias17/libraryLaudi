@@ -1,5 +1,6 @@
 import { PdfPageCanvas } from './PdfPageCanvas';
 import { ZoomablePage } from './ZoomablePage';
+import type { ReaderNote } from './notes';
 import type { ReaderPageMeta } from './types';
 
 interface PagedViewProps {
@@ -15,6 +16,9 @@ interface PagedViewProps {
     onOffsetChange: (offset: { x: number; y: number }) => void;
     onSwipe: (direction: 'next' | 'prev') => void;
     reducedMotion: boolean;
+    notes: ReaderNote[];
+    onOpenNote: (note: ReaderNote) => void;
+    selectionMode: boolean;
 }
 
 export function PagedView({
@@ -30,6 +34,9 @@ export function PagedView({
     onOffsetChange,
     onSwipe,
     reducedMotion,
+    notes,
+    onOpenNote,
+    selectionMode,
 }: PagedViewProps) {
     return (
         <ZoomablePage
@@ -41,6 +48,7 @@ export function PagedView({
             onOffsetChange={onOffsetChange}
             onSwipe={onSwipe}
             reducedMotion={reducedMotion}
+            selectionMode={selectionMode}
         >
             <PdfPageCanvas
                 key={pageNumber}
@@ -51,6 +59,9 @@ export function PagedView({
                 availableWidth={availableWidth}
                 nextPageUrl={nextPageUrl}
                 libraryUrl={libraryUrl}
+                zoom={zoom}
+                notes={notes}
+                onOpenNote={onOpenNote}
             />
         </ZoomablePage>
     );

@@ -1,6 +1,13 @@
 import type { PageProps } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import {
+    useCallback,
+    useEffect,
+    useRef,
+    useState,
+    type ReactNode,
+} from 'react';
+import '../../../css/reader-notes.css';
 import '../../../css/reader.css';
 import { ContinuousView } from '../../reader/ContinuousView';
 import {
@@ -8,9 +15,22 @@ import {
     BookOpenIcon,
     ChevronLeftIcon,
     ChevronRightIcon,
+    CloseIcon,
+    NoteIcon,
     RowsIcon,
     SlidersIcon,
 } from '../../reader/icons';
+import { NoteEditor } from '../../reader/NoteEditor';
+import {
+    clearNativeSelection,
+    normalizeSelection,
+    requestJson,
+    type NoteColor,
+    type NoteRect,
+    type ReaderNote,
+    type ReaderSelection,
+} from '../../reader/notes';
+import { NoteToolbar } from '../../reader/NoteToolbar';
 import { clearPageCache } from '../../reader/pageCache';
 import { PagedView } from '../../reader/PagedView';
 import { ReaderControls } from '../../reader/ReaderControls';
@@ -28,9 +48,23 @@ import {
 import { useReducedMotion } from '../../reader/useReducedMotion';
 import { useViewportWidth } from '../../reader/useViewportWidth';
 
+interface NoteDraft {
+    note: ReaderNote | null;
+    page: number;
+    quote: string;
+    position: NoteRect[];
+    color: NoteColor;
+    body: string;
+}
+
+interface NoteResponse {
+    note: ReaderNote;
+}
+
 export default function Show({
     ebook,
     pages,
+    notes: initialNotes,
     initialPage,
     canRead: initialCanRead,
     maxAccessiblePage,
@@ -52,6 +86,23 @@ export default function Show({
     const [controlsOpen, setControlsOpen] = useState(false);
     const [previewNotice, setPreviewNotice] = useState(false);
     const [bookEndNotice, setBookEndNotice] = useState(false);
+    const [notes, setNotes] = useState<ReaderNote[]>(initialNotes);
+    const [notesMode, setNotesMode] = useState(false);
+    const [selection, setSelectionState] = useState<ReaderSelection | null>(
+        null,
+    );
+    const selectionRef = useRef<ReaderSelection | null>(null);
+    const selectionLockRef = useRef(false);
+    const setSelection = useCallback((next: ReaderSelection | null) => {
+        selectionRef.current = next;
+        setSelectionState(next);
+    }, []);
+    const [selectedColor, setSelectedColor] = useState<NoteColor>('sand');
+    const [draft, setDraft] = useState<NoteDraft | null>(null);
+    const [savingNote, setSavingNote] = useState(false);
+    const [noteError, setNoteError] = useState<string | null>(null);
+
+    const canNote = auth.user !== null && auth.user.role === 'leitor';
 
     const pageUrl = useCallback(
         (page: number) => pageUrlFor(pageUrlTemplate, page),
@@ -64,6 +115,7 @@ export default function Show({
 
     const displayPages = pages.map(normalizePageMeta);
     const meta = pageMetaFor(pages, currentPage);
+    const currentPageNotes = notes.filter((note) => note.page === currentPage);
     const previewLimited = maxAccessiblePage < ebook.pageCount;
     const atBookEnd = !previewLimited && currentPage >= ebook.pageCount;
     const nextPageUrl =
@@ -134,13 +186,23 @@ export default function Show({
             setCanRead(true);
             setPreviewNotice(false);
             setBookEndNotice(false);
+            setSelection(null);
+            setDraft(null);
+            setNoteError(null);
+            clearNativeSelection();
             setZoom(MIN_ZOOM);
             setOffset({ x: 0, y: 0 });
             setControlsOpen(false);
             replaceUrl(target);
             scrollToPage(target);
         },
-        [currentPage, maxAccessiblePage, replaceUrl, scrollToPage],
+        [
+            currentPage,
+            maxAccessiblePage,
+            replaceUrl,
+            scrollToPage,
+            setSelection,
+        ],
     );
 
     const showPreviewNotice = useCallback(() => {
@@ -190,6 +252,11 @@ export default function Show({
         setPreviewNotice(false);
         setBookEndNotice(false);
         setControlsOpen(false);
+        setNotesMode(false);
+        setSelection(null);
+        setDraft(null);
+        setNoteError(null);
+        clearNativeSelection();
     };
 
     const handleZoomChange = (nextZoom: number) => {
@@ -210,18 +277,227 @@ export default function Show({
             setCurrentPage(page);
             setPreviewNotice(false);
             setBookEndNotice(false);
+            setSelection(null);
+            setDraft(null);
+            setNoteError(null);
+            clearNativeSelection();
             setZoom(MIN_ZOOM);
             setOffset({ x: 0, y: 0 });
             replaceUrl(page);
         },
-        [currentPage, replaceUrl],
+        [currentPage, replaceUrl, setSelection],
     );
+
+    const closeNotesMode = useCallback(() => {
+        setNotesMode(false);
+        setSelection(null);
+        setDraft(null);
+        setNoteError(null);
+        clearNativeSelection();
+    }, [setSelection]);
+
+    const toggleNotesMode = () => {
+        if (notesMode) {
+            closeNotesMode();
+
+            return;
+        }
+
+        setNoteError(null);
+        setNotesMode(true);
+    };
+
+    useEffect(() => {
+        if (!notesMode || draft !== null) {
+            return;
+        }
+
+        const handleSelection = () => {
+            if (selectionLockRef.current) {
+                return;
+            }
+
+            setSelection(normalizeSelection(window.getSelection()));
+            setNoteError(null);
+        };
+
+        document.addEventListener('selectionchange', handleSelection);
+
+        return () =>
+            document.removeEventListener('selectionchange', handleSelection);
+    }, [notesMode, draft, setSelection]);
+
+    const openSelectionEditor = () => {
+        const current = selectionRef.current;
+
+        if (current === null) {
+            return;
+        }
+
+        setDraft({
+            note: null,
+            page: current.page,
+            quote: current.text,
+            position: current.position,
+            color: selectedColor,
+            body: '',
+        });
+        setSelection(null);
+        setNoteError(null);
+        clearNativeSelection();
+    };
+
+    const openNote = (note: ReaderNote) => {
+        setDraft({
+            note,
+            page: note.page,
+            quote: note.selected_text ?? '',
+            position: note.position ?? [],
+            color: note.color,
+            body: note.body ?? '',
+        });
+        setSelection(null);
+        setNoteError(null);
+        clearNativeSelection();
+    };
+
+    const saveNewNote = async (body: string | null) => {
+        const current = selectionRef.current;
+
+        if (current === null || savingNote) {
+            return;
+        }
+
+        setSavingNote(true);
+        setNoteError(null);
+
+        try {
+            const data = await requestJson<NoteResponse>(
+                route('leitor.notas.store', ebook.slug),
+                {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        page: current.page,
+                        color: selectedColor,
+                        selected_text: current.text,
+                        position: current.position,
+                        body,
+                    }),
+                },
+            );
+
+            setNotes((current) => [...current, data.note]);
+            setSelection(null);
+            clearNativeSelection();
+        } catch (error) {
+            setNoteError(
+                error instanceof Error
+                    ? error.message
+                    : 'Não foi possível guardar a nota.',
+            );
+        } finally {
+            setSavingNote(false);
+        }
+    };
+
+    const saveDraft = async () => {
+        if (draft === null || savingNote) {
+            return;
+        }
+
+        setSavingNote(true);
+        setNoteError(null);
+
+        try {
+            if (draft.note !== null) {
+                const data = await requestJson<NoteResponse>(
+                    route('leitor.notas.update', [ebook.slug, draft.note.id]),
+                    {
+                        method: 'PATCH',
+                        body: JSON.stringify({
+                            color: draft.color,
+                            body: draft.body.trim() === '' ? null : draft.body,
+                        }),
+                    },
+                );
+
+                setNotes((current) =>
+                    current.map((note) =>
+                        note.id === data.note.id ? data.note : note,
+                    ),
+                );
+            } else {
+                const data = await requestJson<NoteResponse>(
+                    route('leitor.notas.store', ebook.slug),
+                    {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            page: draft.page,
+                            color: draft.color,
+                            selected_text: draft.quote,
+                            position: draft.position,
+                            body: draft.body.trim() === '' ? null : draft.body,
+                        }),
+                    },
+                );
+
+                setNotes((current) => [...current, data.note]);
+            }
+
+            setDraft(null);
+            setSelection(null);
+            clearNativeSelection();
+        } catch (error) {
+            setNoteError(
+                error instanceof Error
+                    ? error.message
+                    : 'Não foi possível guardar a nota.',
+            );
+        } finally {
+            setSavingNote(false);
+        }
+    };
+
+    const deleteDraft = async () => {
+        const note = draft?.note;
+
+        if (!note || savingNote) {
+            return;
+        }
+
+        if (!window.confirm('Apagar esta nota?')) {
+            return;
+        }
+
+        setSavingNote(true);
+        setNoteError(null);
+
+        try {
+            await requestJson<void>(
+                route('leitor.notas.destroy', [ebook.slug, note.id]),
+                { method: 'DELETE' },
+            );
+
+            setNotes((current) =>
+                current.filter((item) => item.id !== note.id),
+            );
+            setDraft(null);
+        } catch (error) {
+            setNoteError(
+                error instanceof Error
+                    ? error.message
+                    : 'Não foi possível apagar a nota.',
+            );
+        } finally {
+            setSavingNote(false);
+        }
+    };
 
     useEffect(() => () => clearPageCache(), []);
 
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
-            if (controlsOpen) {
+            if (controlsOpen || notesMode || draft !== null) {
                 return;
             }
 
@@ -239,7 +515,7 @@ export default function Show({
         window.addEventListener('keydown', handleKeyDown);
 
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [controlsOpen, handleSwipe]);
+    }, [controlsOpen, handleSwipe, notesMode, draft]);
 
     const userName = auth.user ? auth.user.name : null;
     const initials = userName
@@ -253,7 +529,11 @@ export default function Show({
         : 'LM';
 
     return (
-        <div className="reader-root flex h-[100dvh] flex-col overflow-hidden">
+        <div
+            className={`reader-root flex h-[100dvh] flex-col overflow-hidden${
+                notesMode ? 'reader-notes-mode' : ''
+            }`}
+        >
             <Head title={`${ebook.title} — Leitor`} />
 
             <header className="reader-hud z-30 flex min-h-14 shrink-0 items-center justify-between gap-3 border-b px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2">
@@ -267,7 +547,7 @@ export default function Show({
                 </Link>
 
                 <p className="shrink-0 text-[10px] font-bold tracking-[0.18em] uppercase">
-                    Leitor Ativo
+                    {notesMode ? 'Modo Notas' : 'Leitor Ativo'}
                 </p>
 
                 <div
@@ -295,9 +575,12 @@ export default function Show({
                                 onOffsetChange={setOffset}
                                 onSwipe={handleSwipe}
                                 reducedMotion={reducedMotion}
+                                notes={currentPageNotes}
+                                onOpenNote={openNote}
+                                selectionMode={notesMode}
                             />
 
-                            {zoom <= MIN_ZOOM && (
+                            {zoom <= MIN_ZOOM && !notesMode && (
                                 <>
                                     {currentPage > 1 && (
                                         <PageNavButton
@@ -359,6 +642,9 @@ export default function Show({
                             onCurrentPageChange={handleCurrentPageChange}
                             onGoToPage={goToPage}
                             reducedMotion={reducedMotion}
+                            notes={notes}
+                            onOpenNote={openNote}
+                            selectionMode={notesMode}
                         />
                     )
                 ) : (
@@ -396,6 +682,14 @@ export default function Show({
                             icon={<RowsIcon className="h-4 w-4" />}
                             onClick={() => handleViewChange('continuous')}
                         />
+                        {canNote && (
+                            <ViewButton
+                                active={notesMode}
+                                label="Notas"
+                                icon={<NoteIcon className="h-4 w-4" />}
+                                onClick={toggleNotesMode}
+                            />
+                        )}
                     </div>
 
                     <div className="flex shrink-0 items-center gap-1">
@@ -425,7 +719,10 @@ export default function Show({
                     <button
                         type="button"
                         onClick={() => setControlsOpen(true)}
-                        className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-2 text-xs font-semibold"
+                        disabled={
+                            notesMode && (selection !== null || draft !== null)
+                        }
+                        className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-2 text-xs font-semibold disabled:opacity-30"
                         aria-label="Abrir controlos"
                     >
                         <SlidersIcon className="h-5 w-5" />
@@ -433,6 +730,82 @@ export default function Show({
                     </button>
                 </footer>
             )}
+
+            {notesMode && selection === null && draft === null && canNote && (
+                <p className="reader-notes-instruction" role="status">
+                    <NoteIcon className="h-4 w-4" />
+                    Toque e arraste para seleccionar um trecho
+                </p>
+            )}
+
+            {notesMode && selection !== null && draft === null && canNote && (
+                <NoteToolbar
+                    selection={selection}
+                    color={selectedColor}
+                    onColor={setSelectedColor}
+                    onWrite={openSelectionEditor}
+                    onMarker={() => {
+                        void saveNewNote(null);
+                    }}
+                    onCancel={() => {
+                        setSelection(null);
+                        clearNativeSelection();
+                    }}
+                    onInteractionStart={() => {
+                        selectionLockRef.current = true;
+                    }}
+                    onInteractionEnd={() => {
+                        window.setTimeout(() => {
+                            selectionLockRef.current = false;
+                        }, 0);
+                    }}
+                />
+            )}
+
+            {noteError !== null && draft === null && (
+                <p className="reader-note-toast" role="alert">
+                    {noteError}
+                    <button
+                        type="button"
+                        onClick={() => setNoteError(null)}
+                        aria-label="Fechar aviso"
+                    >
+                        <CloseIcon className="h-4 w-4" />
+                    </button>
+                </p>
+            )}
+
+            <NoteEditor
+                open={draft !== null}
+                edit={draft !== null && draft.note !== null}
+                page={draft?.page ?? currentPage}
+                quote={draft?.quote ?? ''}
+                color={draft?.color ?? selectedColor}
+                body={draft?.body ?? ''}
+                saving={savingNote}
+                error={noteError}
+                reducedMotion={reducedMotion}
+                onColor={(color) =>
+                    setDraft((current) =>
+                        current === null ? current : { ...current, color },
+                    )
+                }
+                onBody={(body) =>
+                    setDraft((current) =>
+                        current === null ? current : { ...current, body },
+                    )
+                }
+                onSave={() => {
+                    void saveDraft();
+                }}
+                onDelete={() => {
+                    void deleteDraft();
+                }}
+                onClose={() => {
+                    setDraft(null);
+                    setNoteError(null);
+                }}
+            />
 
             <ReaderControls
                 open={controlsOpen}
@@ -451,6 +824,12 @@ export default function Show({
 
             <p className="sr-only" aria-live="polite">
                 Página {currentPage} de {ebook.pageCount}
+            </p>
+
+            <p className="sr-only" aria-live="polite">
+                {selection === null
+                    ? ''
+                    : `${selection.text.split(/\s+/).length} palavras seleccionadas`}
             </p>
         </div>
     );

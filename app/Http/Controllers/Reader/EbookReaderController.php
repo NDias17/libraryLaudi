@@ -3,8 +3,12 @@
 namespace App\Http\Controllers\Reader;
 
 use App\Contracts\PurchasePolicy;
+use App\Enums\NoteColor;
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Ebook;
+use App\Models\Note;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -54,6 +58,27 @@ final class EbookReaderController extends Controller
             ])
             ->all();
 
+        $notes = $user instanceof User && $user->role === UserRole::Leitor
+            ? Note::query()
+                ->where('user_id', $user->id)
+                ->where('ebook_id', $ebook->id)
+                ->where('page', '<=', $maxAccessiblePage)
+                ->orderBy('id')
+                ->get()
+                ->map(fn (Note $note): array => [
+                    'id' => $note->id,
+                    'page' => $note->page,
+                    'color' => ($note->color === NoteColor::Clay
+                        ? NoteColor::Sand
+                        : $note->color)->value,
+                    'selected_text' => $note->selected_text,
+                    'position' => $note->position,
+                    'body' => $note->body,
+                ])
+                ->values()
+                ->all()
+            : [];
+
         return Inertia::render('Reader/Show', [
             'ebook' => [
                 'slug' => $ebook->slug,
@@ -62,6 +87,7 @@ final class EbookReaderController extends Controller
                 'previewPages' => $ebook->preview_pages,
             ],
             'pages' => $pages,
+            'notes' => $notes,
             'initialPage' => $number,
             'canRead' => $canRead,
             'maxAccessiblePage' => $maxAccessiblePage,

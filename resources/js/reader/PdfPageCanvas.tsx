@@ -1,5 +1,7 @@
 import { TextLayer } from 'pdfjs-dist';
 import { useEffect, useRef, useState } from 'react';
+import { NoteLayer } from './NoteLayer';
+import type { ReaderNote } from './notes';
 import { prefetchPage } from './pageCache';
 import { PageErrorCard, PageSkeleton } from './ReaderStates';
 import { usePdfPage } from './usePdfPage';
@@ -12,6 +14,9 @@ interface PdfPageCanvasProps {
     availableWidth: number;
     nextPageUrl?: string | null;
     libraryUrl: string;
+    zoom: number;
+    notes: ReaderNote[];
+    onOpenNote: (note: ReaderNote) => void;
 }
 
 export function PdfPageCanvas({
@@ -22,6 +27,9 @@ export function PdfPageCanvas({
     availableWidth,
     nextPageUrl,
     libraryUrl,
+    zoom,
+    notes,
+    onOpenNote,
 }: PdfPageCanvasProps) {
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const textLayerRef = useRef<HTMLDivElement | null>(null);
@@ -201,6 +209,7 @@ export function PdfPageCanvas({
             >
                 <canvas ref={canvasRef} aria-hidden="true" />
                 <div ref={textLayerRef} className="reader-text-layer" />
+                <NoteLayer notes={notes} zoom={zoom} onOpen={onOpenNote} />
             </div>
 
             {rendering && (

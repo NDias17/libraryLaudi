@@ -123,3 +123,28 @@ export function CheckIcon(props: IconProps) {
         </svg>
     );
 }
+
+export function NoteIcon(props: IconProps) {
+    return (
+        <svg {...base} {...props}>
+            <path d="M5 4.5h11l3 3v12H5z" />
+            <path d="M8 9h8M8 13h6M8 17h4" />
+        </svg>
+    );
+}
+
+export function BookmarkIcon(props: IconProps) {
+    return (
+        <svg {...base} {...props}>
+            <path d="M6 4.5h12v15l-6-4-6 4z" />
+        </svg>
+    );
+}
+
+export function TrashIcon(props: IconProps) {
+    return (
+        <svg {...base} {...props}>
+            <path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5" />
+        </svg>
+    );
+}
