@@ -8,7 +8,7 @@ Capturas tiradas no telemóvel físico durante a validação da M4.
 - **Sistema:** Android 16.
 - **Browser:** Chrome 158.0.8127.92.
 - **Rede:** Wi-Fi local `NDias_Home`.
-- **Aplicação:** `dev` em `ff2b4f0`, servida em `http://192.168.0.187:8001`.
+- **Aplicação:** `dev` em `b84a543` (UX de selecção directa do #96), servida em `http://192.168.0.187:8001`. As capturas físicas 03–06 foram tiradas em `ff2b4f0`, antes do #96; a 06 é histórica do editor em folha inferior.
 - **Contas:**
   - `leitor@laudi.test` — compra aprovada de `demo-m2`;
   - `leitor2@laudi.test` — sem compra;
@@ -16,6 +16,10 @@ Capturas tiradas no telemóvel físico durante a validação da M4.
   - `developer@laudi.test` — developer.
 
 As imagens foram recebidas por WhatsApp e mantêm a compressão original. Não há dados reais nem credenciais nas capturas.
+
+## Actualização #96
+
+O fluxo de notas mudou depois das capturas físicas: o botão «Anotar» foi removido, o texto passou a ser seleccionável na leitura normal e o editor passou a ser um diálogo flutuante. A captura `06-editor-fluxo-anterior-redmi-14c.jpeg` mostra o editor em folha inferior do fluxo anterior e fica como histórico. A nova experiência está em [`../notas-selecao/08-selecao-direta-mobile.png`](../notas-selecao/08-selecao-direta-mobile.png) e [`../notas-selecao/09-editor-flutuante-mobile.png`](../notas-selecao/09-editor-flutuante-mobile.png); falta a confirmação física do teclado no Redmi 14C.
 
 ## Capturas
 
@@ -26,14 +30,14 @@ As imagens foram recebidas por WhatsApp e mantêm a compressão original. Não h
 | `03-marcador-paisagem-redmi-14c.jpeg` | Leitor em paisagem, com o marcador da nota e o separador «Nota» na página. |
 | `04-marcador-retrato-redmi-14c.jpeg` | O mesmo marcador em retrato, depois da rotação do dispositivo. |
 | `05-livro-continuar-redmi-14c.jpeg` | Página do `demo-m2` com progresso `33% · p. 1 de 3`, botão «Continuar a ler» e coração de favorito visível. |
-| `06-editor-selecao-teclado-redmi-14c.jpeg` | Editor de nota de selecção aberto, com o trecho citado, cor escolhida, texto preenchido, teclado aberto e campo focado. |
+| `06-editor-fluxo-anterior-redmi-14c.jpeg` | Editor de nota de selecção do fluxo anterior (folha inferior), com o trecho citado, cor escolhida, texto preenchido e teclado aberto. Guardado como histórico; o fluxo actual é o do #96. |
 | `07-biblioteca-favorito-mobile.png` | Biblioteca com 1 favorito, progresso `33% · p. 1 de 3`, «Continuar a ler» e confirmação «Livro adicionado aos favoritos.» |
 | `08-biblioteca-favoritos-vazio-mobile.png` | Estado «Ainda não tens favoritos» numa conta sem favoritos. |
 | `defeitos/01-barra-nativa-sobreposta-antes-correcao.jpeg` | Registo do defeito encontrado antes da correcção: a barra nativa do Android tapava a barra de notas. |
 
 ## Resultado
 
-- Selecção, barra, editor e nota de selecção: **PASS**.
+- Selecção, barra, editor e nota de selecção: **PASS no fluxo anterior**, confirmado no Redmi 14C; a nova experiência (#96) está validada em viewport móvel e aguarda confirmação física do teclado.
 - Marcador depois de rotação: **PASS** — capturas 03 e 04.
 - Marcador depois de zoom e recarregamento: **PASS**, confirmado no dispositivo; não há captura dedicada para os dois passos.
 - Swipe, pinça, duplo toque e pan no modo Notas: **PASS**, confirmado manualmente no dispositivo; não há vídeo.
@@ -54,5 +58,6 @@ A imagem em `defeitos/` mostra o estado anterior. Depois da correcção, o fluxo
 ## Limitações
 
 - As capturas foram comprimidas pelo WhatsApp.
+- A validação física de selecção/editor foi feita no fluxo anterior; falta repetir no Redmi 14C com o fluxo #96.
 - Alguns cenários foram confirmados manualmente sem captura dedicada; ficam identificados acima.
 - A captura de ecrã não mostra a posição do dedo durante a selecção nem o vídeo dos gestos.

@@ -1,7 +1,7 @@
 # Validação da M4 — notas, progresso e favoritos
 
 > Issue: [#82](https://github.com/NDias17/libraryLaudi/issues/82) · Marco: M4 · Data: 2026-12-06
-> Base testada: `dev` em `ff2b4f0`.
+> Base de código: `dev` em `b84a543` (UX de selecção directa do #96). A validação física principal foi feita em `ff2b4f0`, antes do #96; o novo fluxo de selecção/editor aguarda reteste no Redmi 14C.
 
 ## 1. Objectivo
 
@@ -13,7 +13,7 @@ Registar a validação ponta a ponta da M4 e provar que notas, progresso e favor
 | --- | --- |
 | Servidor | `http://192.168.0.187:8001` |
 | Rede | Wi-Fi local `NDias_Home` |
-| Base | `dev` em `ff2b4f0` |
+| Base | `dev` em `b84a543` (fluxo #96); validação física principal em `ff2b4f0` |
 | Telemóvel | Redmi 14C (2409BRN2CA), 4 GB de RAM |
 | Sistema | Android 16 |
 | Browser | Chrome 158.0.8127.92 |
@@ -27,7 +27,7 @@ Os Ebooks de teste são `demo-m2` (3 páginas, uma rodada a 90°) e `demo-sem-te
 
 | Cenário | Resultado | Evidência | Observações |
 | --- | --- | --- | --- |
-| Selecção de texto, barra, editor e nota de selecção | **PASS** | [`qa/notas-selecao/`](qa/notas-selecao/README.md), [`qa/notas/06-editor-selecao-teclado-redmi-14c.jpeg`](qa/notas/06-editor-selecao-teclado-redmi-14c.jpeg) | Fluxo usado no Redmi 14C; editor abriu com o campo focado e teclado visível. |
+| Selecção de texto, barra, editor e nota de selecção | **PASS no fluxo anterior; reteste pendente no #96** | [`qa/notas-selecao/08-selecao-direta-mobile.png`](qa/notas-selecao/08-selecao-direta-mobile.png), [`qa/notas-selecao/09-editor-flutuante-mobile.png`](qa/notas-selecao/09-editor-flutuante-mobile.png), [`qa/notas/06-editor-fluxo-anterior-redmi-14c.jpeg`](qa/notas/06-editor-fluxo-anterior-redmi-14c.jpeg) | O fluxo anterior passou no Redmi 14C; a experiência #96 (selecção directa, sem «Anotar», diálogo flutuante) tem de ser repetida no telemóvel, sobretudo a abertura do teclado. |
 | Marcador após rotação | **PASS** | [`qa/notas/03-marcador-paisagem-redmi-14c.jpeg`](qa/notas/03-marcador-paisagem-redmi-14c.jpeg), [`qa/notas/04-marcador-retrato-redmi-14c.jpeg`](qa/notas/04-marcador-retrato-redmi-14c.jpeg) | O marcador manteve-se ancorado ao texto nas duas orientações. |
 | Marcador após zoom e recarregamento | **PASS** | [`qa/notas-selecao/06-nota-recarregada-mobile.png`](qa/notas-selecao/06-nota-recarregada-mobile.png) | Confirmado no dispositivo; a captura da reposição após recarregar está na evidência de apoio. |
 | Swipe, pinça, duplo toque e pan no modo Notas | **PASS** | Confirmação manual no Redmi 14C | Sem vídeo dedicado; os gestos não navegaram nem alteraram o zoom enquanto o modo estava activo. |
@@ -64,13 +64,13 @@ O CI do PR final tem de repetir estes gates em Ubuntu/MySQL.
 ## 6. Limitações e seguimento
 
 - As capturas do Redmi 14C foram comprimidas pelo WhatsApp.
-- A validação física foi feita em `ff2b4f0`. O PR #97, que repõe o fluxo de notas anterior ao #96, tem de estar integrado em `dev` antes de este registo ser considerado final.
+- A validação física foi feita em `ff2b4f0`; o #97 foi fechado por decisão de produto e o `dev` mantém a UX do #96. Falta repetir no Redmi 14C a selecção directa, o diálogo flutuante e a abertura do teclado.
 - Cenários sem captura dedicada: zoom do marcador, recarregamento, gestos e toggle de favoritos. Foram confirmados manualmente e/ou por testes automatizados.
 - A suite completa local no Windows continua limitada por `intl`/`GD`; o CI usa Ubuntu e as extensões necessárias.
 
 ## 7. Critérios de aceitação
 
-- [x] O fluxo de selecção/nota/marcador/lista funciona no telemóvel.
+- [ ] O fluxo de selecção/nota/marcador/lista funciona no telemóvel com a UX #96.
 - [x] Progresso/retoma e favoritos funcionam.
 - [x] Outro leitor não acede a notas, progresso ou favoritos.
 - [x] Admin/developer não têm rota para notas.
