@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-PT">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Laudi Maison — landing M7</title>
+        <style>
+            :root {
+                --ivory: #f9f5e9;
+                --sand: #efdfc6;
+                --cocoa: #513b2d;
+                --ink: #2a1c13;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                background: var(--ivory);
+                color: var(--ink);
+                font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            }
+
+            header {
+                border-bottom: 1px solid rgba(81, 59, 45, 0.16);
+                padding: 24px 20px;
+            }
+
+            h1,
+            h2 {
+                font-family: 'Playfair Display', Georgia, serif;
+                margin: 0;
+            }
+
+            main {
+                display: grid;
+                gap: 24px;
+                padding: 24px 20px 60px;
+            }
+
+            section {
+                border: 1px solid var(--sand);
+                border-radius: 12px;
+                overflow: hidden;
+                background: var(--sand);
+            }
+
+            h2 {
+                padding: 16px 20px;
+                font-size: 20px;
+            }
+
+            iframe {
+                display: block;
+                width: 100%;
+                height: 760px;
+                border: 0;
+                background: var(--ivory);
+            }
+
+            .desktop iframe {
+                height: 900px;
+            }
+
+            p {
+                margin: 8px 0 0;
+                font-size: 13px;
+                line-height: 1.5;
+                color: rgba(42, 28, 19, 0.7);
+            }
+        </style>
+    </head>
+    <body>
+        <header>
+            <h1>Laudi Maison — landing M7</h1>
+            <p>
+                Galeria das composições. A fonte de cada ecrã está em
+                <code>mobile.html</code> e <code>desktop.html</code>.
+            </p>
+        </header>
+
+        <main>
+            <section>
+                <h2>Mobile</h2>
+                <iframe src="mobile.html" title="Landing Laudi Maison mobile"></iframe>
+            </section>
+
+            <section class="desktop">
+                <h2>Desktop</h2>
+                <iframe src="desktop.html" title="Landing Laudi Maison desktop"></iframe>
+            </section>
+        </main>
+    </body>
+</html>
