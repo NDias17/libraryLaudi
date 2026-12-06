@@ -11,7 +11,9 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -100,5 +102,39 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function readingProgresses(): HasMany
     {
         return $this->hasMany(ReadingProgress::class);
+    }
+
+    /**
+     * @return HasMany<PageRead, $this>
+     */
+    public function pageReads(): HasMany
+    {
+        return $this->hasMany(PageRead::class);
+    }
+
+    /**
+     * @return HasOne<Streak, $this>
+     */
+    public function streak(): HasOne
+    {
+        return $this->hasOne(Streak::class);
+    }
+
+    /**
+     * @return HasMany<UserMedal, $this>
+     */
+    public function userMedals(): HasMany
+    {
+        return $this->hasMany(UserMedal::class);
+    }
+
+    /**
+     * @return BelongsToMany<Medal, $this>
+     */
+    public function medals(): BelongsToMany
+    {
+        return $this->belongsToMany(Medal::class, 'user_medals')
+            ->withPivot('earned_at')
+            ->withTimestamps();
     }
 }
