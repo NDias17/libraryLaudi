@@ -47,7 +47,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     /**
      * Usa a verificação em português, enviada pela fila.
      */
-    public function sendEmailVerificationNotification()
+    public function sendEmailVerificationNotification(): void
     {
         $this->notify(new VerifyEmail);
     }
