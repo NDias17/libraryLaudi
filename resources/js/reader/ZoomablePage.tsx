@@ -412,6 +412,8 @@ export function ZoomablePage({
         if (
             selectionMode ||
             isNoteMarker(event.target) ||
+            (event.target instanceof Element &&
+                event.target.closest('.reader-text-layer') !== null) ||
             event.pointerType !== 'mouse' ||
             event.button !== 0
         ) {

@@ -1,6 +1,10 @@
-# Evidências da selecção e nota no leitor — #78
+# Evidências da selecção e nota no leitor — #78/#95
 
 Validação visual feita em 2026-12-05, no ambiente local da M4.
+
+## Actualização #95
+
+A experiência foi simplificada depois da validação: o modo Notas dedicado foi removido. O texto é seleccionável na leitura normal e o editor passou a ser flutuante com foco automático na textarea: centrado em mobile, painel lateral sem overlay em desktop. As capturas 01–07 são a referência histórica do modo anterior; as capturas 08–09 mostram a nova experiência.
 
 ## Cenário
 
@@ -26,6 +30,10 @@ A classe `reader-notes-mode` não estava separada da classe anterior no root do 
 | `05-editar-nota-mobile.png` | Abertura do marcador para editar a nota, com acção de apagar. |
 | `06-nota-recarregada-mobile.png` | Depois de recarregar a página, o realce e o marcador continuam na posição correcta. |
 | `07-outro-leitor-sem-notas-mobile.png` | Outro leitor no mesmo Ebook em Modo Notas, sem marcadores privados. |
+| `08-selecao-direta-mobile.png` | Selecção directa, sem botão «Anotar»; barra flutuante visível. |
+| `09-editor-flutuante-mobile.png` | Editor flutuante em mobile, centrado, com `textarea` focada (foco automático). |
+| `08-selecao-direta-desktop.png` | Selecção directa em desktop. |
+| `09-editor-flutuante-desktop.png` | Editor lateral em desktop, sem overlay e com a página visível. |
 
 ## Como reproduzir
 
@@ -35,6 +43,8 @@ npm run build
 ```
 
 As capturas foram tiradas com uma conta QA local. A nota do ecrã 04 foi criada pela UI, com `selected_text` e posição normalizada; o ecrã 06 confirma a reposição depois de `Page.reload`.
+
+Nas capturas 08–09, o browser confirmou `document.activeElement.id === "note-body"` ao abrir o editor; o teclado virtual não é visível em Chrome headless, pelo que a abertura do teclado em telemóvel físico fica para a confirmação da #82.
 
 ## Testes automatizados
 

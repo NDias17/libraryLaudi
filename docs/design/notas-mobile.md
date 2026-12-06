@@ -17,12 +17,12 @@ O documento fecha as decisões de interacção que a M1 deixou em aberto, sobret
 2. **Privacidade por desenho.** Uma nota só existe para o leitor que a escreveu. Nenhum ecrã, lista, contador ou endpoint do painel a expõe a outra pessoa.
 3. **Quatro cores, uma identidade.** As notas usam apenas marfim, areia, cacau e escuro, com opacidades derivadas. Não entram vermelhos, verdes, rosas ou branco puro.
 4. **Posição relativa, não pixels.** A nota guarda coordenadas normalizadas à página para sobreviver a zoom, rotação e tamanhos de ecrã diferentes.
-5. **Sem gestos invisíveis.** O modo Notas diz o que faz, suspende os gestos que colidem e devolve-os ao sair.
+5. **Sem gestos invisíveis.** A selecção suspende os gestos que colidem e devolve-os ao terminar.
 6. **Estados explícitos.** Vazio, carregamento, erro e sucesso têm texto e acção próprios; nada falha em silêncio.
 
 ## 3. Âmbito aprovado
 
-- **Modo Notas dedicado**, activado na barra inferior do leitor.
+- **Selecção directa** na leitura normal, sem botão de modo; a barra flutuante aparece ao seleccionar.
 - **Selecção de texto por toque**, com barra flutuante de quatro cores, «Escrever nota», «Marcador» e «Cancelar».
 - **Editor de nota de selecção** e **editor de nota de página inteira**.
 - **Marcador/ícone** sobre o texto ou na página, com abertura por toque.
@@ -57,17 +57,16 @@ Regras:
 
 **Contrato com o modelo (#77):** a UI da M4 usa uma lista explícita de quatro cores e não chama `NoteColor::options()`, que ainda devolve os cinco casos do modelo. `clay` é tratado como legado: não é criado nem mostrado; se existir uma nota antiga com esse valor, é apresentada como `sand`. A remoção de `clay` do enum, da factory e dos testes está na #90.
 
-### 4.2 Modo Notas dedicado
+### 4.2 Selecção directa
 
-O modo Notas é uma entrada explícita na barra inferior do leitor, não um gesto escondido.
+O texto é seleccionável na leitura normal, sem um botão de modo.
 
-- **Entrada:** separador «Notas» na barra inferior. O leitor não entra em modo de selecção por engano ao folhear.
-- **Saída:** «Sair» na barra superior. Se houver selecção ou editor aberto, «Cancelar» limpa primeiro; alterações por guardar pedem confirmação.
-- **Sem selecção:** o texto aceita toque; a barra inferior mantém o indicador de página e o separador «Notas» activo; as setas de página ficam escondidas.
-- **Com selecção:** aparece a barra flutuante e o texto seleccionado fica destacado com handles.
-- **Navegação:** a mudança de página faz-se fora do modo Notas. Isto evita perder uma selecção a meio de um swipe.
-- **Controlos:** o painel «Controlos» continua acessível no modo Notas; é por lá que entra a nota de página. «Saltar para página» fica desactivado enquanto houver selecção ou editor aberto.
-- **Zoom:** a pinça fica suspensa no modo Notas. Quem precisa de ampliar sai, amplia e volta a entrar; a posição relativa da nota mantém-se.
+- **Mobile:** long-press selecciona a palavra e abre a barra; arrastar os handles ajusta o início/fim.
+- **Desktop:** arrastar sobre o texto selecciona; a barra aparece junto à selecção.
+- **Enquanto há selecção ou editor aberto:** swipe, pinça, duplo toque e pan ficam suspensos. Ao cancelar, guardar ou fechar, os gestos voltam imediatamente.
+- **Editor:** em mobile, diálogo centrado com overlay e foco automático na textarea/teclado; em desktop, painel lateral direito sem overlay, para a página continuar visível. Não é uma folha inferior.
+- **Navegação:** com selecção ou editor aberto, as setas e o painel de controlos ficam bloqueados para não perder a nota.
+- **Nota de página:** continua a entrar pelo painel de notas do livro, sem selecção.
 
 ### 4.3 Marcador = nota sem corpo
 
@@ -84,7 +83,7 @@ Na lista, o rótulo depende do que existe: com selecção e sem corpo é «Marca
 
 | Ecrã                                | Ficheiro                                                                                     | Cobre                                                                               |
 | ----------------------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| 1 — Leitor em modo Notas            | [`notas-mobile/01-modo-notas.png`](notas-mobile/01-modo-notas.png)                           | Entrada no modo, instrução de selecção, barra inferior, ausência de setas de página |
+| 1 — Leitor em leitura normal        | [`notas-mobile/01-modo-notas.png`](notas-mobile/01-modo-notas.png)                           | Texto seleccionável sem botão de modo; imagem anterior à alteração #95               |
 | 2 — Selecção e barra flutuante      | [`notas-mobile/02-selecao-barra.png`](notas-mobile/02-selecao-barra.png)                     | Texto seleccionado, handles, quatro cores, escrever nota, marcador, cancelar        |
 | 3 — Editor de nota de selecção      | [`notas-mobile/03-editor-selecao.png`](notas-mobile/03-editor-selecao.png)                   | Trecho citado, cor, texto, guardar/cancelar                                         |
 | 4 — Editor de nota de página        | [`notas-mobile/04-nota-pagina.png`](notas-mobile/04-nota-pagina.png)                         | Nota sem selecção, indicador de página, cor, texto                                  |
@@ -99,19 +98,21 @@ Na lista, o rótulo depende do que existe: com selecção e sem corpo é «Marca
 | 13 — Favoritos vazios               | [`notas-mobile/13-estado-favoritos-vazios.png`](notas-mobile/13-estado-favoritos-vazios.png) | Estado inicial sem favoritos, com acção para o catálogo                             |
 | 14 — Carregamento de notas          | [`notas-mobile/14-estado-carregamento.png`](notas-mobile/14-estado-carregamento.png)         | Esqueletos sem salto de layout, sem conteúdo privado                                |
 
+> **Actualização #95:** o modo Notas dedicado foi substituído por selecção directa. Os ecrãs 01–05 são a referência visual anterior; a especificação textual e as capturas reais em `docs/qa/notas-selecao/` prevalecem.
+
 ### 5.1 Fluxo de selecção
 
-1. Leitor toca em «Notas» na barra inferior.
-2. O chrome muda para «Modo Notas»; a instrução «Toque e arraste para seleccionar um trecho» aparece por cima da barra inferior.
-3. Um toque selecciona a palavra sob o dedo. Arrastar amplia a selecção por palavras; os handles nas extremidades ajustam o início e o fim.
-4. A barra flutuante aparece acima da selecção com as quatro cores, «Escrever nota», «Marcador» e «Cancelar».
-5. Tocar numa cor muda o realce imediatamente, como pré-visualização.
-6. «Escrever nota» abre o editor com o trecho citado. «Marcador» guarda uma nota sem corpo. «Cancelar» limpa a selecção e mantém o modo Notas.
-7. Guardar fecha o editor, mantém o realce e o marcador, e mostra uma confirmação discreta. O leitor pode continuar a seleccionar ou sair.
+1. Leitor faz long-press no telemóvel ou arrasta no desktop sobre o texto.
+2. O texto fica realçado com handles e aparece a barra flutuante acima da selecção.
+3. A barra mostra as quatro cores, «Escrever nota», «Marcador» e «Cancelar».
+4. Tocar numa cor muda o realce imediatamente, como pré-visualização.
+5. «Escrever nota» abre o editor flutuante (centrado em mobile, lateral em desktop) com o trecho citado. «Marcador» guarda uma nota sem corpo. «Cancelar» limpa a selecção e devolve os gestos.
+6. O foco vai automaticamente para a textarea e o teclado abre em mobile.
+7. Guardar fecha o diálogo, mantém o realce e o marcador, e mostra uma confirmação discreta.
 
 ### 5.2 Fluxo de nota de página
 
-- No modo Notas, o botão «Nota da página» do painel de controlos abre o editor sem selecção.
+- No painel de notas, o botão «Nota da página» abre o editor sem selecção.
 - O editor identifica «Página 14 · sem selecção» e explica que a nota fica ligada à página inteira.
 - Guardar cria uma nota com `selected_text = null` e `position = null`; a página mostra o separador «Nota» no canto superior direito.
 - Tocar no separador abre o mesmo popover de leitura.
@@ -150,23 +151,23 @@ Na lista, o rótulo depende do que existe: com selecção e sem corpo é «Marca
 
 ## 6. Gestos e conflitos
 
-| Gesto            | Leitura normal                            | Modo Notas                         |
-| ---------------- | ----------------------------------------- | ---------------------------------- |
-| Swipe horizontal | Página seguinte / anterior                | Suspenso; não navega               |
-| Scroll vertical  | Avançar / recuar na vista contínua        | Suspenso                           |
-| Pinça            | Zoom contínuo                             | Suspenso                           |
-| Duplo toque      | Alternar ajuste à largura ↔ zoom ampliado | Suspenso; não selecciona parágrafo |
-| Pan              | Mover a página ampliada                   | Suspenso; o arrasto é selecção     |
-| Toque simples    | Mostrar/ocultar chrome                    | Seleccionar a palavra sob o dedo   |
-| Arrastar         | Pan quando ampliado                       | Ampliar a selecção por palavras    |
-| Arrastar handles | —                                         | Ajustar início/fim da selecção     |
+| Gesto            | Leitura normal                            | Com selecção/editor                     |
+| ---------------- | ----------------------------------------- | --------------------------------------- |
+| Swipe horizontal | Página seguinte / anterior                | Suspenso enquanto houver selecção/editor |
+| Scroll vertical  | Avançar / recuar na vista contínua        | Suspenso enquanto houver selecção/editor |
+| Pinça            | Zoom contínuo                             | Suspenso enquanto houver selecção/editor |
+| Duplo toque      | Alternar ajuste à largura ↔ zoom ampliado | Suspenso enquanto houver selecção/editor |
+| Pan              | Mover a página ampliada                   | Suspenso enquanto houver selecção/editor |
+| Long-press       | —                                         | Seleccionar a palavra e abrir a barra   |
+| Arrastar         | Pan quando ampliado                       | Ampliar a selecção por palavras         |
+| Arrastar handles | —                                         | Ajustar início/fim da selecção          |
 
 Regras:
 
-- A selecção é o único gesto de arrasto no modo Notas. Não há swipe acidental.
-- O editor aberto bloqueia todos os gestos do leitor; o foco fica no sheet.
-- Sair do modo Notas limpa a selecção e repõe imediatamente swipe, pinça, duplo toque e pan.
-- `prefers-reduced-motion` remove animações de abertura/fecho do sheet, da barra e do marcador; as mudanças são instantâneas.
+- A selecção suspende swipe, pinça, duplo toque e pan enquanto existir; ao cancelar/guardar/fechar, tudo volta.
+- O editor flutuante bloqueia os gestos do leitor e prende o foco; a textarea recebe foco automático.
+- Não existe modo Notas dedicado; a selecção é o único gesto de arrasto quando o texto está seleccionado.
+- `prefers-reduced-motion` remove animações de abertura/fecho do diálogo, da barra e do marcador; as mudanças são instantâneas.
 - Os handles têm 11 px visuais e uma área de toque de 44×44 px, para não exigir precisão de pixel.
 
 ## 7. Posição relativa, zoom e rotação
@@ -223,14 +224,14 @@ Regras:
 
 ## 9. Acessibilidade
 
-- Áreas de toque mínimas de **44×44 px**: corações, «Mais opções», handles, marcadores e botões do sheet.
+- Áreas de toque mínimas de **44×44 px**: corações, «Mais opções», handles, marcadores e botões do diálogo.
 - Todos os controlos têm rótulo acessível; os swatches têm nome («Marfim», «Areia», «Cacau», «Escuro») e estado seleccionado.
 - A selecção é anunciada: «3 palavras seleccionadas»; a barra flutuante é um `toolbar` com nome.
 - O editor é um `dialog` com foco preso, título associado, labels para cor e texto, e devolução do foco ao fechar.
 - A cor não é o único indicador: o marcador tem forma, a lista tem nome da cor e o sublinhado acompanha o realce.
 - Contraste: texto escuro sobre marfim/areia; marfim sobre cacau/escuro; o realce translúcido nunca substitui o contraste do texto.
-- Texto com tamanho dinâmico: a lista e o editor crescem sem cortar o corpo da nota; o sheet passa a scroll interno.
-- `prefers-reduced-motion`: sem animações de sheet, barra, marcador ou progresso; transições instantâneas.
+- Texto com tamanho dinâmico: a lista e o editor crescem sem cortar o corpo da nota; o diálogo passa a scroll interno.
+- `prefers-reduced-motion`: sem animações do diálogo, barra, marcador ou progresso; transições instantâneas.
 - Alternativa à selecção: a nota de página está sempre disponível para quem não consegue seleccionar texto ou usa leitor de ecrã.
 
 ## 10. Privacidade
@@ -251,7 +252,7 @@ Os valores completos estão em [`leitor-mobile-tokens.md`](leitor-mobile-tokens.
 - **Tipografia:** Playfair Display em títulos; EB Garamond na leitura e no corpo das notas; Plus Jakarta Sans na interface.
 - **Marcador:** 22×22 px visuais, raio 5 px, área de toque 44×44 px.
 - **Barra flutuante:** fundo marfim, contorno areia, raio 12 px, sombra `0 14px 40px rgba(42, 28, 19, 0.16)`.
-- **Sheet:** fundo marfim, canto superior 16 px, sombra `0 -14px 44px rgba(42, 28, 19, 0.18)`.
+- **Editor:** mobile com diálogo centrado, largura `min(92vw, 460px)`, overlay e sombra forte; desktop com painel lateral direito de `min(360px, 38vw)`, sem overlay e sombra leve.
 - **Progresso:** linha de 3 px areia com preenchimento cacau; etiqueta em Plus Jakarta Sans 9–11 px.
 - **Coração:** contorno cacau em repouso; preenchido cacau quando favorito; 44×44 px de toque.
 - **Chips:** areia em repouso; cacau com texto marfim quando activo.
