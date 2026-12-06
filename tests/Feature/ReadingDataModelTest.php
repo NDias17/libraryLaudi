@@ -35,7 +35,11 @@ class ReadingDataModelTest extends TestCase
     public function test_notes_default_to_sand_and_persist_every_colour(): void
     {
         $this->assertSame(NoteColor::Sand, (new Note)->color);
-        $this->assertCount(5, NoteColor::cases());
+        $this->assertCount(4, NoteColor::cases());
+        $this->assertNotContains('clay', array_map(
+            fn (NoteColor $color): string => $color->value,
+            NoteColor::cases(),
+        ));
 
         foreach (NoteColor::cases() as $color) {
             $note = Note::factory()->color($color)->create();

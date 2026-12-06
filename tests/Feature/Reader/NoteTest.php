@@ -361,25 +361,6 @@ class NoteTest extends TestCase
             );
     }
 
-    public function test_legacy_clay_is_presented_as_sand_in_the_reader(): void
-    {
-        $ebook = $this->ebookWithPages();
-        $reader = User::factory()->create();
-
-        Note::factory()
-            ->for($reader, 'user')
-            ->for($ebook, 'ebook')
-            ->create(['page' => 1, 'color' => 'clay']);
-
-        $this->actingAs($reader)
-            ->get(route('leitor.show', [$ebook, 1]))
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Reader/Show')
-                ->where('notes.0.color', 'sand')
-            );
-    }
-
     public function test_guest_receives_no_notes(): void
     {
         $ebook = $this->ebookWithPages();

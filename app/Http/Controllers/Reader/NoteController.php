@@ -25,8 +25,7 @@ use Illuminate\Validation\ValidationException;
 final class NoteController extends Controller
 {
     /**
-     * Lista explícita da UI da M4. `NoteColor` ainda tem `clay` no modelo
-     * (#77); a limpeza está na #90.
+     * Lista explícita da UI da M4, alinhada com as quatro cores do enum.
      *
      * @var list<string>
      */
