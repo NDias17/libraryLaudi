@@ -19,7 +19,7 @@ As imagens foram recebidas por WhatsApp e mantêm a compressão original. Não h
 
 ## Actualização #96
 
-O fluxo de notas mudou depois das capturas físicas: o botão «Anotar» foi removido, o texto passou a ser seleccionável na leitura normal e o editor passou a ser um diálogo flutuante. A captura `06-editor-fluxo-anterior-redmi-14c.jpeg` mostra o editor em folha inferior do fluxo anterior e fica como histórico. A nova experiência está em [`../notas-selecao/08-selecao-direta-mobile.png`](../notas-selecao/08-selecao-direta-mobile.png) e [`../notas-selecao/09-editor-flutuante-mobile.png`](../notas-selecao/09-editor-flutuante-mobile.png); falta a confirmação física do teclado no Redmi 14C.
+O fluxo de notas mudou depois das primeiras capturas físicas: o botão «Anotar» foi removido, o texto passou a ser seleccionável na leitura normal e o editor passou a ser um diálogo flutuante. As capturas `09`–`12` foram tiradas já com esta experiência no Redmi 14C. A captura `06` fica como histórico do editor em folha inferior do fluxo anterior.
 
 ## Capturas
 
@@ -33,11 +33,15 @@ O fluxo de notas mudou depois das capturas físicas: o botão «Anotar» foi rem
 | `06-editor-fluxo-anterior-redmi-14c.jpeg` | Editor de nota de selecção do fluxo anterior (folha inferior), com o trecho citado, cor escolhida, texto preenchido e teclado aberto. Guardado como histórico; o fluxo actual é o do #96. |
 | `07-biblioteca-favorito-mobile.png` | Biblioteca com 1 favorito, progresso `33% · p. 1 de 3`, «Continuar a ler» e confirmação «Livro adicionado aos favoritos.» |
 | `08-biblioteca-favoritos-vazio-mobile.png` | Estado «Ainda não tens favoritos» numa conta sem favoritos. |
+| `09-selecao-direta-barra-redmi-14c.jpeg` | Selecção directa na leitura normal, sem «Anotar», com a barra flutuante de cores e «Escrever nota» acima do rodapé. |
+| `10-editor-flutuante-teclado-redmi-14c.jpeg` | Editor flutuante vazio, com a `textarea` focada e o teclado aberto. |
+| `11-editor-flutuante-preenchido-redmi-14c.jpeg` | Editor flutuante com trecho seleccionado, cor escura e texto preenchido. |
+| `12-painel-notas-redmi-14c.jpeg` | Painel de notas do livro com a nota criada e acções de editar/apagar. |
 | `defeitos/01-barra-nativa-sobreposta-antes-correcao.jpeg` | Registo do defeito encontrado antes da correcção: a barra nativa do Android tapava a barra de notas. |
 
 ## Resultado
 
-- Selecção, barra, editor e nota de selecção: **PASS no fluxo anterior**, confirmado no Redmi 14C; a nova experiência (#96) está validada em viewport móvel e aguarda confirmação física do teclado.
+- Selecção directa, barra, editor e nota de selecção: **PASS** — capturas 09–12. O teclado abriu com o campo focado.
 - Marcador depois de rotação: **PASS** — capturas 03 e 04.
 - Marcador depois de zoom e recarregamento: **PASS**, confirmado no dispositivo; não há captura dedicada para os dois passos.
 - Swipe, pinça, duplo toque e pan no modo Notas: **PASS**, confirmado manualmente no dispositivo; não há vídeo.
@@ -58,6 +62,5 @@ A imagem em `defeitos/` mostra o estado anterior. Depois da correcção, o fluxo
 ## Limitações
 
 - As capturas foram comprimidas pelo WhatsApp.
-- A validação física de selecção/editor foi feita no fluxo anterior; falta repetir no Redmi 14C com o fluxo #96.
 - Alguns cenários foram confirmados manualmente sem captura dedicada; ficam identificados acima.
 - A captura de ecrã não mostra a posição do dedo durante a selecção nem o vídeo dos gestos.
