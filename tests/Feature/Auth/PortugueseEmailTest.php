@@ -54,6 +54,18 @@ class PortugueseEmailTest extends TestCase
         Notification::assertSentTo($user, VerifyEmail::class);
     }
 
+    public function test_verification_email_has_no_english_salutation_or_subcopy(): void
+    {
+        $user = User::factory()->create();
+
+        $html = (new VerifyEmail)->toMail($user)->render();
+
+        $this->assertStringContainsString('Cumprimentos,', $html);
+        $this->assertStringContainsString('Se tiveres dificuldade em clicar', $html);
+        $this->assertStringNotContainsString('Regards,', $html);
+        $this->assertStringNotContainsString("If you're having trouble clicking", $html);
+    }
+
     public function test_every_email_footer_is_in_portuguese(): void
     {
         $user = User::factory()->create();
