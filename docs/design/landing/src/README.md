@@ -43,6 +43,8 @@ chrome --headless=new --hide-scrollbars \
 
 ## Notas
 
+- Os ecrãs mostram o estado sem inputs da Laura: preço numérico oculto, «Contacto em preparação» e sem links sociais. O estado com dados reais está descrito em `landing.md`.
+- O mockup do leitor mostra apenas funcionalidades reais: página a página, contínua e zoom.
 - O HTML usa Tailwind via CDN e Google Fonts apenas para visualização do desenho.
 - A implementação deve usar os componentes React, o CSS e os tokens do projeto; não copiar o HTML para produção.
 - Textos e imagens marcados como «A CONFIRMAR» não podem ser publicados como finais.

@@ -83,16 +83,16 @@ Três passos, sem promessas de pagamento automático:
 
 ### 5.4 Livros em destaque
 
-- Três cartões com capa, categoria, título, descrição curta, preço em Kz e ligação «Ver livro».
+- Três cartões com capa, categoria, título, descrição curta e ligação «Ver livro».
 - Cartões alimentados pelo catálogo publicado; os três títulos do desenho são placeholders.
 - Sem estrelas, avaliações ou testemunhos até a M6 estar fechada.
-- Preço marcado como **PREÇO A CONFIRMAR** enquanto a Laura não validar a lista.
+- **Preço em dois estados, nunca em simultâneo.** Enquanto a Laura não validar a lista, o valor numérico em Kz não é renderizado; cada cartão mostra apenas **«Preço a confirmar»**. Quando a lista estiver validada, mostra-se o preço do catálogo e a nota desaparece. O desenho representa o estado por validar.
 - Estado vazio: mensagem editorial e CTA para `/biblioteca`; nunca um bloco em branco.
 
 ### 5.5 Amostra do leitor
 
 - Bloco editorial com um mockup do leitor e a mensagem «Lê uma amostra antes de comprar».
-- Explica tipografia, modos de leitura e ajuste de tamanho sem prometer leitura offline.
+- Explica tipografia, leitura **página a página ou contínua** e **zoom** — as funcionalidades que o leitor já tem. Não promete temas de leitura, tamanho de letra, leitura offline nem outras funcionalidades inexistentes.
 - CTA «Ler amostra» aponta para a página pública do primeiro livro em destaque ou para `/biblioteca` se não houver livro.
 
 ### 5.6 FAQ
@@ -110,9 +110,10 @@ Cada linha é um `button` com `aria-expanded`; o conteúdo responde em portuguê
 
 - Título «Concierge Laudi Maison».
 - Texto sobre escolha de edição e validação de pagamento.
-- CTA «Falar no WhatsApp».
 - Horário e localização: Luanda · WAT.
-- Número e link de WhatsApp: **CONTACTO A CONFIRMAR — LAURA**. Enquanto não existir, o CTA fica oculto e mostra-se «Contacto em preparação».
+- Número e link de WhatsApp: **CONTACTO A CONFIRMAR — LAURA**.
+- **Estado sem número:** o botão «Falar no WhatsApp» não é renderizado e mostra-se apenas «Contacto em preparação». Não se mostra um botão inactivo nem um número de demonstração. O desenho representa este estado.
+- **Estado com número:** quando a Laura confirmar o número, o botão «Falar no WhatsApp» substitui «Contacto em preparação»; os dois nunca aparecem juntos.
 
 ### 5.8 CTA final
 
@@ -124,7 +125,7 @@ Cada linha é um `button` com `aria-expanded`; o conteúdo responde em portuguê
 - Colunas: Biblioteca, Ajuda, Legal.
 - Termos e condições; Política de privacidade.
 - Copyright «© 2026 Laudi Maison. Todos os direitos reservados.».
-- Instagram e WhatsApp como placeholders até a Laura confirmar.
+- Instagram e WhatsApp só aparecem quando a Laura confirmar os URLs; até lá, os links não são renderizados.
 - Nota de conteúdo provisório fora da versão de produção.
 
 ## 6. Inventário de conteúdo e inputs da Laura
@@ -137,14 +138,14 @@ Cada linha é um `button` com `aria-expanded`; o conteúdo responde em portuguê
 | Copy | Copy provisória no Stitch | Aprovação editorial | Sim, marcada como provisória |
 | Contactos | `config/purchases.php` tem campos opcionais | WhatsApp, email, horário e morada | Sim, CTA oculto se vazio |
 | Legal | Sem páginas finais | Termos e privacidade fornecidos ou aprovados | Sim, links marcados |
-| Preços | Preços existem na base de dados | Lista final em Kz confirmada | Sim, com «Preço a confirmar» |
+| Preços | Preços existem na base de dados | Lista final em Kz confirmada | Sim, escondendo o valor e mostrando «Preço a confirmar» |
 | Imagens | Placeholders gerados no Stitch | Fotografia/capas com direitos | Sim, com marca de placeholder |
 | Redes | Nenhum link confirmado | Instagram/WhatsApp finais | Sim, ocultar se vazio |
 | Avaliações | M6 não implementada | Estrelas/comentários | Sim, não mostrar |
 
 ## 7. Contrato de `SiteContent`
 
-A implementação pertence à [#111](https://github.com/NDias17/libraryLaudi/issues/111). As chaves são únicas, versionadas e editáveis no painel. Tipos: `text`, `textarea`, `url`, `image`, `json`. Todas têm fallback no código e validação no painel.
+A implementação pertence à [#111](https://github.com/NDias17/libraryLaudi/issues/111). As chaves são únicas, versionadas e editáveis no painel. Tipos: `text`, `textarea`, `url`, `image`, `json` e `boolean`. Todas têm fallback no código e validação no painel.
 
 ### 7.1 Marca e SEO base
 
@@ -190,7 +191,8 @@ A implementação pertence à [#111](https://github.com/NDias17/libraryLaudi/iss
 | `landing.books.featured_slugs` | json | `[]` | Slugs de Ebooks publicados; se vazio, usa os mais recentes |
 | `landing.books.empty_message` | text | `A biblioteca está a ser preparada.` | Estado vazio |
 | `landing.books.cta_label` | text | `Ver livro` | — |
-| `landing.books.price_note` | text | `Preço a confirmar` | Remover quando a Laura validar |
+| `landing.books.prices_validated` | boolean | `false` | `false`: esconde o preço e mostra `price_note`; `true`: mostra o preço do catálogo e esconde a nota |
+| `landing.books.price_note` | text | `Preço a confirmar` | Só visível enquanto `prices_validated` for `false` |
 
 ### 7.5 Amostra
 
@@ -198,7 +200,7 @@ A implementação pertence à [#111](https://github.com/NDias17/libraryLaudi/iss
 | --- | --- | --- | --- |
 | `landing.sample.eyebrow` | text | `Leitor Laudi Maison` | — |
 | `landing.sample.title` | text | `Lê uma amostra antes de comprar` | — |
-| `landing.sample.body` | textarea | `Conhece a tipografia, os modos Marfim, Areia e Noite e o tamanho de letra antes de decidir.` | Copy provisória |
+| `landing.sample.body` | textarea | `Conhece a tipografia, a leitura página a página ou contínua e o zoom antes de decidir.` | Copy provisória |
 | `landing.sample.cta_label` | text | `Ler amostra` | — |
 | `landing.sample.image_path` | image | `null` | Mockup/recorte do leitor |
 | `landing.sample.image_alt` | text | `Leitor Laudi Maison num telemóvel` | — |
@@ -248,6 +250,8 @@ A implementação pertence à [#111](https://github.com/NDias17/libraryLaudi/iss
 - Chaves de imagem vazias escondem a imagem ou usam o placeholder de desenvolvimento.
 - O conteúdo é cacheado e invalidado ao guardar; detalhes na #111.
 - Textos legais, contactos e preços não podem ser inventados no código.
+- Preço numérico e «Preço a confirmar» são mutuamente exclusivos; a regra é controlada por `landing.books.prices_validated`.
+- Links de contacto e redes sociais vazios não são renderizados; não se usam URLs de demonstração.
 - Nenhuma chave expõe notas, progresso, favoritos ou dados de leitoras.
 
 ## 8. Animações e acessibilidade
@@ -279,8 +283,16 @@ A implementação pertence à [#111](https://github.com/NDias17/libraryLaudi/iss
 - Área do leitor, notas, favoritos, progresso, compras, conta e painel com `noindex`.
 - `sitemap.xml` com páginas públicas e `robots.txt` a apontar para ele.
 - Dados estruturados `Organization` na landing e `Book` nas páginas de livro.
-- A landing deve ser renderizada no servidor para o conteúdo crítico; a decisão técnica pertence à #112/#113.
 - Sem texto escondido, sem keyword stuffing e sem reviews fictícias.
+
+### 10.1 Decisão de renderização
+
+As páginas públicas — `/`, `/biblioteca` e `/biblioteca/{slug}` — usam **Inertia SSR**, reaproveitando as páginas React existentes. A área autenticada continua a ser renderizada no cliente.
+
+- O SSR entrega o HTML, o `<head>` e os dados estruturados no primeiro pedido, sem depender de JavaScript para o conteúdo crítico.
+- A aplicação Laravel arranca um processo Node de SSR; em produção e no `compose.yaml` existe um serviço dedicado. Se o processo estiver indisponível, o Inertia cai para render no cliente, sem bloquear a resposta.
+- A [#112](https://github.com/NDias17/libraryLaudi/issues/112) implementa `resources/js/ssr.tsx`, o entrypoint SSR no Vite e o arranque do serviço; a [#113](https://github.com/NDias17/libraryLaudi/issues/113) valida o HTML servido, meta tags, canonical, sitemap e dados estruturados.
+- A decisão evita manter duas árvores de componentes (Blade e React) e mantém uma única fonte de verdade visual.
 
 A implementação detalhada fica na [#113](https://github.com/NDias17/libraryLaudi/issues/113).
 
@@ -288,16 +300,16 @@ A implementação detalhada fica na [#113](https://github.com/NDias17/libraryLau
 
 1. **Identidade final** — sem logo, tipografia confirmada e imagens, a landing não é final. Usar placeholders explícitos.
 2. **Legal** — termos e privacidade têm de ser fornecidos ou aprovados; os links não podem apontar para páginas inexistentes em produção.
-3. **Preços** — a lista em Kz tem de ser confirmada; o catálogo actual é a fonte provisória.
-4. **Contactos** — WhatsApp/email/horário têm de ser reais; esconder CTA quando vazios.
-5. **SSR** — a landing actual é Inertia client-side; a intenção de SEO exige uma decisão de renderização no servidor.
+3. **Preços** — a lista em Kz tem de ser confirmada; enquanto não for, o valor numérico fica oculto e mostra-se apenas «Preço a confirmar».
+4. **Contactos** — WhatsApp/email/horário têm de ser reais; sem número, o botão não é renderizado e mostra-se «Contacto em preparação».
+5. **SSR** — decidido Inertia SSR para as páginas públicas. O risco passa a ser operacional: o processo Node tem de estar monitorizado e o fallback client-side testado.
 6. **Stitch** — os ecrãs são exploração. O HTML normalizado em `landing/src/` usa os quatro tokens oficiais; as imagens geradas são placeholders.
 
 ## 12. Handoff
 
 - **#111** — criar `SiteContent` e o editor do painel com as chaves acima.
-- **#112** — implementar a landing e as páginas públicas com os componentes existentes.
-- **#113** — aplicar meta tags, canonical, sitemap, robots e dados estruturados.
+- **#112** — implementar a landing e as páginas públicas com os componentes existentes, incluindo o entrypoint Inertia SSR.
+- **#113** — aplicar meta tags, canonical, sitemap, robots e dados estruturados sobre o HTML servido pelo SSR.
 - **#114** — animações, acessibilidade e orçamento de desempenho.
 - **#115** — validar a M7 em desktop/mobile e registar `docs/m7-validation.md` e capturas.
 
