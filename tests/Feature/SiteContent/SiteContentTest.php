@@ -54,15 +54,30 @@ class SiteContentTest extends TestCase
         ]);
     }
 
-    public function test_blank_values_fall_back_and_are_stored_as_null(): void
+    public function test_blank_values_remove_the_override_and_fall_back(): void
     {
+        SiteContent::put('site.name', 'Outro Nome');
+
+        $this->assertDatabaseHas('site_contents', ['key' => 'site.name']);
+
         SiteContent::put('site.name', '   ');
 
+        $this->assertDatabaseMissing('site_contents', ['key' => 'site.name']);
         $this->assertSame('Laudi Maison', SiteContent::get('site.name'));
-        $this->assertDatabaseHas('site_contents', [
-            'key' => 'site.name',
-            'value' => null,
+    }
+
+    public function test_empty_json_removes_the_override_and_falls_back(): void
+    {
+        SiteContent::put('landing.how.steps', [
+            ['title' => 'Passo único', 'body' => 'Texto do passo.'],
         ]);
+
+        $this->assertDatabaseHas('site_contents', ['key' => 'landing.how.steps']);
+
+        SiteContent::put('landing.how.steps', []);
+
+        $this->assertDatabaseMissing('site_contents', ['key' => 'landing.how.steps']);
+        $this->assertCount(3, SiteContent::get('landing.how.steps'));
     }
 
     public function test_cache_is_invalidated_on_save_and_delete(): void

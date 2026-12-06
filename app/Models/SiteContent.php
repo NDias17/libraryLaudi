@@ -145,6 +145,20 @@ class SiteContent extends Model
      */
     private static function matchesDefault(array $definition, mixed $value): bool
     {
+        // Um campo vazio remove sempre o override, mesmo quando o fallback
+        // não é nulo: o código continua a ser a fonte de verdade.
+        if ($value === null) {
+            return true;
+        }
+
+        if (is_string($value) && trim($value) === '') {
+            return true;
+        }
+
+        if (is_array($value) && $value === []) {
+            return true;
+        }
+
         $default = $definition['default'];
 
         if ($definition['type'] === 'boolean') {
@@ -153,10 +167,6 @@ class SiteContent extends Model
 
         if (is_array($value) || is_array($default)) {
             return $value === $default;
-        }
-
-        if ($value === null || (is_string($value) && trim($value) === '')) {
-            return $default === null;
         }
 
         return (string) $value === (string) $default;
