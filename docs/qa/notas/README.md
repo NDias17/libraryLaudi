@@ -27,6 +27,8 @@ As imagens foram recebidas por WhatsApp e mantêm a compressão original. Não h
 | `04-marcador-retrato-redmi-14c.jpeg` | O mesmo marcador em retrato, depois da rotação do dispositivo. |
 | `05-livro-continuar-redmi-14c.jpeg` | Página do `demo-m2` com progresso `33% · p. 1 de 3`, botão «Continuar a ler» e coração de favorito visível. |
 | `06-editor-selecao-teclado-redmi-14c.jpeg` | Editor de nota de selecção aberto, com o trecho citado, cor escolhida, texto preenchido, teclado aberto e campo focado. |
+| `07-biblioteca-favorito-mobile.png` | Biblioteca com 1 favorito, progresso `33% · p. 1 de 3`, «Continuar a ler» e confirmação «Livro adicionado aos favoritos.» |
+| `08-biblioteca-favoritos-vazio-mobile.png` | Estado «Ainda não tens favoritos» numa conta sem favoritos. |
 | `defeitos/01-barra-nativa-sobreposta-antes-correcao.jpeg` | Registo do defeito encontrado antes da correcção: a barra nativa do Android tapava a barra de notas. |
 
 ## Resultado
@@ -37,6 +39,7 @@ As imagens foram recebidas por WhatsApp e mantêm a compressão original. Não h
 - Swipe, pinça, duplo toque e pan no modo Notas: **PASS**, confirmado manualmente no dispositivo; não há vídeo.
 - Progresso, «Continuar a ler»: **PASS** — captura 05.
 - Favorito visível na página do livro: **PASS** — captura 05.
+- Favoritos na biblioteca e estado vazio: **PASS** — capturas 07 e 08, em viewport móvel do Chrome.
 - Outro leitor sem notas: **PASS**, confirmado na sessão `leitor2`; a captura equivalente está em [`../notas-selecao/07-outro-leitor-sem-notas-mobile.png`](../notas-selecao/07-outro-leitor-sem-notas-mobile.png).
 - `admin`/`developer` sem notas: **PASS** — capturas 01 e 02.
 - Nota de página, lista, filtros, edição e remoção: **PASS** — evidências em [`../notas-pagina/`](../notas-pagina/README.md).
