@@ -53,7 +53,7 @@ const errorCopy = (error: PdfPageError): { title: string; message: string } => {
     return {
         title: 'Não foi possível carregar a página',
         message:
-            'Verifique a ligação e tente novamente. A página actual mantém-se disponível.',
+            'A página não carregou. Verifique a ligação e tente novamente.',
     };
 };
 
