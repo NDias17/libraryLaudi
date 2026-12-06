@@ -57,7 +57,7 @@ Capturas: [`redmi-14c-continua-pagina-2.png`](qa/leitor-mobile/redmi-14c-continu
 | Erro de rede | cartão «Não foi possível carregar a página» com «Tentar novamente» e «Regressar à Biblioteca» | Chrome (pedido bloqueado) |
 | Movimento reduzido | não repetido nesta sessão; comportamento coberto por `useReducedMotion` e pelas transições CSS | — |
 
-O estado de erro revelou o defeito #50: a mensagem diz que «A página actual mantém-se disponível», mas na vista página a página a página anterior é substituída pelo cartão. Fica registado para correção separada; não bloqueia a leitura porque «Tentar novamente» funciona.
+O estado de erro foi corrigido na #50: a mensagem deixou de prometer que a página actual se mantinha disponível. O cartão limita-se a indicar que a página não carregou e mantém «Tentar novamente» e «Regressar à Biblioteca». A captura de erro foi actualizada com a nova mensagem.
 
 Capturas de controlo dos estados, em Chrome com viewport de telemóvel: [`emulacao-erro-rede.png`](qa/leitor-mobile/emulacao-erro-rede.png), [`emulacao-acesso-negado.png`](qa/leitor-mobile/emulacao-acesso-negado.png) e [`emulacao-fim-do-livro.png`](qa/leitor-mobile/emulacao-fim-do-livro.png). Não substituem as capturas do Redmi; servem para documentar estados que não foram fotografados no dispositivo.
 
