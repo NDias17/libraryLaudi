@@ -134,6 +134,20 @@
     transform: translateX(-50%);
 }
 
+/*
+ * No Android/iOS o browser mostra a barra nativa de selecção
+ * («Copiar», «Selecionar tudo», …) por cima da página. Em ecrãs
+ * pequenos, fixar a barra da nota acima do rodapé evita que os dois
+ * controlos se sobreponham e deixa «Escrever nota» sempre alcançável.
+ */
+@media (max-width: 640px), (pointer: coarse) {
+    .reader-note-toolbar {
+        top: auto !important;
+        bottom: calc(84px + env(safe-area-inset-bottom));
+        max-width: calc(100vw - 16px);
+    }
+}
+
 .reader-note-swatches {
     display: flex;
     align-items: center;
