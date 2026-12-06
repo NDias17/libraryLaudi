@@ -127,29 +127,6 @@ class NotePageTest extends TestCase
             );
     }
 
-    public function test_a_legacy_clay_note_is_presented_as_sand(): void
-    {
-        $reader = User::factory()->create();
-        $note = Note::factory()
-            ->for($reader, 'user')
-            ->create(['color' => NoteColor::Clay]);
-
-        $this->actingAs($reader)
-            ->get(route('notes.index'))
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('notes.0.id', $note->id)
-                ->where('notes.0.color', 'sand')
-                ->where('notes.0.color_label', 'Areia')
-            );
-
-        $this->actingAs($reader)
-            ->get(route('notes.index', ['color' => 'sand']))
-            ->assertInertia(fn (Assert $page) => $page
-                ->has('notes', 1)
-                ->where('notes.0.id', $note->id)
-            );
-    }
-
     public function test_a_reader_creates_a_page_note_for_their_own_account(): void
     {
         $reader = User::factory()->create();

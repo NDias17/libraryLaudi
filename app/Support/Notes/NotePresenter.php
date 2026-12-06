@@ -35,7 +35,7 @@ final class NotePresenter
     {
         /** @var Ebook $ebook */
         $ebook = $note->ebook;
-        $color = NotePalette::normalize($note->color);
+        $color = $note->color;
 
         return [
             'id' => $note->id,

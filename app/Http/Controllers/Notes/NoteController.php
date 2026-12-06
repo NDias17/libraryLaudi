@@ -59,10 +59,7 @@ final class NoteController extends Controller
             )
             ->when(
                 $color !== null,
-                fn (Builder $query): Builder => $query->whereIn(
-                    'color',
-                    NotePalette::storageValuesFor($color),
-                ),
+                fn (Builder $query): Builder => $query->where('color', $color),
             )
             ->latest('created_at')
             ->latest('id')
