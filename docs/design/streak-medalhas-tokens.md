@@ -50,6 +50,7 @@ Não há dourado, vermelho, verde ou rosa. A distinção entre medalha ganha e b
 | Sequência activa | Número em escuro; etiqueta em cacau; progresso em cacau sobre areia |
 | Sem sequência | Emblema de selo tracejado; texto em escuro; sem vermelho nem “0” de falha |
 | Folga disponível | Pill cacau com texto marfim |
+| Folga guardada | Pill areia sem contorno com texto cacau |
 | Folga usada | Pill areia com contorno cacau e texto cacau |
 | Medalha ganha | Disco cacau, ícone marfim, anel interior marfim translúcido |
 | Medalha bloqueada | Disco transparente, contorno tracejado cacau, ícone escuro a 56% |
@@ -102,7 +103,7 @@ O cartão de ritmo tem um arco decorativo de 1px em cacau a 12%; não é conteú
 | **Cartão «O meu ritmo»** | Marfim sobre areia, contorno areia, raio 12, padding 15–16. Cabeçalho, número, maior sequência, hoje, folga e faixa de medalhas. |
 | **Número da sequência** | Playfair 48/45; etiqueta «dias seguidos» em duas linhas; «Maior» em maiúsculas pequenas. |
 | **Progresso do dia** | Linha de 3px, fundo `--streak-track`, preenchimento `--streak-fill`; fracção textual sempre presente. |
-| **Pill de folga** | Raio 999, altura 20–22, texto 8.5/700. Disponível: cacau/marfim. Usada: areia/cacau com contorno. |
+| **Pill de folga** | Raio 999, altura 20–22, texto 8.5/700. Disponível: cacau/marfim. Guardada: areia/cacau sem contorno. Usada: areia/cacau com contorno. |
 | **Faixa de medalhas** | Cinco discos de 37px; nome em 8px; ganho, bloqueado ou próximo. |
 | **Chip do leitor** | Pill de 26px de altura, contorno cacau a 26%, fundo areia a 60%, ícone de chama de 12px e «7 dias». |
 | **Toast do leitor** | Pill marfim, contorno areia, sombra suave, 9px/600, `aria-live="polite"`; não bloqueia a página. |

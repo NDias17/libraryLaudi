@@ -65,13 +65,24 @@ Contrato de resposta (para #106):
 {
   "pages_today": 3,
   "pages_target": 5,
-  "day_counts": false,
+  "today_counts": false,
   "current_streak": 7,
   "longest_streak": 23,
   "grace": { "available": true, "used_week": null },
   "new_medals": []
 }
 ```
+
+Campos:
+
+- `pages_today`: páginas distintas contadas hoje.
+- `pages_target`: valor actual de `pages_per_day`.
+- `today_counts`: `true` quando `pages_today >= pages_target`, ou seja, quando o dia de hoje já conta para a sequência. É um booleano de apresentação: não substitui `current_streak` nem indica que a sequência foi recalculada.
+- `current_streak` / `longest_streak`: sequência actual e máxima, já calculadas no servidor.
+- `grace`: estado da folga da semana; `used_week` é `null` ou o dia em que foi consumida.
+- `new_medals`: medalhas atribuídas nesta resposta; vazio quando não há nenhuma.
+
+Quando `current_streak` é `0`, a UI mostra a folga como «Guardada», mesmo que `grace.available` seja `true`: não há sequência para proteger.
 
 ### 4.2 Dia de Luanda
 
@@ -133,7 +144,8 @@ Exemplos:
 - Não é moeda, não se compra, não se acumula e não se transfere para a semana seguinte.
 - Não precisa de ser marcada pelo leitor.
 - O painel pode desactivar a folga; a alteração aplica-se a partir do dia seguinte.
-- A UI mostra «Disponível» ou «Usada esta semana» e, quando usada, o dia da semana.
+- A UI mostra «Disponível», «Usada esta semana» ou «Guardada» (antes do primeiro dia lido) e, quando usada, o dia da semana.
+- Antes do primeiro dia lido não há sequência para proteger: a folga aparece como «Guardada» e não como «Disponível».
 - Na segunda seguinte, a folga volta a estar disponível.
 - A folga não altera a data de `last_read_day` nem cria um `PageRead`.
 
@@ -176,7 +188,7 @@ O cartão **«O meu ritmo»** aparece no topo, antes de «Continuar a ler»:
 - «Maior» com a maior sequência;
 - «Hoje» com `3 de 5 páginas` e barra de 3px;
 - nota «Faltam 2 páginas para o dia contar.»;
-- folga da semana com pill «Disponível»/«Usada»;
+- folga da semana com pill «Disponível»/«Usada»/«Guardada»;
 - faixa com cinco medalhas: ganhas, a próxima e as seguintes.
 
 Em ecrãs maiores, o cartão mantém a mesma hierarquia e pode ocupar a coluna principal; a estante de medalhas passa para uma página própria.
@@ -219,6 +231,7 @@ Em ecrãs maiores, o cartão mantém a mesma hierarquia e pode ocupar a coluna p
 - Se a lista não estiver vazia, o leitor mostra **uma** celebração agregada.
 - Se a resposta se perder, a medalha continua na estante; a celebração não é repetida. Não existe estado «nova» persistido na v1.
 - A celebração só aparece no leitor, onde o registo acontece. A biblioteca e o dashboard mostram a medalha na estante, sem replay.
+- A celebração acontece no momento em que o limiar é cruzado: o chip do leitor mostra a sequência desse momento (ex.: «5 dias» para `streak_5`), não um valor posterior. Voltar a abrir o livro mais tarde não repete a celebração.
 
 ### 6.2 Forma
 
@@ -249,6 +262,7 @@ Não usar «Não quebres a sequência», «Perdeste», «Falhaste», «Última c
 | **Sequência activa** | Há dias lidos | Número grande; barra de hoje; folga; medalhas | «7 dias seguidos»; «Faltam 2 páginas para o dia contar.» |
 | **Hoje conta** | Limiar de hoje atingido | Barra cheia; nota de dia contado | «Hoje já conta para a sequência.» |
 | **Folga disponível** | Semana sem folga usada | Pill cacau | «Disponível»; «Um dia de pausa não quebra a sequência.» |
+| **Folga guardada** | Ainda sem primeiro dia lido | Pill areia sem contorno | «Guardada»; «Quando a sequência começar, há um dia de pausa por semana.» |
 | **Folga usada** | Semana com folga consumida | Pill areia; dia da semana na tira | «Usada»; «Usada na terça-feira. A sequência continua.» |
 | **Sequência interrompida** | Gap não coberto | Número 0 ou «Nova sequência»; maior mantido | «O próximo dia lido começa outra.»; «A tua maior sequência foi 23 dias.» |
 | **Medalha ganha** | `new_medals` não vazio | Folha de celebração | «Medalha conquistada»; nome da medalha |
@@ -278,8 +292,10 @@ Regras de estado:
 | `rhythm.today.remaining` | Faltam {n} páginas para o dia contar. | n = 1 → «Falta 1 página…» |
 | `rhythm.today.done` | Hoje já conta para a sequência. | |
 | `rhythm.grace.available` | Disponível | Pill |
+| `rhythm.grace.saved` | Guardada | Pill, antes do primeiro dia lido |
 | `rhythm.grace.used` | Usada | Pill |
 | `rhythm.grace.copy.available` | Um dia de pausa não quebra a sequência. | |
+| `rhythm.grace.copy.saved` | Quando a sequência começar, há um dia de pausa por semana. | |
 | `rhythm.grace.copy.used` | Usada na {dia}. A sequência continua. | Dia por extenso |
 | `rhythm.broken` | O próximo dia lido começa outra. | Sem culpa |
 | `rhythm.broken.best` | A tua maior sequência foi {n} dias. | |
