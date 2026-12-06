@@ -83,6 +83,17 @@ class PortugueseEmailTest extends TestCase
         $this->assertStringNotContainsString('All rights reserved.', $text);
     }
 
+    public function test_the_verification_email_body_has_no_english_fallbacks(): void
+    {
+        $user = User::factory()->create();
+        $html = (string) (new VerifyEmail)->toMail($user)->render();
+
+        $this->assertStringContainsString('Cumprimentos,<br>', $html);
+        $this->assertStringNotContainsString('Regards,', $html);
+        $this->assertStringNotContainsString("If you're having trouble clicking", $html);
+        $this->assertStringNotContainsString(':actionText', $html);
+    }
+
     public function test_every_email_footer_is_in_portuguese(): void
     {
         $user = User::factory()->create();
