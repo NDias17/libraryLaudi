@@ -94,6 +94,14 @@ class Ebook extends Model
         return $this->hasMany(ReadingProgress::class);
     }
 
+    /**
+     * @return HasMany<PageRead, $this>
+     */
+    public function pageReads(): HasMany
+    {
+        return $this->hasMany(PageRead::class);
+    }
+
     public function getRouteKeyName(): string
     {
         return 'slug';
