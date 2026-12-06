@@ -1,0 +1,177 @@
+{
+  "issue": "#106",
+  "environment": "http://192.168.18.3:8001",
+  "account": "leitor@laudi.test",
+  "ebooks": [
+    "demo-m2",
+    "demo-sem-capa"
+  ],
+  "captured_at": "2026-12-06T23:37:29.348Z",
+  "responses": [
+    {
+      "ebook": "demo-m2",
+      "page": 1,
+      "status": 200,
+      "body": {
+        "pages_today": 1,
+        "pages_target": 5,
+        "today_counts": false,
+        "current_streak": 0,
+        "longest_streak": 0,
+        "grace": {
+          "available": true,
+          "used_week": null
+        },
+        "new_medals": []
+      }
+    },
+    {
+      "ebook": "demo-m2",
+      "page": 1,
+      "status": 200,
+      "body": {
+        "pages_today": 1,
+        "pages_target": 5,
+        "today_counts": false,
+        "current_streak": 0,
+        "longest_streak": 0,
+        "grace": {
+          "available": true,
+          "used_week": null
+        },
+        "new_medals": []
+      }
+    },
+    {
+      "ebook": "demo-m2",
+      "page": 2,
+      "status": 200,
+      "body": {
+        "pages_today": 1,
+        "pages_target": 5,
+        "today_counts": false,
+        "current_streak": 0,
+        "longest_streak": 0,
+        "grace": {
+          "available": true,
+          "used_week": null
+        },
+        "new_medals": []
+      }
+    },
+    {
+      "ebook": "demo-m2",
+      "page": 2,
+      "status": 200,
+      "body": {
+        "pages_today": 2,
+        "pages_target": 5,
+        "today_counts": false,
+        "current_streak": 0,
+        "longest_streak": 0,
+        "grace": {
+          "available": true,
+          "used_week": null
+        },
+        "new_medals": []
+      }
+    },
+    {
+      "ebook": "demo-m2",
+      "page": 3,
+      "status": 200,
+      "body": {
+        "pages_today": 3,
+        "pages_target": 5,
+        "today_counts": false,
+        "current_streak": 0,
+        "longest_streak": 0,
+        "grace": {
+          "available": true,
+          "used_week": null
+        },
+        "new_medals": []
+      }
+    },
+    {
+      "ebook": "demo-sem-capa",
+      "page": 1,
+      "status": 200,
+      "body": {
+        "pages_today": 4,
+        "pages_target": 5,
+        "today_counts": false,
+        "current_streak": 0,
+        "longest_streak": 0,
+        "grace": {
+          "available": true,
+          "used_week": null
+        },
+        "new_medals": []
+      }
+    },
+    {
+      "ebook": "demo-sem-capa",
+      "page": 2,
+      "status": 200,
+      "body": {
+        "pages_today": 5,
+        "pages_target": 5,
+        "today_counts": true,
+        "current_streak": 1,
+        "longest_streak": 1,
+        "grace": {
+          "available": true,
+          "used_week": null
+        },
+        "new_medals": []
+      }
+    }
+  ],
+  "database": {
+    "page_reads": [
+      {
+        "ebook": "demo-m2",
+        "page": 1,
+        "day": "2026-12-07",
+        "created_at": "2026-12-07 00:37:04"
+      },
+      {
+        "ebook": "demo-m2",
+        "page": 2,
+        "day": "2026-12-07",
+        "created_at": "2026-12-07 00:37:11"
+      },
+      {
+        "ebook": "demo-m2",
+        "page": 3,
+        "day": "2026-12-07",
+        "created_at": "2026-12-07 00:37:17"
+      },
+      {
+        "ebook": "demo-sem-capa",
+        "page": 1,
+        "day": "2026-12-07",
+        "created_at": "2026-12-07 00:37:23"
+      },
+      {
+        "ebook": "demo-sem-capa",
+        "page": 2,
+        "day": "2026-12-07",
+        "created_at": "2026-12-07 00:37:29"
+      }
+    ],
+    "streak": {
+      "current_streak": 1,
+      "longest_streak": 1,
+      "last_read_day": "2026-12-07",
+      "last_grace_day": null
+    }
+  },
+  "notes": [
+    "Os dois primeiros pedidos à mesma página no mesmo dia devolvem pages_today=1.",
+    "O pedido à página 2 imediatamente a seguir é ignorado pelo intervalo mínimo (pages_today continua 1).",
+    "Depois de 6 segundos, a mesma página conta (pages_today=2).",
+    "A quinta página distinta do dia, somando os dois Ebooks, activa today_counts=true e current_streak=1."
+  ]
+}
