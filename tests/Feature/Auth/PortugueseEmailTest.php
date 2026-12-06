@@ -10,6 +10,7 @@ use App\Notifications\Auth\VerifyEmail;
 use App\Notifications\Purchases\PurchaseCreated;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Mail\Markdown;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
@@ -64,6 +65,22 @@ class PortugueseEmailTest extends TestCase
         $this->assertStringContainsString('Se tiveres dificuldade em clicar', $html);
         $this->assertStringNotContainsString('Regards,', $html);
         $this->assertStringNotContainsString("If you're having trouble clicking", $html);
+    }
+
+    public function test_the_text_version_of_the_email_footer_is_in_portuguese(): void
+    {
+        $user = User::factory()->create();
+        $ebook = Ebook::factory()->published()->create();
+        $purchase = Purchase::factory()
+            ->for($user, 'user')
+            ->for($ebook)
+            ->create(['status' => PurchaseStatus::AguardaComprovativo->value]);
+
+        $mail = (new PurchaseCreated($purchase))->toMail($user);
+        $text = app(Markdown::class)->renderText('notifications.purchases.created', $mail->viewData);
+
+        $this->assertStringContainsString('Todos os direitos reservados.', $text);
+        $this->assertStringNotContainsString('All rights reserved.', $text);
     }
 
     public function test_every_email_footer_is_in_portuguese(): void
