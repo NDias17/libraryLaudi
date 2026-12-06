@@ -80,13 +80,13 @@ final class PageReadRecorder
 
     private function tooSoon(User $user): bool
     {
-        $lastReadAt = $user->pageReads()->latest('created_at')->value('created_at');
+        $lastRead = $user->pageReads()->latest('created_at')->first();
 
-        if ($lastReadAt === null) {
+        if ($lastRead === null) {
             return false;
         }
 
-        $elapsed = now()->getTimestamp() - $lastReadAt->getTimestamp();
+        $elapsed = now()->getTimestamp() - $lastRead->created_at->getTimestamp();
 
         return $elapsed < $this->rules->secondsPerPage();
     }

@@ -300,6 +300,37 @@ class PageReadTest extends TestCase
         $this->assertDatabaseCount('page_reads', 2);
     }
 
+    public function test_the_interval_is_applied_when_a_read_is_already_persisted(): void
+    {
+        config(['reading.pages_per_day' => 5, 'reading.seconds_per_page' => 5]);
+
+        $reader = User::factory()->create();
+        $ebook = $this->ebookWithPages();
+
+        $previous = PageRead::factory()
+            ->for($reader, 'user')
+            ->for($ebook, 'ebook')
+            ->atPage(1)
+            ->onDay(PageRead::dayFor(now())->toDateString())
+            ->create();
+
+        $previous->forceFill(['created_at' => now()->subSeconds(2)])->save();
+
+        $this->mark($reader, $ebook, 2, advanceSeconds: 0)
+            ->assertOk()
+            ->assertJsonPath('pages_today', 1);
+
+        $this->assertDatabaseCount('page_reads', 1);
+
+        $this->travel(4)->seconds();
+
+        $this->mark($reader, $ebook, 2, advanceSeconds: 0)
+            ->assertOk()
+            ->assertJsonPath('pages_today', 2);
+
+        $this->assertDatabaseCount('page_reads', 2);
+    }
+
     public function test_a_page_beyond_the_preview_requires_an_approved_purchase(): void
     {
         $reader = User::factory()->create();
