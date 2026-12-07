@@ -111,7 +111,8 @@ class PageReadTest extends TestCase
             ->assertJsonPath('longest_streak', 0)
             ->assertJsonPath('grace.available', true)
             ->assertJsonPath('grace.used_week', null)
-            ->assertJsonPath('new_medals', []);
+            ->assertJsonPath('new_medals', [])
+            ->assertJsonPath('counted', true);
 
         $this->assertTrue(
             PageRead::query()
@@ -172,7 +173,8 @@ class PageReadTest extends TestCase
         $this->mark($reader, $ebook, 1);
         $this->mark($reader, $ebook, 1)
             ->assertOk()
-            ->assertJsonPath('pages_today', 1);
+            ->assertJsonPath('pages_today', 1)
+            ->assertJsonPath('counted', false);
 
         $this->assertDatabaseCount('page_reads', 1);
     }
@@ -342,7 +344,8 @@ class PageReadTest extends TestCase
 
         $this->mark($reader, $ebook, 2, advanceSeconds: 1)
             ->assertOk()
-            ->assertJsonPath('pages_today', 1);
+            ->assertJsonPath('pages_today', 1)
+            ->assertJsonPath('counted', false);
 
         $this->assertDatabaseCount('page_reads', 1);
 
@@ -362,7 +365,8 @@ class PageReadTest extends TestCase
         $this->actingAs($reader)
             ->postJson(route('leitor.paginas.lida', [$ebook, 1]))
             ->assertOk()
-            ->assertJsonPath('pages_today', 0);
+            ->assertJsonPath('pages_today', 0)
+            ->assertJsonPath('counted', false);
 
         $this->assertDatabaseCount('page_reads', 0);
     }

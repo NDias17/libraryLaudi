@@ -42,6 +42,8 @@ class RhythmUiTest extends TestCase
                 ->where('rhythm.earned_count', 1)
                 ->where('medals_url', route('library.medals'))
                 ->has('rhythm.medals', 10)
+                ->where('rhythm.medals.0.code', 'volume_first_page')
+                ->where('rhythm.medals.1.code', 'streak_5')
             );
     }
 

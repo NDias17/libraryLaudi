@@ -22,19 +22,76 @@ export default function MedalCelebration({
     onClose,
 }: MedalCelebrationProps) {
     const titleRef = useRef<HTMLHeadingElement>(null);
+    const dialogRef = useRef<HTMLDivElement>(null);
+    const previousFocus = useRef<HTMLElement | null>(null);
 
     useEffect(() => {
+        previousFocus.current =
+            document.activeElement instanceof HTMLElement
+                ? document.activeElement
+                : null;
+
         titleRef.current?.focus();
+
+        const dialog = dialogRef.current;
+
+        const focusable = (): HTMLElement[] =>
+            dialog === null
+                ? []
+                : Array.from(
+                      dialog.querySelectorAll<HTMLElement>(
+                          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+                      ),
+                  );
 
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
+                event.preventDefault();
                 onClose();
+
+                return;
+            }
+
+            if (event.key !== 'Tab') {
+                return;
+            }
+
+            const items = focusable();
+
+            if (items.length === 0) {
+                return;
+            }
+
+            const first = items[0];
+            const last = items[items.length - 1];
+            const active = document.activeElement;
+
+            if (dialog !== null && !dialog.contains(active)) {
+                event.preventDefault();
+                first.focus();
+
+                return;
+            }
+
+            if (event.shiftKey && active === first) {
+                event.preventDefault();
+                last.focus();
+
+                return;
+            }
+
+            if (!event.shiftKey && active === last) {
+                event.preventDefault();
+                first.focus();
             }
         };
 
-        window.addEventListener('keydown', onKeyDown);
+        document.addEventListener('keydown', onKeyDown);
 
-        return () => window.removeEventListener('keydown', onKeyDown);
+        return () => {
+            document.removeEventListener('keydown', onKeyDown);
+            previousFocus.current?.focus();
+        };
     }, [onClose]);
 
     const title =
@@ -44,6 +101,7 @@ export default function MedalCelebration({
 
     return (
         <div
+            ref={dialogRef}
             className="fixed inset-0 z-[60] flex items-end justify-center"
             role="dialog"
             aria-modal="true"
@@ -52,6 +110,7 @@ export default function MedalCelebration({
             <button
                 type="button"
                 aria-label="Fechar celebração"
+                tabIndex={-1}
                 onClick={onClose}
                 className="absolute inset-0 bg-[#2A1C13]/50"
             />

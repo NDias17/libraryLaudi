@@ -1,3 +1,5 @@
+import type { CelebrationMedal } from '@/Components/Reading/MedalCelebration';
+
 export interface RhythmMedal {
     code: string;
     name: string;
@@ -25,4 +27,10 @@ export interface RhythmState {
         visible: boolean;
     };
     medals: RhythmMedal[];
+}
+
+export interface PageReadResponse extends RhythmState {
+    new_medals: CelebrationMedal[];
+    /** `false` quando o servidor aceitou o pedido mas ignorou a contagem. */
+    counted: boolean;
 }

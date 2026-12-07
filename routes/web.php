@@ -37,14 +37,14 @@ Route::get('/privacidade', [LegalController::class, 'privacy'])->name('legal.pri
 Route::get('/dashboard', DashboardController::class)
     ->middleware(['auth'])->name('dashboard');
 
-// Sem middleware auth: a degustaÃ§Ã£o tambÃ©m serve visitantes.
+// Sem middleware auth: a degustação também serve visitantes.
 Route::get('/leitor/{ebook}/paginas/{number}', [EbookPageController::class, 'show'])
     ->middleware('throttle:leitor-pagina')
     ->whereNumber('number')
     ->name('leitor.pagina');
 
-// EcrÃ£ do leitor. O conteÃºdo de cada pÃ¡gina continua a ser servido por
-// `leitor.pagina`; esta rota sÃ³ entrega os metadados e o estado inicial.
+// Ecrã do leitor. O conteúdo de cada página continua a ser servido por
+// `leitor.pagina`; esta rota só entrega os metadados e o estado inicial.
 Route::get('/leitor/{ebook}/{number?}', [EbookReaderController::class, 'show'])
     ->whereNumber('number')
     ->name('leitor.show');

@@ -10,11 +10,41 @@ interface RhythmCardProps {
 }
 
 function stripMedals(medals: RhythmMedal[]): RhythmMedal[] {
-    const earned = medals.filter((medal) => medal.earned).slice(0, 4);
+    const earned = medals.filter((medal) => medal.earned);
     const next = medals.find((medal) => !medal.earned);
-    const chosen = next === undefined ? earned : [...earned, next];
+    const chosen = new Set(earned.slice(0, next === undefined ? 5 : 4));
 
-    return chosen.length > 0 ? chosen.slice(0, 5) : medals.slice(0, 5);
+    if (next !== undefined) {
+        chosen.add(next);
+    }
+
+    // Mantém a próxima medalha na sua posição natural (e não no fim da
+    // faixa, depois das medalhas de volume). Ver #104, ecrã 1.
+    const ordered = medals.filter((medal) => chosen.has(medal));
+
+    return (ordered.length > 0 ? ordered : medals).slice(0, 5);
+}
+
+function pagesTodayLabel(rhythm: RhythmState): string {
+    if (rhythm.pages_today > rhythm.pages_target) {
+        return `${rhythm.pages_target}+ de ${rhythm.pages_target} páginas`;
+    }
+
+    return `${rhythm.pages_today} de ${rhythm.pages_target} páginas`;
+}
+
+function graceDay(value: string | null): string | null {
+    if (value === null) {
+        return null;
+    }
+
+    const date = new Date(`${value}T12:00:00`);
+
+    if (Number.isNaN(date.getTime())) {
+        return null;
+    }
+
+    return new Intl.DateTimeFormat('pt-PT', { weekday: 'long' }).format(date);
 }
 
 export default function RhythmCard({
@@ -23,21 +53,27 @@ export default function RhythmCard({
     compact = false,
 }: RhythmCardProps) {
     const remaining = Math.max(0, rhythm.pages_target - rhythm.pages_today);
+    const shownPagesToday = Math.min(
+        rhythm.pages_today,
+        rhythm.pages_target,
+    );
     const percentage = Math.min(
         100,
-        Math.round((rhythm.pages_today / rhythm.pages_target) * 100),
+        Math.round((shownPagesToday / rhythm.pages_target) * 100),
     );
     const medals = stripMedals(rhythm.medals);
+    const usedDay = graceDay(rhythm.grace.used_week);
+    const hasStreak = rhythm.current_streak > 0;
 
     return (
         <section
-            className={`rounded-xl border border-[#EFDFC6] bg-[#FDF9ED] p-4 shadow-sm sm:p-5${compact ? '' : 'mt-8'}`}
+            className={`rounded-xl border border-[#EFDFC6] bg-[#F9F5E9] p-4 shadow-sm sm:p-5${compact ? '' : 'mt-8'}`}
             aria-labelledby="rhythm-title"
         >
             <div className="flex items-center justify-between gap-3">
                 <h2
                     id="rhythm-title"
-                    className="text-[10px] font-bold tracking-[0.16em] text-[#8A6A3A] uppercase"
+                    className="text-[10px] font-bold tracking-[0.16em] text-[#513B2D] uppercase"
                 >
                     O meu ritmo
                 </h2>
@@ -49,33 +85,60 @@ export default function RhythmCard({
                 </Link>
             </div>
 
-            <div className="mt-2 flex items-end justify-between gap-4">
-                <div className="flex items-end gap-2">
-                    <span className="font-serif text-5xl leading-[0.95] font-semibold tracking-tight">
-                        {rhythm.current_streak}
-                    </span>
-                    <span className="pb-1 text-[11px] leading-4 font-semibold text-[#2A1C13]/70">
-                        <strong className="block text-xs text-[#2A1C13]">
-                            dias
+            {hasStreak ? (
+                <div className="mt-2 flex items-end justify-between gap-4">
+                    <div className="flex items-end gap-2">
+                        <span className="font-serif text-5xl leading-[0.95] font-semibold tracking-tight">
+                            {rhythm.current_streak}
+                        </span>
+                        <span className="pb-1 text-[11px] leading-4 font-semibold text-[#2A1C13]/70">
+                            <strong className="block text-xs text-[#2A1C13]">
+                                dias
+                            </strong>
+                            seguidos
+                        </span>
+                    </div>
+                    <div className="pb-1 text-right">
+                        <span className="block text-[8px] font-bold tracking-[0.14em] text-[#2A1C13]/55 uppercase">
+                            Maior
+                        </span>
+                        <strong className="font-serif text-lg font-semibold">
+                            {rhythm.longest_streak} dias
                         </strong>
-                        seguidos
-                    </span>
+                    </div>
                 </div>
-                <div className="pb-1 text-right">
-                    <span className="block text-[8px] font-bold tracking-[0.14em] text-[#2A1C13]/55 uppercase">
-                        Maior
-                    </span>
-                    <strong className="font-serif text-lg font-semibold">
-                        {rhythm.longest_streak} dias
-                    </strong>
+            ) : (
+                <div className="mt-3 flex items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-dashed border-[#513B2D]/40 text-[#2A1C13]/55">
+                            <MedalIcon icon="seal" className="h-5 w-5" />
+                        </span>
+                        <div className="min-w-0">
+                            <p className="font-serif text-lg leading-tight font-semibold">
+                                Ainda sem sequência
+                            </p>
+                            <p className="mt-0.5 text-[10px] leading-4 text-[#2A1C13]/60">
+                                Lê {rhythm.pages_target} páginas num dia para
+                                começar a sequência.
+                            </p>
+                        </div>
+                    </div>
+                    <div className="shrink-0 text-right">
+                        <span className="block text-[8px] font-bold tracking-[0.14em] text-[#2A1C13]/55 uppercase">
+                            Maior
+                        </span>
+                        <strong className="font-serif text-lg font-semibold">
+                            —
+                        </strong>
+                    </div>
                 </div>
-            </div>
+            )}
 
             <div className="mt-4">
                 <div className="flex items-baseline justify-between gap-3 text-[11px] font-semibold">
                     <span className="text-[#2A1C13]/70">Hoje</span>
                     <span className="text-[#513B2D]">
-                        {rhythm.pages_today} de {rhythm.pages_target} páginas
+                        {pagesTodayLabel(rhythm)}
                     </span>
                 </div>
                 <div
@@ -83,7 +146,7 @@ export default function RhythmCard({
                     role="progressbar"
                     aria-valuemin={0}
                     aria-valuemax={rhythm.pages_target}
-                    aria-valuenow={rhythm.pages_today}
+                    aria-valuenow={shownPagesToday}
                     aria-label="Páginas lidas hoje"
                 >
                     <div
@@ -114,23 +177,23 @@ export default function RhythmCard({
                             Folga desta semana
                         </p>
                         <p className="text-[9px] leading-4 text-[#2A1C13]/60">
-                            {rhythm.current_streak === 0
+                            {!hasStreak
                                 ? 'Quando a sequência começar, há um dia de pausa por semana.'
                                 : rhythm.grace.available
                                   ? 'Um dia de pausa não quebra a sequência.'
-                                  : 'Usada esta semana. A sequência continua.'}
+                                  : `Usada${usedDay !== null ? ` na ${usedDay}` : ' esta semana'}. A sequência continua.`}
                         </p>
                     </div>
                     <span
                         className={`shrink-0 rounded-full px-2.5 py-1 text-[8px] font-bold ${
-                            rhythm.current_streak === 0
+                            !hasStreak
                                 ? 'bg-[#EFDFC6] text-[#513B2D]'
                                 : rhythm.grace.available
                                   ? 'bg-[#513B2D] text-[#F9F5E9]'
                                   : 'border border-[#513B2D]/25 bg-[#EFDFC6] text-[#513B2D]'
                         }`}
                     >
-                        {rhythm.current_streak === 0
+                        {!hasStreak
                             ? 'Guardada'
                             : rhythm.grace.available
                               ? 'Disponível'

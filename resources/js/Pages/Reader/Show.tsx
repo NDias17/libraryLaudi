@@ -2,7 +2,7 @@ import MedalCelebration, {
     type CelebrationMedal,
 } from '@/Components/Reading/MedalCelebration';
 import type { PageProps } from '@/types';
-import type { RhythmState } from '@/types/reading';
+import type { PageReadResponse, RhythmState } from '@/types/reading';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     useCallback,
@@ -128,10 +128,12 @@ export default function Show({
     const [noteError, setNoteError] = useState<string | null>(null);
     const [rhythm, setRhythm] = useState<RhythmState | null>(initialRhythm);
     const [rhythmToast, setRhythmToast] = useState<string | null>(null);
+    const [activityTick, setActivityTick] = useState(0);
     const [celebration, setCelebration] = useState<CelebrationMedal[] | null>(
         null,
     );
     const trackedPages = useRef(new Set<number>());
+    const lastTodayCounts = useRef(initialRhythm?.today_counts ?? false);
     const rhythmToastTimer = useRef<number | null>(null);
 
     const canNote = auth.user !== null && auth.user.role === 'leitor';
@@ -598,11 +600,27 @@ export default function Show({
     }, [auth.user, canRead, currentPage, ebook.pageCount, flushProgress]);
 
     useEffect(() => {
+        const resume = () => setActivityTick((tick) => tick + 1);
+
+        document.addEventListener('visibilitychange', resume);
+        window.addEventListener('focus', resume);
+        window.addEventListener('blur', resume);
+
+        return () => {
+            document.removeEventListener('visibilitychange', resume);
+            window.removeEventListener('focus', resume);
+            window.removeEventListener('blur', resume);
+        };
+    }, []);
+
+    useEffect(() => {
         if (
             !auth.user ||
             auth.user.role !== 'leitor' ||
             !canRead ||
-            initialRhythm === null
+            initialRhythm === null ||
+            document.visibilityState !== 'visible' ||
+            !document.hasFocus()
         ) {
             return;
         }
@@ -614,7 +632,26 @@ export default function Show({
         }
 
         const controller = new AbortController();
-        let timer: number | undefined;
+        const timers = new Set<number>();
+
+        const wait = (ms: number): Promise<void> =>
+            new Promise((resolve, reject) => {
+                const timer = window.setTimeout(() => {
+                    timers.delete(timer);
+                    resolve();
+                }, ms);
+
+                timers.add(timer);
+
+                controller.signal.addEventListener(
+                    'abort',
+                    () => {
+                        window.clearTimeout(timer);
+                        reject(new DOMException('Aborted', 'AbortError'));
+                    },
+                    { once: true },
+                );
+            });
 
         const markRead = async () => {
             const token = readCsrfToken();
@@ -629,7 +666,10 @@ export default function Show({
                 'X-XSRF-TOKEN': token,
             };
 
-            try {
+            // Se o servidor ignorar a contagem (página repetida, intervalo
+            // mínimo ou marcador em falta), volta a marcar a página como
+            // visível e tenta uma vez mais enquanto a página está activa.
+            for (let attempt = 0; attempt < 2; attempt++) {
                 const visibleResponse = await fetch(
                     pageUrlFor(pageVisibleUrlTemplate, page),
                     {
@@ -644,75 +684,79 @@ export default function Show({
                     throw new Error('visible');
                 }
 
-                timer = window.setTimeout(
-                    async () => {
-                        try {
-                            const response = await fetch(
-                                pageUrlFor(pageReadUrlTemplate, page),
-                                {
-                                    method: 'POST',
-                                    credentials: 'same-origin',
-                                    headers,
-                                    signal: controller.signal,
-                                },
-                            );
+                await wait(secondsPerPage * 1000 + 150);
 
-                            if (!response.ok) {
-                                throw new Error('read');
-                            }
-
-                            const state =
-                                (await response.json()) as RhythmState & {
-                                    new_medals: CelebrationMedal[];
-                                };
-
-                            trackedPages.current.add(page);
-                            setRhythm(state);
-
-                            if (state.new_medals.length > 0) {
-                                setCelebration(state.new_medals);
-                            }
-
-                            const message = state.today_counts
-                                ? 'Hoje já conta para a sequência.'
-                                : `Página contada · ${state.pages_today} de ${state.pages_target} hoje`;
-
-                            setRhythmToast(message);
-
-                            if (rhythmToastTimer.current !== null) {
-                                window.clearTimeout(rhythmToastTimer.current);
-                            }
-
-                            rhythmToastTimer.current = window.setTimeout(() => {
-                                setRhythmToast(null);
-                            }, 2500);
-                        } catch {
-                            if (!controller.signal.aborted) {
-                                setRhythmToast(
-                                    'Ritmo indisponível. A leitura continua.',
-                                );
-                            }
-                        }
+                const response = await fetch(
+                    pageUrlFor(pageReadUrlTemplate, page),
+                    {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers,
+                        signal: controller.signal,
                     },
-                    secondsPerPage * 1000 + 150,
                 );
-            } catch {
-                if (!controller.signal.aborted) {
-                    setRhythmToast('Ritmo indisponível. A leitura continua.');
+
+                if (!response.ok) {
+                    throw new Error('read');
                 }
+
+                const state = (await response.json()) as PageReadResponse;
+
+                setRhythm(state);
+
+                if (state.new_medals.length > 0) {
+                    setCelebration(state.new_medals);
+                }
+
+                if (!state.counted) {
+                    if (attempt === 0) {
+                        await wait(secondsPerPage * 1000 + 150);
+
+                        continue;
+                    }
+
+                    return;
+                }
+
+                trackedPages.current.add(page);
+
+                const dayStarted =
+                    state.today_counts && !lastTodayCounts.current;
+
+                lastTodayCounts.current = state.today_counts;
+
+                const message = dayStarted
+                    ? 'Hoje conta para a sequência.'
+                    : `Página contada · ${cappedPagesToday(state)} hoje`;
+
+                setRhythmToast(message);
+
+                if (rhythmToastTimer.current !== null) {
+                    window.clearTimeout(rhythmToastTimer.current);
+                }
+
+                rhythmToastTimer.current = window.setTimeout(() => {
+                    setRhythmToast(null);
+                }, 2500);
+
+                return;
             }
         };
 
-        void markRead();
+        void markRead().catch(() => {
+            if (!controller.signal.aborted) {
+                setRhythmToast('Ritmo indisponível. A leitura continua.');
+            }
+        });
 
         return () => {
             controller.abort();
 
-            if (timer !== undefined) {
-                window.clearTimeout(timer);
-            }
+            timers.forEach((timer) => window.clearTimeout(timer));
+            timers.clear();
         };
     }, [
+        activityTick,
         auth.user,
         canRead,
         currentPage,
@@ -767,7 +811,7 @@ export default function Show({
                 {rhythm !== null && rhythm.current_streak > 0 ? (
                     <span
                         className="inline-flex min-h-9 items-center gap-1 rounded-full border border-[var(--reader-sand)] bg-[var(--reader-sand)]/70 px-2.5 text-[10px] font-bold whitespace-nowrap text-[var(--reader-cocoa)]"
-                        aria-label={`Sequência de ${rhythm.current_streak} dias. Hoje: ${rhythm.pages_today} de ${rhythm.pages_target} páginas.`}
+                        aria-label={`Sequência de ${rhythm.current_streak} dias. Hoje: ${cappedPagesToday(rhythm)} páginas.`}
                     >
                         <svg
                             viewBox="0 0 24 24"
@@ -1055,15 +1099,17 @@ export default function Show({
                 </p>
             )}
 
-            {rhythmToast !== null && draft === null && (
-                <p
-                    className="reader-note-toast"
-                    role="status"
-                    aria-live="polite"
-                >
-                    {rhythmToast}
-                </p>
-            )}
+            {rhythmToast !== null &&
+                draft === null &&
+                celebration === null && (
+                    <p
+                        className="reader-note-toast"
+                        role="status"
+                        aria-live="polite"
+                    >
+                        {rhythmToast}
+                    </p>
+                )}
 
             <NoteEditor
                 open={draft !== null}
@@ -1151,6 +1197,17 @@ function readCsrfToken(): string {
     const match = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]+)/);
 
     return match ? decodeURIComponent(match[1]) : '';
+}
+
+function cappedPagesToday(state: {
+    pages_today: number;
+    pages_target: number;
+}): string {
+    if (state.pages_today > state.pages_target) {
+        return `${state.pages_target}+ de ${state.pages_target}`;
+    }
+
+    return `${state.pages_today} de ${state.pages_target}`;
 }
 
 function ViewButton({

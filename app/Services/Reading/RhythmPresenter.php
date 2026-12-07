@@ -110,10 +110,13 @@ final class RhythmPresenter
 
     private function sortKey(Medal $medal): string
     {
+        // A ordem do desenho (#104, ecrãs 1 e 6): primeira página, medalhas de
+        // sequência, primeiro livro e, por fim, volume. A faixa do ritmo e a
+        // estante mantêm a mesma ordem.
         $priority = match ($medal->code) {
-            'volume_first_page' => '1',
+            'volume_first_page' => '0',
             'volume_first_book' => '2',
-            default => $medal->type === MedalType::Sequencia ? '0' : '3',
+            default => $medal->type === MedalType::Sequencia ? '1' : '3',
         };
 
         return $priority.str_pad((string) ($medal->threshold ?? 0), 4, '0', STR_PAD_LEFT);

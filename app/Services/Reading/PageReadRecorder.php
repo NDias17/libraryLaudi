@@ -34,16 +34,17 @@ final class PageReadRecorder
      *     current_streak: int,
      *     longest_streak: int,
      *     grace: array{available: bool, used_week: string|null},
-     *     new_medals: array<int, array<string, mixed>>
+     *     new_medals: array<int, array<string, mixed>>,
+     *     counted: bool
      * }
      */
     public function record(User $user, Ebook $ebook, int $page, CarbonImmutable $today): array
     {
         $lock = Cache::lock("reading:page:{$user->id}", 10);
-        $newRead = false;
+        $counted = false;
 
         if (! $lock->get()) {
-            return $this->state($user, $today);
+            return $this->state($user, $today, false);
         }
 
         try {
@@ -58,11 +59,11 @@ final class PageReadRecorder
                 $visibleFor = $this->sessions->visibleFor($user, $ebook, $page);
 
                 if ($visibleFor === null || $visibleFor < $this->rules->secondsPerPage()) {
-                    return $this->state($user, $today);
+                    return $this->state($user, $today, false);
                 }
 
                 if ($this->tooSoon($user)) {
-                    return $this->state($user, $today);
+                    return $this->state($user, $today, false);
                 }
 
                 PageRead::query()->create([
@@ -73,21 +74,21 @@ final class PageReadRecorder
                 ]);
 
                 $this->sessions->forget($user, $ebook, $page);
-                $newRead = true;
+                $counted = true;
             }
         } finally {
             $lock->release();
         }
 
-        $state = $this->state($user, $today);
+        $state = $this->state($user, $today, $counted);
 
         if ($state['today_counts']) {
             $this->tracker->track($user, $today, $this->rules->weeklyGraceEnabled());
 
-            $state = $this->state($user, $today);
+            $state = $this->state($user, $today, $counted);
         }
 
-        if ($newRead) {
+        if ($counted) {
             $state['new_medals'] = $this->awarder->award($user, $state['today_counts']);
         }
 
@@ -115,10 +116,11 @@ final class PageReadRecorder
      *     current_streak: int,
      *     longest_streak: int,
      *     grace: array{available: bool, used_week: string|null},
-     *     new_medals: array<int, array<string, mixed>>
+     *     new_medals: array<int, array<string, mixed>>,
+     *     counted: bool
      * }
      */
-    private function state(User $user, CarbonImmutable $today): array
+    private function state(User $user, CarbonImmutable $today, bool $counted): array
     {
         $target = $this->rules->pagesPerDay();
         $pagesToday = $user->pageReads()->forDay($today->toDateString())->count();
@@ -137,6 +139,10 @@ final class PageReadRecorder
                 'used_week' => $graceUsed ? $streak->last_grace_day?->toDateString() : null,
             ],
             'new_medals' => [],
+            // `false` quando o pedido foi aceite mas ignorado (página
+            // repetida, intervalo mínimo ou marcador em falta). O cliente não
+            // deve confirmar uma contagem que não aconteceu.
+            'counted' => $counted,
         ];
     }
 

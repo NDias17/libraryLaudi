@@ -20,7 +20,7 @@ export default function Dashboard({
     return (
         <AuthenticatedLayout
             header={
-                <h2 className="text-xl leading-tight font-semibold text-gray-800">
+                <h2 className="text-xl leading-tight font-semibold text-[#2A1C13]">
                     A minha conta
                 </h2>
             }
@@ -29,8 +29,8 @@ export default function Dashboard({
 
             <div className="py-8">
                 <div className="mx-auto max-w-7xl space-y-6 sm:px-6 lg:px-8">
-                    <div className="overflow-hidden bg-white shadow-sm sm:rounded-lg">
-                        <div className="p-6 text-gray-900">
+                    <div className="overflow-hidden rounded-xl border border-[#EFDFC6] bg-[#F9F5E9] shadow-sm">
+                        <div className="p-6 text-[#2A1C13]">
                             Bem-vinda, {auth.user.name}.
                         </div>
                     </div>
@@ -44,20 +44,20 @@ export default function Dashboard({
                     )}
 
                     {auth.user.role === 'leitor' && (
-                        <div className="overflow-hidden bg-white shadow-sm sm:rounded-lg">
+                        <div className="overflow-hidden rounded-xl border border-[#EFDFC6] bg-[#F9F5E9] shadow-sm">
                             <div className="flex flex-wrap items-center justify-between gap-4 p-6">
                                 <div>
-                                    <h3 className="font-semibold text-gray-900">
+                                    <h3 className="font-semibold text-[#2A1C13]">
                                         A minha biblioteca
                                     </h3>
-                                    <p className="text-sm text-gray-600">
+                                    <p className="text-sm text-[#2A1C13]/65">
                                         Os teus livros, favoritos, notas e
                                         medalhas.
                                     </p>
                                 </div>
                                 <Link
                                     href={route('library.index')}
-                                    className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-700"
+                                    className="rounded-full bg-[#513B2D] px-4 py-2 text-sm font-semibold text-[#F9F5E9] transition hover:bg-[#2A1C13] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
                                 >
                                     Abrir biblioteca
                                 </Link>
@@ -66,20 +66,20 @@ export default function Dashboard({
                     )}
 
                     {canAccessPanel && (
-                        <div className="overflow-hidden bg-white shadow-sm sm:rounded-lg">
+                        <div className="overflow-hidden rounded-xl border border-[#EFDFC6] bg-[#F9F5E9] shadow-sm">
                             <div className="flex flex-wrap items-center justify-between gap-4 p-6">
                                 <div>
-                                    <h3 className="font-semibold text-gray-900">
+                                    <h3 className="font-semibold text-[#2A1C13]">
                                         Painel de administração
                                     </h3>
-                                    <p className="text-sm text-gray-600">
+                                    <p className="text-sm text-[#2A1C13]/65">
                                         Gestão de Ebooks, compras e conteúdo do
                                         site.
                                     </p>
                                 </div>
                                 <Link
                                     href="/painel"
-                                    className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-700"
+                                    className="rounded-full bg-[#513B2D] px-4 py-2 text-sm font-semibold text-[#F9F5E9] transition hover:bg-[#2A1C13] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
                                 >
                                     Abrir painel
                                 </Link>

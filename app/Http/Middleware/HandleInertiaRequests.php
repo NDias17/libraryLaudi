@@ -30,6 +30,7 @@ class HandleInertiaRequests extends Middleware
         'confirm-password',
         'dashboard',
         'minha-biblioteca',
+        'biblioteca/medalhas',
         'profile',
         'profile/*',
         'notas',
