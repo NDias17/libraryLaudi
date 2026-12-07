@@ -9,6 +9,8 @@ use App\Models\Ebook;
 use App\Models\Note;
 use App\Models\ReadingProgress;
 use App\Models\User;
+use App\Services\Reading\ReadingRules;
+use App\Services\Reading\RhythmPresenter;
 use App\Support\Notes\NotePresenter;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -16,7 +18,11 @@ use Inertia\Response;
 
 final class EbookReaderController extends Controller
 {
-    public function __construct(private readonly PurchasePolicy $purchases) {}
+    public function __construct(
+        private readonly PurchasePolicy $purchases,
+        private readonly RhythmPresenter $rhythm,
+        private readonly ReadingRules $rules,
+    ) {}
 
     /**
      * Apresenta o leitor numa página concreta.
@@ -118,6 +124,11 @@ final class EbookReaderController extends Controller
             'progressUrl' => route('leitor.progresso', $ebook),
             'pageVisibleUrlTemplate' => route('leitor.paginas.visivel', [$ebook, '__page__']),
             'pageReadUrlTemplate' => route('leitor.paginas.lida', [$ebook, '__page__']),
+            'rhythm' => $user instanceof User && $user->role === UserRole::Leitor
+                ? $this->rhythm->present($user)
+                : null,
+            'secondsPerPage' => $this->rules->secondsPerPage(),
+            'medalsUrl' => route('library.medals'),
         ]);
     }
 }

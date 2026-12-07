@@ -1,4 +1,8 @@
+import MedalCelebration, {
+    type CelebrationMedal,
+} from '@/Components/Reading/MedalCelebration';
 import type { PageProps } from '@/types';
+import type { PageReadResponse, RhythmState } from '@/types/reading';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     useCallback,
@@ -76,6 +80,11 @@ export default function Show({
     pageUrlTemplate,
     readerUrlTemplate,
     progressUrl,
+    pageVisibleUrlTemplate,
+    pageReadUrlTemplate,
+    rhythm: initialRhythm,
+    secondsPerPage,
+    medalsUrl,
 }: ReaderShowProps) {
     const { auth } = usePage<PageProps>().props;
     const reducedMotion = useReducedMotion();
@@ -117,6 +126,15 @@ export default function Show({
     const [draft, setDraft] = useState<NoteDraft | null>(null);
     const [savingNote, setSavingNote] = useState(false);
     const [noteError, setNoteError] = useState<string | null>(null);
+    const [rhythm, setRhythm] = useState<RhythmState | null>(initialRhythm);
+    const [rhythmToast, setRhythmToast] = useState<string | null>(null);
+    const [activityTick, setActivityTick] = useState(0);
+    const [celebration, setCelebration] = useState<CelebrationMedal[] | null>(
+        null,
+    );
+    const trackedPages = useRef(new Set<number>());
+    const lastTodayCounts = useRef(initialRhythm?.today_counts ?? false);
+    const rhythmToastTimer = useRef<number | null>(null);
 
     const canNote = auth.user !== null && auth.user.role === 'leitor';
 
@@ -581,6 +599,182 @@ export default function Show({
         return () => window.clearTimeout(timer);
     }, [auth.user, canRead, currentPage, ebook.pageCount, flushProgress]);
 
+    useEffect(() => {
+        const resume = () => setActivityTick((tick) => tick + 1);
+
+        document.addEventListener('visibilitychange', resume);
+        window.addEventListener('focus', resume);
+        window.addEventListener('blur', resume);
+
+        return () => {
+            document.removeEventListener('visibilitychange', resume);
+            window.removeEventListener('focus', resume);
+            window.removeEventListener('blur', resume);
+        };
+    }, []);
+
+    useEffect(() => {
+        if (
+            !auth.user ||
+            auth.user.role !== 'leitor' ||
+            !canRead ||
+            initialRhythm === null ||
+            document.visibilityState !== 'visible' ||
+            !document.hasFocus()
+        ) {
+            return;
+        }
+
+        const page = currentPage;
+
+        if (trackedPages.current.has(page)) {
+            return;
+        }
+
+        const controller = new AbortController();
+        const timers = new Set<number>();
+
+        const wait = (ms: number): Promise<void> =>
+            new Promise((resolve, reject) => {
+                const timer = window.setTimeout(() => {
+                    timers.delete(timer);
+                    resolve();
+                }, ms);
+
+                timers.add(timer);
+
+                controller.signal.addEventListener(
+                    'abort',
+                    () => {
+                        window.clearTimeout(timer);
+                        reject(new DOMException('Aborted', 'AbortError'));
+                    },
+                    { once: true },
+                );
+            });
+
+        const markRead = async () => {
+            const token = readCsrfToken();
+
+            if (token === '') {
+                return;
+            }
+
+            const headers = {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+                'X-XSRF-TOKEN': token,
+            };
+
+            // Se o servidor ignorar a contagem (página repetida, intervalo
+            // mínimo ou marcador em falta), volta a marcar a página como
+            // visível e tenta uma vez mais enquanto a página está activa.
+            for (let attempt = 0; attempt < 2; attempt++) {
+                const visibleResponse = await fetch(
+                    pageUrlFor(pageVisibleUrlTemplate, page),
+                    {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers,
+                        signal: controller.signal,
+                    },
+                );
+
+                if (!visibleResponse.ok) {
+                    throw new Error('visible');
+                }
+
+                await wait(secondsPerPage * 1000 + 150);
+
+                const response = await fetch(
+                    pageUrlFor(pageReadUrlTemplate, page),
+                    {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers,
+                        signal: controller.signal,
+                    },
+                );
+
+                if (!response.ok) {
+                    throw new Error('read');
+                }
+
+                const state = (await response.json()) as PageReadResponse;
+
+                setRhythm(state);
+
+                if (state.new_medals.length > 0) {
+                    setCelebration(state.new_medals);
+                }
+
+                if (!state.counted) {
+                    if (attempt === 0) {
+                        await wait(secondsPerPage * 1000 + 150);
+
+                        continue;
+                    }
+
+                    return;
+                }
+
+                trackedPages.current.add(page);
+
+                const dayStarted =
+                    state.today_counts && !lastTodayCounts.current;
+
+                lastTodayCounts.current = state.today_counts;
+
+                const message = dayStarted
+                    ? 'Hoje conta para a sequência.'
+                    : `Página contada · ${cappedPagesToday(state)} hoje`;
+
+                setRhythmToast(message);
+
+                if (rhythmToastTimer.current !== null) {
+                    window.clearTimeout(rhythmToastTimer.current);
+                }
+
+                rhythmToastTimer.current = window.setTimeout(() => {
+                    setRhythmToast(null);
+                }, 2500);
+
+                return;
+            }
+        };
+
+        void markRead().catch(() => {
+            if (!controller.signal.aborted) {
+                setRhythmToast('Ritmo indisponível. A leitura continua.');
+            }
+        });
+
+        return () => {
+            controller.abort();
+
+            timers.forEach((timer) => window.clearTimeout(timer));
+            timers.clear();
+        };
+    }, [
+        activityTick,
+        auth.user,
+        canRead,
+        currentPage,
+        initialRhythm,
+        pageReadUrlTemplate,
+        pageVisibleUrlTemplate,
+        secondsPerPage,
+    ]);
+
+    useEffect(
+        () => () => {
+            if (rhythmToastTimer.current !== null) {
+                window.clearTimeout(rhythmToastTimer.current);
+            }
+        },
+        [],
+    );
+
     const userName = auth.user ? auth.user.name : null;
     const initials = userName
         ? userName
@@ -614,9 +808,30 @@ export default function Show({
                     <span className="hidden sm:inline">Biblioteca</span>
                 </Link>
 
-                <p className="shrink-0 text-[10px] font-bold tracking-[0.18em] uppercase">
-                    Leitor Ativo
-                </p>
+                {rhythm !== null && rhythm.current_streak > 0 ? (
+                    <span
+                        className="inline-flex min-h-9 items-center gap-1 rounded-full border border-[var(--reader-sand)] bg-[var(--reader-sand)]/70 px-2.5 text-[10px] font-bold whitespace-nowrap text-[var(--reader-cocoa)]"
+                        aria-label={`Sequência de ${rhythm.current_streak} dias. Hoje: ${cappedPagesToday(rhythm)} páginas.`}
+                    >
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.6"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="h-3 w-3"
+                            aria-hidden="true"
+                        >
+                            <path d="M12.2 3.2c.4 3.3-2.4 4.3-2.4 6.6 0 1.1.7 1.8 1.5 1.8 1.2 0 1.7-1.2 1.4-2.6 2.1 1.3 3.5 3.5 3.5 5.8A5.2 5.2 0 0 1 11 20a5.7 5.7 0 0 1-5.7-5.7c0-4 3.3-6.2 6.9-11.1Z" />
+                        </svg>
+                        {rhythm.current_streak} dias
+                    </span>
+                ) : (
+                    <p className="shrink-0 text-[10px] font-bold tracking-[0.18em] uppercase">
+                        Leitor Ativo
+                    </p>
+                )}
 
                 <div
                     className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--reader-sand)] bg-[var(--reader-sand)] text-[11px] font-bold text-[var(--reader-cocoa)]"
@@ -884,6 +1099,16 @@ export default function Show({
                 </p>
             )}
 
+            {rhythmToast !== null && draft === null && celebration === null && (
+                <p
+                    className="reader-note-toast"
+                    role="status"
+                    aria-live="polite"
+                >
+                    {rhythmToast}
+                </p>
+            )}
+
             <NoteEditor
                 open={draft !== null}
                 edit={draft !== null && draft.note !== null}
@@ -945,6 +1170,14 @@ export default function Show({
                 />
             )}
 
+            {celebration !== null && (
+                <MedalCelebration
+                    medals={celebration}
+                    medalsUrl={medalsUrl}
+                    onClose={() => setCelebration(null)}
+                />
+            )}
+
             <p className="sr-only" aria-live="polite">
                 Página {currentPage} de {ebook.pageCount}
             </p>
@@ -962,6 +1195,17 @@ function readCsrfToken(): string {
     const match = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]+)/);
 
     return match ? decodeURIComponent(match[1]) : '';
+}
+
+function cappedPagesToday(state: {
+    pages_today: number;
+    pages_target: number;
+}): string {
+    if (state.pages_today > state.pages_target) {
+        return `${state.pages_target}+ de ${state.pages_target}`;
+    }
+
+    return `${state.pages_today} de ${state.pages_target}`;
 }
 
 function ViewButton({

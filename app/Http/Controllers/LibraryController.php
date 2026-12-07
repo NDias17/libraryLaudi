@@ -7,6 +7,7 @@ use App\Models\Favorite;
 use App\Models\ReadingProgress;
 use App\Models\User;
 use App\Services\Reading\ReadingProgressPresenter;
+use App\Services\Reading\RhythmPresenter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -18,6 +19,7 @@ final class LibraryController extends Controller
 {
     public function __construct(
         private readonly ReadingProgressPresenter $progressPresenter,
+        private readonly RhythmPresenter $rhythm,
     ) {}
 
     /**
@@ -102,6 +104,8 @@ final class LibraryController extends Controller
             'favorites' => $favorites,
             'continue_reading' => $continueReadingPayload,
             'catalog_url' => route('biblioteca.index'),
+            'rhythm' => $this->rhythm->present($user),
+            'medals_url' => route('library.medals'),
         ]);
     }
 

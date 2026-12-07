@@ -1,10 +1,12 @@
 <?php
 
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\LibraryController;
+use App\Http\Controllers\MedalShelfController;
 use App\Http\Controllers\Notes\NoteController as NotesController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Purchases\PaymentProofController;
@@ -17,7 +19,6 @@ use App\Http\Controllers\Reader\ReadingProgressController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\Spike\PdfSpikeController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 Route::get('/', [LandingController::class, 'index'])->name('home');
 
@@ -27,15 +28,18 @@ Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 Route::get('/biblioteca', [CatalogController::class, 'index'])
     ->name('biblioteca.index');
 
+Route::get('/biblioteca/medalhas', [MedalShelfController::class, 'index'])
+    ->middleware('auth')
+    ->name('library.medals');
+
 Route::get('/biblioteca/{ebook:slug}', [CatalogController::class, 'show'])
     ->name('biblioteca.show');
 
 Route::get('/termos', [LegalController::class, 'terms'])->name('legal.terms');
 Route::get('/privacidade', [LegalController::class, 'privacy'])->name('legal.privacy');
 
-Route::get('/dashboard', function () {
-    return Inertia::render('Dashboard');
-})->middleware(['auth'])->name('dashboard');
+Route::get('/dashboard', DashboardController::class)
+    ->middleware(['auth'])->name('dashboard');
 
 // Sem middleware auth: a degustação também serve visitantes.
 Route::get('/leitor/{ebook}/paginas/{number}', [EbookPageController::class, 'show'])
