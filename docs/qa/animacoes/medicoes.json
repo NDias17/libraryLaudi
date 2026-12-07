@@ -1,0 +1,66 @@
+{
+  "normal": {
+    "entry": {
+      "animationName": "landing-rise",
+      "animationTimeline": "view()",
+      "opacity": "0.379142",
+      "transform": "matrix(1, 0, 0, 1, 0, 11.1754)",
+      "supportsViewTimeline": true
+    },
+    "settled": {
+      "animationName": "landing-rise",
+      "animationTimeline": "view()",
+      "opacity": "1",
+      "transform": "matrix(1, 0, 0, 1, 0, 0)",
+      "supportsViewTimeline": true
+    }
+  },
+  "reduced": {
+    "entry": {
+      "animationName": "none",
+      "animationTimeline": "auto",
+      "opacity": "1",
+      "transform": "none",
+      "supportsViewTimeline": true
+    },
+    "settled": {
+      "animationName": "none",
+      "animationTimeline": "auto",
+      "opacity": "1",
+      "transform": "none",
+      "supportsViewTimeline": true
+    }
+  },
+  "fallback": {
+    "entry": {
+      "animationName": "none",
+      "animationTimeline": "auto",
+      "opacity": "1",
+      "transform": "none",
+      "supportsViewTimeline": true
+    },
+    "settled": {
+      "animationName": "none",
+      "animationTimeline": "auto",
+      "opacity": "1",
+      "transform": "none",
+      "supportsViewTimeline": true
+    }
+  },
+  "desktop": {
+    "entry": {
+      "animationName": "landing-rise",
+      "animationTimeline": "view()",
+      "opacity": "0.662972",
+      "transform": "matrix(1, 0, 0, 1, 0, 6.0665)",
+      "supportsViewTimeline": true
+    },
+    "settled": {
+      "animationName": "landing-rise",
+      "animationTimeline": "view()",
+      "opacity": "1",
+      "transform": "matrix(1, 0, 0, 1, 0, 0)",
+      "supportsViewTimeline": true
+    }
+  }
+}
