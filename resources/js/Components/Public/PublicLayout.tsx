@@ -27,7 +27,7 @@ export default function PublicLayout({
 }: PropsWithChildren<PublicLayoutProps>) {
     return (
         <div
-            className={`font-landing-ui min-h-screen bg-[#F9F5E9] text-[#2A1C13] antialiased${
+            className={`font-landing-ui min-h-screen bg-[#F9F5E9] text-[#2A1C13] antialiased ${
                 hasMobileBar ? 'public-mobile-bar' : ''
             }`}
         >

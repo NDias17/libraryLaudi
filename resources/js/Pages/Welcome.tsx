@@ -148,7 +148,7 @@ export default function Welcome({
     sampleUrl,
     site,
 }: LandingProps) {
-    const [openFaq, setOpenFaq] = useState<number | null>(0);
+    const [openFaq, setOpenFaq] = useState<number | null>(null);
     const isAuthenticated = auth.user !== null;
 
     const secondaryLabel = isAuthenticated
@@ -345,7 +345,7 @@ export default function Welcome({
                                             Capítulo I
                                         </span>
                                         <span className="font-landing-ui text-[10px] font-bold tracking-[0.08em] text-[#513B2D] uppercase">
-                                            Amostra
+                                            Amostra ilustrativa
                                         </span>
                                     </div>
                                     <h3 className="font-landing-display mb-4 text-xl font-semibold text-[#513B2D]">
@@ -381,6 +381,12 @@ export default function Welcome({
                                     </div>
                                 </div>
                             </div>
+                        )}
+                        {media.sample === null && (
+                            <p className="font-landing-ui mt-4 max-w-xs text-center text-xs leading-5 text-[#2A1C13]/60">
+                                Mockup ilustrativo. O excerto não pertence a um
+                                livro publicado.
+                            </p>
                         )}
                     </div>
 

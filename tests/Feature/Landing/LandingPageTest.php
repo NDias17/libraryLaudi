@@ -102,6 +102,42 @@ class LandingPageTest extends TestCase
             );
     }
 
+    public function test_invalid_featured_slugs_fall_back_to_the_recent_books(): void
+    {
+        Ebook::factory()->published()->create(['slug' => 'recente', 'published_at' => now()]);
+        Ebook::factory()->published()->create(['slug' => 'antigo', 'published_at' => now()->subDay()]);
+
+        SiteContent::put('landing.books.featured_slugs', ['nao-existe']);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('featuredBooks', 2)
+                ->where('featuredBooks.0.slug', 'recente')
+                ->where('featuredBooks.1.slug', 'antigo')
+            );
+    }
+
+    public function test_duplicate_featured_slugs_do_not_duplicate_cards(): void
+    {
+        Ebook::factory()->published()->create(['slug' => 'primeiro']);
+        Ebook::factory()->published()->create(['slug' => 'segundo']);
+
+        SiteContent::put('landing.books.featured_slugs', [
+            'primeiro',
+            'primeiro',
+            'segundo',
+        ]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('featuredBooks', 2)
+                ->where('featuredBooks.0.slug', 'primeiro')
+                ->where('featuredBooks.1.slug', 'segundo')
+            );
+    }
+
     public function test_edited_content_and_images_override_the_fallbacks(): void
     {
         SiteContent::putMany([
@@ -125,13 +161,13 @@ class LandingPageTest extends TestCase
             );
     }
 
-    public function test_the_sample_points_to_the_first_featured_book_with_preview_pages(): void
+    public function test_the_sample_points_to_the_first_featured_book_page(): void
     {
         Ebook::factory()->published()->create([
             'slug' => 'sem-amostra',
             'preview_pages' => 0,
         ]);
-        $withSample = Ebook::factory()->published()->create([
+        Ebook::factory()->published()->create([
             'slug' => 'com-amostra',
             'preview_pages' => 3,
         ]);
@@ -141,7 +177,7 @@ class LandingPageTest extends TestCase
         $this->get(route('home'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->where('sampleUrl', route('leitor.show', [$withSample, 1]))
+                ->where('sampleUrl', route('biblioteca.show', 'sem-amostra'))
             );
     }
 

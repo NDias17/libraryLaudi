@@ -1,6 +1,6 @@
 import type { PublicNavigation, PublicSite } from '@/types/public';
 import { Link } from '@inertiajs/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 interface SiteHeaderProps {
     site: PublicSite;
@@ -18,6 +18,22 @@ export default function SiteHeader({
     isAuthenticated,
 }: SiteHeaderProps) {
     const [open, setOpen] = useState(false);
+
+    useEffect(() => {
+        if (!open) {
+            return;
+        }
+
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                setOpen(false);
+            }
+        };
+
+        window.addEventListener('keydown', onKeyDown);
+
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [open]);
 
     return (
         <header className="sticky top-0 z-50 border-b border-[#513B2D]/10 bg-[#F9F5E9]/95 backdrop-blur">
@@ -117,6 +133,7 @@ export default function SiteHeader({
                 >
                     <nav
                         aria-label="Navegação móvel"
+                        onClick={() => setOpen(false)}
                         className="flex flex-col gap-1"
                     >
                         <a

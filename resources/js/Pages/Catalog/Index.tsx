@@ -98,6 +98,8 @@ export default function Index({
     provisional,
     site,
 }: CatalogProps) {
+    const pricesValidated = content['landing.books.prices_validated'];
+
     return (
         <PublicLayout
             site={site}
@@ -184,7 +186,13 @@ export default function Index({
                                     <div className="mt-auto flex items-end justify-between gap-3 border-t border-[#513B2D]/10 pt-4">
                                         <div>
                                             <p className="font-landing-ui text-base font-semibold text-[#2A1C13]">
-                                                {formatPrice(ebook.price_kz)}
+                                                {pricesValidated
+                                                    ? formatPrice(
+                                                          ebook.price_kz,
+                                                      )
+                                                    : content[
+                                                          'landing.books.price_note'
+                                                      ]}
                                             </p>
                                             <p className="font-landing-ui mt-0.5 text-xs text-[#2A1C13]/60">
                                                 {formatPages(ebook.page_count)}

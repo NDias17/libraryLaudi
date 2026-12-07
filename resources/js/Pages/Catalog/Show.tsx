@@ -275,7 +275,9 @@ export default function Show({
                         </div>
 
                         <p className="font-landing-display mt-6 text-3xl font-semibold text-[#513B2D]">
-                            {formatPrice(ebook.price_kz)}
+                            {content['landing.books.prices_validated']
+                                ? formatPrice(ebook.price_kz)
+                                : content['landing.books.price_note']}
                         </p>
 
                         {reading_progress !== null && (

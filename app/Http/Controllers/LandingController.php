@@ -22,10 +22,6 @@ final class LandingController extends Controller
         $content = SiteContent::values();
         $featured = $this->featuredBooks($content['landing.books.featured_slugs'] ?? []);
 
-        $sample = $featured->first(
-            fn (Ebook $ebook): bool => $ebook->preview_pages > 0,
-        );
-
         return Inertia::render('Welcome', [
             'site' => PublicSiteData::site($content),
             'content' => $content,
@@ -33,8 +29,8 @@ final class LandingController extends Controller
             'featuredBooks' => $featured
                 ->map(fn (Ebook $ebook): array => $this->bookCard($ebook))
                 ->all(),
-            'sampleUrl' => $sample instanceof Ebook
-                ? route('leitor.show', [$sample, 1])
+            'sampleUrl' => $featured->isNotEmpty()
+                ? route('biblioteca.show', $featured->first())
                 : route('biblioteca.index'),
             'media' => [
                 'hero' => PublicSiteData::imageUrl($content['landing.hero.image_path'] ?? null),
@@ -53,21 +49,16 @@ final class LandingController extends Controller
     private function featuredBooks(mixed $slugs): Collection
     {
         if (! is_array($slugs) || $slugs === []) {
-            return Ebook::query()
-                ->published()
-                ->orderByDesc('published_at')
-                ->orderBy('title')
-                ->limit(3)
-                ->get();
+            return $this->latestBooks();
         }
 
-        $wanted = array_values(array_filter(
+        $wanted = array_values(array_unique(array_filter(
             $slugs,
             fn (mixed $slug): bool => is_string($slug) && trim($slug) !== '',
-        ));
+        )));
 
         if ($wanted === []) {
-            return collect();
+            return $this->latestBooks();
         }
 
         $books = Ebook::query()
@@ -76,11 +67,26 @@ final class LandingController extends Controller
             ->get()
             ->keyBy('slug');
 
-        return collect($wanted)
+        $featured = collect($wanted)
             ->map(fn (string $slug): ?Ebook => $books->get($slug))
             ->filter(fn (?Ebook $ebook): bool => $ebook instanceof Ebook)
             ->take(3)
             ->values();
+
+        return $featured->isNotEmpty() ? $featured : $this->latestBooks();
+    }
+
+    /**
+     * @return Collection<int, Ebook>
+     */
+    private function latestBooks(): Collection
+    {
+        return Ebook::query()
+            ->published()
+            ->orderByDesc('published_at')
+            ->orderBy('title')
+            ->limit(3)
+            ->get();
     }
 
     /**

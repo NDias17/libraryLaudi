@@ -83,7 +83,7 @@ services:
       npm_config_cache: /tmp/.npm
       NODE_ENV: production
       INERTIA_SSR_HOST: 0.0.0.0
-    command: sh -c "npm ci && npm run build && node bootstrap/ssr/ssr.js"
+    command: sh -c "npm ci --include=dev && npm run build && node bootstrap/ssr/ssr.js"
     volumes:
       - .:/var/www/html
     restart: unless-stopped

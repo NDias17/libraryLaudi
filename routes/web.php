@@ -3,6 +3,7 @@
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\LegalController;
 use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\Notes\NoteController as NotesController;
 use App\Http\Controllers\ProfileController;
@@ -23,6 +24,9 @@ Route::get('/biblioteca', [CatalogController::class, 'index'])
 
 Route::get('/biblioteca/{ebook:slug}', [CatalogController::class, 'show'])
     ->name('biblioteca.show');
+
+Route::get('/termos', [LegalController::class, 'terms'])->name('legal.terms');
+Route::get('/privacidade', [LegalController::class, 'privacy'])->name('legal.privacy');
 
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
