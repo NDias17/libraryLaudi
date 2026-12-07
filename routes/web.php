@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\Notes\NoteController as NotesController;
 use App\Http\Controllers\ProfileController;
@@ -14,11 +15,8 @@ use App\Http\Controllers\Reader\PageReadController;
 use App\Http\Controllers\Reader\ReadingProgressController;
 use App\Http\Controllers\Spike\PdfSpikeController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
-Route::get('/', function () {
-    return Inertia::render('Welcome');
-})->name('home');
+Route::get('/', [LandingController::class, 'index'])->name('home');
 
 Route::get('/biblioteca', [CatalogController::class, 'index'])
     ->name('biblioteca.index');

@@ -37,7 +37,7 @@ docker compose up --build
 
 Se o teu utilizador Linux não for `1000:1000`, actualiza `LOCAL_UID` e `LOCAL_GID` no `.env` (`id -u` e `id -g`). Isto evita ficheiros criados pelo root dentro do projecto.
 
-O arranque demora alguns minutos na primeira vez. O serviço `app` instala as dependências PHP, gera a chave da aplicação e corre as migrações. O serviço `vite` instala as dependências Node e serve o frontend.
+O arranque demora alguns minutos na primeira vez. O serviço `app` instala as dependências PHP, gera a chave da aplicação e corre as migrações. O serviço `vite` instala as dependências Node e serve o frontend; o serviço `ssr` compila o bundle e renderiza as páginas públicas do lado do servidor.
 
 Depois do primeiro arranque, cria o link público das capas (necessário para ver as imagens carregadas no painel):
 
@@ -84,6 +84,13 @@ npm ci
 php artisan serve
 php artisan queue:work --tries=1 --timeout=600
 npm run dev
+```
+
+Para renderização no servidor das páginas públicas, compila o bundle e arranca o processo SSR num terminal próprio. Sem ele, o Inertia cai para render no cliente:
+
+```bash
+npm run build
+php artisan inertia:start-ssr
 ```
 
 Sem o worker, o PDF fica na fila e o Ebook nunca é processado. Se usares um proxy inverso, permite uploads de pelo menos 100 MB (`client_max_body_size` no Nginx).
@@ -133,7 +140,7 @@ docker/php/              Imagem PHP/Node para o ambiente local
 resources/js/            Inertia/React (páginas, componentes, layouts)
 routes/                  Rotas web e de autenticação
 tests/                   Testes PHPUnit
-compose.yaml             Aplicação, Vite e MySQL
+compose.yaml             Aplicação, Vite, SSR e MySQL
 ```
 
 ## Segurança e dados

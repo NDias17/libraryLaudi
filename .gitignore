@@ -25,6 +25,7 @@
 /storage/pail
 /storage/inertia-devtools
 /vendor
+/bootstrap/ssr
 _ide_helper.php
 Homestead.json
 Homestead.yaml
