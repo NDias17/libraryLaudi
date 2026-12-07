@@ -10,6 +10,7 @@ use App\Models\Streak;
 use App\Models\User;
 use App\Services\Reading\ReadingSession;
 use Carbon\CarbonImmutable;
+use Database\Seeders\MedalSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -120,6 +121,45 @@ class PageReadTest extends TestCase
                 ->whereDate('day', PageRead::dayFor(now())->toDateString())
                 ->exists(),
         );
+    }
+
+    public function test_the_first_page_returns_the_new_volume_medal(): void
+    {
+        $this->seed(MedalSeeder::class);
+
+        $reader = User::factory()->create();
+        $ebook = $this->ebookWithPages();
+
+        $this->mark($reader, $ebook, 1)
+            ->assertOk()
+            ->assertJsonPath('new_medals.0.code', 'volume_first_page');
+
+        $this->mark($reader, $ebook, 2)
+            ->assertOk()
+            ->assertJsonPath('new_medals', []);
+    }
+
+    public function test_a_sequence_medal_is_returned_when_the_day_counts(): void
+    {
+        $this->seed(MedalSeeder::class);
+        config(['reading.pages_per_day' => 1]);
+
+        $reader = User::factory()->create();
+        Streak::factory()->for($reader, 'user')->create([
+            'current_streak' => 4,
+            'longest_streak' => 4,
+            'last_read_day' => now()->subDay()->toDateString(),
+        ]);
+        $ebook = $this->ebookWithPages();
+
+        $response = $this->mark($reader, $ebook, 1)
+            ->assertOk()
+            ->assertJsonPath('current_streak', 5);
+
+        $codes = array_column($response->json('new_medals'), 'code');
+
+        $this->assertContains('streak_5', $codes);
+        $this->assertContains('volume_first_page', $codes);
     }
 
     public function test_the_same_page_only_counts_once_per_day(): void

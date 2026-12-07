@@ -23,6 +23,7 @@ final class PageReadRecorder
         private readonly ReadingRules $rules,
         private readonly StreakTracker $tracker,
         private readonly ReadingSession $sessions,
+        private readonly MedalAwarder $awarder,
     ) {}
 
     /**
@@ -33,12 +34,13 @@ final class PageReadRecorder
      *     current_streak: int,
      *     longest_streak: int,
      *     grace: array{available: bool, used_week: string|null},
-     *     new_medals: array<int, mixed>
+     *     new_medals: array<int, array<string, mixed>>
      * }
      */
     public function record(User $user, Ebook $ebook, int $page, CarbonImmutable $today): array
     {
         $lock = Cache::lock("reading:page:{$user->id}", 10);
+        $newRead = false;
 
         if (! $lock->get()) {
             return $this->state($user, $today);
@@ -71,6 +73,7 @@ final class PageReadRecorder
                 ]);
 
                 $this->sessions->forget($user, $ebook, $page);
+                $newRead = true;
             }
         } finally {
             $lock->release();
@@ -82,6 +85,10 @@ final class PageReadRecorder
             $this->tracker->track($user, $today, $this->rules->weeklyGraceEnabled());
 
             $state = $this->state($user, $today);
+        }
+
+        if ($newRead) {
+            $state['new_medals'] = $this->awarder->award($user, $state['today_counts']);
         }
 
         return $state;
@@ -108,7 +115,7 @@ final class PageReadRecorder
      *     current_streak: int,
      *     longest_streak: int,
      *     grace: array{available: bool, used_week: string|null},
-     *     new_medals: array<int, mixed>
+     *     new_medals: array<int, array<string, mixed>>
      * }
      */
     private function state(User $user, CarbonImmutable $today): array

@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Contracts\PurchasePolicy;
 use App\Contracts\PurchaseReviewNotifier;
+use App\Models\ReadingProgress;
+use App\Observers\ReadingProgressObserver;
 use App\Policies\ApprovedPurchasePolicy;
 use App\Services\Purchases\FilamentPurchaseReviewNotifier;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -29,6 +31,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Vite::prefetch(concurrency: 3);
+
+        ReadingProgress::observe(ReadingProgressObserver::class);
 
         RateLimiter::for('leitor-pagina', fn (Request $request): Limit => Limit::perMinute(60)
             ->by($request->user()?->id ?: $request->ip()));
