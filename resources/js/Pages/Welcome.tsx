@@ -91,6 +91,8 @@ function FeaturedBookCard({
                     <img
                         src={book.cover_url}
                         alt={`Capa de ${book.title}`}
+                        width={600}
+                        height={800}
                         loading="lazy"
                         decoding="async"
                         className="h-full w-full object-cover"
@@ -222,6 +224,8 @@ export default function Welcome({
                             <img
                                 src={media.hero}
                                 alt={content['landing.hero.image_alt']}
+                                width={1600}
+                                height={900}
                                 fetchPriority="high"
                                 decoding="async"
                                 className="h-72 w-full object-cover sm:h-96 md:h-[30rem]"
@@ -336,6 +340,8 @@ export default function Welcome({
                             <img
                                 src={media.sample}
                                 alt={content['landing.sample.image_alt']}
+                                width={390}
+                                height={844}
                                 loading="lazy"
                                 decoding="async"
                                 className="w-full max-w-xs rounded-[2rem] border border-[#513B2D]/15"
