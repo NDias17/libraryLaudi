@@ -45,7 +45,7 @@ export default function MedalCelebration({
                 ? []
                 : Array.from(
                       dialog.querySelectorAll<HTMLElement>(
-                          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+                          'a[href], button:not([disabled]):not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])',
                       ),
                   );
 
@@ -70,22 +70,36 @@ export default function MedalCelebration({
             const first = items[0];
             const last = items[items.length - 1];
             const active = document.activeElement;
+            const activeIndex =
+                active instanceof HTMLElement ? items.indexOf(active) : -1;
 
-            if (dialog !== null && !dialog.contains(active)) {
+            if (
+                dialog !== null &&
+                (active === null || !dialog.contains(active))
+            ) {
                 event.preventDefault();
                 first.focus();
 
                 return;
             }
 
-            if (event.shiftKey && active === first) {
+            // O foco inicial está no título (tabindex=-1), que não faz parte
+            // dos elementos tabuláveis. Trata esse caso e as extremidades.
+            if (activeIndex === -1) {
+                event.preventDefault();
+                (event.shiftKey ? last : first).focus();
+
+                return;
+            }
+
+            if (event.shiftKey && activeIndex === 0) {
                 event.preventDefault();
                 last.focus();
 
                 return;
             }
 
-            if (!event.shiftKey && active === last) {
+            if (!event.shiftKey && activeIndex === items.length - 1) {
                 event.preventDefault();
                 first.focus();
             }
