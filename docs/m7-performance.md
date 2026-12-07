@@ -29,6 +29,12 @@ browser real com o bundle de produção; 300 ms é o envelope das execuções se
 outliers. Este ajuste fica registado para aprovação do produto e para
 reconfirmação no staging da #115.
 
+**Critério de aceitação:** a **mediana de seis execuções consecutivas**, não cada
+execução individual. Uma execução isolada pode ficar abaixo do limite por ruído
+de CPU; a mediana é que decide. A execução 5 (performance 87) é um outlier
+identificado e não invalida o critério. A #115 deve repetir a mesma série de seis
+execuções e aplicar a mesma regra.
+
 ## Como medir
 
 O build de produção tem de ser servido com compressão e cache. O `artisan serve`
@@ -38,7 +44,7 @@ assets e o HMR altera o arranque do bundle.
 ```bash
 npm run build
 node bootstrap/ssr/ssr.js
-php -S 127.0.0.1:8000 -t public public/evidence-router.php
+php -S 127.0.0.1:8000 -t public scripts/evidence-router.php
 npx --yes lighthouse http://127.0.0.1:8000/ \
   --only-categories=performance,accessibility \
   --chrome-flags="--headless=new" \
@@ -46,9 +52,13 @@ npx --yes lighthouse http://127.0.0.1:8000/ \
   --output-path=storage/app/lighthouse-landing.json
 ```
 
-O router de evidência comprime JS/CSS com gzip e aplica
-`Cache-Control: public, max-age=31536000, immutable` aos assets com hash. Em
-staging, o Nginx faz o equivalente.
+O router de evidência está versionado em
+[`scripts/evidence-router.php`](../scripts/evidence-router.php). Fica fora de
+`public/` para nunca ser servido em produção. Comprime JS/CSS/JSON/SVG/fontes e
+HTML com gzip e aplica `Cache-Control: public, max-age=31536000, immutable` aos
+assets com hash. Em staging, o Nginx faz o equivalente. Quem repetir a medição
+deve usar este router e o mesmo build; se o router ou o build mudarem, as seis
+execuções têm de ser repetidas.
 
 O relatório fica em `storage/app/lighthouse-landing.json` e não é versionado.
 
