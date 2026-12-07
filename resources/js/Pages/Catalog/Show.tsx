@@ -115,6 +115,10 @@ function BookCover({ ebook }: { ebook: EbookDetail }) {
         <img
             src={ebook.cover_url}
             alt={`Capa de ${ebook.title}`}
+            width={600}
+            height={800}
+            fetchPriority="high"
+            decoding="async"
             className="h-full w-full object-cover"
         />
     );

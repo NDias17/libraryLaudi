@@ -91,6 +91,8 @@ function FeaturedBookCard({
                     <img
                         src={book.cover_url}
                         alt={`Capa de ${book.title}`}
+                        width={600}
+                        height={800}
                         loading="lazy"
                         decoding="async"
                         className="h-full w-full object-cover"
@@ -222,6 +224,10 @@ export default function Welcome({
                             <img
                                 src={media.hero}
                                 alt={content['landing.hero.image_alt']}
+                                width={1600}
+                                height={900}
+                                fetchPriority="high"
+                                decoding="async"
                                 className="h-72 w-full object-cover sm:h-96 md:h-[30rem]"
                             />
                         ) : (
@@ -250,7 +256,7 @@ export default function Welcome({
 
             <section
                 id="como-funciona"
-                className="bg-[#EFDFC6] px-4 py-16 sm:px-6 md:py-24 lg:px-8"
+                className="landing-reveal bg-[#EFDFC6] px-4 py-16 sm:px-6 md:py-24 lg:px-8"
             >
                 <div className="mx-auto max-w-7xl">
                     <div className="mb-12 max-w-2xl">
@@ -290,7 +296,7 @@ export default function Welcome({
 
             <section
                 id="biblioteca"
-                className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8"
+                className="landing-reveal mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8"
             >
                 <div className="mb-12 max-w-2xl">
                     <h2 className="font-landing-display text-3xl font-semibold text-[#513B2D] md:text-4xl">
@@ -327,14 +333,17 @@ export default function Welcome({
                 )}
             </section>
 
-            <section className="bg-[#EFDFC6] px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+            <section className="landing-reveal bg-[#EFDFC6] px-4 py-16 sm:px-6 md:py-24 lg:px-8">
                 <div className="mx-auto grid max-w-7xl items-center gap-10 md:grid-cols-12 md:gap-12">
                     <div className="flex justify-center md:col-span-6">
                         {media.sample !== null ? (
                             <img
                                 src={media.sample}
                                 alt={content['landing.sample.image_alt']}
+                                width={390}
+                                height={844}
                                 loading="lazy"
+                                decoding="async"
                                 className="w-full max-w-xs rounded-[2rem] border border-[#513B2D]/15"
                             />
                         ) : (
@@ -411,7 +420,7 @@ export default function Welcome({
                 </div>
             </section>
 
-            <section className="mx-auto max-w-4xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+            <section className="landing-reveal mx-auto max-w-4xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
                 <h2 className="font-landing-display mb-4 text-3xl font-semibold text-[#513B2D] md:text-4xl">
                     {content['landing.faq.title']}
                 </h2>
@@ -476,7 +485,7 @@ export default function Welcome({
 
             <section
                 id="contacto"
-                className="bg-[#EFDFC6] px-4 py-16 sm:px-6 md:py-24 lg:px-8"
+                className="landing-reveal bg-[#EFDFC6] px-4 py-16 sm:px-6 md:py-24 lg:px-8"
             >
                 <div className="mx-auto max-w-3xl text-center">
                     <p className="font-landing-ui mb-3 text-[11px] font-bold tracking-[0.18em] text-[#513B2D] uppercase">
@@ -512,7 +521,7 @@ export default function Welcome({
                 </div>
             </section>
 
-            <section className="mx-auto max-w-4xl px-4 py-16 text-center sm:px-6 md:py-24 lg:px-8">
+            <section className="landing-reveal mx-auto max-w-4xl px-4 py-16 text-center sm:px-6 md:py-24 lg:px-8">
                 <h2 className="font-landing-display mb-8 text-3xl font-semibold text-[#513B2D] md:text-4xl">
                     {content['landing.final_cta.title']}
                 </h2>
