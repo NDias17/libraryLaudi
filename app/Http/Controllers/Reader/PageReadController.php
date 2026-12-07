@@ -8,8 +8,10 @@ use App\Models\Ebook;
 use App\Models\PageRead;
 use App\Models\User;
 use App\Services\Reading\PageReadRecorder;
+use App\Services\Reading\ReadingSession;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 
 final class PageReadController extends Controller
@@ -17,6 +19,7 @@ final class PageReadController extends Controller
     public function __construct(
         private readonly PurchasePolicy $purchases,
         private readonly PageReadRecorder $recorder,
+        private readonly ReadingSession $sessions,
     ) {}
 
     /**
@@ -25,7 +28,30 @@ final class PageReadController extends Controller
      * A página tem de existir e estar dentro do acesso do leitor. Um pedido
      * repetido ou demasiado próximo é ignorado sem erro visível.
      */
+    public function visible(Request $request, Ebook $ebook, int $number): Response
+    {
+        $user = $this->authorizePage($request, $ebook, $number);
+
+        $this->sessions->markVisible($user, $ebook, $number);
+
+        return response()->noContent();
+    }
+
     public function store(Request $request, Ebook $ebook, int $number): JsonResponse
+    {
+        $user = $this->authorizePage($request, $ebook, $number);
+
+        return response()->json(
+            $this->recorder->record(
+                $user,
+                $ebook,
+                $number,
+                PageRead::dayFor(now()),
+            ),
+        );
+    }
+
+    private function authorizePage(Request $request, Ebook $ebook, int $number): User
     {
         abort_unless($ebook->isPublished(), 404);
 
@@ -48,13 +74,6 @@ final class PageReadController extends Controller
 
         abort_if($number > $maxAccessiblePage, 403);
 
-        return response()->json(
-            $this->recorder->record(
-                $user,
-                $ebook,
-                $number,
-                PageRead::dayFor(now()),
-            ),
-        );
+        return $user;
     }
 }

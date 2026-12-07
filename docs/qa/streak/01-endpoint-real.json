@@ -6,9 +6,18 @@
     "demo-m2",
     "demo-sem-capa"
   ],
-  "captured_at": "2026-12-06T23:37:29.348Z",
+  "captured_at": "2026-12-07T00:07:05.666Z",
+  "flow": "O cliente chama /visivel quando a página fica visível e /lida depois de seconds_per_page.",
   "responses": [
     {
+      "action": "visivel",
+      "ebook": "demo-m2",
+      "page": 1,
+      "status": 204,
+      "body": null
+    },
+    {
+      "action": "lida",
       "ebook": "demo-m2",
       "page": 1,
       "status": 200,
@@ -26,6 +35,7 @@
       }
     },
     {
+      "action": "lida",
       "ebook": "demo-m2",
       "page": 1,
       "status": 200,
@@ -43,6 +53,7 @@
       }
     },
     {
+      "action": "lida",
       "ebook": "demo-m2",
       "page": 2,
       "status": 200,
@@ -60,6 +71,14 @@
       }
     },
     {
+      "action": "visivel",
+      "ebook": "demo-m2",
+      "page": 2,
+      "status": 204,
+      "body": null
+    },
+    {
+      "action": "lida",
       "ebook": "demo-m2",
       "page": 2,
       "status": 200,
@@ -77,6 +96,14 @@
       }
     },
     {
+      "action": "visivel",
+      "ebook": "demo-m2",
+      "page": 3,
+      "status": 204,
+      "body": null
+    },
+    {
+      "action": "lida",
       "ebook": "demo-m2",
       "page": 3,
       "status": 200,
@@ -94,6 +121,14 @@
       }
     },
     {
+      "action": "visivel",
+      "ebook": "demo-sem-capa",
+      "page": 1,
+      "status": 204,
+      "body": null
+    },
+    {
+      "action": "lida",
       "ebook": "demo-sem-capa",
       "page": 1,
       "status": 200,
@@ -111,6 +146,14 @@
       }
     },
     {
+      "action": "visivel",
+      "ebook": "demo-sem-capa",
+      "page": 2,
+      "status": 204,
+      "body": null
+    },
+    {
+      "action": "lida",
       "ebook": "demo-sem-capa",
       "page": 2,
       "status": 200,
@@ -134,31 +177,31 @@
         "ebook": "demo-m2",
         "page": 1,
         "day": "2026-12-07",
-        "created_at": "2026-12-07 00:37:04"
+        "created_at": "2026-12-07 01:06:34"
       },
       {
         "ebook": "demo-m2",
         "page": 2,
         "day": "2026-12-07",
-        "created_at": "2026-12-07 00:37:11"
+        "created_at": "2026-12-07 01:06:47"
       },
       {
         "ebook": "demo-m2",
         "page": 3,
         "day": "2026-12-07",
-        "created_at": "2026-12-07 00:37:17"
+        "created_at": "2026-12-07 01:06:53"
       },
       {
         "ebook": "demo-sem-capa",
         "page": 1,
         "day": "2026-12-07",
-        "created_at": "2026-12-07 00:37:23"
+        "created_at": "2026-12-07 01:06:59"
       },
       {
         "ebook": "demo-sem-capa",
         "page": 2,
         "day": "2026-12-07",
-        "created_at": "2026-12-07 00:37:29"
+        "created_at": "2026-12-07 01:07:05"
       }
     ],
     "streak": {
@@ -169,9 +212,9 @@
     }
   },
   "notes": [
-    "Os dois primeiros pedidos à mesma página no mesmo dia devolvem pages_today=1.",
-    "O pedido à página 2 imediatamente a seguir é ignorado pelo intervalo mínimo (pages_today continua 1).",
-    "Depois de 6 segundos, a mesma página conta (pages_today=2).",
+    "A página 1 é marcada visível, espera 6s e conta; a repetição devolve pages_today=1.",
+    "A página 2 é lida sem marcador de visibilidade depois de o intervalo global ter passado: pages_today continua 1.",
+    "Só depois de /visivel e de 6s a página 2 conta (pages_today=2).",
     "A quinta página distinta do dia, somando os dois Ebooks, activa today_counts=true e current_streak=1."
   ]
 }

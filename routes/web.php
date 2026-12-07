@@ -62,6 +62,11 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:leitor-progresso')
         ->name('leitor.progresso');
 
+    Route::post('/leitor/{ebook:slug}/paginas/{number}/visivel', [PageReadController::class, 'visible'])
+        ->middleware('throttle:leitor-pagina')
+        ->whereNumber('number')
+        ->name('leitor.paginas.visivel');
+
     Route::post('/leitor/{ebook:slug}/paginas/{number}/lida', [PageReadController::class, 'store'])
         ->middleware('throttle:leitor-pagina')
         ->whereNumber('number')

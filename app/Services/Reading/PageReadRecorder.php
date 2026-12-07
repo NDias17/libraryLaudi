@@ -22,6 +22,7 @@ final class PageReadRecorder
     public function __construct(
         private readonly ReadingRules $rules,
         private readonly StreakTracker $tracker,
+        private readonly ReadingSession $sessions,
     ) {}
 
     /**
@@ -51,17 +52,25 @@ final class PageReadRecorder
                 ->forDay($today->toDateString())
                 ->exists();
 
-            if (! $alreadyRead && $this->tooSoon($user)) {
-                return $this->state($user, $today);
-            }
-
             if (! $alreadyRead) {
+                $visibleFor = $this->sessions->visibleFor($user, $ebook, $page);
+
+                if ($visibleFor === null || $visibleFor < $this->rules->secondsPerPage()) {
+                    return $this->state($user, $today);
+                }
+
+                if ($this->tooSoon($user)) {
+                    return $this->state($user, $today);
+                }
+
                 PageRead::query()->create([
                     'user_id' => $user->id,
                     'ebook_id' => $ebook->id,
                     'page' => $page,
                     'day' => $today->toDateString(),
                 ]);
+
+                $this->sessions->forget($user, $ebook, $page);
             }
         } finally {
             $lock->release();

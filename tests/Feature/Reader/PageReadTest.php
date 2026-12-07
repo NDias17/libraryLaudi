@@ -8,6 +8,8 @@ use App\Models\PageRead;
 use App\Models\Purchase;
 use App\Models\Streak;
 use App\Models\User;
+use App\Services\Reading\ReadingSession;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -63,8 +65,18 @@ class PageReadTest extends TestCase
         int $page,
         int $advanceSeconds = 2,
     ): TestResponse {
+        $sessions = app(ReadingSession::class);
+
         if ($advanceSeconds > 0) {
+            $sessions->markVisible($user, $ebook, $page, CarbonImmutable::now());
             $this->travel($advanceSeconds)->seconds();
+        } else {
+            $sessions->markVisible(
+                $user,
+                $ebook,
+                $page,
+                CarbonImmutable::now()->subSeconds(config('reading.seconds_per_page')),
+            );
         }
 
         return $this->actingAs($user)->postJson(
@@ -298,6 +310,85 @@ class PageReadTest extends TestCase
             ->assertJsonPath('pages_today', 2);
 
         $this->assertDatabaseCount('page_reads', 2);
+    }
+
+    public function test_a_page_without_an_open_marker_is_ignored(): void
+    {
+        config(['reading.seconds_per_page' => 5]);
+
+        $reader = User::factory()->create();
+        $ebook = $this->ebookWithPages();
+
+        $this->actingAs($reader)
+            ->postJson(route('leitor.paginas.lida', [$ebook, 1]))
+            ->assertOk()
+            ->assertJsonPath('pages_today', 0);
+
+        $this->assertDatabaseCount('page_reads', 0);
+    }
+
+    public function test_a_page_only_counts_after_its_own_visibility_time(): void
+    {
+        config(['reading.seconds_per_page' => 5]);
+
+        $reader = User::factory()->create();
+        $ebook = $this->ebookWithPages();
+
+        app(ReadingSession::class)->markVisible($reader, $ebook, 1, CarbonImmutable::now());
+
+        $this->actingAs($reader)
+            ->postJson(route('leitor.paginas.lida', [$ebook, 1]))
+            ->assertOk()
+            ->assertJsonPath('pages_today', 0);
+
+        $this->assertDatabaseCount('page_reads', 0);
+
+        $this->travel(5)->seconds();
+
+        $this->actingAs($reader)
+            ->postJson(route('leitor.paginas.lida', [$ebook, 1]))
+            ->assertOk()
+            ->assertJsonPath('pages_today', 1);
+
+        $this->assertDatabaseCount('page_reads', 1);
+    }
+
+    public function test_the_visibility_endpoint_starts_the_page_clock(): void
+    {
+        config(['reading.seconds_per_page' => 5]);
+
+        $reader = User::factory()->create();
+        $ebook = $this->ebookWithPages(pageCount: 1, previewPages: 1);
+
+        $this->actingAs($reader)
+            ->postJson(route('leitor.paginas.visivel', [$ebook, 1]))
+            ->assertNoContent();
+
+        $this->actingAs($reader)
+            ->postJson(route('leitor.paginas.lida', [$ebook, 1]))
+            ->assertOk()
+            ->assertJsonPath('pages_today', 0);
+
+        $this->assertDatabaseCount('page_reads', 0);
+
+        $this->travel(5)->seconds();
+
+        $this->actingAs($reader)
+            ->postJson(route('leitor.paginas.lida', [$ebook, 1]))
+            ->assertOk()
+            ->assertJsonPath('pages_today', 1);
+
+        $this->assertDatabaseCount('page_reads', 1);
+    }
+
+    public function test_the_visibility_endpoint_respects_the_page_access(): void
+    {
+        $reader = User::factory()->create();
+        $ebook = $this->ebookWithPages(pageCount: 2, previewPages: 1);
+
+        $this->actingAs($reader)
+            ->postJson(route('leitor.paginas.visivel', [$ebook, 2]))
+            ->assertForbidden();
     }
 
     public function test_the_interval_is_applied_when_a_read_is_already_persisted(): void
