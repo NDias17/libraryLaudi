@@ -6,7 +6,11 @@ export default function Seo({ seo }: { seo: SeoData }) {
         <Head>
             <title>{seo.title}</title>
             <meta name="description" content={seo.description} />
-            <meta name="robots" content={seo.robots} />
+            {/*
+                O `<meta name="robots">` é emitido pelo `app.blade.php` a partir
+                desta mesma prop, incluindo nas páginas privadas que não passam
+                por SSR. Emitir aqui também duplicava a meta no `<head>`.
+            */}
             <link rel="canonical" href={seo.canonical} />
 
             <meta property="og:site_name" content={seo.site_name} />
@@ -25,12 +29,10 @@ export default function Seo({ seo }: { seo: SeoData }) {
                 <meta name="twitter:image" content={seo.image} />
             )}
 
-            {seo.json_ld.length > 0 && (
+            {seo.json_ld_html !== null && (
                 <script
                     type="application/ld+json"
-                    dangerouslySetInnerHTML={{
-                        __html: JSON.stringify(seo.json_ld),
-                    }}
+                    dangerouslySetInnerHTML={{ __html: seo.json_ld_html }}
                 />
             )}
         </Head>

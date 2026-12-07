@@ -31,23 +31,26 @@ final class SeoData
         if ($route === 'home') {
             $robots = 'index, follow';
             $canonical = url('/');
-            $jsonLd[] = [
+            $organization = array_filter([
                 '@context' => 'https://schema.org',
                 '@type' => 'Organization',
                 'name' => $siteName,
                 'url' => url('/'),
                 'logo' => PublicSiteData::imageUrl($content['site.logo_path'] ?? null),
-            ];
+            ], fn (mixed $value): bool => $value !== null);
+
+            $jsonLd[] = $organization;
         } elseif ($route === 'biblioteca.index') {
             $robots = 'index, follow';
             $title = "Biblioteca — {$siteName}";
-            $description = 'Catálogo de Ebooks da Laudi Maison para ler no telemóvel.';
+            $description = (string) ($content['site.catalog_meta_description'] ?? '');
             $canonical = route('biblioteca.index');
         } elseif ($route === 'biblioteca.show' && $ebook instanceof Ebook) {
             $robots = 'index, follow';
             $title = "{$ebook->title} — {$siteName}";
             $description = $ebook->description !== null && trim($ebook->description) !== ''
                 ? Str::limit(Str::squish(strip_tags($ebook->description)), 160)
+                // Fallback provisório enquanto o livro não tiver descrição editorial.
                 : "Descobre {$ebook->title} na biblioteca da Laudi Maison.";
             $canonical = route('biblioteca.show', $ebook);
             $type = 'book';
@@ -84,7 +87,27 @@ final class SeoData
             'image' => $image,
             'site_name' => $siteName,
             'json_ld' => $jsonLd,
+            'json_ld_html' => $jsonLd === [] ? null : self::jsonLdHtml($jsonLd),
         ];
+    }
+
+    /**
+     * Serializa o JSON-LD para injecção em `<script type="application/ld+json">`.
+     *
+     * `JSON_HEX_TAG`/`JSON_HEX_AMP`/`JSON_HEX_APOS`/`JSON_HEX_QUOT` impedem que
+     * um título ou descrição fechem a tag e injetem HTML. O consumidor usa este
+     * valor já escapado, em vez de `JSON.stringify` no cliente.
+     *
+     * @param  array<int, array<string, mixed>>  $jsonLd
+     */
+    private static function jsonLdHtml(array $jsonLd): string
+    {
+        return json_encode(
+            $jsonLd,
+            JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+                | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+                | JSON_THROW_ON_ERROR,
+        );
     }
 
     private static function coverUrl(Ebook $ebook): ?string

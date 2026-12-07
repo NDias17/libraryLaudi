@@ -41,6 +41,12 @@ final class SiteContentSchema
                     'label' => 'Descrição SEO por omissão',
                     'default' => 'Ebooks de estética, cuidados de pele e automaquilhagem para ler no telemóvel.',
                 ],
+                'site.catalog_meta_description' => [
+                    'type' => 'textarea',
+                    'label' => 'Descrição SEO do catálogo',
+                    'default' => 'Catálogo de Ebooks da Laudi Maison para ler no telemóvel.',
+                    'help' => 'Usada em /biblioteca; copy provisória até à revisão editorial.',
+                ],
                 'site.og_image_path' => [
                     'type' => 'image',
                     'label' => 'Imagem Open Graph',

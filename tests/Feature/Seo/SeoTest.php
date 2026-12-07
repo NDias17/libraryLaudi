@@ -3,6 +3,7 @@
 namespace Tests\Feature\Seo;
 
 use App\Models\Ebook;
+use App\Models\SiteContent;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
@@ -88,6 +89,49 @@ class SeoTest extends TestCase
             ->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
             ->assertSee('Disallow: /painel', false)
             ->assertSee('Disallow: /leitor', false)
+            ->assertSee('Disallow: /biblioteca/medalhas', false)
+            ->assertSee('Disallow: /verify-email', false)
+            ->assertSee('Disallow: /confirm-password', false)
+            ->assertSee('Disallow: /forgot-password', false)
+            ->assertSee('Disallow: /reset-password', false)
             ->assertSee('Sitemap: '.url('/sitemap.xml'), false);
+    }
+
+    public function test_the_json_ld_is_serialised_without_allowing_script_injection(): void
+    {
+        $ebook = Ebook::factory()->published()->create([
+            'slug' => 'livro-malicioso',
+            'title' => '</script><script>alert(1)</script>',
+            'description' => '</script><img src=x onerror=alert(2)>',
+        ]);
+
+        $this->get(route('biblioteca.show', $ebook))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('seo.json_ld_html', fn (string $html): bool => ! str_contains($html, '</script')
+                    && ! str_contains($html, '<script')
+                    && str_contains($html, '\u003C/script\u003E'))
+            );
+    }
+
+    public function test_the_organization_logo_is_omitted_when_no_logo_is_configured(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->missing('seo.json_ld.0.logo')
+                ->where('seo.json_ld.0.@type', 'Organization')
+            );
+    }
+
+    public function test_the_catalogue_description_comes_from_site_content(): void
+    {
+        SiteContent::put('site.catalog_meta_description', 'Descrição do catálogo definida no painel.');
+
+        $this->get(route('biblioteca.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('seo.description', 'Descrição do catálogo definida no painel.')
+            );
     }
 }
