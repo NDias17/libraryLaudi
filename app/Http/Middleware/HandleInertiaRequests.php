@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\SeoData;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -65,6 +66,7 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn (): ?string => $request->session()->get('success'),
                 'error' => fn (): ?string => $request->session()->get('error'),
             ],
+            'seo' => fn (): array => SeoData::forRequest($request),
         ];
     }
 }

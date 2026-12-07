@@ -1,12 +1,14 @@
 import FavoriteButton from '@/Components/FavoriteButton';
 import PublicLayout from '@/Components/Public/PublicLayout';
+import Seo from '@/Components/Seo';
 import { PageProps } from '@/types';
 import type {
     PublicContent,
     PublicNavigation,
     PublicSite,
 } from '@/types/public';
-import { Head, Link } from '@inertiajs/react';
+import type { SeoData } from '@/types/seo';
+import { Link } from '@inertiajs/react';
 import '../../../css/landing.css';
 
 interface EbookDetail {
@@ -58,6 +60,7 @@ type ShowProps = PageProps<{
     favorite: FavoriteState | null;
     reading_progress: ReadingProgressState | null;
     library_url: string;
+    seo: SeoData;
 }>;
 
 const priceFormatter = new Intl.NumberFormat('pt-PT', {
@@ -115,6 +118,10 @@ function BookCover({ ebook }: { ebook: EbookDetail }) {
         <img
             src={ebook.cover_url}
             alt={`Capa de ${ebook.title}`}
+            width={600}
+            height={800}
+            fetchPriority="high"
+            decoding="async"
             className="h-full w-full object-cover"
         />
     );
@@ -189,12 +196,9 @@ export default function Show({
     purchase,
     purchase_cta,
     reading_progress,
+    seo,
     site,
 }: ShowProps) {
-    const metaDescription = ebook.description?.trim()
-        ? ebook.description.trim().slice(0, 160)
-        : `Descobre ${ebook.title} na biblioteca da Laudi Maison.`;
-
     return (
         <PublicLayout
             site={site}
@@ -204,15 +208,7 @@ export default function Show({
             provisional={provisional}
             hasMobileBar
         >
-            <Head title={ebook.title}>
-                <meta name="description" content={metaDescription} />
-                <meta property="og:title" content={ebook.title} />
-                <meta property="og:description" content={metaDescription} />
-                <meta property="og:type" content="book" />
-                {ebook.cover_url !== null && (
-                    <meta property="og:image" content={ebook.cover_url} />
-                )}
-            </Head>
+            <Seo seo={seo} />
 
             <div className="mx-auto max-w-6xl px-4 pt-8 pb-28 sm:px-6 sm:py-12 lg:px-8">
                 <Link
