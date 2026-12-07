@@ -26,3 +26,16 @@ depois da captura.
 
 O ambiente estava em `http://192.168.18.3:8001`, com as migrações da M5
 aplicadas e as dez medalhas semeadas.
+
+## Painel e medalhas (#107)
+
+- `02-painel-contagem-desktop.png` — regras de contagem, segundos e folga.
+- `03-painel-sequencia-desktop.png` — limiares das medalhas de sequência.
+- `04-painel-volume-desktop.png` — limiares das medalhas de volume.
+- `05-painel-guardado-desktop.png` — confirmação de gravação.
+- `06-painel-developer-leitura-desktop.png` — developer em modo de leitura, sem botão de guardar.
+- `02-medalha-real.json` — pedido real que devolve `new_medals` com a primeira página e o primeiro livro; o pedido repetido devolve a lista vazia.
+
+O painel foi capturado em `http://192.168.18.3:8001`, com as dez medalhas
+semeadas e sessão `admin@laudi.test`. O developer foi capturado com
+`developer@laudi.test`.
