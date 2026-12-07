@@ -1099,17 +1099,15 @@ export default function Show({
                 </p>
             )}
 
-            {rhythmToast !== null &&
-                draft === null &&
-                celebration === null && (
-                    <p
-                        className="reader-note-toast"
-                        role="status"
-                        aria-live="polite"
-                    >
-                        {rhythmToast}
-                    </p>
-                )}
+            {rhythmToast !== null && draft === null && celebration === null && (
+                <p
+                    className="reader-note-toast"
+                    role="status"
+                    aria-live="polite"
+                >
+                    {rhythmToast}
+                </p>
+            )}
 
             <NoteEditor
                 open={draft !== null}

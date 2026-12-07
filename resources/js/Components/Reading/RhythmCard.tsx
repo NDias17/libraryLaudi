@@ -53,10 +53,7 @@ export default function RhythmCard({
     compact = false,
 }: RhythmCardProps) {
     const remaining = Math.max(0, rhythm.pages_target - rhythm.pages_today);
-    const shownPagesToday = Math.min(
-        rhythm.pages_today,
-        rhythm.pages_target,
-    );
+    const shownPagesToday = Math.min(rhythm.pages_today, rhythm.pages_target);
     const percentage = Math.min(
         100,
         Math.round((shownPagesToday / rhythm.pages_target) * 100),

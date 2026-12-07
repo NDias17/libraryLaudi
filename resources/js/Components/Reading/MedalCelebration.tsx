@@ -24,6 +24,11 @@ export default function MedalCelebration({
     const titleRef = useRef<HTMLHeadingElement>(null);
     const dialogRef = useRef<HTMLDivElement>(null);
     const previousFocus = useRef<HTMLElement | null>(null);
+    const onCloseRef = useRef(onClose);
+
+    useEffect(() => {
+        onCloseRef.current = onClose;
+    }, [onClose]);
 
     useEffect(() => {
         previousFocus.current =
@@ -47,7 +52,7 @@ export default function MedalCelebration({
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
                 event.preventDefault();
-                onClose();
+                onCloseRef.current();
 
                 return;
             }
@@ -92,7 +97,7 @@ export default function MedalCelebration({
             document.removeEventListener('keydown', onKeyDown);
             previousFocus.current?.focus();
         };
-    }, [onClose]);
+    }, []);
 
     const title =
         medals.length === 1
