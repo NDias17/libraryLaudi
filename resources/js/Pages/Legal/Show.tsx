@@ -1,11 +1,12 @@
 import PublicLayout from '@/Components/Public/PublicLayout';
+import Seo from '@/Components/Seo';
 import type { PageProps } from '@/types';
 import type {
     PublicContent,
     PublicNavigation,
     PublicSite,
 } from '@/types/public';
-import { Head } from '@inertiajs/react';
+import type { SeoData } from '@/types/seo';
 import '../../../css/landing.css';
 
 type LegalProps = PageProps<{
@@ -15,6 +16,7 @@ type LegalProps = PageProps<{
     provisional: boolean;
     title: string;
     body: string;
+    seo: SeoData;
 }>;
 
 export default function Show({
@@ -23,6 +25,7 @@ export default function Show({
     content,
     navigation,
     provisional,
+    seo,
     site,
     title,
 }: LegalProps) {
@@ -34,7 +37,7 @@ export default function Show({
             isAuthenticated={auth.user !== null}
             provisional={provisional}
         >
-            <Head title={title} />
+            <Seo seo={seo} />
 
             <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
                 <p className="font-landing-ui text-[11px] font-bold tracking-[0.18em] text-[#513B2D] uppercase">

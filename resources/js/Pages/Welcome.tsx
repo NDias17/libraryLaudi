@@ -1,4 +1,5 @@
 import PublicLayout from '@/Components/Public/PublicLayout';
+import Seo from '@/Components/Seo';
 import type { PageProps } from '@/types';
 import type {
     FeaturedBook,
@@ -7,7 +8,8 @@ import type {
     PublicNavigation,
     PublicSite,
 } from '@/types/public';
-import { Head, Link } from '@inertiajs/react';
+import type { SeoData } from '@/types/seo';
+import { Link } from '@inertiajs/react';
 import { useState } from 'react';
 import '../../css/landing.css';
 
@@ -19,6 +21,7 @@ type LandingProps = PageProps<{
     sampleUrl: string;
     media: PublicMedia;
     provisional: boolean;
+    seo: SeoData;
 }>;
 
 const priceFormatter = new Intl.NumberFormat('pt-PT', {
@@ -148,6 +151,7 @@ export default function Welcome({
     navigation,
     provisional,
     sampleUrl,
+    seo,
     site,
 }: LandingProps) {
     const [openFaq, setOpenFaq] = useState<number | null>(null);
@@ -181,10 +185,7 @@ export default function Welcome({
             isAuthenticated={isAuthenticated}
             provisional={provisional}
         >
-            <Head>
-                <title>{site.meta_title}</title>
-                <meta name="description" content={site.meta_description} />
-            </Head>
+            <Seo seo={seo} />
 
             <section className="mx-auto max-w-7xl px-4 pt-10 pb-16 sm:px-6 md:pt-20 md:pb-24 lg:px-8">
                 <div className="mx-auto max-w-3xl text-center">
