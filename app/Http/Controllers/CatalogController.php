@@ -8,8 +8,10 @@ use App\Models\Ebook;
 use App\Models\Favorite;
 use App\Models\Purchase;
 use App\Models\ReadingProgress;
+use App\Models\SiteContent;
 use App\Models\User;
 use App\Services\Reading\ReadingProgressPresenter;
+use App\Support\PublicSiteData;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -29,7 +31,7 @@ final class CatalogController extends Controller
      * (`original_path`, páginas) e os detalhes de processamento ficam no
      * servidor.
      */
-    public function index(): Response
+    public function index(Request $request): Response
     {
         $ebooks = Ebook::query()
             ->published()
@@ -48,7 +50,13 @@ final class CatalogController extends Controller
                 'url' => url('/biblioteca/'.$ebook->slug),
             ]);
 
+        $content = SiteContent::values();
+
         return Inertia::render('Catalog/Index', [
+            'site' => PublicSiteData::site($content),
+            'content' => $content,
+            'navigation' => PublicSiteData::navigation($request->user()),
+            'provisional' => PublicSiteData::provisional(),
             'ebooks' => $ebooks,
         ]);
     }
@@ -76,8 +84,13 @@ final class CatalogController extends Controller
 
         $progress = $this->readingProgress($user, $ebook);
         $pageCount = $ebook->effectivePageCount();
+        $content = SiteContent::values();
 
         return Inertia::render('Catalog/Show', [
+            'site' => PublicSiteData::site($content),
+            'content' => $content,
+            'navigation' => PublicSiteData::navigation($user),
+            'provisional' => PublicSiteData::provisional(),
             'ebook' => [
                 'slug' => $ebook->slug,
                 'title' => $ebook->title,

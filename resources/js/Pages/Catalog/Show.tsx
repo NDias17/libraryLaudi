@@ -1,6 +1,13 @@
 import FavoriteButton from '@/Components/FavoriteButton';
+import PublicLayout from '@/Components/Public/PublicLayout';
 import { PageProps } from '@/types';
+import type {
+    PublicContent,
+    PublicNavigation,
+    PublicSite,
+} from '@/types/public';
 import { Head, Link } from '@inertiajs/react';
+import '../../../css/landing.css';
 
 interface EbookDetail {
     slug: string;
@@ -41,6 +48,10 @@ interface ReadingProgressState {
 }
 
 type ShowProps = PageProps<{
+    site: PublicSite;
+    content: PublicContent;
+    navigation: PublicNavigation;
+    provisional: boolean;
     ebook: EbookDetail;
     purchase: PurchaseState | null;
     purchase_cta: PurchaseCta;
@@ -91,9 +102,9 @@ function BookIcon({ className = '' }: { className?: string }) {
 function BookCover({ ebook }: { ebook: EbookDetail }) {
     if (ebook.cover_url === null) {
         return (
-            <div className="flex h-full w-full flex-col items-center justify-center gap-4 bg-gradient-to-br from-amber-100 via-stone-100 to-stone-200 p-6 text-center text-stone-500">
-                <BookIcon className="h-16 w-16 text-amber-700/70" />
-                <span className="text-xs font-medium tracking-[0.18em] uppercase">
+            <div className="flex h-full w-full flex-col items-center justify-center gap-4 bg-gradient-to-br from-[#EFDFC6] via-[#F9F5E9] to-[#EFDFC6] p-6 text-center text-[#513B2D]">
+                <BookIcon className="h-16 w-16 opacity-70" />
+                <span className="font-landing-ui text-xs font-semibold tracking-[0.18em] uppercase">
                     Laudi Maison
                 </span>
             </div>
@@ -120,9 +131,9 @@ function PurchaseActions({
 }) {
     const showSample = ebook.preview_pages > 0 && cta.state !== 'approved';
 
-    const sampleClass = `block rounded-md border border-[#D9B8A8] bg-[#FEE3D4] px-5 py-3 text-center text-sm font-semibold text-[#392519] transition hover:border-[#B08D45] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B08D45]${compact ? ' w-full' : ''}`;
+    const sampleClass = `font-landing-ui block rounded-lg border border-[#513B2D]/25 bg-[#EFDFC6] px-5 py-3 text-center text-sm font-semibold text-[#2A1C13] transition hover:border-[#513B2D]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]${compact ? ' w-full' : ''}`;
 
-    const primaryClass = `block rounded-md bg-[#392519] px-5 py-3 text-center text-sm font-semibold text-[#FFF8F5] transition hover:bg-[#523E33] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B08D45]${compact ? ' w-full' : ''}`;
+    const primaryClass = `font-landing-ui block rounded-lg bg-[#513B2D] px-5 py-3 text-center text-sm font-semibold text-[#F9F5E9] transition hover:bg-[#2A1C13] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]${compact ? ' w-full' : ''}`;
 
     const sampleLink = showSample ? (
         <Link href={ebook.sample_url} className={sampleClass}>
@@ -168,20 +179,31 @@ function PurchaseActions({
 
 export default function Show({
     auth,
+    content,
     ebook,
     favorite,
     flash,
     library_url,
+    navigation,
+    provisional,
     purchase,
     purchase_cta,
     reading_progress,
+    site,
 }: ShowProps) {
     const metaDescription = ebook.description?.trim()
         ? ebook.description.trim().slice(0, 160)
         : `Descobre ${ebook.title} na biblioteca da Laudi Maison.`;
 
     return (
-        <>
+        <PublicLayout
+            site={site}
+            navigation={navigation}
+            content={content}
+            isAuthenticated={auth.user !== null}
+            provisional={provisional}
+            hasMobileBar
+        >
             <Head title={ebook.title}>
                 <meta name="description" content={metaDescription} />
                 <meta property="og:title" content={ebook.title} />
@@ -192,181 +214,124 @@ export default function Show({
                 )}
             </Head>
 
-            <div className="min-h-screen bg-[#faf7f2] text-stone-900">
-                <header className="border-b border-stone-200/80 bg-[#faf7f2]/90 backdrop-blur">
-                    <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
-                        <Link
-                            href={route('home')}
-                            className="text-lg font-semibold tracking-wide text-stone-900"
-                        >
-                            Laudi Maison
-                        </Link>
+            <div className="mx-auto max-w-6xl px-4 pt-8 pb-28 sm:px-6 sm:py-12 lg:px-8">
+                <Link
+                    href={library_url}
+                    className="font-landing-ui inline-flex items-center gap-1 text-sm font-medium text-[#2A1C13]/70 transition hover:text-[#513B2D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
+                >
+                    <span aria-hidden="true">←</span>
+                    Biblioteca
+                </Link>
 
-                        <nav className="flex items-center gap-2 text-sm sm:gap-3">
-                            {auth.user ? (
-                                <>
-                                    {auth.user.role === 'leitor' && (
-                                        <Link
-                                            href={route('library.index')}
-                                            className="rounded-md px-3 py-2 font-medium text-stone-700 transition hover:text-stone-950"
-                                        >
-                                            A minha biblioteca
-                                        </Link>
-                                    )}
-                                    <Link
-                                        href={route('dashboard')}
-                                        className="rounded-md px-3 py-2 font-medium text-stone-700 transition hover:text-stone-950"
-                                    >
-                                        A minha conta
-                                    </Link>
-                                </>
-                            ) : (
-                                <>
-                                    <Link
-                                        href={route('login')}
-                                        className="rounded-md px-3 py-2 font-medium text-stone-700 transition hover:text-stone-950"
-                                    >
-                                        Entrar
-                                    </Link>
-                                    <Link
-                                        href={route('register')}
-                                        className="rounded-md bg-stone-900 px-4 py-2 font-medium text-white transition hover:bg-stone-700"
-                                    >
-                                        Criar conta
-                                    </Link>
-                                </>
-                            )}
-                        </nav>
-                    </div>
-                </header>
-
-                <main className="mx-auto max-w-5xl px-4 pt-8 pb-28 sm:px-6 sm:py-12">
-                    <Link
-                        href={library_url}
-                        className="inline-flex items-center gap-1 text-sm font-medium text-stone-600 transition hover:text-stone-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
+                {flash.success !== null && (
+                    <div
+                        role="status"
+                        className="font-landing-ui mt-4 rounded-xl border border-[#513B2D]/20 bg-[#EFDFC6] px-4 py-3 text-sm text-[#2A1C13]"
                     >
-                        <span aria-hidden="true">←</span>
-                        Biblioteca
-                    </Link>
+                        {flash.success}
+                    </div>
+                )}
 
-                    {flash.success !== null && (
-                        <div
-                            role="status"
-                            className="mt-4 rounded-xl border border-[#D8C2A4] bg-[#EFDFC6] px-4 py-3 text-sm text-[#2A1C13]"
-                        >
-                            {flash.success}
-                        </div>
-                    )}
+                {flash.error !== null && (
+                    <div
+                        role="alert"
+                        className="font-landing-ui mt-4 rounded-xl border border-[#513B2D]/30 bg-[#EFDFC6] px-4 py-3 text-sm text-[#2A1C13]"
+                    >
+                        {flash.error}
+                    </div>
+                )}
 
-                    {flash.error !== null && (
-                        <div
-                            role="alert"
-                            className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
-                        >
-                            {flash.error}
-                        </div>
-                    )}
-
-                    <div className="mt-6 grid gap-8 sm:grid-cols-[220px_minmax(0,1fr)] sm:gap-10 lg:grid-cols-[260px_minmax(0,1fr)]">
-                        <div className="mx-auto w-48 sm:mx-0 sm:w-full">
-                            <div className="aspect-[3/4] overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-lg shadow-stone-900/10">
-                                <BookCover ebook={ebook} />
-                            </div>
-                        </div>
-
-                        <div className="min-w-0">
-                            <p className="text-xs font-semibold tracking-[0.2em] text-amber-700 uppercase">
-                                Ebook
-                            </p>
-                            <div className="mt-3 flex items-start justify-between gap-4">
-                                <h1 className="font-serif text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">
-                                    {ebook.title}
-                                </h1>
-                                {favorite !== null && (
-                                    <FavoriteButton
-                                        isFavorite={favorite.is_favorite}
-                                        storeUrl={favorite.store_url}
-                                        removeUrl={favorite.remove_url}
-                                    />
-                                )}
-                            </div>
-
-                            <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-stone-600">
-                                <span className="rounded-full border border-stone-300 px-3 py-1">
-                                    {formatPages(ebook.page_count)}
-                                </span>
-                                <span className="rounded-full border border-stone-300 px-3 py-1">
-                                    {previewLabel(ebook.preview_pages)}
-                                </span>
-                            </div>
-
-                            <p className="mt-6 font-serif text-3xl font-semibold text-stone-900">
-                                {formatPrice(ebook.price_kz)}
-                            </p>
-
-                            {reading_progress !== null && (
-                                <div className="mt-4 max-w-md">
-                                    <div className="h-[3px] w-full rounded-full bg-[#EFDFC6]">
-                                        <div
-                                            className="h-full rounded-full bg-[#513B2D]"
-                                            style={{
-                                                width: `${reading_progress.percentage}%`,
-                                            }}
-                                        />
-                                    </div>
-                                    <p className="mt-1 text-xs text-stone-500">
-                                        {reading_progress.completed
-                                            ? 'Concluído'
-                                            : `${reading_progress.percentage}% · p. ${reading_progress.last_page} de ${reading_progress.page_count}`}
-                                    </p>
-                                </div>
-                            )}
-
-                            <p className="mt-6 max-w-2xl text-base leading-relaxed whitespace-pre-line text-stone-700">
-                                {ebook.description?.trim()
-                                    ? ebook.description
-                                    : 'Este Ebook ainda não tem descrição.'}
-                            </p>
-
-                            <div className="mt-8 hidden sm:block">
-                                <PurchaseActions
-                                    ebook={ebook}
-                                    cta={purchase_cta}
-                                />
-
-                                {purchase !== null &&
-                                    purchase.status !== 'aprovada' && (
-                                        <p className="mt-3 text-sm text-[#8A6A3A]">
-                                            {purchase.status_label}
-                                            {purchase.status === 'rejeitada'
-                                                ? ' — vê o motivo na compra.'
-                                                : ''}
-                                        </p>
-                                    )}
-                            </div>
+                <div className="mt-6 grid gap-8 sm:grid-cols-[220px_minmax(0,1fr)] sm:gap-10 lg:grid-cols-[260px_minmax(0,1fr)]">
+                    <div className="mx-auto w-48 sm:mx-0 sm:w-full">
+                        <div className="book-spine-shadow aspect-[3/4] overflow-hidden rounded-2xl border border-[#513B2D]/15 bg-[#F9F5E9]">
+                            <BookCover ebook={ebook} />
                         </div>
                     </div>
-                </main>
 
-                <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[#E8D8CE] bg-[#FFF8F5]/95 px-4 py-3 backdrop-blur sm:hidden">
-                    {purchase !== null && purchase.status !== 'aprovada' && (
-                        <p className="mb-2 text-center text-xs text-[#8A6A3A]">
-                            {purchase.status_label}
-                            {purchase.status === 'rejeitada'
-                                ? ' — vê o motivo na compra.'
-                                : ''}
+                    <div className="min-w-0">
+                        <p className="font-landing-ui text-[11px] font-bold tracking-[0.18em] text-[#513B2D] uppercase">
+                            Ebook
                         </p>
-                    )}
-                    <PurchaseActions ebook={ebook} cta={purchase_cta} compact />
-                </div>
+                        <div className="mt-3 flex items-start justify-between gap-4">
+                            <h1 className="font-landing-display text-3xl leading-tight font-semibold tracking-tight text-[#513B2D] sm:text-4xl">
+                                {ebook.title}
+                            </h1>
+                            {favorite !== null && (
+                                <FavoriteButton
+                                    isFavorite={favorite.is_favorite}
+                                    storeUrl={favorite.store_url}
+                                    removeUrl={favorite.remove_url}
+                                />
+                            )}
+                        </div>
 
-                <footer className="border-t border-stone-200/80">
-                    <div className="mx-auto flex max-w-5xl flex-col gap-1 px-4 pt-6 pb-24 text-sm text-stone-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:pb-6">
-                        <span>Laudi Maison</span>
-                        <span>Leitura no telemóvel, página a página.</span>
+                        <div className="font-landing-ui mt-4 flex flex-wrap items-center gap-2 text-sm text-[#2A1C13]/70">
+                            <span className="rounded-full border border-[#513B2D]/20 px-3 py-1">
+                                {formatPages(ebook.page_count)}
+                            </span>
+                            <span className="rounded-full border border-[#513B2D]/20 px-3 py-1">
+                                {previewLabel(ebook.preview_pages)}
+                            </span>
+                        </div>
+
+                        <p className="font-landing-display mt-6 text-3xl font-semibold text-[#513B2D]">
+                            {content['landing.books.prices_validated']
+                                ? formatPrice(ebook.price_kz)
+                                : content['landing.books.price_note']}
+                        </p>
+
+                        {reading_progress !== null && (
+                            <div className="mt-4 max-w-md">
+                                <div className="h-[3px] w-full rounded-full bg-[#EFDFC6]">
+                                    <div
+                                        className="h-full rounded-full bg-[#513B2D]"
+                                        style={{
+                                            width: `${reading_progress.percentage}%`,
+                                        }}
+                                    />
+                                </div>
+                                <p className="font-landing-ui mt-1 text-xs text-[#2A1C13]/60">
+                                    {reading_progress.completed
+                                        ? 'Concluído'
+                                        : `${reading_progress.percentage}% · p. ${reading_progress.last_page} de ${reading_progress.page_count}`}
+                                </p>
+                            </div>
+                        )}
+
+                        <p className="font-landing-editorial mt-6 max-w-2xl text-lg leading-8 whitespace-pre-line text-[#2A1C13]/80">
+                            {ebook.description?.trim()
+                                ? ebook.description
+                                : 'Este Ebook ainda não tem descrição.'}
+                        </p>
+
+                        <div className="mt-8 hidden sm:block">
+                            <PurchaseActions ebook={ebook} cta={purchase_cta} />
+
+                            {purchase !== null &&
+                                purchase.status !== 'aprovada' && (
+                                    <p className="font-landing-ui mt-3 text-sm text-[#513B2D]">
+                                        {purchase.status_label}
+                                        {purchase.status === 'rejeitada'
+                                            ? ' — vê o motivo na compra.'
+                                            : ''}
+                                    </p>
+                                )}
+                        </div>
                     </div>
-                </footer>
+                </div>
             </div>
-        </>
+
+            <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[#513B2D]/15 bg-[#F9F5E9]/95 px-4 py-3 backdrop-blur sm:hidden">
+                {purchase !== null && purchase.status !== 'aprovada' && (
+                    <p className="font-landing-ui mb-2 text-center text-xs text-[#513B2D]">
+                        {purchase.status_label}
+                        {purchase.status === 'rejeitada'
+                            ? ' — vê o motivo na compra.'
+                            : ''}
+                    </p>
+                )}
+                <PurchaseActions ebook={ebook} cta={purchase_cta} compact />
+            </div>
+        </PublicLayout>
     );
 }

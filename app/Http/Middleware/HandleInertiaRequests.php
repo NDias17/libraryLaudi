@@ -15,6 +15,32 @@ class HandleInertiaRequests extends Middleware
     protected $rootView = 'app';
 
     /**
+     * A área autenticada continua a ser renderizada no cliente; só as
+     * páginas públicas passam pelo processo SSR.
+     *
+     * @var array<int, string>
+     */
+    protected $withoutSsr = [
+        'login',
+        'register',
+        'forgot-password',
+        'reset-password/*',
+        'verify-email',
+        'verify-email/*',
+        'confirm-password',
+        'dashboard',
+        'minha-biblioteca',
+        'profile',
+        'profile/*',
+        'notas',
+        'notas/*',
+        'compras/*',
+        'leitor/*',
+        'favoritos/*',
+        'painel/*',
+    ];
+
+    /**
      * Determine the current asset version.
      */
     public function version(Request $request): ?string
