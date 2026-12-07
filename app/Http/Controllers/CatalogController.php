@@ -31,7 +31,7 @@ final class CatalogController extends Controller
      * (`original_path`, páginas) e os detalhes de processamento ficam no
      * servidor.
      */
-    public function index(): Response
+    public function index(Request $request): Response
     {
         $ebooks = Ebook::query()
             ->published()
@@ -50,7 +50,13 @@ final class CatalogController extends Controller
                 'url' => url('/biblioteca/'.$ebook->slug),
             ]);
 
+        $content = SiteContent::values();
+
         return Inertia::render('Catalog/Index', [
+            'site' => PublicSiteData::site($content),
+            'content' => $content,
+            'navigation' => PublicSiteData::navigation($request->user()),
+            'provisional' => PublicSiteData::provisional(),
             'ebooks' => $ebooks,
         ]);
     }

@@ -4,7 +4,6 @@ namespace App\Http\Middleware;
 
 use Illuminate\Http\Request;
 use Inertia\Middleware;
-use Tighten\Ziggy\Ziggy;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -14,6 +13,32 @@ class HandleInertiaRequests extends Middleware
      * @var string
      */
     protected $rootView = 'app';
+
+    /**
+     * A área autenticada continua a ser renderizada no cliente; só as
+     * páginas públicas passam pelo processo SSR.
+     *
+     * @var array<int, string>
+     */
+    protected $withoutSsr = [
+        'login',
+        'register',
+        'forgot-password',
+        'reset-password/*',
+        'verify-email',
+        'verify-email/*',
+        'confirm-password',
+        'dashboard',
+        'minha-biblioteca',
+        'profile',
+        'profile/*',
+        'notas',
+        'notas/*',
+        'compras/*',
+        'leitor/*',
+        'favoritos/*',
+        'painel/*',
+    ];
 
     /**
      * Determine the current asset version.
@@ -38,10 +63,6 @@ class HandleInertiaRequests extends Middleware
             'flash' => [
                 'success' => fn (): ?string => $request->session()->get('success'),
                 'error' => fn (): ?string => $request->session()->get('error'),
-            ],
-            'ziggy' => fn (): array => [
-                ...(new Ziggy)->toArray(),
-                'location' => $request->url(),
             ],
         ];
     }
