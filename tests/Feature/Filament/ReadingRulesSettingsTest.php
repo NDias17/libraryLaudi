@@ -82,6 +82,42 @@ class ReadingRulesSettingsTest extends TestCase
         $this->assertFalse($after['weekly_grace_enabled']);
     }
 
+    public function test_reopening_and_saving_an_immediate_rule_keeps_the_scheduled_rules(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+
+        Livewire::test(ReadingRulesSettings::class)
+            ->fillForm($this->state([
+                'pages_per_day' => 7,
+                'weekly_grace_enabled' => false,
+            ]))
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $settings = ReadingSetting::query()->firstOrFail();
+        $this->assertSame(7, $settings->pending_pages_per_day);
+        $this->assertFalse($settings->pending_weekly_grace_enabled);
+
+        Livewire::test(ReadingRulesSettings::class)
+            ->assertSet('data.pages_per_day', 7)
+            ->assertSet('data.weekly_grace_enabled', false)
+            ->fillForm($this->state([
+                'pages_per_day' => 7,
+                'weekly_grace_enabled' => false,
+                'seconds_per_page' => 9,
+            ]))
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $settings->refresh();
+
+        $this->assertSame(5, $settings->pages_per_day);
+        $this->assertSame(7, $settings->pending_pages_per_day);
+        $this->assertFalse($settings->pending_weekly_grace_enabled);
+        $this->assertSame(9, $settings->seconds_per_page);
+        $this->assertSame('2026-12-08', $settings->pending_apply_from?->toDateString());
+    }
+
     public function test_sequence_thresholds_must_be_strictly_increasing(): void
     {
         $this->actingAs(User::factory()->admin()->create());

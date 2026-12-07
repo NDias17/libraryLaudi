@@ -22,6 +22,7 @@ use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use UnitEnum;
@@ -77,10 +78,19 @@ class ReadingRulesSettings extends Page
     public function mount(): void
     {
         $rules = app(ReadingRules::class)->effective();
+        $settings = ReadingSetting::current();
+        $hasPendingRules = $this->pendingApplyFrom() !== null;
+        $pagesPerDay = $hasPendingRules && $settings?->pending_pages_per_day !== null
+            ? $settings->pending_pages_per_day
+            : $rules['pages_per_day'];
+        $graceEnabled = $hasPendingRules && $settings?->pending_weekly_grace_enabled !== null
+            ? $settings->pending_weekly_grace_enabled
+            : $rules['weekly_grace_enabled'];
+
         $values = [
-            'pages_per_day' => $rules['pages_per_day'],
+            'pages_per_day' => $pagesPerDay,
             'seconds_per_page' => $rules['seconds_per_page'],
-            'weekly_grace_enabled' => $rules['weekly_grace_enabled'],
+            'weekly_grace_enabled' => $graceEnabled,
             'show_grace' => $rules['show_grace'],
         ];
 
@@ -119,6 +129,9 @@ class ReadingRulesSettings extends Page
                 Tabs::make('regras')
                     ->tabs([
                         Tab::make('Contagem diária')->schema([
+                            Placeholder::make('agendamento')
+                                ->content(fn (): string => 'Páginas por dia e folga estão agendadas para '.$this->pendingApplyFrom().'. Guardar outras regras mantém este agendamento.')
+                                ->visible(fn (): bool => $this->pendingApplyFrom() !== null),
                             TextInput::make('pages_per_day')
                                 ->label('Páginas por dia')
                                 ->helperText('Aplicam-se a partir do dia seguinte, em Luanda.')
@@ -300,6 +313,21 @@ class ReadingRulesSettings extends Page
                 'data.medal_volume_500_pages' => 'O limiar de 500 páginas tem de ser superior ao de 100.',
             ]);
         }
+    }
+
+    private function pendingApplyFrom(): ?string
+    {
+        $settings = ReadingSetting::current();
+
+        if ($settings?->pending_apply_from === null) {
+            return null;
+        }
+
+        $applyFrom = Carbon::parse($settings->pending_apply_from)->toDateString();
+
+        return PageRead::dayFor(now())->toDateString() < $applyFrom
+            ? $applyFrom
+            : null;
     }
 
     private function isReadOnly(): bool
