@@ -72,6 +72,11 @@ export interface ReaderShowProps {
     pageUrlTemplate: string;
     readerUrlTemplate: string;
     progressUrl: string;
+    pageVisibleUrlTemplate: string;
+    pageReadUrlTemplate: string;
+    rhythm: import('@/types/reading').RhythmState | null;
+    secondsPerPage: number;
+    medalsUrl: string;
 }
 
 export const pageUrlFor = (template: string, page: number): string =>

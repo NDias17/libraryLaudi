@@ -1,5 +1,7 @@
 import FavoriteButton from '@/Components/FavoriteButton';
+import RhythmCard from '@/Components/Reading/RhythmCard';
 import type { PageProps } from '@/types';
+import type { RhythmState } from '@/types/reading';
 import { Head, Link } from '@inertiajs/react';
 
 interface ReadingProgressState {
@@ -32,6 +34,8 @@ type LibraryProps = PageProps<{
     favorites: FavoriteBook[];
     continue_reading: ContinueReading | null;
     catalog_url: string;
+    rhythm: RhythmState;
+    medals_url: string;
 }>;
 
 function formatPages(value: number): string {
@@ -104,6 +108,8 @@ export default function Index({
     favorites,
     continue_reading,
     catalog_url,
+    rhythm,
+    medals_url,
     flash,
 }: LibraryProps) {
     return (
@@ -157,6 +163,8 @@ export default function Index({
                             {favorites.length === 1 ? 'favorito' : 'favoritos'}
                         </p>
                     </div>
+
+                    <RhythmCard rhythm={rhythm} medalsUrl={medals_url} />
 
                     {flash.success !== null && (
                         <div

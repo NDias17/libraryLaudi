@@ -1,8 +1,19 @@
+import RhythmCard from '@/Components/Reading/RhythmCard';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { PageProps } from '@/types';
+import type { RhythmState } from '@/types/reading';
 import { Head, Link } from '@inertiajs/react';
 
-export default function Dashboard({ auth }: PageProps) {
+type DashboardProps = PageProps<{
+    rhythm: RhythmState | null;
+    medals_url: string;
+}>;
+
+export default function Dashboard({
+    auth,
+    medals_url,
+    rhythm,
+}: DashboardProps) {
     const canAccessPanel =
         auth.user.role === 'admin' || auth.user.role === 'developer';
 
@@ -16,14 +27,21 @@ export default function Dashboard({ auth }: PageProps) {
         >
             <Head title="A minha conta" />
 
-            <div className="py-12">
+            <div className="py-8">
                 <div className="mx-auto max-w-7xl space-y-6 sm:px-6 lg:px-8">
                     <div className="overflow-hidden bg-white shadow-sm sm:rounded-lg">
                         <div className="p-6 text-gray-900">
-                            Bem-vinda, {auth.user.name}. A tua área de leitura
-                            será construída nos próximos marcos.
+                            Bem-vinda, {auth.user.name}.
                         </div>
                     </div>
+
+                    {auth.user.role === 'leitor' && rhythm !== null && (
+                        <RhythmCard
+                            rhythm={rhythm}
+                            medalsUrl={medals_url}
+                            compact
+                        />
+                    )}
 
                     {auth.user.role === 'leitor' && (
                         <div className="overflow-hidden bg-white shadow-sm sm:rounded-lg">
@@ -33,8 +51,8 @@ export default function Dashboard({ auth }: PageProps) {
                                         A minha biblioteca
                                     </h3>
                                     <p className="text-sm text-gray-600">
-                                        Vê os Ebooks que guardaste como
-                                        favoritos.
+                                        Os teus livros, favoritos, notas e
+                                        medalhas.
                                     </p>
                                 </div>
                                 <Link

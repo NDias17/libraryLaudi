@@ -1,4 +1,8 @@
+import MedalCelebration, {
+    type CelebrationMedal,
+} from '@/Components/Reading/MedalCelebration';
 import type { PageProps } from '@/types';
+import type { RhythmState } from '@/types/reading';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     useCallback,
@@ -76,6 +80,11 @@ export default function Show({
     pageUrlTemplate,
     readerUrlTemplate,
     progressUrl,
+    pageVisibleUrlTemplate,
+    pageReadUrlTemplate,
+    rhythm: initialRhythm,
+    secondsPerPage,
+    medalsUrl,
 }: ReaderShowProps) {
     const { auth } = usePage<PageProps>().props;
     const reducedMotion = useReducedMotion();
@@ -117,6 +126,13 @@ export default function Show({
     const [draft, setDraft] = useState<NoteDraft | null>(null);
     const [savingNote, setSavingNote] = useState(false);
     const [noteError, setNoteError] = useState<string | null>(null);
+    const [rhythm, setRhythm] = useState<RhythmState | null>(initialRhythm);
+    const [rhythmToast, setRhythmToast] = useState<string | null>(null);
+    const [celebration, setCelebration] = useState<CelebrationMedal[] | null>(
+        null,
+    );
+    const trackedPages = useRef(new Set<number>());
+    const rhythmToastTimer = useRef<number | null>(null);
 
     const canNote = auth.user !== null && auth.user.role === 'leitor';
 
@@ -581,6 +597,140 @@ export default function Show({
         return () => window.clearTimeout(timer);
     }, [auth.user, canRead, currentPage, ebook.pageCount, flushProgress]);
 
+    useEffect(() => {
+        if (
+            !auth.user ||
+            auth.user.role !== 'leitor' ||
+            !canRead ||
+            initialRhythm === null
+        ) {
+            return;
+        }
+
+        const page = currentPage;
+
+        if (trackedPages.current.has(page)) {
+            return;
+        }
+
+        const controller = new AbortController();
+        let timer: number | undefined;
+
+        const markRead = async () => {
+            const token = readCsrfToken();
+
+            if (token === '') {
+                return;
+            }
+
+            const headers = {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+                'X-XSRF-TOKEN': token,
+            };
+
+            try {
+                const visibleResponse = await fetch(
+                    pageUrlFor(pageVisibleUrlTemplate, page),
+                    {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers,
+                        signal: controller.signal,
+                    },
+                );
+
+                if (!visibleResponse.ok) {
+                    throw new Error('visible');
+                }
+
+                timer = window.setTimeout(
+                    async () => {
+                        try {
+                            const response = await fetch(
+                                pageUrlFor(pageReadUrlTemplate, page),
+                                {
+                                    method: 'POST',
+                                    credentials: 'same-origin',
+                                    headers,
+                                    signal: controller.signal,
+                                },
+                            );
+
+                            if (!response.ok) {
+                                throw new Error('read');
+                            }
+
+                            const state =
+                                (await response.json()) as RhythmState & {
+                                    new_medals: CelebrationMedal[];
+                                };
+
+                            trackedPages.current.add(page);
+                            setRhythm(state);
+
+                            if (state.new_medals.length > 0) {
+                                setCelebration(state.new_medals);
+                            }
+
+                            const message = state.today_counts
+                                ? 'Hoje já conta para a sequência.'
+                                : `Página contada · ${state.pages_today} de ${state.pages_target} hoje`;
+
+                            setRhythmToast(message);
+
+                            if (rhythmToastTimer.current !== null) {
+                                window.clearTimeout(rhythmToastTimer.current);
+                            }
+
+                            rhythmToastTimer.current = window.setTimeout(() => {
+                                setRhythmToast(null);
+                            }, 2500);
+                        } catch {
+                            if (!controller.signal.aborted) {
+                                setRhythmToast(
+                                    'Ritmo indisponível. A leitura continua.',
+                                );
+                            }
+                        }
+                    },
+                    secondsPerPage * 1000 + 150,
+                );
+            } catch {
+                if (!controller.signal.aborted) {
+                    setRhythmToast('Ritmo indisponível. A leitura continua.');
+                }
+            }
+        };
+
+        void markRead();
+
+        return () => {
+            controller.abort();
+
+            if (timer !== undefined) {
+                window.clearTimeout(timer);
+            }
+        };
+    }, [
+        auth.user,
+        canRead,
+        currentPage,
+        initialRhythm,
+        pageReadUrlTemplate,
+        pageVisibleUrlTemplate,
+        secondsPerPage,
+    ]);
+
+    useEffect(
+        () => () => {
+            if (rhythmToastTimer.current !== null) {
+                window.clearTimeout(rhythmToastTimer.current);
+            }
+        },
+        [],
+    );
+
     const userName = auth.user ? auth.user.name : null;
     const initials = userName
         ? userName
@@ -614,9 +764,30 @@ export default function Show({
                     <span className="hidden sm:inline">Biblioteca</span>
                 </Link>
 
-                <p className="shrink-0 text-[10px] font-bold tracking-[0.18em] uppercase">
-                    Leitor Ativo
-                </p>
+                {rhythm !== null && rhythm.current_streak > 0 ? (
+                    <span
+                        className="inline-flex min-h-9 items-center gap-1 rounded-full border border-[var(--reader-sand)] bg-[var(--reader-sand)]/70 px-2.5 text-[10px] font-bold whitespace-nowrap text-[var(--reader-cocoa)]"
+                        aria-label={`Sequência de ${rhythm.current_streak} dias. Hoje: ${rhythm.pages_today} de ${rhythm.pages_target} páginas.`}
+                    >
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.6"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="h-3 w-3"
+                            aria-hidden="true"
+                        >
+                            <path d="M12.2 3.2c.4 3.3-2.4 4.3-2.4 6.6 0 1.1.7 1.8 1.5 1.8 1.2 0 1.7-1.2 1.4-2.6 2.1 1.3 3.5 3.5 3.5 5.8A5.2 5.2 0 0 1 11 20a5.7 5.7 0 0 1-5.7-5.7c0-4 3.3-6.2 6.9-11.1Z" />
+                        </svg>
+                        {rhythm.current_streak} dias
+                    </span>
+                ) : (
+                    <p className="shrink-0 text-[10px] font-bold tracking-[0.18em] uppercase">
+                        Leitor Ativo
+                    </p>
+                )}
 
                 <div
                     className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--reader-sand)] bg-[var(--reader-sand)] text-[11px] font-bold text-[var(--reader-cocoa)]"
@@ -884,6 +1055,16 @@ export default function Show({
                 </p>
             )}
 
+            {rhythmToast !== null && draft === null && (
+                <p
+                    className="reader-note-toast"
+                    role="status"
+                    aria-live="polite"
+                >
+                    {rhythmToast}
+                </p>
+            )}
+
             <NoteEditor
                 open={draft !== null}
                 edit={draft !== null && draft.note !== null}
@@ -942,6 +1123,14 @@ export default function Show({
                     storeUrl={noteStoreUrl}
                     onGoToPage={goToPage}
                     reducedMotion={reducedMotion}
+                />
+            )}
+
+            {celebration !== null && (
+                <MedalCelebration
+                    medals={celebration}
+                    medalsUrl={medalsUrl}
+                    onClose={() => setCelebration(null)}
                 />
             )}
 
