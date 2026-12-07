@@ -1,11 +1,13 @@
 import PublicLayout from '@/Components/Public/PublicLayout';
+import Seo from '@/Components/Seo';
 import type { PageProps } from '@/types';
 import type {
     PublicContent,
     PublicNavigation,
     PublicSite,
 } from '@/types/public';
-import { Head, Link } from '@inertiajs/react';
+import type { SeoData } from '@/types/seo';
+import { Link } from '@inertiajs/react';
 import '../../../css/landing.css';
 
 interface EbookCard {
@@ -34,6 +36,7 @@ type CatalogProps = PageProps<{
     navigation: PublicNavigation;
     provisional: boolean;
     ebooks: PaginatedEbooks;
+    seo: SeoData;
 }>;
 
 const priceFormatter = new Intl.NumberFormat('pt-PT', {
@@ -96,6 +99,7 @@ export default function Index({
     ebooks,
     navigation,
     provisional,
+    seo,
     site,
 }: CatalogProps) {
     const pricesValidated = content['landing.books.prices_validated'];
@@ -108,7 +112,7 @@ export default function Index({
             isAuthenticated={auth.user !== null}
             provisional={provisional}
         >
-            <Head title="Biblioteca" />
+            <Seo seo={seo} />
 
             <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
                 <div className="max-w-2xl">

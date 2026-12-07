@@ -14,10 +14,15 @@ use App\Http\Controllers\Reader\EbookReaderController;
 use App\Http\Controllers\Reader\NoteController as ReaderNoteController;
 use App\Http\Controllers\Reader\PageReadController;
 use App\Http\Controllers\Reader\ReadingProgressController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\Spike\PdfSpikeController;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 
 Route::get('/', [LandingController::class, 'index'])->name('home');
+
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 
 Route::get('/biblioteca', [CatalogController::class, 'index'])
     ->name('biblioteca.index');
