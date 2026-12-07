@@ -116,6 +116,8 @@ final class EbookReaderController extends Controller
             'pageUrlTemplate' => route('leitor.pagina', [$ebook, '__page__']),
             'readerUrlTemplate' => route('leitor.show', [$ebook, '__page__']),
             'progressUrl' => route('leitor.progresso', $ebook),
+            'pageVisibleUrlTemplate' => route('leitor.paginas.visivel', [$ebook, '__page__']),
+            'pageReadUrlTemplate' => route('leitor.paginas.lida', [$ebook, '__page__']),
         ]);
     }
 }

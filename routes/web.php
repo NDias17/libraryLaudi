@@ -10,6 +10,7 @@ use App\Http\Controllers\Purchases\PurchaseController;
 use App\Http\Controllers\Reader\EbookPageController;
 use App\Http\Controllers\Reader\EbookReaderController;
 use App\Http\Controllers\Reader\NoteController as ReaderNoteController;
+use App\Http\Controllers\Reader\PageReadController;
 use App\Http\Controllers\Reader\ReadingProgressController;
 use App\Http\Controllers\Spike\PdfSpikeController;
 use Illuminate\Support\Facades\Route;
@@ -60,6 +61,16 @@ Route::middleware('auth')->group(function () {
     Route::post('/leitor/{ebook:slug}/progresso', [ReadingProgressController::class, 'store'])
         ->middleware('throttle:leitor-progresso')
         ->name('leitor.progresso');
+
+    Route::post('/leitor/{ebook:slug}/paginas/{number}/visivel', [PageReadController::class, 'visible'])
+        ->middleware('throttle:leitor-pagina')
+        ->whereNumber('number')
+        ->name('leitor.paginas.visivel');
+
+    Route::post('/leitor/{ebook:slug}/paginas/{number}/lida', [PageReadController::class, 'store'])
+        ->middleware('throttle:leitor-pagina')
+        ->whereNumber('number')
+        ->name('leitor.paginas.lida');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
