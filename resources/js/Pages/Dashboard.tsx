@@ -163,7 +163,7 @@ export default function Dashboard({
 
                             <AccountCard
                                 title="A minha biblioteca"
-                                subtitle="Continuar a ler, favoritos e os teus livros."
+                                subtitle="Continuar a ler e os teus favoritos."
                                 badge={countLabel(
                                     dashboard.library_count,
                                     'livro',

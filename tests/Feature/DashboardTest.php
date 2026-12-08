@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\EbookStatus;
 use App\Models\Ebook;
+use App\Models\Favorite;
 use App\Models\Note;
 use App\Models\Purchase;
 use App\Models\ReadingProgress;
@@ -43,10 +44,12 @@ class DashboardTest extends TestCase
         $ebook = Ebook::factory()->published()->create(['page_count' => 10]);
 
         Purchase::factory()->for($reader, 'user')->for($ebook)->approved()->create();
+        Favorite::factory()->for($reader, 'user')->for($ebook)->create();
         Note::factory()->for($reader, 'user')->create();
         ReadingProgress::factory()->for($reader, 'user')->for($ebook)->atPage(3)->create();
 
         Purchase::factory()->for($other, 'user')->create();
+        Favorite::factory()->for($other, 'user')->create();
         Note::factory()->for($other, 'user')->create();
         ReadingProgress::factory()->for($other, 'user')->atPage(9)->create();
 

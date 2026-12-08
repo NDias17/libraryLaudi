@@ -8,6 +8,7 @@ use App\Models\Ebook;
 use App\Models\ReadingProgress;
 use App\Models\User;
 use App\Services\Reading\RhythmPresenter;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -30,7 +31,9 @@ final class DashboardController extends Controller
             'medals_url' => route('library.medals'),
             'dashboard' => [
                 'library_count' => $isReader
-                    ? $user->purchases()->approved()->distinct('ebook_id')->count('ebook_id')
+                    ? $user->favorites()
+                        ->whereHas('ebook', fn (Builder $query) => $query->where('status', EbookStatus::Publicado->value))
+                        ->count()
                     : 0,
                 'notes_count' => $isReader ? $user->notes()->count() : 0,
                 'medals_earned' => $state['earned_count'] ?? 0,
