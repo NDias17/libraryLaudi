@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\EbookStatus;
 use App\Models\Ebook;
 use App\Models\Note;
 use App\Models\Purchase;
@@ -78,6 +79,69 @@ class DashboardTest extends TestCase
             ->get('/dashboard')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page->where('dashboard.continue', null));
+    }
+
+    public function test_continue_reading_prefers_the_most_recent_progress(): void
+    {
+        $reader = User::factory()->create();
+        $older = Ebook::factory()->published()->create([
+            'title' => 'Leitura antiga',
+            'page_count' => 10,
+        ]);
+        $newest = Ebook::factory()->published()->create([
+            'title' => 'Leitura recente',
+            'page_count' => 10,
+        ]);
+
+        ReadingProgress::factory()
+            ->for($reader, 'user')
+            ->for($older)
+            ->atPage(4)
+            ->create(['updated_at' => now()->subDays(3)]);
+        ReadingProgress::factory()
+            ->for($reader, 'user')
+            ->for($newest)
+            ->atPage(7)
+            ->create(['updated_at' => now()]);
+
+        $this->actingAs($reader)
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('dashboard.continue.title', 'Leitura recente')
+                ->where('dashboard.continue.page', 7));
+    }
+
+    public function test_continue_reading_ignores_unpublished_ebooks(): void
+    {
+        $reader = User::factory()->create();
+        $draft = Ebook::factory()->published()->create([
+            'title' => 'Livro retirado',
+            'page_count' => 10,
+            'status' => EbookStatus::Rascunho,
+        ]);
+        $published = Ebook::factory()->published()->create([
+            'title' => 'Livro disponível',
+            'page_count' => 10,
+        ]);
+
+        ReadingProgress::factory()
+            ->for($reader, 'user')
+            ->for($draft)
+            ->atPage(8)
+            ->create(['updated_at' => now()]);
+        ReadingProgress::factory()
+            ->for($reader, 'user')
+            ->for($published)
+            ->atPage(2)
+            ->create(['updated_at' => now()->subDay()]);
+
+        $this->actingAs($reader)
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('dashboard.continue.title', 'Livro disponível')
+                ->where('dashboard.continue.page', 2));
     }
 
     public function test_staff_sees_the_panel_without_personal_reading_data(): void

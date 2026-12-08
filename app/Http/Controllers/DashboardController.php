@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\EbookStatus;
 use App\Enums\UserRole;
 use App\Models\Ebook;
+use App\Models\ReadingProgress;
 use App\Models\User;
 use App\Services\Reading\RhythmPresenter;
 use Illuminate\Http\Request;
@@ -51,27 +53,28 @@ final class DashboardController extends Controller
      */
     private function continueReading(User $user): ?array
     {
-        $progress = $user->readingProgresses()->with('ebook')->get();
+        $progress = $user->readingProgresses()
+            ->join('ebooks', 'ebooks.id', '=', 'reading_progress.ebook_id')
+            ->where('ebooks.status', EbookStatus::Publicado->value)
+            ->whereNull('reading_progress.completed_at')
+            ->whereColumn('reading_progress.last_page', '<=', 'ebooks.page_count')
+            ->orderByDesc('reading_progress.updated_at')
+            ->orderByDesc('reading_progress.id')
+            ->select('reading_progress.*')
+            ->with('ebook')
+            ->first();
 
-        foreach ($progress as $item) {
-            $ebook = $item->ebook;
+        $ebook = $progress?->ebook;
 
-            if (! $ebook instanceof Ebook) {
-                continue;
-            }
-
-            if ($item->isCompleted() || $item->last_page > $ebook->page_count) {
-                continue;
-            }
-
-            return [
-                'title' => $ebook->title,
-                'page' => $item->last_page,
-                'total' => $ebook->page_count,
-                'url' => route('leitor.show', [$ebook, $item->last_page]),
-            ];
+        if (! $progress instanceof ReadingProgress || ! $ebook instanceof Ebook) {
+            return null;
         }
 
-        return null;
+        return [
+            'title' => $ebook->title,
+            'page' => $progress->last_page,
+            'total' => $ebook->page_count,
+            'url' => route('leitor.show', [$ebook, $progress->last_page]),
+        ];
     }
 }
