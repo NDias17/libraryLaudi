@@ -1,0 +1,11 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+@theme {
+    --color-laudi-ivory: #f9f5e9;
+    --color-laudi-sand: #efdfc6;
+    --color-laudi-cocoa: #513b2d;
+    --color-laudi-dark: #2a1c13;
+}
