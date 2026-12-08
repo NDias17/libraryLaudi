@@ -6,7 +6,12 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <meta name="robots" content="{{ data_get($page, 'props.seo.robots', 'noindex, nofollow') }}">
 
-        <title inertia>{{ config('app.name', 'Laravel') }}</title>
+        {{-- O título é gerido pelo Inertia (`Head`/`Seo`). Nas páginas com SSR
+             o título vem no `@inertiaHead`; nas páginas só de cliente fica um
+             fallback que o Inertia substitui depois de hidratar. --}}
+        @unless (in_array($page['component'] ?? null, ['Welcome', 'Catalog/Index', 'Catalog/Show', 'Legal/Show'], true))
+            <title inertia>{{ config('app.name', 'Laravel') }}</title>
+        @endunless
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">

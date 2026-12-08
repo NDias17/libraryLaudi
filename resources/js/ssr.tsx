@@ -10,7 +10,10 @@ createServer(
         createInertiaApp({
             page,
             render: ReactDOMServer.renderToString,
-            title: (title) => `${title} - ${appName}`,
+            // O `SeoData` já inclui o nome do site nos títulos das páginas
+            // públicas; só as páginas sem `Seo` recebem o sufixo.
+            title: (title) =>
+                title.includes(appName) ? title : `${title} - ${appName}`,
             resolve: (name) =>
                 resolvePageComponent(
                     `./Pages/${name}.tsx`,

@@ -7,7 +7,10 @@ import { createRoot } from 'react-dom/client';
 const appName = import.meta.env.VITE_APP_NAME || 'Laudi Maison';
 
 createInertiaApp({
-    title: (title) => `${title} - ${appName}`,
+    // O `SeoData` já inclui o nome do site nos títulos das páginas públicas;
+    // só as páginas sem `Seo` (área autenticada) recebem o sufixo.
+    title: (title) =>
+        title.includes(appName) ? title : `${title} - ${appName}`,
     resolve: (name) =>
         resolvePageComponent(
             `./Pages/${name}.tsx`,
