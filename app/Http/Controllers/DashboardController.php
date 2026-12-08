@@ -56,14 +56,16 @@ final class DashboardController extends Controller
      */
     private function continueReading(User $user): ?array
     {
+        $progressTable = (new ReadingProgress)->getTable();
+
         $progress = $user->readingProgresses()
-            ->join('ebooks', 'ebooks.id', '=', 'reading_progress.ebook_id')
+            ->join('ebooks', 'ebooks.id', '=', $progressTable.'.ebook_id')
             ->where('ebooks.status', EbookStatus::Publicado->value)
-            ->whereNull('reading_progress.completed_at')
-            ->whereColumn('reading_progress.last_page', '<=', 'ebooks.page_count')
-            ->orderByDesc('reading_progress.updated_at')
-            ->orderByDesc('reading_progress.id')
-            ->select('reading_progress.*')
+            ->whereNull($progressTable.'.completed_at')
+            ->whereColumn($progressTable.'.last_page', '<=', 'ebooks.page_count')
+            ->orderByDesc($progressTable.'.updated_at')
+            ->orderByDesc($progressTable.'.id')
+            ->select($progressTable.'.*')
             ->with('ebook')
             ->first();
 
