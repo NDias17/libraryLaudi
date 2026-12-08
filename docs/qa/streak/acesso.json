@@ -1,0 +1,22 @@
+﻿[
+    {
+        "actor":  "guest",
+        "route":  "/leitor/a-luz-antes-do-espelho/paginas/1",
+        "status":  200
+    },
+    {
+        "actor":  "guest",
+        "route":  "/leitor/a-luz-antes-do-espelho/paginas/3",
+        "status":  403
+    },
+    {
+        "actor":  "qa@laudi.local (compra aprovada)",
+        "route":  "/leitor/a-luz-antes-do-espelho/paginas/3",
+        "status":  200
+    },
+    {
+        "actor":  "qa-outra@laudi.local (sem compra)",
+        "route":  "/leitor/a-luz-antes-do-espelho/paginas/3",
+        "status":  403
+    }
+]

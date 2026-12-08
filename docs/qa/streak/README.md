@@ -56,3 +56,27 @@ dados de QA numa base SQLite e o build de produção.
   isolado ou uma medalha de exemplo.
 - O chip e o toast foram capturados depois de o leitor estar visível durante
   `seconds_per_page` e de `/visivel` + `/lida` responderem.
+
+---
+
+## Validação da #109 (2026-12-08)
+
+Nova execução da M5, com o build atual, SSR e dados de QA em SQLite. Mobile foi
+emulado com Playwright (390×844, DPR 2); não há captura em telemóvel físico.
+
+| Ficheiro | Ecrã / verificação |
+| --- | --- |
+| `12-dashboard-mobile.png` / `12-dashboard-desktop.png` | Streak 7/23, `5+ de 5`, folga usada na segunda-feira e faixa de medalhas |
+| `13-biblioteca-mobile.png` / `13-biblioteca-desktop.png` | Cartão «O meu ritmo» na biblioteca |
+| `14-medalhas-mobile.png` / `14-medalhas-desktop.png` | Estante de medalhas na ordem do desenho, sem erro 500 |
+| `15-leitor-streak-mobile.png` / `15-leitor-streak-desktop.png` | Chip de sequência no leitor |
+| `16-celebracao-mobile.png` | Celebração real ao ler a 5.ª página, sem mock |
+| `17-sem-sequencia-dashboard.png` | «Ainda sem sequência», maior `—` e folga «Guardada» |
+| `17-celebracao-reduced-mobile.png` | Celebração com `prefers-reduced-motion`, `animation-name: none` |
+| `18-outra-leitora-dashboard.png` | Outra leitora sem acesso ao ritmo da QA Leitora |
+| `19-admin-dashboard.png` | Admin sem dados pessoais de leitura |
+| `20-developer-dashboard.png` | Developer sem dados pessoais de leitura |
+| `acesso.json` | Preview 200, página sem compra 403, compra aprovada 200 |
+| `lida.json` | `counted=true` na primeira, `false` em duplicado e sem marcador |
+
+A matriz e os resultados completos estão em [`../../m5-validation.md`](../../m5-validation.md).
