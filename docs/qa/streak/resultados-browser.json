@@ -1,0 +1,62 @@
+{
+  "gerado_em": "2026-12-08T10:08:28.597Z",
+  "base": "http://127.0.0.1:8009",
+  "cenarios": [
+    {
+      "cenario": "Biblioteca com sequência activa (mobile)",
+      "resultado": "PASS",
+      "detalhe": "cartão «O meu ritmo» visível"
+    },
+    {
+      "cenario": "Resumo do ritmo no dashboard (mobile)",
+      "resultado": "PASS"
+    },
+    {
+      "cenario": "Estante de medalhas (mobile)",
+      "resultado": "PASS"
+    },
+    {
+      "cenario": "Biblioteca, dashboard e estante (desktop)",
+      "resultado": "PASS"
+    },
+    {
+      "cenario": "Isolamento: outra leitora sem sequência da principal",
+      "resultado": "PASS",
+      "detalhe": "mostra «Ainda sem sequência»"
+    },
+    {
+      "cenario": "Página fora da degustação sem compra",
+      "resultado": "PASS",
+      "detalhe": "página 4 com `preview_pages = 3` não é servida ao leitor sem compra"
+    },
+    {
+      "cenario": "Celebração disparada por `/lida` real (mobile)",
+      "resultado": "PASS",
+      "detalhe": "{\"titulo\":\"Cinco dias\",\"foco_no_titulo\":true,\"seal_animation\":\"streak-seal-in\",\"confetti_animation\":\"streak-confetti\",\"foco_preso\":true,\"dialogo_aberto\":false,\"chip\":null}"
+    },
+    {
+      "cenario": "Celebração disparada por `/lida` real (desktop)",
+      "resultado": "PASS",
+      "detalhe": "Cinco dias"
+    },
+    {
+      "cenario": "Celebração com `prefers-reduced-motion`",
+      "resultado": "PASS",
+      "detalhe": "{\"titulo\":\"Cinco dias\",\"foco_no_titulo\":true,\"seal_animation\":\"none\",\"confetti_animation\":\"none\",\"foco_preso\":true,\"dialogo_aberto\":false,\"chip\":null}"
+    },
+    {
+      "cenario": "Regra do painel aplicada: `show_grace = false`",
+      "resultado": "PASS",
+      "detalhe": "a linha «Folga desta semana» desaparece da biblioteca"
+    },
+    {
+      "cenario": "Regra reposta: `show_grace = true`",
+      "resultado": "PASS"
+    },
+    {
+      "cenario": "Developer só consulta regras, sem dados de leitoras",
+      "resultado": "PASS",
+      "detalhe": "campos desactivados, sem botão «Guardar regras» e sem listagem de leitores"
+    }
+  ]
+}
