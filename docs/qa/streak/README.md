@@ -48,9 +48,15 @@ Registos da mesma execução:
 
 ## Capturas em telemóvel físico
 
-A pasta `fisico/` recebe as capturas tiradas num telemóvel real, conforme o
-passo manual descrito em [`../../m5-validation.md`](../../m5-validation.md).
-Enquanto a pasta estiver vazia, a validação física continua pendente.
+| Ficheiro | Ecrã |
+| --- | --- |
+| `fisico/01-biblioteca-android.jpeg` | Biblioteca em Android: 4 dias, «5+ de 5 páginas», folga usada e faixa de medalhas |
+| `fisico/02-medalhas-android.jpeg` | Estante de medalhas no telemóvel: 6 de 10, com 136 páginas e folga «Usada» |
+| `fisico/03-celebracao-android.jpeg` | Celebração «Cinco dias» depois de `/lida` na página 5, com o chip «5 dias» |
+
+Capturas tiradas no Chrome Android, com o telemóvel ligado ao mesmo Wi-Fi e a
+aplicação em `http://192.168.0.114:8001`. As imagens foram comprimidas pelo
+WhatsApp.
 
 ## Dados de QA
 

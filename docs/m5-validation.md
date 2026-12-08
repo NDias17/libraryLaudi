@@ -21,6 +21,7 @@ base de dados reais —, com um cenário determinístico criado por
 | Base de dados | SQLite `database/qa.sqlite` (worktree isolado) |
 | Build | `npm run build` (assets de produção) |
 | Browser | Chromium 1255 via Playwright; viewport 390×844 DPR 2 e 1280×1000 |
+| Telemóvel | Android com Chrome, ligado ao mesmo Wi-Fi (capturas comprimidas pelo WhatsApp) |
 | Relógio | Congelado em `2026-12-08 08:38 +01:00` durante a criação do cenário |
 | Fuso horário | `Africa/Luanda` (`PageRead::TIMEZONE`) |
 | Conta principal | `leitor@laudi.test` |
@@ -98,12 +99,14 @@ com login pela interface. O resultado completo está em
 
 | Captura | Estado | Ficheiro |
 | --- | --- | --- |
-| Biblioteca com sequência, folga e medalhas | pendente | — |
-| Estante de medalhas | pendente | — |
-| Celebração «Cinco dias» disparada pela leitura da 5.ª página | pendente | — |
+| Biblioteca com sequência, folga e medalhas | **PASS** | [`fisico/01-biblioteca-android.jpeg`](qa/streak/fisico/01-biblioteca-android.jpeg) |
+| Estante de medalhas | **PASS** | [`fisico/02-medalhas-android.jpeg`](qa/streak/fisico/02-medalhas-android.jpeg) |
+| Celebração «Cinco dias» disparada pela leitura da 5.ª página | **PASS** | [`fisico/03-celebracao-android.jpeg`](qa/streak/fisico/03-celebracao-android.jpeg) |
 
-O passo é manual e está descrito na secção 8. Enquanto não existirem, a
-aceitação da issue fica condicionada a estas três capturas.
+As três capturas foram tiradas no telemóvel físico, ligado ao mesmo Wi-Fi, com a
+aplicação servida em `http://192.168.0.114:8001`. A barra de endereço do Chrome
+Android confirma a mesma instância usada na matriz automatizada; na terceira
+captura vê-se o chip «5 dias» depois de `/lida` contar a página 5.
 
 ## 7. Tempos, bloqueios e limitações
 
@@ -142,8 +145,8 @@ Nenhum defeito de produto foi encontrado; não foi aberta issue de defeito.
 
 ### Limitações
 
-- Capturas automatizadas em Chromium headless com viewport móvel não substituem
-  as capturas físicas exigidas pela issue.
+- Existem capturas automatizadas (Chromium headless, viewport móvel) e capturas
+  no telemóvel físico; as físicas foram comprimidas pelo WhatsApp.
 - O cenário congela o relógio na geração; a aplicação em si usa o relógio real.
 - A base SQLite e o servidor embutido são de QA, não uma configuração de
   produção.
@@ -172,7 +175,8 @@ Para as capturas físicas, abrir no telemóvel (mesma rede Wi-Fi):
    `http://192.168.0.114:8001/leitor/demo-streak/5` e capturar a folha
    «Medalha conquistada — Cinco dias» (aparece depois de `/lida`).
 
-Guardar as imagens em `docs/qa/streak/fisico/` e actualizar a secção 6.
+As capturas desta validação estão em `docs/qa/streak/fisico/` (ver secção 6).
+Numa repetição, guardar as novas imagens no mesmo local.
 
 ## 9. Testes automatizados
 
@@ -200,4 +204,4 @@ O CI do PR repete os gates em Ubuntu/MySQL (`pint`, `phpstan`, testes, lint,
 - [x] Isolamento entre leitoras e staff sem dados pessoais.
 - [x] Existem registo e capturas em `docs/m5-validation.md` e `docs/qa/streak/`.
 - [x] Bloqueios da validação corrigidos ou registados.
-- [ ] Capturas em telemóvel físico anexadas em `docs/qa/streak/fisico/`.
+- [x] Capturas em telemóvel físico anexadas em `docs/qa/streak/fisico/`.
