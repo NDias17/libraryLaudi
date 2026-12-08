@@ -1,0 +1,177 @@
+{
+    "base": "http://127.0.0.1:8127",
+    "database": "/home/marciliodu/coding/nd/libraryLaudi/database/qa.sqlite",
+    "ran_at": "2026-12-08T23:07:38.005Z",
+    "checks": [
+        {
+            "name": "landing mobile: hero e CTAs",
+            "status": "PASS",
+            "detail": "Beleza que se lê, página a página."
+        },
+        {
+            "name": "landing mobile: meta indexável e Organization",
+            "status": "PASS",
+            "detail": "Laudi Maison — Biblioteca digital de beleza · http://127.0.0.1:8127"
+        },
+        {
+            "name": "landing mobile: três livros por omissão",
+            "status": "PASS",
+            "detail": "Traço e Silêncio | Pele, Memória | A Luz Antes do Espelho"
+        },
+        {
+            "name": "landing mobile: preços ocultos no fallback",
+            "status": "PASS",
+            "detail": "Preço a confirmar em todos os cartões"
+        },
+        {
+            "name": "landing mobile: imagens e sem scroll horizontal",
+            "status": "PASS",
+            "detail": "imagens carregadas; largura 390 px sem overflow"
+        },
+        {
+            "name": "landing mobile: FAQ com aria-expanded",
+            "status": "PASS",
+            "detail": "Resposta em preparação."
+        },
+        {
+            "name": "landing mobile: menu acessível",
+            "status": "PASS",
+            "detail": "abre e fecha com aria-expanded"
+        },
+        {
+            "name": "landing mobile: sem erros de JavaScript",
+            "status": "PASS",
+            "detail": "nenhum erro de página ou pedido local"
+        },
+        {
+            "name": "landing desktop: três livros e sem overflow",
+            "status": "PASS",
+            "detail": "Traço e Silêncio | Pele, Memória | A Luz Antes do Espelho"
+        },
+        {
+            "name": "landing 1024 px: sem scroll horizontal",
+            "status": "PASS",
+            "detail": "scrollWidth 1024"
+        },
+        {
+            "name": "landing 1440 px: sem scroll horizontal",
+            "status": "PASS",
+            "detail": "scrollWidth 1440"
+        },
+        {
+            "name": "catálogo mobile: três livros e preços ocultos",
+            "status": "PASS",
+            "detail": "3 cartões"
+        },
+        {
+            "name": "catálogo mobile: canonical indexável",
+            "status": "PASS",
+            "detail": "http://127.0.0.1:8127/biblioteca"
+        },
+        {
+            "name": "livro mobile: conteúdo, degustação e Book JSON-LD",
+            "status": "PASS",
+            "detail": "Pele, Memória — Laudi Maison · https://schema.org/EBook"
+        },
+        {
+            "name": "livro mobile: sem scroll horizontal",
+            "status": "PASS",
+            "detail": "390 px sem overflow"
+        },
+        {
+            "name": "HTML inicial das páginas públicas",
+            "status": "PASS",
+            "detail": "home, catálogo e livro guardados"
+        },
+        {
+            "name": "sitemap inclui publicados e exclui rascunho",
+            "status": "PASS",
+            "detail": "3 livros publicados; rascunho excluído"
+        },
+        {
+            "name": "robots bloqueia área privada e aponta o sitemap",
+            "status": "PASS",
+            "detail": "regras privadas e Sitemap presentes"
+        },
+        {
+            "name": "privado dashboard: um único título após hidratação",
+            "status": "PASS",
+            "detail": "A minha conta - Laudi Maison"
+        },
+        {
+            "name": "privado dashboard: noindex, nofollow",
+            "status": "PASS",
+            "detail": "HTML inicial sem JavaScript"
+        },
+        {
+            "name": "privado minha-biblioteca: noindex, nofollow",
+            "status": "PASS",
+            "detail": "HTML inicial sem JavaScript"
+        },
+        {
+            "name": "privado notas: noindex, nofollow",
+            "status": "PASS",
+            "detail": "HTML inicial sem JavaScript"
+        },
+        {
+            "name": "SSR: conteúdo crítico sem JavaScript",
+            "status": "PASS",
+            "detail": "hero, passos e FAQ no HTML inicial"
+        },
+        {
+            "name": "movimento reduzido: animações desligadas",
+            "status": "PASS",
+            "detail": "animation-name none"
+        },
+        {
+            "name": "conteúdo dinâmico: hero e ordem dos destaques",
+            "status": "PASS",
+            "detail": "Conteúdo editorial definido no painel — QA M7 · Pele, Memória | A Luz Antes do Espelho | Traço e Silêncio"
+        },
+        {
+            "name": "conteúdo dinâmico: preços validados",
+            "status": "PASS",
+            "detail": "preços do catálogo renderizados"
+        },
+        {
+            "name": "conteúdo dinâmico: meta description do catálogo",
+            "status": "PASS",
+            "detail": "Catálogo de QA com descrição definida no painel."
+        },
+        {
+            "name": "estado vazio: landing sem livros",
+            "status": "PASS",
+            "detail": "mensagem editorial, sem cartões"
+        },
+        {
+            "name": "estado vazio: catálogo sem livros",
+            "status": "PASS",
+            "detail": "mensagem do catálogo, sem cartões"
+        },
+        {
+            "name": "estado vazio: sitemap sem livros",
+            "status": "PASS",
+            "detail": "apenas landing e catálogo"
+        }
+    ],
+    "screenshots": [
+        "07-faq-aberto-mobile.png",
+        "08-menu-aberto-mobile.png",
+        "01-landing-mobile.png",
+        "02-landing-desktop.png",
+        "03-catalogo-mobile.png",
+        "04-catalogo-desktop.png",
+        "05-livro-mobile.png",
+        "06-livro-desktop.png",
+        "13-ssr-sem-javascript.png",
+        "14-movimento-reduzido-mobile.png",
+        "09-conteudo-configurado-mobile.png",
+        "10-conteudo-configurado-desktop.png",
+        "11-estado-vazio-landing-mobile.png",
+        "12-estado-vazio-catalogo-mobile.png"
+    ],
+    "totals": {
+        "pass": 30,
+        "fail": 0
+    }
+}

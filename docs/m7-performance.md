@@ -119,3 +119,24 @@ comparados de forma estável.
 
 As capturas e as medições de `prefers-reduced-motion` e do fallback sem
 `animation-timeline` estão em [`qa/animacoes/`](../qa/animacoes/README.md).
+
+## Reconfirmação na validação da M7 (#115)
+
+A #115 repetiu a série de seis execuções no build de produção, com o router de
+evidência corrigido para servir `/storage/...`, e manteve a regra da mediana.
+O resultado completo está em
+[`qa/landing/validacao/lighthouse.json`](../qa/landing/validacao/lighthouse.json)
+e em [`m7-validation.md`](m7-validation.md), secção 6.
+
+| Métrica | Mediana da #115 | Limite | Estado |
+| --- | --- | --- | --- |
+| Desempenho | 99 | ≥ 90 | Cumpre |
+| Acessibilidade | 96 | ≥ 95 | Cumpre |
+| LCP | 1,54 s | ≤ 2,5 s | Cumpre |
+| TBT | 98 ms | ≤ 300 ms | Cumpre |
+| CLS | 0,002 | ≤ 0,1 | Cumpre |
+
+As páginas de catálogo e de livro também ficaram dentro do orçamento nas duas
+execuções de referência (TBT de 49–65 ms), ao contrário da medição da #114 sobre
+OneDrive. O ambiente desta reconfirmação é local e dedicado; os números não são
+uma promessa de produção, mas confirmam que o orçamento foi medido e cumprido.

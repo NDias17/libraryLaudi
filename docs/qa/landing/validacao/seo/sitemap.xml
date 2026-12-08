@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>http://127.0.0.1:8127</loc>
+  </url>
+  <url>
+    <loc>http://127.0.0.1:8127/biblioteca</loc>
+  </url>
+  <url>
+    <loc>http://127.0.0.1:8127/biblioteca/a-luz-antes-do-espelho</loc>
+    <lastmod>2026-12-09T00:07:11+01:00</lastmod>
+  </url>
+  <url>
+    <loc>http://127.0.0.1:8127/biblioteca/pele-memoria</loc>
+    <lastmod>2026-12-09T00:07:11+01:00</lastmod>
+  </url>
+  <url>
+    <loc>http://127.0.0.1:8127/biblioteca/traco-e-silencio</loc>
+    <lastmod>2026-12-09T00:07:11+01:00</lastmod>
+  </url>
+</urlset>
