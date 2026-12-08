@@ -4,8 +4,8 @@ Capturas do `/dashboard` autenticado, com build de produção e dados de teste f
 
 | Ficheiro | Estado |
 | --- | --- |
-| [`01-conta-mobile.png`](01-conta-mobile.png) | Leitora com 1 livro, leitura em curso na página 3 de 12 e 2 notas; 390×844, DPR 2. |
+| [`01-conta-mobile.png`](01-conta-mobile.png) | Leitora com 1 favorito, leitura em curso na página 3 de 12, 2 notas e catálogo de medalhas semeado (`0 de 10`); 390×844, DPR 2. |
 | [`02-conta-desktop.png`](02-conta-desktop.png) | A mesma leitora, 1280×1000: ritmo, biblioteca, notas, medalhas e perfil lado a lado. |
 | [`03-admin-desktop.png`](03-admin-desktop.png) | Admin: sem blocos pessoais, com o cartão «Painel de administração» e sem ritmo. |
 
-Os emails, nomes e livros são fictícios. A página privada mantém `noindex, nofollow` no HTML inicial, verificado em `tests/Feature/DashboardTest.php`.
+O catálogo de medalhas foi carregado com `php artisan db:seed --class=MedalSeeder`, para que a evidência mostre o estado real da aplicação. Os emails, nomes e livros são fictícios. A página privada mantém `noindex, nofollow` no HTML inicial, verificado em `tests/Feature/DashboardTest.php`.
