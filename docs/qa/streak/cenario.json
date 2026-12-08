@@ -1,0 +1,76 @@
+{
+    "gerado_em": "2026-12-08T11:10:44+01:00",
+    "dia_luanda": "2026-12-08",
+    "folga_usada_em": "2026-12-07",
+    "utilizadores": [
+        "admin@laudi.test",
+        "developer@laudi.test",
+        "leitor@laudi.test",
+        "leitor2@laudi.test",
+        "leitor3@laudi.test",
+        "leitor4@laudi.test",
+        "leitor5@laudi.test"
+    ],
+    "palavra_passe": "qa-password",
+    "ebook": {
+        "slug": "demo-streak",
+        "paginas": 12,
+        "degustacao": 3
+    },
+    "leitora_principal": {
+        "streak": {
+            "current_streak": 4,
+            "longest_streak": 23,
+            "last_read_day": "2026-12-07T23:00:00.000000Z",
+            "last_grace_day": "2026-12-06T23:00:00.000000Z"
+        },
+        "paginas_hoje": 6,
+        "paginas_totais": 136,
+        "medalhas": [
+            "streak_5",
+            "streak_10",
+            "streak_20",
+            "volume_first_page",
+            "volume_first_book",
+            "volume_100_pages"
+        ]
+    },
+    "leitoras_celebracao": [
+        {
+            "email": "leitor3@laudi.test",
+            "streak": {
+                "current_streak": 4,
+                "longest_streak": 4
+            },
+            "paginas_hoje": 4,
+            "paginas_totais": 24,
+            "medalhas": [
+                "volume_first_page"
+            ]
+        },
+        {
+            "email": "leitor4@laudi.test",
+            "streak": {
+                "current_streak": 4,
+                "longest_streak": 4
+            },
+            "paginas_hoje": 4,
+            "paginas_totais": 24,
+            "medalhas": [
+                "volume_first_page"
+            ]
+        },
+        {
+            "email": "leitor5@laudi.test",
+            "streak": {
+                "current_streak": 4,
+                "longest_streak": 4
+            },
+            "paginas_hoje": 4,
+            "paginas_totais": 24,
+            "medalhas": [
+                "volume_first_page"
+            ]
+        }
+    ]
+}
