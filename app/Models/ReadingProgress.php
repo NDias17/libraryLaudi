@@ -25,6 +25,14 @@ class ReadingProgress extends Model
     use HasFactory;
 
     /**
+     * «Progress» é incontável, mas declarar a tabela evita ambiguidade entre
+     * a convenção do Eloquent e o nome usado nas consultas.
+     *
+     * @var string
+     */
+    protected $table = 'reading_progress';
+
+    /**
      * @var array<string, mixed>
      */
     protected $attributes = [
