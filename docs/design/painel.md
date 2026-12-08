@@ -61,12 +61,24 @@ O painel usa o mesmo vocabulário visual do site:
   pré-compilado do Filament só traz as classes `fi-*` dos componentes, não os
   utilitários usados nas views dos widgets.
 
+Aplicação directa dos tokens:
+
+- **Atalhos:** cartões em marfim, contorno em areia, ícone em cacau e texto em
+  escuro (com variantes mais claras para descrição e estados).
+- **Notificações:** separadores em areia, título em escuro e texto secundário
+  em escuro translúcido.
+- **Tabelas e restantes componentes Filament:** mantêm as superfícies neutras
+  do Filament, para não perder contraste em linhas, badges e estados de foco.
+  A identidade vem dos cartões, ícones e da primária em cacau.
+
 ## 6. Estados e layout
 
 - Estados vazios com uma frase que explica o que vai aparecer ali, sem tom de
   culpa.
 - Uma coluna até `xl` e duas colunas a partir daí: em tablet a largura da barra
   lateral deixa as tabelas demasiado estreitas para duas colunas.
+- Tabelas empilhadas em mobile (`stackedOnMobile`): cada linha vira etiqueta e
+  valor dentro do cartão, sem colunas fora do ecrã nem scroll horizontal.
 - Acções de linha em botão de ícone com tooltip, para o texto não ser cortado.
 - Sem scroll horizontal em 390, 1024 e 1440 px.
 

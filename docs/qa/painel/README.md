@@ -14,14 +14,18 @@ removida depois.
 | [`01-admin-desktop.png`](01-admin-desktop.png) | admin | 1440 | Compras por validar, Ebooks com falha/processamento, notificações e atalhos em duas colunas |
 | [`02-admin-tablet.png`](02-admin-tablet.png) | admin | 1024 | Uma coluna, sem texto cortado nas tabelas |
 | [`03-developer-desktop.png`](03-developer-desktop.png) | developer | 1440 | Fila, falhas, armazenamento e versões, sem widgets de compras ou notificações |
-| [`04-admin-mobile.png`](04-admin-mobile.png) | admin | 390 | Widgets empilhados e atalhos em cartões; a página não ganha scroll horizontal |
+| [`04-admin-mobile.png`](04-admin-mobile.png) | admin | 390 | Tabelas empilhadas em etiqueta/valor, atalhos em marfim e sem scroll horizontal |
 | [`05-admin-vazio-desktop.png`](05-admin-vazio-desktop.png) | admin | 1440 | Estados vazios das compras, Ebooks e notificações |
 
 ## Verificações
 
 - Cabeçalho por papel: «Olá, <nome>» para admin e «Estado do sistema» para
   developer.
-- `document.documentElement.scrollWidth === window.innerWidth` nas três larguras.
+- `document.documentElement.scrollWidth === window.innerWidth` em 390, 1024 e
+  1440 px; as tabelas também não têm scroll horizontal interno depois de
+  empilhadas em mobile.
+- Cartões de atalho com fundo marfim `#F9F5E9`, contorno areia `#EFDFC6`, ícone
+  cacau `#513B2D` e texto escuro `#2A1C13`.
 - Nenhuma captura contém o email da leitora usada para criar a compra.
 - Nenhum placeholder «Loading…» visível nas capturas finais.
 - Sem dados de leitoras nos widgets técnicos.

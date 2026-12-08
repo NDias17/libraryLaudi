@@ -34,9 +34,7 @@ final class RecentNotifications extends Widget
             return ['notifications' => []];
         }
 
-        $notifications = DatabaseNotification::query()
-            ->where('notifiable_type', $user->getMorphClass())
-            ->where('notifiable_id', $user->getKey())
+        $notifications = $user->notifications()
             ->latest()
             ->limit(5)
             ->get()

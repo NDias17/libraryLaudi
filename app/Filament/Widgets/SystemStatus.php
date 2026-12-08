@@ -31,16 +31,16 @@ final class SystemStatus extends StatsOverviewWidget
         $free = $this->freeDisk();
 
         return [
-            Stat::make('Fila', (string) $pending)
-                ->description($pending === 0 ? 'Sem trabalhos à espera' : 'Trabalhos à espera')
-                ->descriptionIcon('heroicon-m-queue-list')
-                ->color($pending === 0 ? 'success' : 'warning'),
-            Stat::make('Falhas na fila', (string) $failed)
-                ->description($failed === 0 ? 'Nenhuma falha registada' : 'Trabalhos por rever')
+            Stat::make('Fila', $pending === null ? 'Indisponível' : (string) $pending)
+                ->description($this->queueDescription($pending))
+                ->descriptionIcon($pending === null ? 'heroicon-m-exclamation-triangle' : 'heroicon-m-queue-list')
+                ->color($this->queueColor($pending)),
+            Stat::make('Falhas na fila', $failed === null ? 'Indisponível' : (string) $failed)
+                ->description($this->failedDescription($failed))
                 ->descriptionIcon('heroicon-m-exclamation-triangle')
-                ->color($failed === 0 ? 'success' : 'danger'),
+                ->color($this->failedColor($failed)),
             Stat::make('Armazenamento', $free === null ? 'Indisponível' : $free.' GB livres')
-                ->description('Disco do storage')
+                ->description($free === null ? 'Não foi possível ler o disco' : 'Disco do storage')
                 ->descriptionIcon('heroicon-m-server-stack')
                 ->color('gray'),
             Stat::make('Versões', 'PHP '.PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION)
@@ -50,13 +50,53 @@ final class SystemStatus extends StatsOverviewWidget
         ];
     }
 
-    private function count(string $table): int
+    /**
+     * Devolve `null` quando a consulta falha, para o widget distinguir
+     * «indisponível» de «zero».
+     */
+    private function count(string $table): ?int
     {
         try {
             return DB::table($table)->count();
         } catch (\Throwable) {
-            return 0;
+            return null;
         }
+    }
+
+    private function queueDescription(?int $pending): string
+    {
+        return match (true) {
+            $pending === null => 'Não foi possível consultar a fila',
+            $pending === 0 => 'Sem trabalhos à espera',
+            default => 'Trabalhos à espera',
+        };
+    }
+
+    private function queueColor(?int $pending): string
+    {
+        return match (true) {
+            $pending === null => 'gray',
+            $pending === 0 => 'success',
+            default => 'warning',
+        };
+    }
+
+    private function failedDescription(?int $failed): string
+    {
+        return match (true) {
+            $failed === null => 'Não foi possível consultar as falhas',
+            $failed === 0 => 'Nenhuma falha registada',
+            default => 'Trabalhos por rever',
+        };
+    }
+
+    private function failedColor(?int $failed): string
+    {
+        return match (true) {
+            $failed === null => 'gray',
+            $failed === 0 => 'success',
+            default => 'danger',
+        };
     }
 
     private function freeDisk(): ?string

@@ -14,6 +14,8 @@ use App\Models\Purchase;
 use App\Models\User;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -161,5 +163,46 @@ class AdminDashboardTest extends TestCase
 
         Livewire::test(RecentNotifications::class)
             ->assertSee('Ainda sem notificações');
+    }
+
+    public function test_notifications_widget_lists_only_the_current_users_notifications(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $otherAdmin = User::factory()->admin()->create();
+
+        $admin->notifications()->create([
+            'id' => Str::uuid()->toString(),
+            'type' => 'qa.notification',
+            'data' => ['title' => 'Compra revista', 'body' => 'A compra LM-1 foi aprovada.'],
+            'read_at' => null,
+        ]);
+
+        $otherAdmin->notifications()->create([
+            'id' => Str::uuid()->toString(),
+            'type' => 'qa.notification',
+            'data' => ['title' => 'Aviso de outra conta'],
+            'read_at' => null,
+        ]);
+
+        $this->actingAs($admin);
+
+        Livewire::test(RecentNotifications::class)
+            ->assertSee('Compra revista')
+            ->assertSee('A compra LM-1 foi aprovada.')
+            ->assertDontSee('Aviso de outra conta');
+    }
+
+    public function test_system_status_reports_unavailable_when_queue_queries_fail(): void
+    {
+        $this->actingAs(User::factory()->developer()->create());
+
+        DB::shouldReceive('table')->andThrow(new \RuntimeException('tabela indisponível'));
+
+        Livewire::test(SystemStatus::class)
+            ->assertSee('Indisponível')
+            ->assertSee('Não foi possível consultar a fila')
+            ->assertSee('Não foi possível consultar as falhas')
+            ->assertDontSee('Sem trabalhos à espera')
+            ->assertDontSee('Nenhuma falha registada');
     }
 }

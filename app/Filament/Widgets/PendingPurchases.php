@@ -50,6 +50,7 @@ final class PendingPurchases extends TableWidget
             ])
             ->defaultPaginationPageOption(5)
             ->paginated([5])
+            ->stackedOnMobile()
             ->recordActions([
                 Action::make('open')
                     ->label('Abrir')
