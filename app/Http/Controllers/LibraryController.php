@@ -6,11 +6,11 @@ use App\Models\Ebook;
 use App\Models\Favorite;
 use App\Models\ReadingProgress;
 use App\Models\User;
+use App\Services\Reading\ContinueReadingPresenter;
 use App\Services\Reading\ReadingProgressPresenter;
 use App\Services\Reading\RhythmPresenter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -19,6 +19,7 @@ final class LibraryController extends Controller
 {
     public function __construct(
         private readonly ReadingProgressPresenter $progressPresenter,
+        private readonly ContinueReadingPresenter $continueReading,
         private readonly RhythmPresenter $rhythm,
     ) {}
 
@@ -43,31 +44,6 @@ final class LibraryController extends Controller
             ->get()
             ->keyBy('ebook_id');
 
-        $continueReading = ReadingProgress::query()
-            ->where('user_id', $user->id)
-            ->with('ebook')
-            ->latest('updated_at')
-            ->get()
-            ->first(fn (ReadingProgress $progress): bool => $progress->ebook instanceof Ebook
-                && $progress->ebook->isPublished());
-
-        $continueReadingPayload = null;
-
-        if (
-            $continueReading instanceof ReadingProgress
-            && $continueReading->ebook instanceof Ebook
-        ) {
-            $continueReadingPayload = [
-                'title' => $continueReading->ebook->title,
-                'cover_url' => $this->coverUrl($continueReading->ebook),
-                'progress' => $this->progressPresenter->present(
-                    $continueReading,
-                    $continueReading->ebook,
-                    $continueReading->ebook->effectivePageCount(),
-                ),
-            ];
-        }
-
         $favorites = Favorite::query()
             ->where('user_id', $user->id)
             ->with('ebook')
@@ -84,7 +60,7 @@ final class LibraryController extends Controller
                     'slug' => $ebook->slug,
                     'title' => $ebook->title,
                     'summary' => $this->summary($ebook->description),
-                    'cover_url' => $this->coverUrl($ebook),
+                    'cover_url' => $this->continueReading->coverUrl($ebook),
                     'page_count' => $pageCount,
                     'url' => route('biblioteca.show', $ebook),
                     'store_url' => route('favorites.store', $ebook),
@@ -102,7 +78,7 @@ final class LibraryController extends Controller
 
         return Inertia::render('Library/Index', [
             'favorites' => $favorites,
-            'continue_reading' => $continueReadingPayload,
+            'continue_reading' => $this->continueReading->present($user),
             'catalog_url' => route('biblioteca.index'),
             'rhythm' => $this->rhythm->present($user),
             'medals_url' => route('library.medals'),
@@ -116,16 +92,5 @@ final class LibraryController extends Controller
         }
 
         return Str::limit(Str::squish(strip_tags($description)), 160);
-    }
-
-    private function coverUrl(Ebook $ebook): ?string
-    {
-        $path = $ebook->cover_path;
-
-        if ($path === null || trim($path) === '') {
-            return null;
-        }
-
-        return Storage::disk(Ebook::COVER_DISK)->url($path);
     }
 }
