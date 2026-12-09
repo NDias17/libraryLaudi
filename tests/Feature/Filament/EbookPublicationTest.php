@@ -3,9 +3,11 @@
 namespace Tests\Feature\Filament;
 
 use App\Enums\EbookStatus;
+use App\Enums\LegacyPublicationStatus;
 use App\Filament\Resources\Ebooks\Pages\EditEbook;
 use App\Filament\Resources\Ebooks\Pages\ListEbooks;
 use App\Filament\Resources\Ebooks\Pages\ViewEbook;
+use App\Jobs\IssueCouponsForEbook;
 use App\Jobs\ProcessEbookPdf;
 use App\Models\Ebook;
 use App\Models\EbookPage;
@@ -193,6 +195,83 @@ class EbookPublicationTest extends TestCase
         $this->actingAs(User::factory()->create())
             ->get('/painel/ebooks')
             ->assertForbidden();
+    }
+
+    public function test_a_legacy_unclassified_draft_is_blocked_until_classified(): void
+    {
+        $ebook = $this->ebookWithPages();
+        $ebook->forceFill([
+            'legacy_publication_status' => LegacyPublicationStatus::Unclassified,
+        ])->save();
+
+        $this->actingAs($this->admin());
+
+        Livewire::test(ListEbooks::class)
+            ->assertTableActionVisible('classify_legacy', $ebook)
+            ->assertTableActionDisabled('publish', $ebook)
+            ->callTableAction('classify_legacy', $ebook, [
+                'legacy_publication_status' => LegacyPublicationStatus::NeverPublished->value,
+            ])
+            ->assertHasNoActionErrors();
+
+        $ebook->refresh();
+
+        $this->assertSame(
+            LegacyPublicationStatus::NeverPublished,
+            $ebook->legacy_publication_status,
+        );
+        $this->assertNull($ebook->coupons_issued_at);
+
+        Livewire::test(ListEbooks::class)
+            ->callTableAction('publish', $ebook)
+            ->assertHasNoActionErrors();
+
+        $this->assertSame(EbookStatus::Publicado, $ebook->fresh()->status);
+        Queue::assertPushed(IssueCouponsForEbook::class);
+    }
+
+    public function test_a_legacy_previously_published_ebook_does_not_issue_coupons(): void
+    {
+        $ebook = $this->ebookWithPages();
+        $ebook->forceFill([
+            'legacy_publication_status' => LegacyPublicationStatus::Unclassified,
+        ])->save();
+
+        $this->actingAs($this->admin());
+
+        Livewire::test(ListEbooks::class)
+            ->callTableAction('classify_legacy', $ebook, [
+                'legacy_publication_status' => LegacyPublicationStatus::PreviouslyPublished->value,
+            ])
+            ->assertHasNoActionErrors();
+
+        $ebook->refresh();
+
+        $this->assertSame(
+            LegacyPublicationStatus::PreviouslyPublished,
+            $ebook->legacy_publication_status,
+        );
+        $this->assertNotNull($ebook->coupons_issued_at);
+
+        Livewire::test(ListEbooks::class)
+            ->callTableAction('publish', $ebook)
+            ->assertHasNoActionErrors();
+
+        $this->assertSame(EbookStatus::Publicado, $ebook->fresh()->status);
+        Queue::assertNotPushed(IssueCouponsForEbook::class);
+    }
+
+    public function test_classify_legacy_is_hidden_after_classification(): void
+    {
+        $ebook = $this->ebookWithPages();
+        $ebook->forceFill([
+            'legacy_publication_status' => LegacyPublicationStatus::NeverPublished,
+        ])->save();
+
+        $this->actingAs($this->admin());
+
+        Livewire::test(ListEbooks::class)
+            ->assertTableActionHidden('classify_legacy', $ebook);
     }
 
     private function admin(): User

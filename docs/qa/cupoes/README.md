@@ -19,6 +19,8 @@ preços, contactos ou copy da Laura inventados.
 | `06-dashboard-cupoes-mobile.png` | Cartão «Os meus cupões» em «A minha conta» |
 | `07-dashboard-cupoes-desktop.png` | O mesmo cartão em desktop |
 | `08-email-cupao.png` | Email real renderizado pelo `CouponIssued` |
+| `09-ebook-legado-por-classificar.png` | Ebooks: rascunho legado com o estado «Por classificar» |
+| `10-classificar-legado.png` | Acção «Classificar para cupões» com as duas opções |
 
 A carteira mostra os códigos e os estados `Disponível`, `Reservado`, `Usado`,
 `Expirado` e «Já tens este Ebook». A notificação in-app aparece uma vez e é
@@ -27,16 +29,27 @@ marcada como lida quando a carteira é aberta; o email é independente.
 A emissão é uma fotografia da publicação: regras, medalhas e compras ficam no
 `coupon_snapshot` e o job usa esse snapshot, não o estado no momento em que a
 fila corre. Republicar retoma uma emissão pendente; despublicar antes do worker
-executar não a perde. Ebooks que já existiam antes da M6 ficam marcados como
-processados e não recebem cupões retroactivos.
+executar não a perde.
+
+Os Ebooks publicados antes da M6 ficam já processados (sem cupões
+retroactivos). Os rascunhos legados ficam «Por classificar»: sem histórico não
+se distingue um rascunho nunca publicado de um Ebook publicado e despublicado
+antes da M6.
+
+O admin decide no painel:
+
+- **Já foi publicado antes da M6** → não emite cupões;
+- **Nunca foi publicado** → emite na primeira publicação.
+
+A publicação fica bloqueada enquanto o Ebook legado estiver «Por classificar».
 
 ## Resultados
 
 | Verificação | Resultado |
 | --- | --- |
-| Matriz de browser | **7/7 PASS** — [`resultados-browser.json`](resultados-browser.json) |
-| Testes de cupões | **22 testes, 171 asserções** |
-| Suite completa | **468 testes, 454 passados, 14 skipped** |
+| Matriz de browser | **8/8 PASS** — [`resultados-browser.json`](resultados-browser.json) |
+| Testes de cupões | **23 testes, 173 asserções** |
+| Suite completa | **472 testes, 458 passados, 14 skipped** |
 | Pint / PHPStan / ESLint / Prettier / TypeScript / build | Verdes |
 
 Os testes cobrem, além da UI: elegibilidade pela medalha mais alta, exclusão de

@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use App\Enums\EbookStatus;
+use App\Enums\LegacyPublicationStatus;
 use App\Jobs\IssueCouponsForEbook;
 use App\Services\Coupons\CouponIssuer;
 use Database\Factories\EbookFactory;
+use DomainException;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -19,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $first_published_at
  * @property Carbon|null $coupons_issued_at
  * @property array<string, mixed>|null $coupon_snapshot
+ * @property LegacyPublicationStatus $legacy_publication_status
  */
 #[Fillable([
     'slug',
@@ -60,6 +63,7 @@ class Ebook extends Model
             'first_published_at' => 'datetime',
             'coupons_issued_at' => 'datetime',
             'coupon_snapshot' => 'array',
+            'legacy_publication_status' => LegacyPublicationStatus::class,
         ];
     }
 
@@ -182,6 +186,10 @@ class Ebook extends Model
 
     public function publish(): void
     {
+        if ($this->legacy_publication_status === LegacyPublicationStatus::Unclassified) {
+            throw new DomainException('Classifica este Ebook para cupões antes de publicar.');
+        }
+
         $publishedAt = now();
 
         $this->forceFill([
@@ -190,7 +198,10 @@ class Ebook extends Model
             'first_published_at' => $this->first_published_at ?? $publishedAt,
         ])->save();
 
-        if ($this->coupons_issued_at === null) {
+        if (
+            $this->coupons_issued_at === null
+            && $this->legacy_publication_status !== LegacyPublicationStatus::PreviouslyPublished
+        ) {
             app(CouponIssuer::class)->capture($this);
             IssueCouponsForEbook::dispatch($this);
         }
@@ -210,7 +221,8 @@ class Ebook extends Model
      */
     public function canBePublished(): bool
     {
-        return $this->status !== EbookStatus::AProcessar
+        return $this->legacy_publication_status !== LegacyPublicationStatus::Unclassified
+            && $this->status !== EbookStatus::AProcessar
             && $this->page_count > 0
             && $this->preview_pages <= $this->page_count
             && $this->pages()->count() === $this->page_count;

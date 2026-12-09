@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Coupons;
 
+use App\Enums\LegacyPublicationStatus;
 use App\Jobs\IssueCouponsForEbook;
 use App\Models\Coupon;
 use App\Models\CouponRule;
@@ -224,11 +225,13 @@ class CouponIssuanceTest extends TestCase
     {
         Queue::fake();
 
-        $ebook = Ebook::factory()->create([
+        $ebook = Ebook::factory()->create();
+        $ebook->forceFill([
             'first_published_at' => now()->subYear(),
             'coupons_issued_at' => now(),
             'coupon_snapshot' => null,
-        ]);
+            'legacy_publication_status' => LegacyPublicationStatus::PreviouslyPublished,
+        ])->save();
 
         $ebook->publish();
 
@@ -246,6 +249,20 @@ class CouponIssuanceTest extends TestCase
 
         $this->assertSame(0, $this->issue($ebook));
         $this->assertSame(0, Coupon::query()->count());
+    }
+
+    public function test_an_unclassified_legacy_draft_cannot_be_published(): void
+    {
+        Queue::fake();
+
+        $ebook = Ebook::factory()->create();
+        $ebook->forceFill([
+            'legacy_publication_status' => LegacyPublicationStatus::Unclassified,
+        ])->save();
+
+        $this->assertFalse($ebook->canBePublished());
+        $this->expectException(\DomainException::class);
+        $ebook->publish();
     }
 
     private function issue(Ebook $ebook): int

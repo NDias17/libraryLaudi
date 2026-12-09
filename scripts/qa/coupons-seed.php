@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 use App\Enums\CouponStatus;
 use App\Enums\EbookStatus;
+use App\Enums\LegacyPublicationStatus;
 use App\Enums\PurchaseStatus;
 use App\Enums\UserRole;
 use App\Models\Coupon;
@@ -288,6 +289,23 @@ foreach ($books as $slug => $data) {
     $ebooks[$slug] = qaEbook("qa-cupao-{$slug}", $data);
 }
 
+$legacy = qaEbook('qa-legado-por-classificar', [
+    'title' => 'Ebook Legado por Classificar',
+    'description' => 'Rascunho de QA criado antes da M6 que o admin tem de classificar antes de publicar.',
+    'price' => 30000,
+    'pages' => 20,
+    'background' => '#e7d8c0',
+    'ink' => '#513b2d',
+]);
+$legacy->forceFill([
+    'status' => EbookStatus::Rascunho,
+    'published_at' => null,
+    'first_published_at' => null,
+    'coupons_issued_at' => null,
+    'coupon_snapshot' => null,
+    'legacy_publication_status' => LegacyPublicationStatus::Unclassified,
+])->save();
+
 $available = qaCoupon($reader, $ebooks['disponivel'], $rules['streak_20'], 'LM-QA-DISPONIVEL', null, now()->subDay(), now()->addDays(25));
 
 $reservedPurchase = qaPurchase($reader, $ebooks['reservado'], PurchaseStatus::AguardaComprovativo, 'LM-QA-RESERVADO');
@@ -311,6 +329,7 @@ echo json_encode([
     'reserved' => $reserved->code,
     'used' => $used->code,
     'owned_purchase' => $ownedPurchase->reference_code,
+    'legacy' => $legacy->slug,
     'rules' => $rules ? array_keys($rules) : [],
     'password' => QA_PASSWORD,
 ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES).PHP_EOL;

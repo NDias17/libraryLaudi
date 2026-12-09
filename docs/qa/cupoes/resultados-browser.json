@@ -1,6 +1,6 @@
 {
     "base": "http://127.0.0.1:8127",
-    "ran_at": "2026-12-09T15:41:22.572Z",
+    "ran_at": "2026-12-09T16:02:29.233Z",
     "checks": [
         {
             "name": "regras admin: seis medalhas e valores guardados",
@@ -11,6 +11,11 @@
             "name": "regras admin: sem overflow e sem erros de página",
             "status": "PASS",
             "detail": "1440 px sem overflow"
+        },
+        {
+            "name": "ebook legado: classificação manual no painel",
+            "status": "PASS",
+            "detail": "badge e acção visíveis"
         },
         {
             "name": "regras admin: mobile sem overflow",
@@ -40,6 +45,8 @@
     ],
     "screenshots": [
         "01-regras-admin-desktop.png",
+        "09-ebook-legado-por-classificar.png",
+        "10-classificar-legado.png",
         "02-regras-admin-mobile.png",
         "03-regras-developer-desktop.png",
         "04-carteira-mobile.png",
@@ -48,7 +55,7 @@
         "07-dashboard-cupoes-desktop.png"
     ],
     "totals": {
-        "pass": 7,
+        "pass": 8,
         "fail": 0
     }
 }

@@ -85,8 +85,8 @@ async function newPage(browser, viewport, mobile) {
     return { context, page, pageErrors };
 }
 
-async function capture(page, name) {
-    await page.screenshot({ path: path.join(OUT, name), fullPage: true });
+async function capture(page, name, { fullPage = true } = {}) {
+    await page.screenshot({ path: path.join(OUT, name), fullPage });
     screenshots.push(name);
 }
 
@@ -132,6 +132,36 @@ async function noOverflow(page) {
         });
 
         await capture(admin.page, '01-regras-admin-desktop.png');
+
+        await admin.page.goto(`${BASE}/painel/ebooks`, {
+            waitUntil: 'domcontentloaded',
+        });
+        await admin.page.waitForTimeout(800);
+        await admin.page
+            .locator('input[type="search"]')
+            .nth(1)
+            .fill('Ebook Legado por Classificar');
+        await admin.page.waitForTimeout(800);
+
+        await check('ebook legado: classificação manual no painel', async () => {
+            const text = await admin.page.locator('body').innerText();
+            assert(text.includes('Por classificar'), 'estado «Por classificar» ausente');
+            assert(
+                text.includes('Classificar para cupões'),
+                'acção de classificação ausente',
+            );
+            return 'badge e acção visíveis';
+        });
+
+        await capture(admin.page, '09-ebook-legado-por-classificar.png');
+
+        await admin.page.getByText('Classificar para cupões').first().click();
+        await admin.page.waitForSelector('text=Classificar Ebook legado');
+        await admin.page.waitForTimeout(700);
+        await capture(admin.page, '10-classificar-legado.png', {
+            fullPage: false,
+        });
+        await admin.page.getByRole('button', { name: 'Cancelar' }).click();
 
         await admin.context.close();
 
