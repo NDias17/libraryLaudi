@@ -23,8 +23,9 @@ preços, contactos ou copy da Laura inventados.
 | `10-classificar-legado.png` | Acção «Classificar para cupões» com as duas opções |
 
 A carteira mostra os códigos e os estados `Disponível`, `Reservado`, `Usado`,
-`Expirado` e «Já tens este Ebook». A notificação in-app aparece uma vez e é
-marcada como lida quando a carteira é aberta; o email é independente.
+`Expirado` e «Já tens este Ebook». A notificação in-app aparece no máximo cinco de cada vez e só as notificações
+apresentadas são marcadas como lidas; as restantes ficam para a visita
+seguinte. O email é independente.
 
 A emissão é uma fotografia da publicação: regras, medalhas e compras ficam no
 `coupon_snapshot` e o job usa esse snapshot, não o estado no momento em que a
@@ -48,8 +49,8 @@ A publicação fica bloqueada enquanto o Ebook legado estiver «Por classificar�
 | Verificação | Resultado |
 | --- | --- |
 | Matriz de browser | **8/8 PASS** — [`resultados-browser.json`](resultados-browser.json) |
-| Testes de cupões | **23 testes, 173 asserções** |
-| Suite completa | **472 testes, 458 passados, 14 skipped** |
+| Testes de cupões | **24 testes, 200 asserções** |
+| Suite completa | **488 testes, 474 passados, 14 skipped** |
 | Pint / PHPStan / ESLint / Prettier / TypeScript / build | Verdes |
 
 Os testes cobrem, além da UI: elegibilidade pela medalha mais alta, exclusão de

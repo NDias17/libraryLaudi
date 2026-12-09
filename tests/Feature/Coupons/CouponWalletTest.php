@@ -180,4 +180,45 @@ class CouponWalletTest extends TestCase
                 ->where('inbox.unread_count', 0)
             );
     }
+
+    public function test_it_only_marks_the_notifications_shown_in_the_banner_as_read(): void
+    {
+        $reader = User::factory()->create();
+
+        for ($index = 0; $index < 6; $index++) {
+            $coupon = Coupon::factory()
+                ->available()
+                ->for($reader, 'user')
+                ->for(Ebook::factory()->published()->create(), 'ebook')
+                ->create();
+
+            $reader->notify(new CouponIssued($coupon));
+        }
+
+        $this->assertSame(6, $reader->unreadNotifications()->count());
+
+        $this->actingAs($reader)
+            ->get(route('coupons.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('inbox.unread_count', 6)
+                ->has('inbox.items', 5)
+            );
+
+        $reader->refresh();
+
+        $this->assertSame(5, $reader->readNotifications()->count());
+        $this->assertSame(1, $reader->unreadNotifications()->count());
+
+        $this->actingAs($reader)
+            ->get(route('coupons.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('inbox.unread_count', 1)
+                ->has('inbox.items', 1)
+            );
+
+        $this->assertSame(6, $reader->fresh()->readNotifications()->count());
+        $this->assertSame(0, $reader->fresh()->unreadNotifications()->count());
+    }
 }

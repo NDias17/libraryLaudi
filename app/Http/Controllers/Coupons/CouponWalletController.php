@@ -66,7 +66,12 @@ final class CouponWalletController extends Controller
             ])
             ->all();
         $unreadCount = (clone $unread)->count();
-        $unread->update(['read_at' => now()]);
+
+        if ($inboxItems !== []) {
+            $user->unreadNotifications()
+                ->whereIn('id', array_column($inboxItems, 'id'))
+                ->update(['read_at' => now()]);
+        }
 
         return Inertia::render('Coupons/Index', [
             'wallet' => [
