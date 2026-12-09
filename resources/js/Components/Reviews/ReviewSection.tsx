@@ -173,7 +173,7 @@ export default function ReviewSection({ reviews }: { reviews: ReviewState }) {
                                     {[1, 2, 3, 4, 5].map((value) => (
                                         <label
                                             key={value}
-                                            className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border border-[#513B2D]/30 has-checked:bg-[#513B2D] has-checked:text-[#F9F5E9]"
+                                            className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border border-[#513B2D]/30 focus-within:ring-2 focus-within:ring-[#513B2D] focus-within:ring-offset-2 focus-within:ring-offset-[#F9F5E9] has-checked:bg-[#513B2D] has-checked:text-[#F9F5E9]"
                                         >
                                             <input
                                                 type="radio"
