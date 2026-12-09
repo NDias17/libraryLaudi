@@ -1,11 +1,11 @@
 <?php
 
-namespace App\\Enums;
+namespace App\Enums;
 
 enum CouponStatus: string
 {
     case Reservado = 'reservado';
-    case Usado = 'usado;
+    case Usado = 'usado';
 
     public function label(): string
     {
