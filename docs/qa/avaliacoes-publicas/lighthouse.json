@@ -1,0 +1,57 @@
+{
+    "measured_at": "2026-12-09T22:55:22.343Z",
+    "url": "http://127.0.0.1:8131",
+    "lighthouse": "13.7.0",
+    "form_factor": "mobile",
+    "runs": [
+        {
+            "performance": 97,
+            "accessibility": 100,
+            "lcp": 1697,
+            "tbt": 164,
+            "cls": 0
+        },
+        {
+            "performance": 96,
+            "accessibility": 100,
+            "lcp": 754,
+            "tbt": 235,
+            "cls": 0.001
+        },
+        {
+            "performance": 96,
+            "accessibility": 100,
+            "lcp": 754,
+            "tbt": 224,
+            "cls": 0
+        },
+        {
+            "performance": 95,
+            "accessibility": 100,
+            "lcp": 1753,
+            "tbt": 222,
+            "cls": 0
+        },
+        {
+            "performance": 95,
+            "accessibility": 100,
+            "lcp": 1735,
+            "tbt": 217,
+            "cls": 0
+        },
+        {
+            "performance": 97,
+            "accessibility": 100,
+            "lcp": 1101,
+            "tbt": 197,
+            "cls": 0
+        }
+    ],
+    "median": {
+        "performance": 96,
+        "accessibility": 100,
+        "lcp": 1399,
+        "tbt": 219.5,
+        "cls": 0
+    }
+}
