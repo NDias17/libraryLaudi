@@ -23,7 +23,10 @@ const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '../..');
 const OUT = path.join(ROOT, 'docs/qa/avaliacoes-publicas');
-const BASE = (process.env.M6_BASE_URL ?? 'http://127.0.0.1:8131').replace(/\/$/, '');
+const BASE = (process.env.M6_BASE_URL ?? 'http://127.0.0.1:8131').replace(
+    /\/$/,
+    '',
+);
 
 const results = [];
 const screenshots = [];
@@ -74,9 +77,7 @@ async function open(browser, viewport, mobile) {
 }
 
 async function prepareStatic(page) {
-    await page
-        .emulateMedia({ reducedMotion: 'reduce' })
-        .catch(() => {});
+    await page.emulateMedia({ reducedMotion: 'reduce' }).catch(() => {});
     await page
         .addStyleTag({
             content:
@@ -127,80 +128,129 @@ async function noOverflow(page) {
 (async () => {
     fs.mkdirSync(OUT, { recursive: true });
 
-    const browser = await chromium.launch({ channel: 'chrome', headless: true });
+    const browser = await chromium.launch({
+        channel: 'chrome',
+        headless: true,
+    });
 
     try {
         const mobile = await open(browser, { width: 390, height: 844 }, true);
         await mobile.page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
         await mobile.page.waitForSelector('main h1');
 
-        await check('landing mobile: médias, testemunhos e estado vazio', async () => {
-            const text = await mobile.page
-                .locator('body')
-                .evaluate((element) => element.textContent ?? '');
+        await check(
+            'landing mobile: médias, testemunhos e estado vazio',
+            async () => {
+                const text = await mobile.page
+                    .locator('body')
+                    .evaluate((element) => element.textContent ?? '');
 
-            for (const value of [
-                'O que dizem as leitoras',
-                'Uma leitura serena e muito bonita.',
-                'Gostei das ideias e do ritmo do texto.',
-                'Abordagem simples, útil e cuidada.',
-                '4,5',
-                '5,0',
-                'Ainda sem avaliações',
-            ]) {
-                assert(text.includes(value), `texto em falta: ${value}`);
-            }
+                for (const value of [
+                    'O que dizem as leitoras',
+                    'Uma leitura serena e muito bonita.',
+                    'Gostei das ideias e do ritmo do texto.',
+                    'Abordagem simples, útil e cuidada.',
+                    '4,5',
+                    '5,0',
+                    'Ainda sem avaliações',
+                ]) {
+                    assert(text.includes(value), `texto em falta: ${value}`);
+                }
 
-            assert(
-                !text.includes('Este comentário está oculto.'),
-                'avaliação oculta apareceu na landing',
-            );
-            assert(await noOverflow(mobile.page), 'scroll horizontal a 390 px');
+                assert(
+                    !text.includes('Este comentário está oculto.'),
+                    'avaliação oculta apareceu na landing',
+                );
+                assert(
+                    await noOverflow(mobile.page),
+                    'scroll horizontal a 390 px',
+                );
 
-            return '3 testemunhos visíveis, oculta excluída e cartões com média';
-        });
+                const fractional = mobile.page
+                    .locator('[data-rating="4.5"]')
+                    .first();
+                assert(
+                    (await fractional.count()) > 0,
+                    'média 4,5 sem estrelas fraccionárias',
+                );
+                const fill = Number(await fractional.getAttribute('data-fill'));
+                assert(
+                    fill >= 89 && fill <= 91,
+                    `preenchimento inesperado: ${fill}%`,
+                );
+
+                return '3 testemunhos visíveis, oculta excluída e 4,5 desenhado a 90%';
+            },
+        );
 
         await capture(mobile.page, '01-landing-mobile.png');
         await mobile.context.close();
 
-        const desktop = await open(browser, { width: 1280, height: 1000 }, false);
+        const desktop = await open(
+            browser,
+            { width: 1280, height: 1000 },
+            false,
+        );
         await desktop.page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
         await desktop.page.waitForSelector('main h1');
         await check('landing desktop: sem overflow', async () => {
-            assert(await noOverflow(desktop.page), 'scroll horizontal a 1280 px');
+            assert(
+                await noOverflow(desktop.page),
+                'scroll horizontal a 1280 px',
+            );
             return '1280 px sem overflow';
         });
         await capture(desktop.page, '02-landing-desktop.png');
         await desktop.context.close();
 
-        const catalogMobile = await open(browser, { width: 390, height: 844 }, true);
+        const catalogMobile = await open(
+            browser,
+            { width: 390, height: 844 },
+            true,
+        );
         await catalogMobile.page.goto(`${BASE}/biblioteca`, {
             waitUntil: 'domcontentloaded',
         });
         await catalogMobile.page.waitForSelector('main h1');
 
-        await check('catálogo mobile: média nos cartões e estado vazio', async () => {
-            const text = await catalogMobile.page
-                .locator('body')
-                .evaluate((element) => element.textContent ?? '');
+        await check(
+            'catálogo mobile: média nos cartões e estado vazio',
+            async () => {
+                const text = await catalogMobile.page
+                    .locator('body')
+                    .evaluate((element) => element.textContent ?? '');
 
-            assert(text.includes('Rituais de Beleza'), 'livro avaliado em falta');
-            assert(text.includes('4,5'), 'média 4,5 em falta');
-            assert(text.includes('2 avaliações'), 'contagem 2 em falta');
-            assert(text.includes('Ainda sem avaliações'), 'estado vazio em falta');
-            assert(
-                !text.includes('Este comentário está oculto.'),
-                'comentário oculto no catálogo',
-            );
-            assert(await noOverflow(catalogMobile.page), 'scroll horizontal no catálogo');
+                assert(
+                    text.includes('Rituais de Beleza'),
+                    'livro avaliado em falta',
+                );
+                assert(text.includes('4,5'), 'média 4,5 em falta');
+                assert(text.includes('2 avaliações'), 'contagem 2 em falta');
+                assert(
+                    text.includes('Ainda sem avaliações'),
+                    'estado vazio em falta',
+                );
+                assert(
+                    !text.includes('Este comentário está oculto.'),
+                    'comentário oculto no catálogo',
+                );
+                assert(
+                    await noOverflow(catalogMobile.page),
+                    'scroll horizontal no catálogo',
+                );
 
-            return 'médias, contagem e estado vazio';
-        });
+                return 'médias, contagem e estado vazio';
+            },
+        );
 
         await capture(catalogMobile.page, '03-catalogo-mobile.png');
         await catalogMobile.context.close();
 
-        const catalogDesktop = await open(browser, { width: 1280, height: 1000 }, false);
+        const catalogDesktop = await open(
+            browser,
+            { width: 1280, height: 1000 },
+            false,
+        );
         await catalogDesktop.page.goto(`${BASE}/biblioteca`, {
             waitUntil: 'domcontentloaded',
         });
@@ -208,56 +258,70 @@ async function noOverflow(page) {
         await capture(catalogDesktop.page, '04-catalogo-desktop.png');
         await catalogDesktop.context.close();
 
-        const bookMobile = await open(browser, { width: 390, height: 844 }, true);
+        const bookMobile = await open(
+            browser,
+            { width: 390, height: 844 },
+            true,
+        );
         await bookMobile.page.goto(`${BASE}/biblioteca/qa-rituais-de-beleza`, {
             waitUntil: 'domcontentloaded',
         });
         await bookMobile.page.waitForSelector('main h1');
 
-        await check('livro mobile: lista, média e compra verificada', async () => {
-            const text = await bookMobile.page
-                .locator('body')
-                .evaluate((element) => element.textContent ?? '');
+        await check(
+            'livro mobile: lista, média e compra verificada',
+            async () => {
+                const text = await bookMobile.page
+                    .locator('body')
+                    .evaluate((element) => element.textContent ?? '');
 
-            for (const value of [
-                'Avaliações das leitoras',
-                '4,5',
-                'Uma leitura serena e muito bonita.',
-                'Compra verificada',
-            ]) {
-                assert(text.includes(value), `texto em falta: ${value}`);
-            }
-            assert(
-                !text.includes('Este comentário está oculto.'),
-                'avaliação oculta na página do livro',
-            );
+                for (const value of [
+                    'Avaliações das leitoras',
+                    '4,5',
+                    'Uma leitura serena e muito bonita.',
+                    'Compra verificada',
+                ]) {
+                    assert(text.includes(value), `texto em falta: ${value}`);
+                }
+                assert(
+                    !text.includes('Este comentário está oculto.'),
+                    'avaliação oculta na página do livro',
+                );
 
-            return 'média, comentário visível e selo';
-        });
+                return 'média, comentário visível e selo';
+            },
+        );
 
         await capture(bookMobile.page, '05-livro-mobile.png');
         await bookMobile.context.close();
 
-        const emptyBook = await open(browser, { width: 390, height: 844 }, true);
+        const emptyBook = await open(
+            browser,
+            { width: 390, height: 844 },
+            true,
+        );
         await emptyBook.page.goto(`${BASE}/biblioteca/qa-traco-e-luz`, {
             waitUntil: 'domcontentloaded',
         });
         await emptyBook.page.waitForSelector('main h1');
 
-        await check('livro sem avaliações: estado vazio editorial', async () => {
-            const text = await emptyBook.page
-                .locator('body')
-                .evaluate((element) => element.textContent ?? '');
-            assert(
-                text.includes('Ainda não há avaliações para este Ebook.'),
-                'mensagem vazia ausente',
-            );
-            assert(
-                !text.includes('Este comentário está oculto.'),
-                'avaliação oculta visível',
-            );
-            return 'sem média zero nem conteúdo fictício';
-        });
+        await check(
+            'livro sem avaliações: estado vazio editorial',
+            async () => {
+                const text = await emptyBook.page
+                    .locator('body')
+                    .evaluate((element) => element.textContent ?? '');
+                assert(
+                    text.includes('Ainda não há avaliações para este Ebook.'),
+                    'mensagem vazia ausente',
+                );
+                assert(
+                    !text.includes('Este comentário está oculto.'),
+                    'avaliação oculta visível',
+                );
+                return 'sem média zero nem conteúdo fictício';
+            },
+        );
 
         await capture(emptyBook.page, '06-livro-sem-avaliacoes-mobile.png');
         await emptyBook.context.close();

@@ -1,11 +1,11 @@
 {
     "base": "http://127.0.0.1:8131",
-    "ran_at": "2026-12-09T22:55:40.878Z",
+    "ran_at": "2026-12-09T23:04:37.047Z",
     "checks": [
         {
             "name": "landing mobile: médias, testemunhos e estado vazio",
             "status": "PASS",
-            "detail": "3 testemunhos visíveis, oculta excluída e cartões com média"
+            "detail": "3 testemunhos visíveis, oculta excluída e 4,5 desenhado a 90%"
         },
         {
             "name": "landing desktop: sem overflow",

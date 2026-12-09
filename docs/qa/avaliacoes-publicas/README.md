@@ -40,13 +40,13 @@ produção. Relatório em [`lighthouse.json`](lighthouse.json).
 
 | Execução | Desempenho | Acessibilidade | LCP | TBT | CLS |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 97 | 100 | 1,70 s | 164 ms | 0 |
-| 2 | 96 | 100 | 0,75 s | 235 ms | 0,001 |
-| 3 | 96 | 100 | 0,75 s | 224 ms | 0 |
-| 4 | 95 | 100 | 1,75 s | 222 ms | 0 |
-| 5 | 95 | 100 | 1,74 s | 217 ms | 0 |
-| 6 | 97 | 100 | 1,10 s | 197 ms | 0 |
-| **Mediana** | **96** | **100** | **1,40 s** | **220 ms** | **0** |
+| 1 | 98 | 100 | 0,75 s | 164 ms | 0,002 |
+| 2 | 97 | 100 | 1,95 s | 132 ms | 0,002 |
+| 3 | 98 | 100 | 1,61 s | 118 ms | 0,002 |
+| 4 | 98 | 100 | 1,61 s | 124 ms | 0,002 |
+| 5 | 99 | 100 | 0,75 s | 119 ms | 0,002 |
+| 6 | 99 | 100 | 0,75 s | 120 ms | 0,001 |
+| **Mediana** | **98** | **100** | **1,18 s** | **122 ms** | **0,002** |
 
 O orçamento da M7 é cumprido: desempenho ≥ 90, acessibilidade ≥ 95, LCP ≤ 2,5 s,
 TBT ≤ 300 ms e CLS ≤ 0,1.
@@ -64,6 +64,10 @@ ambos são omitidos.
 O Lighthouse apanhou inicialmente duas regressões: `aria-label` num `span` sem
 role e o contraste da nota provisória do footer. Corrigido com `role="img"` nas
 estrelas e `text-[#2A1C13]/75` na nota; a acessibilidade passou de 91 para 100.
+
+A revisão apontou ainda que uma média de 4,5 era arredondada para cinco estrelas.
+As estrelas passaram a ser preenchidas proporcionalmente (`data-fill` = 90% para
+4,5), sem arredondar a representação para cima.
 
 ## Como foi gerado
 
