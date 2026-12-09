@@ -1,6 +1,6 @@
 {
     "base": "http://127.0.0.1:8127",
-    "ran_at": "2026-12-09T15:27:49.118Z",
+    "ran_at": "2026-12-09T15:41:22.572Z",
     "checks": [
         {
             "name": "regras admin: seis medalhas e valores guardados",

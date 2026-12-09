@@ -47,7 +47,7 @@ class CouponIssuanceTest extends TestCase
         $readerThirty = $this->readerWith($thirty);
         $ebook = $this->ebook();
 
-        $created = app(CouponIssuer::class)->issueFor($ebook);
+        $created = $this->issue($ebook);
 
         $this->assertSame(3, $created);
         $this->assertSame(5, $readerFive->coupons()->sole()->percentage);
@@ -95,7 +95,7 @@ class CouponIssuanceTest extends TestCase
         $volumeReader = $this->readerWith(Medal::factory()->volume(100)->create());
         $eligible = $this->readerWith($sequence);
 
-        $created = app(CouponIssuer::class)->issueFor($ebook);
+        $created = $this->issue($ebook);
 
         $this->assertSame(1, $created);
         $this->assertTrue($eligible->coupons()->exists());
@@ -117,10 +117,8 @@ class CouponIssuanceTest extends TestCase
         $reader = $this->readerWith($medal);
         $ebook = $this->ebook();
 
-        $issuer = app(CouponIssuer::class);
-
-        $this->assertSame(1, $issuer->issueFor($ebook));
-        $this->assertSame(0, $issuer->issueFor($ebook));
+        $this->assertSame(1, $this->issue($ebook));
+        $this->assertSame(0, $this->issue($ebook));
 
         $this->assertSame(1, $reader->coupons()->count());
         Notification::assertSentTimes(CouponIssued::class, 1);
@@ -138,12 +136,12 @@ class CouponIssuanceTest extends TestCase
         $reader = $this->readerWith($volume);
         $ebook = $this->ebook();
 
-        $this->assertSame(0, app(CouponIssuer::class)->issueFor($ebook));
+        $this->assertSame(0, $this->issue($ebook));
         $this->assertFalse($reader->coupons()->exists());
         Notification::assertNothingSent();
     }
 
-    public function test_publishing_dispatches_issuance_only_on_the_first_publication(): void
+    public function test_publishing_dispatches_issuance_and_republishing_retries_until_issued(): void
     {
         Queue::fake();
 
@@ -151,6 +149,8 @@ class CouponIssuanceTest extends TestCase
         $ebook->publish();
 
         $this->assertNotNull($ebook->first_published_at);
+        $this->assertNotNull($ebook->coupon_snapshot);
+        $this->assertNull($ebook->coupons_issued_at);
         Queue::assertPushed(IssueCouponsForEbook::class, 1);
 
         $firstPublishedAt = $ebook->first_published_at->copy();
@@ -160,7 +160,81 @@ class CouponIssuanceTest extends TestCase
         $ebook->publish();
 
         $this->assertTrue($ebook->first_published_at->equalTo($firstPublishedAt));
-        Queue::assertPushed(IssueCouponsForEbook::class, 1);
+        Queue::assertPushed(IssueCouponsForEbook::class, 2);
+    }
+
+    public function test_the_snapshot_freezes_rules_and_medals_at_publication(): void
+    {
+        Notification::fake();
+
+        $five = $this->sequenceMedal(5);
+        $fiveRule = $this->rule($five, 10, 7);
+        $reader = $this->readerWith($five);
+        $ebook = $this->ebook();
+
+        $issuer = app(CouponIssuer::class);
+        $issuer->capture($ebook);
+
+        // Alterações depois da publicação não podem mudar a fotografia.
+        $fiveRule->update(['active' => false, 'percentage' => 50]);
+        $twenty = $this->sequenceMedal(20);
+        $this->rule($twenty, 30, 5);
+        UserMedal::factory()
+            ->for($reader, 'user')
+            ->for($twenty, 'medal')
+            ->create();
+
+        $this->assertSame(1, $issuer->issueFor($ebook));
+
+        $coupon = $reader->coupons()->sole();
+        $this->assertSame(10, $coupon->percentage);
+        $this->assertSame($fiveRule->id, $coupon->coupon_rule_id);
+        $this->assertTrue($coupon->valid_until->equalTo(
+            $ebook->first_published_at->copy()->addDays(7),
+        ));
+    }
+
+    public function test_unpublishing_before_the_job_does_not_lose_issuance_on_republish(): void
+    {
+        Queue::fake();
+
+        $medal = $this->sequenceMedal(5);
+        $this->rule($medal, 10, 7);
+        $reader = $this->readerWith($medal);
+        $ebook = Ebook::factory()->create();
+
+        $ebook->publish();
+        $ebook->unpublish();
+
+        $issuer = app(CouponIssuer::class);
+
+        $this->assertSame(0, $issuer->issueFor($ebook));
+        $this->assertNull($ebook->fresh()->coupons_issued_at);
+        $this->assertFalse($reader->coupons()->exists());
+
+        $ebook->publish();
+
+        Queue::assertPushed(IssueCouponsForEbook::class, 2);
+        $this->assertSame(1, $issuer->issueFor($ebook));
+        $this->assertNotNull($ebook->fresh()->coupons_issued_at);
+        $this->assertTrue($reader->coupons()->exists());
+    }
+
+    public function test_legacy_ebooks_marked_as_processed_do_not_issue_on_republish(): void
+    {
+        Queue::fake();
+
+        $ebook = Ebook::factory()->create([
+            'first_published_at' => now()->subYear(),
+            'coupons_issued_at' => now(),
+            'coupon_snapshot' => null,
+        ]);
+
+        $ebook->publish();
+
+        Queue::assertNotPushed(IssueCouponsForEbook::class);
+        $this->assertSame(0, app(CouponIssuer::class)->issueFor($ebook));
+        $this->assertSame(0, Coupon::query()->count());
     }
 
     public function test_a_coupon_is_not_issued_for_an_ebook_that_is_not_published(): void
@@ -170,8 +244,16 @@ class CouponIssuanceTest extends TestCase
         $this->readerWith($medal);
         $ebook = Ebook::factory()->create(['first_published_at' => now()]);
 
-        $this->assertSame(0, app(CouponIssuer::class)->issueFor($ebook));
+        $this->assertSame(0, $this->issue($ebook));
         $this->assertSame(0, Coupon::query()->count());
+    }
+
+    private function issue(Ebook $ebook): int
+    {
+        $issuer = app(CouponIssuer::class);
+        $issuer->capture($ebook);
+
+        return $issuer->issueFor($ebook);
     }
 
     private function sequenceMedal(int $threshold): Medal

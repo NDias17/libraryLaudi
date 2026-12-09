@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\EbookStatus;
 use App\Jobs\IssueCouponsForEbook;
+use App\Services\Coupons\CouponIssuer;
 use Database\Factories\EbookFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -16,6 +17,8 @@ use Illuminate\Support\Carbon;
  * @property EbookStatus $status
  * @property string|null $processing_error
  * @property Carbon|null $first_published_at
+ * @property Carbon|null $coupons_issued_at
+ * @property array<string, mixed>|null $coupon_snapshot
  */
 #[Fillable([
     'slug',
@@ -55,6 +58,8 @@ class Ebook extends Model
             'status' => EbookStatus::class,
             'published_at' => 'datetime',
             'first_published_at' => 'datetime',
+            'coupons_issued_at' => 'datetime',
+            'coupon_snapshot' => 'array',
         ];
     }
 
@@ -177,7 +182,6 @@ class Ebook extends Model
 
     public function publish(): void
     {
-        $firstPublication = $this->first_published_at === null;
         $publishedAt = now();
 
         $this->forceFill([
@@ -186,7 +190,8 @@ class Ebook extends Model
             'first_published_at' => $this->first_published_at ?? $publishedAt,
         ])->save();
 
-        if ($firstPublication) {
+        if ($this->coupons_issued_at === null) {
+            app(CouponIssuer::class)->capture($this);
             IssueCouponsForEbook::dispatch($this);
         }
     }

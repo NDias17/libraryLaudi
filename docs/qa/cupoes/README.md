@@ -24,13 +24,19 @@ A carteira mostra os códigos e os estados `Disponível`, `Reservado`, `Usado`,
 `Expirado` e «Já tens este Ebook». A notificação in-app aparece uma vez e é
 marcada como lida quando a carteira é aberta; o email é independente.
 
+A emissão é uma fotografia da publicação: regras, medalhas e compras ficam no
+`coupon_snapshot` e o job usa esse snapshot, não o estado no momento em que a
+fila corre. Republicar retoma uma emissão pendente; despublicar antes do worker
+executar não a perde. Ebooks que já existiam antes da M6 ficam marcados como
+processados e não recebem cupões retroactivos.
+
 ## Resultados
 
 | Verificação | Resultado |
 | --- | --- |
 | Matriz de browser | **7/7 PASS** — [`resultados-browser.json`](resultados-browser.json) |
-| Testes de cupões | **19 testes, 155 asserções** |
-| Suite completa | **465 testes, 451 passados, 14 skipped** |
+| Testes de cupões | **22 testes, 171 asserções** |
+| Suite completa | **468 testes, 454 passados, 14 skipped** |
 | Pint / PHPStan / ESLint / Prettier / TypeScript / build | Verdes |
 
 Os testes cobrem, além da UI: elegibilidade pela medalha mais alta, exclusão de
