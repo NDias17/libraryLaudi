@@ -39,7 +39,7 @@ Não são inventados nomes, imagens, preços, percentagens, contactos ou textos 
 | Comentário | Texto simples, sem HTML, links ou anexos; máximo 1 000 caracteres. | [Assumido] |
 | Edição | Autor pode editar estrelas/comentário; a edição substitui a versão anterior. Sem histórico público. | [Assumido] |
 | Remoção | Autor pode remover; sai da média e das listas. Pode voltar a avaliar se continuar elegível. Sem reversão pela interface. | [Assumido] |
-| Moderação | Apenas Admin oculta/restaura; ocultar exige motivo e gera evento de auditoria. | [Decidido quanto ao papel; [Assumido] quanto ao motivo obrigatório |
+| Moderação | Apenas Admin oculta/restaura; ocultar exige motivo e gera evento de auditoria. | [Decidido] quanto ao papel; [Assumido] quanto ao motivo obrigatório |
 | Média | Excluir avaliações ocultas e removidas. | [Assumido] — proposta do PLANO.md |
 | Apresentação | Média com uma casa decimal; mais recentes primeiro; sem ordenação por classificação. | [Assumido] |
 | Emissão | Um cupão por leitor/Ebook, uma única vez, na primeira publicação do Ebook. | [Assumido] |
