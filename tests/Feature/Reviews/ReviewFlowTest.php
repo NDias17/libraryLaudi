@@ -253,6 +253,18 @@ class ReviewFlowTest extends TestCase
             ->assertDontSee('Maria Silva');
     }
 
+    public function test_admin_table_shows_the_full_name_for_moderation(): void
+    {
+        $reader = User::factory()->create(['name' => 'Ana Maria Silva']);
+        $review = Review::factory()->for($reader, 'user')->create();
+
+        $this->actingAs(User::factory()->admin()->create());
+
+        Livewire::test(ListReviews::class)
+            ->assertCanSeeTableRecords([$review])
+            ->assertSee('Ana Maria Silva');
+    }
+
     public function test_the_second_page_of_reviews_is_reachable(): void
     {
         $ebook = $this->ebook();

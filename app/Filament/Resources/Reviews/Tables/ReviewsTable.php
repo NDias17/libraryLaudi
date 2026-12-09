@@ -27,7 +27,15 @@ final class ReviewsTable
                 TextColumn::make('user.name')
                     ->label('Leitora')
                     ->searchable()
-                    ->formatStateUsing(fn (?string $state): string => self::publicName($state)),
+                    ->formatStateUsing(function (?string $state): string {
+                        $name = trim($state ?? '');
+
+                        if (auth()->user()?->isAdmin() === true) {
+                            return $name === '' ? 'Leitora' : $name;
+                        }
+
+                        return self::publicName($name);
+                    }),
                 TextColumn::make('rating')
                     ->label('Estrelas')
                     ->formatStateUsing(fn (int $state): string => str_repeat('★', $state)),
