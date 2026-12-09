@@ -156,7 +156,7 @@ export default function SiteFooter({
                 </div>
 
                 {provisional && (
-                    <p className="font-landing-ui mt-8 border-t border-[#513B2D]/15 pt-6 text-center text-xs leading-5 text-[#2A1C13]/60">
+                    <p className="font-landing-ui mt-8 border-t border-[#513B2D]/15 pt-6 text-center text-xs leading-5 text-[#2A1C13]/75">
                         Conteúdo provisório: copy, contactos, preços, imagens e
                         textos legais aguardam validação da Laura.
                     </p>

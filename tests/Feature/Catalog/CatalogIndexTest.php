@@ -4,6 +4,7 @@ namespace Tests\Feature\Catalog;
 
 use App\Enums\EbookStatus;
 use App\Models\Ebook;
+use App\Models\Review;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -111,6 +112,36 @@ class CatalogIndexTest extends TestCase
                 ->has('ebooks.data', 1)
                 ->where('ebooks.current_page', 2)
                 ->where('ebooks.last_page', 2)
+            );
+    }
+
+    public function test_each_card_receives_only_visible_review_aggregates(): void
+    {
+        $ebook = Ebook::factory()->published()->create(['slug' => 'livro-com-avaliacoes']);
+
+        Review::factory()->for($ebook, 'ebook')->create(['rating' => 5]);
+        Review::factory()->for($ebook, 'ebook')->create(['rating' => 4]);
+        Review::factory()->for($ebook, 'ebook')->hidden('Oculta.')->create(['rating' => 1]);
+
+        $this->get(route('biblioteca.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('ebooks.data.0.slug', $ebook->slug)
+                ->where('ebooks.data.0.rating.count', 2)
+                ->where('ebooks.data.0.rating.average', '4,5')
+            );
+    }
+
+    public function test_a_card_without_visible_reviews_has_a_null_average(): void
+    {
+        Ebook::factory()->published()->create(['slug' => 'sem-avaliacoes']);
+        Review::factory()->hidden('Oculta.')->create(['rating' => 1]);
+
+        $this->get(route('biblioteca.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('ebooks.data.0.rating.count', 0)
+                ->where('ebooks.data.0.rating.average', null)
             );
     }
 

@@ -1,4 +1,5 @@
 import PublicLayout from '@/Components/Public/PublicLayout';
+import RatingSummary from '@/Components/Reviews/RatingSummary';
 import Seo from '@/Components/Seo';
 import type { PageProps } from '@/types';
 import type {
@@ -18,6 +19,7 @@ interface EbookCard {
     price_kz: number;
     page_count: number;
     url: string;
+    rating: { count: number; average: string | null };
 }
 
 interface PaginatedEbooks {
@@ -181,6 +183,11 @@ export default function Index({
                                             {ebook.title}
                                         </Link>
                                     </h2>
+
+                                    <RatingSummary
+                                        summary={ebook.rating}
+                                        className="mt-2"
+                                    />
 
                                     <p className="font-landing-ui mt-2 line-clamp-2 text-sm leading-6 text-[#2A1C13]/70 sm:line-clamp-3">
                                         {ebook.summary ??

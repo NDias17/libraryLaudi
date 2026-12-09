@@ -3,6 +3,7 @@
 namespace Tests\Feature\Landing;
 
 use App\Models\Ebook;
+use App\Models\Review;
 use App\Models\SiteContent;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -135,6 +136,56 @@ class LandingPageTest extends TestCase
                 ->has('featuredBooks', 2)
                 ->where('featuredBooks.0.slug', 'primeiro')
                 ->where('featuredBooks.1.slug', 'segundo')
+            );
+    }
+
+    public function test_featured_books_and_testimonials_show_only_visible_reviews(): void
+    {
+        $ebook = Ebook::factory()->published()->create([
+            'slug' => 'livro-avaliado',
+            'title' => 'Livro Avaliado',
+        ]);
+
+        Review::factory()->for($ebook, 'ebook')->create([
+            'rating' => 5,
+            'comment' => 'Uma leitura muito boa.',
+        ]);
+        Review::factory()->for($ebook, 'ebook')->create([
+            'rating' => 3,
+            'comment' => 'Gostei do ritmo.',
+        ]);
+        Review::factory()->for($ebook, 'ebook')->hidden('Motivo interno.')->create([
+            'rating' => 1,
+            'comment' => 'Não deve aparecer.',
+        ]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('featuredBooks.0.slug', 'livro-avaliado')
+                ->where('featuredBooks.0.rating.count', 2)
+                ->where('featuredBooks.0.rating.average', '4,0')
+                ->where('testimonials', fn (Collection $items): bool => $items->count() === 2
+                    && $items->contains(fn (array $item): bool => $item['comment'] === 'Uma leitura muito boa.')
+                    && $items->contains(fn (array $item): bool => $item['comment'] === 'Gostei do ritmo.')
+                    && ! $items->contains(fn (array $item): bool => $item['comment'] === 'Não deve aparecer.'))
+            );
+    }
+
+    public function test_a_book_without_visible_reviews_has_an_empty_rating_and_no_testimonials(): void
+    {
+        Ebook::factory()->published()->create(['slug' => 'sem-avaliacoes']);
+        Review::factory()->hidden('Oculta.')->create([
+            'rating' => 1,
+            'comment' => 'Não deve aparecer.',
+        ]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('featuredBooks.0.rating.count', 0)
+                ->where('featuredBooks.0.rating.average', null)
+                ->where('testimonials', [])
             );
     }
 

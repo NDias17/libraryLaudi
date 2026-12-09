@@ -6,10 +6,95 @@ use App\Models\Ebook;
 use App\Models\Purchase;
 use App\Models\Review;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 final class ReviewPresenter
 {
     public function __construct(private readonly ReviewEligibility $eligibility) {}
+
+    /**
+     * @return array{count: int, average: string|null}
+     */
+    public function summaryFor(Ebook $ebook): array
+    {
+        return $this->summariesFor(collect([$ebook]))[$ebook->id]
+            ?? ['count' => 0, 'average' => null];
+    }
+
+    /**
+     * Agregados por Ebook para evitar uma consulta por cartão.
+     *
+     * @param  Collection<int, Ebook>  $ebooks
+     * @return array<int, array{count: int, average: string|null}>
+     */
+    public function summariesFor(Collection $ebooks): array
+    {
+        if ($ebooks->isEmpty()) {
+            return [];
+        }
+
+        $rows = Review::query()
+            ->whereIn('ebook_id', $ebooks->pluck('id')->all())
+            ->visible()
+            ->selectRaw('ebook_id, COUNT(*) as aggregate_count, AVG(rating) as aggregate_average')
+            ->groupBy('ebook_id')
+            ->get()
+            ->keyBy('ebook_id');
+
+        return $ebooks
+            ->mapWithKeys(function (Ebook $ebook) use ($rows): array {
+                $row = $rows->get($ebook->id);
+                $count = (int) ($row?->getAttribute('aggregate_count') ?? 0);
+                $average = $row?->getAttribute('aggregate_average');
+
+                return [
+                    $ebook->id => [
+                        'count' => $count,
+                        'average' => $count > 0 && $average !== null
+                            ? number_format((float) $average, 1, ',', '')
+                            : null,
+                    ],
+                ];
+            })
+            ->all();
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function landingTestimonials(int $limit = 3): array
+    {
+        $reviews = Review::query()
+            ->visible()
+            ->whereNotNull('comment')
+            ->whereHas('ebook', fn (Builder $query) => $query->published())
+            ->with(['user', 'ebook'])
+            ->latest()
+            ->limit($limit)
+            ->get();
+
+        if ($reviews->isEmpty()) {
+            return [];
+        }
+
+        $verified = Purchase::query()
+            ->whereIn('ebook_id', $reviews->pluck('ebook_id')->unique()->all())
+            ->whereIn('user_id', $reviews->pluck('user_id')->unique()->all())
+            ->approved()
+            ->get()
+            ->keyBy(fn (Purchase $purchase): string => $purchase->ebook_id.'-'.$purchase->user_id);
+
+        return $reviews->map(fn (Review $review): array => [
+            'id' => $review->id,
+            'rating' => $review->rating,
+            'comment' => $review->comment,
+            'public_name' => $this->publicName($review->user->name ?? 'Leitora'),
+            'ebook_title' => $review->ebook->title,
+            'ebook_url' => route('biblioteca.show', $review->ebook),
+            'verified' => $verified->has($review->ebook_id.'-'.$review->user_id),
+        ])->all();
+    }
 
     /**
      * @return array<string, mixed>
@@ -27,13 +112,8 @@ final class ReviewPresenter
             ->forPage($page, $perPage)
             ->get();
 
-        $count = Review::query()
-            ->where('ebook_id', $ebook->id)
-            ->visible()
-            ->count();
-        $average = $count > 0
-            ? (float) Review::query()->where('ebook_id', $ebook->id)->visible()->avg('rating')
-            : null;
+        $summary = $this->summaryFor($ebook);
+        $count = $summary['count'];
 
         $verifiedIds = Purchase::query()
             ->where('ebook_id', $ebook->id)
@@ -56,10 +136,7 @@ final class ReviewPresenter
             : null;
 
         return [
-            'summary' => [
-                'count' => $count,
-                'average' => $average === null ? null : number_format($average, 1, ',', ''),
-            ],
+            'summary' => $summary,
             'items' => $items,
             'page' => $page,
             'has_more' => $count > $page * $perPage,

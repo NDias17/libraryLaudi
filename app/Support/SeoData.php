@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Ebook;
+use App\Models\Review;
 use App\Models\SiteContent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -56,7 +57,7 @@ final class SeoData
             $type = 'book';
             $image = self::coverUrl($ebook) ?? $image;
 
-            $jsonLd[] = array_filter([
+            $book = array_filter([
                 '@context' => 'https://schema.org',
                 '@type' => 'Book',
                 'name' => $ebook->title,
@@ -70,6 +71,53 @@ final class SeoData
                     'name' => $siteName,
                 ],
             ]);
+
+            $visibleReviews = Review::query()
+                ->where('ebook_id', $ebook->id)
+                ->visible();
+            $reviewCount = (clone $visibleReviews)->count();
+            $reviewAverage = $reviewCount > 0
+                ? (float) (clone $visibleReviews)->avg('rating')
+                : null;
+
+            if ($reviewCount > 0 && $reviewAverage !== null) {
+                $book['aggregateRating'] = [
+                    '@type' => 'AggregateRating',
+                    'ratingValue' => round($reviewAverage, 1),
+                    'reviewCount' => $reviewCount,
+                    'bestRating' => 5,
+                    'worstRating' => 1,
+                ];
+
+                $reviews = (clone $visibleReviews)
+                    ->whereNotNull('comment')
+                    ->with('user')
+                    ->latest()
+                    ->limit(10)
+                    ->get()
+                    ->map(fn (Review $review): array => [
+                        '@type' => 'Review',
+                        'author' => [
+                            '@type' => 'Person',
+                            'name' => self::publicName($review->user->name ?? 'Leitora'),
+                        ],
+                        'reviewRating' => [
+                            '@type' => 'Rating',
+                            'ratingValue' => $review->rating,
+                            'bestRating' => 5,
+                            'worstRating' => 1,
+                        ],
+                        'reviewBody' => $review->comment,
+                        'datePublished' => $review->created_at?->toDateString(),
+                    ])
+                    ->all();
+
+                if ($reviews !== []) {
+                    $book['review'] = $reviews;
+                }
+            }
+
+            $jsonLd[] = $book;
         } elseif ($route === 'legal.terms' || $route === 'legal.privacy') {
             $robots = 'noindex, follow';
             $title = $route === 'legal.terms'
@@ -108,6 +156,13 @@ final class SeoData
                 | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
                 | JSON_THROW_ON_ERROR,
         );
+    }
+
+    private static function publicName(string $name): string
+    {
+        $name = trim($name);
+
+        return $name === '' ? 'Leitora' : explode(' ', $name)[0];
     }
 
     private static function coverUrl(Ebook $ebook): ?string

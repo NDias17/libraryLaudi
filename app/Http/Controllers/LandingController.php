@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Ebook;
 use App\Models\SiteContent;
+use App\Services\Reviews\ReviewPresenter;
 use App\Support\PublicSiteData;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -14,6 +15,8 @@ use Inertia\Response;
 
 final class LandingController extends Controller
 {
+    public function __construct(private readonly ReviewPresenter $reviews) {}
+
     /**
      * Landing pública com conteúdo editável e os livros em destaque.
      */
@@ -21,14 +24,19 @@ final class LandingController extends Controller
     {
         $content = SiteContent::values();
         $featured = $this->featuredBooks($content['landing.books.featured_slugs'] ?? []);
+        $summaries = $this->reviews->summariesFor($featured);
 
         return Inertia::render('Welcome', [
             'site' => PublicSiteData::site($content),
             'content' => $content,
             'navigation' => PublicSiteData::navigation($request->user()),
             'featuredBooks' => $featured
-                ->map(fn (Ebook $ebook): array => $this->bookCard($ebook))
+                ->map(fn (Ebook $ebook): array => $this->bookCard(
+                    $ebook,
+                    $summaries[$ebook->id] ?? ['count' => 0, 'average' => null],
+                ))
                 ->all(),
+            'testimonials' => $this->reviews->landingTestimonials(),
             'sampleUrl' => $featured->isNotEmpty()
                 ? route('biblioteca.show', $featured->first())
                 : route('biblioteca.index'),
@@ -90,9 +98,10 @@ final class LandingController extends Controller
     }
 
     /**
-     * @return array{slug: string, title: string, summary: string|null, cover_url: string|null, price_kz: int, page_count: int, url: string}
+     * @param  array{count: int, average: string|null}  $rating
+     * @return array{slug: string, title: string, summary: string|null, cover_url: string|null, price_kz: int, page_count: int, url: string, rating: array{count: int, average: string|null}}
      */
-    private function bookCard(Ebook $ebook): array
+    private function bookCard(Ebook $ebook, array $rating): array
     {
         return [
             'slug' => $ebook->slug,
@@ -102,6 +111,7 @@ final class LandingController extends Controller
             'price_kz' => $ebook->price_kz,
             'page_count' => $ebook->effectivePageCount(),
             'url' => route('biblioteca.show', $ebook),
+            'rating' => $rating,
         ];
     }
 

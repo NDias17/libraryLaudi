@@ -1,4 +1,6 @@
 import PublicLayout from '@/Components/Public/PublicLayout';
+import RatingSummary from '@/Components/Reviews/RatingSummary';
+import Stars from '@/Components/Reviews/Stars';
 import Seo from '@/Components/Seo';
 import type { PageProps } from '@/types';
 import type {
@@ -8,6 +10,7 @@ import type {
     PublicNavigation,
     PublicSite,
 } from '@/types/public';
+import type { LandingTestimonial } from '@/types/reviews';
 import type { SeoData } from '@/types/seo';
 import { Link } from '@inertiajs/react';
 import { useState } from 'react';
@@ -18,6 +21,7 @@ type LandingProps = PageProps<{
     content: PublicContent;
     navigation: PublicNavigation;
     featuredBooks: FeaturedBook[];
+    testimonials: LandingTestimonial[];
     sampleUrl: string;
     media: PublicMedia;
     provisional: boolean;
@@ -121,6 +125,8 @@ function FeaturedBookCard({
                     {book.title}
                 </Link>
             </h3>
+            <RatingSummary summary={book.rating} className="mb-3" />
+
             <p className="font-landing-ui mb-4 flex-1 text-sm leading-6 text-[#2A1C13]/70">
                 {book.summary ?? 'Sem descrição disponível.'}
             </p>
@@ -153,6 +159,7 @@ export default function Welcome({
     sampleUrl,
     seo,
     site,
+    testimonials,
 }: LandingProps) {
     const [openFaq, setOpenFaq] = useState<number | null>(null);
     const isAuthenticated = auth.user !== null;
@@ -333,6 +340,51 @@ export default function Welcome({
                     </div>
                 )}
             </section>
+
+            {testimonials.length > 0 && (
+                <section
+                    aria-labelledby="landing-reviews-title"
+                    className="landing-reveal mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8"
+                >
+                    <div className="mb-10 max-w-2xl">
+                        <p className="font-landing-ui text-[11px] font-bold tracking-[0.18em] text-[#513B2D] uppercase">
+                            Avaliações das leitoras
+                        </p>
+                        <h2
+                            id="landing-reviews-title"
+                            className="font-landing-display mt-3 text-3xl font-semibold text-[#513B2D] md:text-4xl"
+                        >
+                            O que dizem as leitoras
+                        </h2>
+                    </div>
+
+                    <div className="grid gap-5 md:grid-cols-3">
+                        {testimonials.map((testimonial) => (
+                            <article
+                                key={testimonial.id}
+                                className="font-landing-ui rounded-xl border border-[#513B2D]/15 bg-[#F9F5E9] p-5"
+                            >
+                                <Stars rating={testimonial.rating} />
+                                <p className="mt-3 text-sm leading-6 whitespace-pre-line text-[#2A1C13]/80">
+                                    {testimonial.comment}
+                                </p>
+                                <p className="mt-4 text-xs text-[#2A1C13]/60">
+                                    {testimonial.public_name}
+                                    {testimonial.verified
+                                        ? ' · Compra verificada'
+                                        : ''}
+                                </p>
+                                <Link
+                                    href={testimonial.ebook_url}
+                                    className="mt-2 inline-block text-xs font-semibold text-[#513B2D] underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
+                                >
+                                    {testimonial.ebook_title}
+                                </Link>
+                            </article>
+                        ))}
+                    </div>
+                </section>
+            )}
 
             <section className="landing-reveal bg-[#EFDFC6] px-4 py-16 sm:px-6 md:py-24 lg:px-8">
                 <div className="mx-auto grid max-w-7xl items-center gap-10 md:grid-cols-12 md:gap-12">

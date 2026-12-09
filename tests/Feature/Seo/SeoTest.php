@@ -3,6 +3,7 @@
 namespace Tests\Feature\Seo;
 
 use App\Models\Ebook;
+use App\Models\Review;
 use App\Models\SiteContent;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -47,6 +48,58 @@ class SeoTest extends TestCase
                 ->where('seo.title', 'Livro SEO — Laudi Maison')
                 ->where('seo.json_ld', fn (Collection $jsonLd): bool => $jsonLd[0]['@type'] === 'Book'
                     && $jsonLd[0]['name'] === 'Livro SEO')
+            );
+    }
+
+    public function test_the_book_json_ld_includes_only_visible_review_aggregates(): void
+    {
+        $ebook = Ebook::factory()->published()->create([
+            'slug' => 'livro-com-avaliacoes',
+            'title' => 'Livro com avaliações',
+        ]);
+        $ana = User::factory()->create(['name' => 'Ana Silva']);
+        $bruno = User::factory()->create(['name' => 'Bruno Costa']);
+
+        Review::factory()->for($ebook, 'ebook')->for($ana, 'user')->create([
+            'rating' => 5,
+            'comment' => 'Excelente leitura.',
+        ]);
+        Review::factory()->for($ebook, 'ebook')->for($bruno, 'user')->create([
+            'rating' => 4,
+            'comment' => 'Muito bom.',
+        ]);
+        Review::factory()->for($ebook, 'ebook')->hidden('Oculta.')->create([
+            'rating' => 1,
+            'comment' => 'Não deve aparecer.',
+        ]);
+
+        $this->get(route('biblioteca.show', $ebook))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('seo.json_ld.0.aggregateRating.ratingValue', 4.5)
+                ->where('seo.json_ld.0.aggregateRating.reviewCount', 2)
+                ->where('seo.json_ld.0.review', fn (Collection $reviews): bool => $reviews->count() === 2
+                    && $reviews->contains(fn (array $review): bool => $review['author']['name'] === 'Ana'
+                        && $review['reviewBody'] === 'Excelente leitura.')
+                    && $reviews->contains(fn (array $review): bool => $review['author']['name'] === 'Bruno'
+                        && $review['reviewBody'] === 'Muito bom.')
+                    && ! $reviews->contains(fn (array $review): bool => $review['reviewBody'] === 'Não deve aparecer.'))
+            );
+    }
+
+    public function test_the_book_json_ld_omits_reviews_when_every_review_is_hidden(): void
+    {
+        $ebook = Ebook::factory()->published()->create();
+        Review::factory()->for($ebook, 'ebook')->hidden('Oculta.')->create([
+            'rating' => 1,
+            'comment' => 'Não deve aparecer.',
+        ]);
+
+        $this->get(route('biblioteca.show', $ebook))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->missing('seo.json_ld.0.aggregateRating')
+                ->missing('seo.json_ld.0.review')
             );
     }
 

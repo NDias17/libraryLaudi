@@ -35,3 +35,13 @@ export interface ReviewState {
     store_url: string;
     login_url: string;
 }
+
+export interface LandingTestimonial {
+    id: number;
+    rating: number;
+    comment: string;
+    public_name: string;
+    ebook_title: string;
+    ebook_url: string;
+    verified: boolean;
+}
