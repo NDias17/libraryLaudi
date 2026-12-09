@@ -1,9 +1,8 @@
 <?php
 
-use App\\Enums\\CouponStatus;
-use Illuminate\\Database\\Migrations\\Migration;
-use Illuminate\\Database\\Schema\\Blueprint;
-use Illuminate\\Support\\Facades\\Schema;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -18,6 +17,7 @@ return new class extends Migration
             $table->unsignedTinyInteger('percentage');
             $table->timestamp('valid_from');
             $table->timestamp('valid_until');
+            // Null means available or expired; only reserved/used are persisted.
             $table->string('status', 20)->nullable()->default(null);
             $table->foreignId('purchase_id')->nullable()->unique()->constrained()->nullOnDelete();
             $table->timestamp('reserved_at')->nullable();
