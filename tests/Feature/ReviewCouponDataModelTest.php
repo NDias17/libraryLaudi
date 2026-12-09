@@ -130,6 +130,20 @@ class ReviewCouponDataModelTest extends TestCase
         Coupon::factory()->for($rule, 'couponRule')->for($reader, 'user')->for($ebook, 'ebook')->create();
     }
 
+    public function test_a_reader_and_ebook_cannot_receive_coupons_from_different_rules(): void
+    {
+        $reader = User::factory()->create();
+        $ebook = Ebook::factory()->published()->create();
+        $firstRule = CouponRule::factory()->create();
+        $secondRule = CouponRule::factory()->create();
+
+        Coupon::factory()->for($firstRule, 'couponRule')->for($reader, 'user')->for($ebook, 'ebook')->create();
+
+        $this->expectException(QueryException::class);
+
+        Coupon::factory()->for($secondRule, 'couponRule')->for($reader, 'user')->for($ebook, 'ebook')->create();
+    }
+
     public function test_a_purchase_can_be_associated_with_at_most_one_coupon(): void
     {
         $purchase = Purchase::factory()->create();
