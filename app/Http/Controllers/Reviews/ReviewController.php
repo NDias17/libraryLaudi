@@ -78,7 +78,7 @@ final class ReviewController extends Controller
                 'nullable',
                 'string',
                 'max:1000',
-                'regex:/^(?!.*(?:https?:\\/\\/|www\\.)).*$/i',
+                'regex:/^(?!.*(?:https?:\\/\\/|www\\.|(?:[a-z0-9-]+\\.)+[a-z]{2,})).*$/i',
             ],
         ], [
             'rating.required' => 'Escolhe de 1 a 5 estrelas.',

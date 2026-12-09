@@ -289,11 +289,13 @@ class ReviewFlowTest extends TestCase
         $ebook = $this->ebook();
         Purchase::factory()->for($reader, 'user')->for($ebook)->approved()->create();
 
-        $this->actingAs($reader)
-            ->post(route('reviews.store', $ebook), [
-                'rating' => 5,
-                'comment' => 'Lê mais em https://exemplo.com',
-            ])
-            ->assertSessionHasErrors('comment');
+        foreach (['https://exemplo.com', 'www.exemplo.com', 'exemplo.com'] as $link) {
+            $this->actingAs($reader)
+                ->post(route('reviews.store', $ebook), [
+                    'rating' => 5,
+                    'comment' => 'Lê mais em '.$link,
+                ])
+                ->assertSessionHasErrors('comment');
+        }
     }
 }
