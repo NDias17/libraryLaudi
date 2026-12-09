@@ -10,7 +10,7 @@ final class ReviewPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->role !== null;
+        return $user->role->canAccessPanel();
     }
 
     public function view(User $user, Review $review): bool

@@ -120,6 +120,8 @@ class ReviewFlowTest extends TestCase
         $ebook = $this->ebook();
         $review = Review::factory()->for($owner, 'user')->for($ebook)->create(['rating' => 3]);
 
+        $this->assertFalse(\Gate::forUser($other)->allows('viewAny', Review::class));
+
         $this->actingAs($other)
             ->patch(route('reviews.update', $review), ['rating' => 1])
             ->assertForbidden();
