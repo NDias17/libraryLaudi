@@ -14,14 +14,17 @@ final class ReviewPresenter
     /**
      * @return array<string, mixed>
      */
-    public function forBook(Ebook $ebook, ?User $user): array
+    public function forBook(Ebook $ebook, ?User $user, int $page = 1): array
     {
+        $page = max(1, $page);
+        $perPage = 10;
+
         $visible = Review::query()
             ->where('ebook_id', $ebook->id)
             ->visible()
             ->with('user')
             ->latest()
-            ->limit(10)
+            ->forPage($page, $perPage)
             ->get();
 
         $count = Review::query()
@@ -58,6 +61,11 @@ final class ReviewPresenter
                 'average' => $average === null ? null : number_format($average, 1, '.', ''),
             ],
             'items' => $items,
+            'page' => $page,
+            'has_more' => $count > $page * $perPage,
+            'next_url' => $count > $page * $perPage
+                ? route('biblioteca.show', $ebook).'?reviews_page='.($page + 1)
+                : null,
             'own' => $own instanceof Review ? [
                 'id' => $own->id,
                 'rating' => $own->rating,

@@ -116,7 +116,11 @@ final class CatalogController extends Controller
                 ? null
                 : $this->progressPresenter->present($progress, $ebook, $pageCount),
             'library_url' => route('biblioteca.index'),
-            'reviews' => $this->reviewPresenter->forBook($ebook, $user instanceof User ? $user : null),
+            'reviews' => $this->reviewPresenter->forBook(
+                $ebook,
+                $user instanceof User ? $user : null,
+                (int) $request->query('reviews_page', 1),
+            ),
         ]);
     }
 

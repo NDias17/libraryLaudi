@@ -25,6 +25,9 @@ export interface ReviewSummary {
 export interface ReviewState {
     summary: ReviewSummary;
     items: PublicReview[];
+    page: number;
+    has_more: boolean;
+    next_url: string | null;
     own: OwnReview | null;
     can_review: boolean;
     verified: boolean;

@@ -102,6 +102,15 @@ export default function ReviewSection({ reviews }: { reviews: ReviewState }) {
                 </ul>
             )}
 
+            {reviews.next_url !== null && (
+                <a
+                    href={reviews.next_url}
+                    className="font-landing-ui mt-4 inline-flex min-h-11 items-center rounded-full border border-[#513B2D]/30 px-5 text-sm font-semibold text-[#513B2D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
+                >
+                    Carregar mais avaliações
+                </a>
+            )}
+
             {own?.hidden === true && (
                 <div
                     role="status"
