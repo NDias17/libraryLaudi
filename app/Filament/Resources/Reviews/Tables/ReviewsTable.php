@@ -74,6 +74,8 @@ final class ReviewsTable
                             ->maxLength(1000),
                     ])
                     ->action(function (Review $record, array $data): void {
+                        Gate::authorize('hide', $record);
+
                         $record->forceFill([
                             'hidden_at' => now(),
                             'hidden_reason' => trim(strip_tags((string) $data['reason'])),
@@ -86,6 +88,8 @@ final class ReviewsTable
                     ->icon('heroicon-o-eye')
                     ->visible(fn (Review $record): bool => Gate::allows('restore', $record))
                     ->action(function (Review $record): void {
+                        Gate::authorize('restore', $record);
+
                         $record->forceFill(['hidden_at' => null, 'hidden_reason' => null])->save();
 
                         Notification::make()->title('Avaliação reposta')->success()->send();
