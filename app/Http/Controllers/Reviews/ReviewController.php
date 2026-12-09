@@ -74,7 +74,12 @@ final class ReviewController extends Controller
     {
         $data = $request->validate([
             'rating' => ['required', 'integer', 'min:1', 'max:5'],
-            'comment' => ['nullable', 'string', 'max:1000'],
+            'comment' => [
+                'nullable',
+                'string',
+                'max:1000',
+                'regex:/^(?!.*(?:https?:\\/\\/|www\\.)).*$/i',
+            ],
         ], [
             'rating.required' => 'Escolhe de 1 a 5 estrelas.',
             'rating.integer' => 'Escolhe de 1 a 5 estrelas.',
@@ -82,6 +87,7 @@ final class ReviewController extends Controller
             'rating.max' => 'Escolhe de 1 a 5 estrelas.',
             'comment.string' => 'O comentário tem de ser texto.',
             'comment.max' => 'O comentário não pode ter mais de 1 000 caracteres.',
+            'comment.regex' => 'O comentário não pode conter links.',
         ]);
 
         $comment = trim(strip_tags((string) ($data['comment'] ?? '')));
