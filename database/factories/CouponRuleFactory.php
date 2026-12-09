@@ -19,7 +19,7 @@ class CouponRuleFactory extends Factory
     public function definition(): array
     {
         return [
-            'minimum_medal_id' => Medal::factory()->streak(5),
+            'minimum_medal_id' => Medal::factory(),
             'percentage' => 10,
             'valid_days' => 7,
             'active' => false,
