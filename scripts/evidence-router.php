@@ -19,8 +19,21 @@ declare(strict_types=1);
  */
 $publicDir = dirname(__DIR__).'/public';
 $publicPrefix = realpath($publicDir).DIRECTORY_SEPARATOR;
+$storageDir = dirname(__DIR__).'/storage/app/public';
+$storagePrefix = realpath($storageDir).DIRECTORY_SEPARATOR;
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $requested = realpath($publicDir.$path);
+
+// `public/storage` é uma ligação simbólica para `storage/app/public`; o
+// `realpath` resolve-a para fora de `public/`, por isso o prefixo é aceite
+// explicitamente em vez de cair para o Laravel e devolver HTML no lugar da
+// imagem.
+if (
+    $requested === false
+    && str_starts_with($path, '/storage/')
+) {
+    $requested = realpath($storageDir.substr($path, strlen('/storage')));
+}
 
 $acceptsGzip = static function (): bool {
     return str_contains($_SERVER['HTTP_ACCEPT_ENCODING'] ?? '', 'gzip');
@@ -68,7 +81,8 @@ $baseType = static function (string $contentType): string {
 
 if (
     $requested !== false
-    && str_starts_with($requested, $publicPrefix)
+    && (str_starts_with($requested, $publicPrefix)
+        || str_starts_with($requested, $storagePrefix))
     && is_file($requested)
 ) {
     $extension = strtolower(pathinfo($requested, PATHINFO_EXTENSION));
@@ -91,7 +105,9 @@ if (
         header(
             'Cache-Control: '.(str_contains($path, '/build/')
                 ? 'public, max-age=31536000, immutable'
-                : 'no-cache'),
+                : (str_starts_with($path, '/storage/')
+                    ? 'public, max-age=3600'
+                    : 'no-cache')),
         );
 
         if (in_array($baseType($contentType), $compressibleTypes, true)) {
