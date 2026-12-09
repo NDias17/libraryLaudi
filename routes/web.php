@@ -17,6 +17,7 @@ use App\Http\Controllers\Reader\EbookReaderController;
 use App\Http\Controllers\Reader\NoteController as ReaderNoteController;
 use App\Http\Controllers\Reader\PageReadController;
 use App\Http\Controllers\Reader\ReadingProgressController;
+use App\Http\Controllers\Reviews\ReviewController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\Spike\PdfSpikeController;
 use Illuminate\Support\Facades\Route;
@@ -35,6 +36,15 @@ Route::get('/biblioteca/medalhas', [MedalShelfController::class, 'index'])
 
 Route::get('/biblioteca/{ebook:slug}', [CatalogController::class, 'show'])
     ->name('biblioteca.show');
+
+Route::middleware('auth')->group(function () {
+    Route::post('/biblioteca/{ebook:slug}/avaliacao', [ReviewController::class, 'store'])
+        ->name('reviews.store');
+    Route::patch('/avaliacoes/{review}', [ReviewController::class, 'update'])
+        ->name('reviews.update');
+    Route::delete('/avaliacoes/{review}', [ReviewController::class, 'destroy'])
+        ->name('reviews.destroy');
+});
 
 Route::get('/termos', [LegalController::class, 'terms'])->name('legal.terms');
 Route::get('/privacidade', [LegalController::class, 'privacy'])->name('legal.privacy');

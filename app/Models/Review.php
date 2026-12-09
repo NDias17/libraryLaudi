@@ -61,4 +61,9 @@ class Review extends Model
     {
         return $this->hidden_at === null;
     }
+
+    public function getStatusLabelAttribute(): string
+    {
+        return $this->isVisible() ? 'Visível' : 'Oculta';
+    }
 }
