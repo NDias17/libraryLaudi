@@ -31,18 +31,18 @@ Não são inventados nomes, imagens, preços, percentagens, contactos ou textos 
 | Tema | Decisão proposta para v1 | Estado |
 |---|---|---|
 | Elegibilidade de avaliação | Compra aprovada **ou** pelo menos um PageRead aceite nesse Ebook. | [Assumido] |
-| Degustação válida | Página dentro de preview_pages que cumpra os critérios M5: pelo menos 60% visível durante o tempo configurado (5 s por omissão) e registo aceite pelo servidor. Abrir a amostra não basta. | [Assumido] |
+| Degustação válida | Elegibilidade por `PageRead` aceite numa página dentro de `preview_pages`. O cliente da M5 tenta exigir 60% da página visível durante o tempo configurado (5 s por omissão), mas o servidor só valida o registo recebido, o intervalo temporal e as regras de deduplicação/throttle; não mede nem comprova a área realmente visível. Abrir a amostra, sem `PageRead` aceite, não basta. | [Assumido] — limitação técnica explícita |
 | Progresso | Usar PageRead aceite, não apenas a existência de ReadingProgress, que pode ser criado ao abrir o leitor. | [Assumido] |
 | Quantidade e estrelas | Uma avaliação por leitor/Ebook; estrelas inteiras obrigatórias de 1 a 5; comentário opcional. | [Decidido] |
 | Selo | «Compra verificada» apenas com compra aprovada. Degustação não atribui o selo. | [Assumido] |
-| Nome público | Primeiro nome do perfil; nunca apelido, email, fotografia ou link de perfil. | [Assumido] · Laura confirma |
+| Nome público | Derivar do campo `name` do perfil: remover espaços exteriores e apresentar apenas o primeiro segmento separado por espaço; se houver uma única palavra, apresentar essa palavra. Não inferir partículas nem expor o nome completo. Sem campo para escolher outro nome público na v1. | [Assumido] · Laura confirma |
 | Comentário | Texto simples, sem HTML, links ou anexos; máximo 1 000 caracteres. | [Assumido] |
 | Edição | Autor pode editar estrelas/comentário; a edição substitui a versão anterior. Sem histórico público. | [Assumido] |
 | Remoção | Autor pode remover; sai da média e das listas. Pode voltar a avaliar se continuar elegível. Sem reversão pela interface. | [Assumido] |
-| Moderação | Apenas Admin oculta/restaura; ocultar exige motivo e gera evento de auditoria. | [Decidido] quanto ao papel; [Assumido] quanto ao motivo obrigatório |
+| Moderação | Apenas Admin oculta/restaura. A ocultação exige um motivo que fica visível à autora; não existe nota interna nem histórico append-only na v1. | [Decidido] quanto ao papel e ao motivo na #136; [Assumido] quanto à visibilidade |
 | Média | Excluir avaliações ocultas e removidas. | [Assumido] — proposta do PLANO.md |
 | Apresentação | Média com uma casa decimal; mais recentes primeiro; sem ordenação por classificação. | [Assumido] |
-| Emissão | Um cupão por leitor/Ebook, uma única vez, na primeira publicação do Ebook. | [Assumido] |
+| Emissão | Um cupão por leitor/Ebook, uma única vez, na primeira publicação efectiva do Ebook. A elegibilidade é avaliada nesse instante; republicações, activação posterior de regras e leitores que só se tornam elegíveis depois não geram emissões retroactivas. | [Assumido] |
 | Elegibilidade de cupão | Medalha permanente de **sequência** igual ou superior à regra activa no instante da publicação e sem compra aprovada desse Ebook. Medalhas de volume não contam. | [Assumido] |
 | Regra aplicável | Se várias regras forem elegíveis, usar a medalha mínima mais alta já alcançada. Um cupão por leitor/Ebook. | [Assumido] |
 | Percentagem e dias | Sem defaults numéricos. Laura fornece/aprova a tabela medalha → percentagem → dias; regras ficam inactivas até então. | [Dependente da Laura] |
@@ -58,6 +58,8 @@ Não são inventados nomes, imagens, preços, percentagens, contactos ou textos 
 ### 3.1 Confirmações necessárias da Laura
 
 - Tabela de medalha mínima → percentagem → dias de validade.
+- Confirmação da regra de nome público (primeiro segmento do campo `name`, sem escolha de nome alternativo na v1).
+- Confirmação de que a validade começa no instante da primeira publicação.
 - Nome público preferido.
 - Aprovação do limite de comentário e da política de edição/remoção.
 - Copy comercial final de email/notificação e eventuais condições.
@@ -69,7 +71,7 @@ Não preencher valores comerciais fictícios. Sem tabela aprovada, nenhuma regra
 
 ### 4.1 Elegibilidade e fluxo
 
-Elegível se existir uma compra aprovada para o Ebook ou pelo menos um PageRead aceite para esse leitor/Ebook. O servidor revalida a condição ao criar e editar. Visitantes têm de iniciar sessão e regressar ao livro. Quem ainda não leu uma página elegível vê CTA para degustar ou comprar.
+Elegível se existir uma compra aprovada para o Ebook ou pelo menos um `PageRead` aceite para esse leitor/Ebook. O servidor revalida a existência do registo ao criar e editar. Na degustação, os 60% de visibilidade são uma intenção/observação do cliente M5, não uma medição independente do servidor: o servidor valida apenas o sinal recebido, o tempo decorrido e as regras de deduplicação/throttle. Um `PageRead` aceite não prova, por si só, que 60% da página esteve visível. Visitantes têm de iniciar sessão e regressar ao livro. Quem ainda não tem compra aprovada nem `PageRead` aceite vê CTA para degustar ou comprar.
 
 ~~~mermaid
 flowchart TD
@@ -111,9 +113,14 @@ flowchart TD
 - Avaliações sem comentário contam para a média e aparecem sem bloco de texto vazio.
 
 **Landing**
-- Secção de testemunhos só aparece se houver comentários visíveis.
-- Até três comentários recentes, sem reescrita editorial.
+- [Assumido] Secção de testemunhos só aparece se houver comentários visíveis.
+- [Assumido] Mostrar até três comentários recentes, sem reescrita editorial; a #137 exige avaliações visíveis e proíbe testemunhos fictícios, mas não fixa este limite.
 - Sem comentários elegíveis: omitir a secção; nunca criar testemunhos fictícios.
+
+**Dados estruturados (SEO)**
+- [Decisão proposta para a #137] O JSON-LD `Book` inclui `aggregateRating` e `review` apenas quando existirem avaliações públicas visíveis.
+- A média e a contagem consideram apenas avaliações activas e visíveis; `review` contém apenas conteúdo efectivamente publicado. Avaliações ocultas/removidas nunca entram nos dados estruturados.
+- Sem avaliações visíveis, omitir `aggregateRating` e `review` em vez de emitir média zero, contagem fictícia ou conteúdo de exemplo.
 
 ### 4.4 Edição, remoção e moderação
 
@@ -121,14 +128,15 @@ flowchart TD
 - «A minha conta» → «As minhas avaliações».
 - Pode editar estrelas/comentário e remover a própria avaliação.
 - Confirmação: «Remover a tua avaliação? Deixará de aparecer e de contar para a classificação.»
-- Edição substitui conteúdo anterior; remoção elimina avaliação e comentário. Não existe histórico público de versões.
+- Remoção é definitiva (*hard delete*): liberta a unicidade (leitor, Ebook), elimina o comentário e retira imediatamente a avaliação das listas e agregados. Se continuar elegível, a leitora pode criar uma nova avaliação; não há histórico nem recuperação da avaliação removida.
+- Edição substitui estrelas/comentário. Se a avaliação estiver oculta pelo Admin, continua oculta após a edição; só o Admin a pode restaurar.
 
 **Admin**
 - Pode ocultar e restaurar; não pode alterar estrelas/comentário em nome da leitora.
-- Ocultação exige motivo em texto simples, guardado e mostrado ao autor na sua conta.
-- Ao ocultar, retirar imediatamente das páginas públicas e da média/contagem.
-- Ao restaurar, repor conteúdo e agregação se o autor não tiver removido a avaliação.
-- Cada acção regista Admin, acção, motivo e instante. Restaurar cria novo evento; não apaga a ocultação anterior.
+- Ocultação exige um motivo em texto simples, guardado em `hidden_reason` e mostrado à autora na sua conta. O campo é, por definição, visível à autora; não deve ser usado para notas internas. Se for necessária uma nota privada, isso exige um campo e um fluxo separados, fora da v1.
+- Ao ocultar, retirar imediatamente das páginas públicas, da média e dos dados estruturados.
+- Ao restaurar, repor conteúdo e agregação se a autora não tiver removido a avaliação.
+- A v1 não cria histórico append-only nem regista `hidden_by`; a auditoria detalhada fica fora do âmbito actual.
 
 ### 4.5 Ecrãs mobile e desktop
 
@@ -163,14 +171,17 @@ Botões de editar/remover/restaurar têm alvos mínimos de 44 px. O estado ocult
 ### 5.1 Emissão e elegibilidade
 
 Na primeira publicação efectiva de um Ebook:
-1. Ler as medalhas permanentes do leitor no instante da publicação.
-2. Considerar apenas medalhas do tipo sequência.
-3. Encontrar a regra activa elegível com o mínimo mais alto.
-4. Excluir quem já tem compra aprovada desse Ebook.
-5. Emitir um cupão único por leitor/Ebook.
-6. Tornar o processo idempotente: repetir o evento não duplica cupões.
+1. Registar um instante imutável de primeira publicação (`first_published_at`, ou mecanismo equivalente); não reutilizar um `published_at` que possa ser actualizado em republicações.
+2. Ler as medalhas permanentes do leitor nesse instante.
+3. Considerar apenas medalhas do tipo sequência.
+4. Encontrar a regra activa elegível com o mínimo mais alto.
+5. Excluir quem já tem compra aprovada desse Ebook.
+6. Emitir um cupão único por leitor/Ebook.
+7. Tornar o processo idempotente: repetir o evento não duplica cupões.
 
-Não emitir se o Ebook não estiver publicado/processado, não houver regra activa elegível, o leitor já tiver comprado ou já existir cupão para esse par. A sequência actual não substitui a medalha permanente.
+A elegibilidade é uma fotografia do momento da primeira publicação. Republicar, corrigir metadados ou voltar a processar o Ebook não altera `first_published_at`, não volta a emitir cupões e não reinicia a validade. Leitores que ganhem uma medalha ou deixem de ter uma compra elegível depois desse instante não recebem cupão retroactivo.
+
+Não há emissão retroactiva para Ebooks já publicados antes da activação da M6, nem quando uma regra é activada depois da primeira publicação. Se não houver regra activa elegível no instante da primeira publicação, a emissão não fica pendente para uma activação futura. A sequência actual não substitui a medalha permanente.
 
 ### 5.2 Regras de desconto
 
@@ -180,7 +191,8 @@ Campos: medalha mínima, percentagem, validade em dias e activa/inactiva.
 
 - Percentagens e dias não têm valores por omissão nesta especificação.
 - Até confirmação da Laura, regras incompletas ficam inactivas e mostram «Valores por confirmar pela Laura».
-- Percentagem e dias têm de ser inteiros positivos; limites comerciais finais dependem da Laura.
+- A percentagem tem de ser um inteiro entre 1 e 100, inclusive. Os dias de validade têm de ser inteiros positivos; os valores comerciais concretos dependem da Laura.
+- O desconto em Kz é arredondado ao inteiro mais próximo, com metades arredondadas para cima (`ROUND_HALF_UP`). `desconto = min(preço_original, round(preço_original × percentagem / 100))`; `preço_final = max(0, preço_original − desconto)`. O preço final nunca pode ser negativo.
 - Medalha mínima tem de ser do tipo sequência.
 - Não permitir regras activas duplicadas para a mesma medalha.
 - Desactivar/editar uma regra não altera cupões já emitidos.
@@ -217,10 +229,12 @@ Ao rejeitar uma compra, libertar o cupão. Se o leitor reenviar comprovativo na 
 
 ### 5.5 Validade e concorrência
 
-- A validade começa na publicação, não na abertura do email.
-- Servidor calcula valid_from/valid_until; cliente só formata a data em Africa/Luanda.
+- A validade começa na primeira publicação efectiva, não na republicação nem na abertura do email.
+- Servidor calcula `valid_from`/`valid_until` a partir de `first_published_at`; cliente só formata a data em Africa/Luanda.
 - Disponível expira quando now >= valid_until.
-- Reservado mantém-se reservado enquanto a compra estiver activa, mesmo depois de valid_until; ao libertar, passa a disponível se ainda válido, caso contrário expirado.
+- Reservado mantém-se reservado enquanto a compra estiver activa, mesmo depois de `valid_until`; ao libertar, passa a disponível se ainda válido, caso contrário expirado.
+- A reserva termina quando a compra associada é aprovada, rejeitada ou cancelada, incluindo cancelamento por expiração da compra. Não existe TTL independente do cupão: a reserva tem de acompanhar o ciclo de vida da `Purchase`.
+- O fluxo de compras tem de garantir que `aguarda_comprovativo` não fica activo indefinidamente: a duração/prazo de expiração da compra deve ser definido no domínio de compras e produzir a transição para `cancelada`. Até existir essa expiração automática, a emissão/aplicação de cupões com reserva não deve ser considerada completa; não inventar aqui um prazo comercial.
 - Reserva, libertação e consumo são transaccionais e impedem dupla utilização.
 - Se o leitor comprar o Ebook por outra via, o cupão deixa de ser aplicável; mostrar «Já tens este Ebook» no histórico.
 
@@ -279,15 +293,14 @@ Contratos conceptuais, não migrações nem nomes obrigatórios de colunas. A im
 | rating | Inteiro obrigatório 1–5 |
 | comment | Texto simples opcional, máximo 1 000 caracteres |
 | hidden_at | Nulo quando visível; data/hora quando oculto |
-| hidden_by | Admin que ocultou |
-| hidden_reason | Motivo; visível ao autor na conta |
+| hidden_reason | Motivo obrigatório da ocultação; visível à autora na conta. Exige acrescentar este campo à migração descrita na #135 antes da implementação. |
 | created_at / updated_at | Datas |
 
 Invariantes: unicidade (user_id, ebook_id); comentário vazio após trim passa a null; só dono edita/remove; só Admin modera; ocultas não entram em agregados nem respostas públicas; removidas saem das listas e agregados.
 
-### 6.2 Evento de moderação
+### 6.2 Moderação na v1
 
-Campos: id, review_id, admin_id, action (hidden/restored), reason (obrigatório em hidden; opcional em restored), created_at. Eventos append-only: restaurar não apaga a ocultação anterior.
+A #136 exige motivo ao ocultar; por isso, `hidden_reason` pertence à avaliação e é sempre visível à autora. Não existe `hidden_by`, tabela de eventos append-only nem nota interna na v1. A migração/modelo da #135 deve ser alinhada para incluir `hidden_reason`; esta alteração não deve ser implementada silenciosamente fora do escopo acordado.
 
 ### 6.3 Agregado público
 
@@ -299,7 +312,7 @@ Campos: id, review_id, admin_id, action (hidden/restored), reason (obrigatório 
     {
       "rating": 5,
       "comment": "Comentário publicado pela leitora.",
-      "display_name": "Ana",
+      "display_name": "{primeiro_nome}",
       "verified_purchase": true,
       "created_at": "2026-12-01T10:00:00+01:00"
     }
@@ -341,7 +354,9 @@ Invariantes: unicidade (user_id, ebook_id) e code; um cupão pertence a uma pess
 | Aplicar próprio cupão | Sim | Não | Não |
 | Criar/editar/activar regras | Não | Sim | Não |
 | Consultar regras globais | Não | Sim | Sim, só leitura |
-| Ver destinatários/códigos/compras individuais | Só os próprios | Apenas no contexto de compra que já administra | Não |
+| Ver carteira e códigos | Só os próprios | Não |
+| Rever compra com cupão | Não | Sim: preço original, percentagem aplicada, desconto em Kz, preço final e indicador de cupão aplicado; nunca o código nem a carteira | Não |
+| Ver destinatários/códigos/compras individuais | Só os próprios | Apenas os dados da compra que já administra | Não |
 
 Regras adicionais:
 - Admin não ganha acesso às notas; Developer continua sem comprovativos, emails de compras ou dados individuais.
