@@ -346,13 +346,12 @@ Invariantes: unicidade (user_id, ebook_id) e code; um cupão pertence a uma pess
 |---|---|---|---|
 | Ver avaliações públicas/média | Sim | Sim | Sim, apenas público |
 | Criar/editar/remover própria avaliação | Sim, se elegível | Não no contexto administrativo | Não |
-| Ver avaliações ocultas próprias/motivo | Sim | Sim | Não |
-| Ocultar/restaurar e ver auditoria | Não | Sim | Não |
+| Ver avaliações ocultas e motivo | Apenas as próprias | Sim | Não |
+| Ocultar/restaurar avaliações | Não | Sim | Não |
 | Ver carteira/códigos próprios | Sim | Não | Não |
 | Aplicar próprio cupão | Sim | Não | Não |
 | Criar/editar/activar regras | Não | Sim | Não |
 | Consultar regras globais | Não | Sim | Sim, só leitura |
-| Ver carteira e códigos | Só os próprios | Não |
 | Rever compra com cupão | Não | Sim: preço original, percentagem aplicada, desconto em Kz, preço final e indicador de cupão aplicado; nunca o código nem a carteira | Não |
 | Ver destinatários/códigos/compras individuais | Só os próprios | Apenas os dados da compra que já administra | Não |
 
