@@ -58,8 +58,18 @@ class CouponFactory extends Factory
             'valid_until' => now()->subDay(),
             'reserved_at' => now()->subHour(),
             'used_at' => null,
-            'purchase_id' => null,
-        ]);
+        ])->afterCreating(function (Coupon $coupon): void {
+            if ($coupon->purchase_id !== null) {
+                return;
+            }
+
+            $purchase = Purchase::factory()
+                ->for($coupon->user, 'user')
+                ->for($coupon->ebook, 'ebook')
+                ->create();
+
+            $coupon->forceFill(['purchase_id' => $purchase->id])->save();
+        });
     }
 
     public function used(): static
