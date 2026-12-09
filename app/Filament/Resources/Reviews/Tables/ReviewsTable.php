@@ -9,6 +9,7 @@ use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
 
 final class ReviewsTable
@@ -16,13 +17,17 @@ final class ReviewsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query) => auth()->user()?->isDeveloper() === true
+                ? $query->whereNull('hidden_at')
+                : $query)
             ->columns([
                 TextColumn::make('ebook.title')
                     ->label('Ebook')
                     ->searchable(),
                 TextColumn::make('user.name')
                     ->label('Leitora')
-                    ->searchable(),
+                    ->searchable()
+                    ->formatStateUsing(fn (?string $state): string => self::publicName($state)),
                 TextColumn::make('rating')
                     ->label('Estrelas')
                     ->formatStateUsing(fn (int $state): string => str_repeat('★', $state)),
@@ -32,11 +37,13 @@ final class ReviewsTable
                     ->toggleable(),
                 TextColumn::make('status')
                     ->label('Estado')
+                    ->visible(fn (): bool => auth()->user()?->isAdmin() === true)
                     ->badge()
                     ->formatStateUsing(fn (Review $record): string => $record->isVisible() ? 'Visível' : 'Oculta')
                     ->color(fn (Review $record): string => $record->isVisible() ? 'success' : 'gray'),
                 TextColumn::make('hidden_reason')
                     ->label('Motivo')
+                    ->visible(fn (): bool => auth()->user()?->isAdmin() === true)
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('created_at')
                     ->label('Data')
@@ -46,6 +53,7 @@ final class ReviewsTable
             ->filters([
                 SelectFilter::make('visibility')
                     ->label('Estado')
+                    ->visible(fn (): bool => auth()->user()?->isAdmin() === true)
                     ->options(['visible' => 'Visível', 'hidden' => 'Oculta'])
                     ->query(fn ($query, array $data) => match ($data['value'] ?? null) {
                         'visible' => $query->whereNull('hidden_at'),
@@ -83,5 +91,12 @@ final class ReviewsTable
                         Notification::make()->title('Avaliação reposta')->success()->send();
                     }),
             ]);
+    }
+
+    private static function publicName(?string $name): string
+    {
+        $name = trim($name ?? '');
+
+        return $name === '' ? 'Leitora' : explode(' ', $name)[0];
     }
 }
