@@ -1,14 +1,14 @@
 <?php
 
-namespace App\\Models;
+namespace App\Models;
 
-use App\\Enums\\CouponStatus;
-use Database\\Factories\\CouponFactory;
-use Illuminate\\Database\\Eloquent\\Attributes\\Fillable;
-use Illuminate\\Database\\Eloquent\\Factories\\HasFactory;
-use Illuminate\\Database\\Eloquent\\Model;
-use Illuminate\\Database\\Eloquent\\Relations\\BelongsTo;
-use Illuminate\\Support\\Carbon;
+use App\Enums\CouponStatus;
+use Database\Factories\CouponFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * @property string $code
@@ -53,8 +53,7 @@ class Coupon extends Model
     }
 
     /**
-     * O estado disponível/expirado é derivado; apenas reservado/usado
-     * são persistidos.
+     * Available/expired are derived; only reserved/used are persisted.
      */
     public function isAvailable(): bool
     {
