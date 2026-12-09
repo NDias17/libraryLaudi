@@ -71,9 +71,23 @@ final class QaDatabaseGuard
             );
         }
 
+        if (is_link($path)) {
+            throw new RuntimeException(
+                'A base de QA não pode ser uma ligação simbólica.',
+            );
+        }
+
         if (! is_file($path)) {
             throw new RuntimeException(
                 'A base de QA não existe; corre migrate:fresh primeiro.',
+            );
+        }
+
+        $resolved = realpath($path);
+
+        if ($resolved === false || dirname($resolved) !== $allowedDirectory) {
+            throw new RuntimeException(
+                'A base de QA tem de residir directamente em database/.',
             );
         }
     }

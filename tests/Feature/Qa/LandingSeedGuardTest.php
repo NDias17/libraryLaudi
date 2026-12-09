@@ -39,6 +39,33 @@ class LandingSeedGuardTest extends TestCase
         return dirname(__DIR__, 3).DIRECTORY_SEPARATOR.'database'.DIRECTORY_SEPARATOR.$file;
     }
 
+    public function test_it_refuses_a_symlink_to_a_database_outside_the_repository(): void
+    {
+        $outside = sys_get_temp_dir().DIRECTORY_SEPARATOR.'qa-outside-'.Str::lower(Str::random(8)).'.sqlite';
+        $link = self::databasePath('qa-link-'.Str::lower(Str::random(8)).'.sqlite');
+
+        $pdo = new PDO('sqlite:'.$outside);
+        $pdo->exec('CREATE TABLE sentinel (value TEXT)');
+        $pdo->exec("INSERT INTO sentinel (value) VALUES ('intacto')");
+        $pdo = null;
+
+        try {
+            if (! @symlink($outside, $link)) {
+                $this->markTestSkipped(
+                    'O sistema não permite criar ligações simbólicas.',
+                );
+            }
+
+            $this->expectException(RuntimeException::class);
+            $this->expectExceptionMessage('ligação simbólica');
+
+            QaDatabaseGuard::assertSafe(base_path(), 'sqlite', $link, 'local');
+        } finally {
+            @unlink($link);
+            @unlink($outside);
+        }
+    }
+
     #[DataProvider('unsafeConfigurations')]
     public function test_it_refuses_unsafe_configurations(
         ?string $connection,

@@ -145,13 +145,16 @@ Passou a existir `QaDatabaseGuard`, chamado **antes** de inicializar o Laravel:
 - `APP_ENV` tem de ser `local` ou `testing` (com leitura do `.env` como fallback);
 - `DB_CONNECTION=sqlite` explícito;
 - `DB_DATABASE` definido, dentro de `database/`, com nome `qa*.sqlite` e ficheiro
-  existente.
+  existente;
+- sem ligações simbólicas e com o caminho canónico do ficheiro directamente em
+  `database/`.
 
 Em caso de recusa, o script sai com código 2 e não escreve nada. O teste
 `tests/Feature/Qa/LandingSeedGuardTest.php` cobre produção, motor errado, base
-ausente ou fora de `database/`, a base normal da aplicação e ficheiro
-inexistente. Além disso, corre o script real contra uma SQLite com uma linha
-sentinela e prova que o ficheiro fica intacto.
+ausente ou fora de `database/`, a base normal da aplicação, ficheiro
+inexistente e um symlink `database/qa-*.sqlite` para uma SQLite fora da pasta.
+Além disso, corre o script real contra uma SQLite com uma linha sentinela e
+prova que o ficheiro fica intacto.
 
 ## 6. Desempenho
 
@@ -230,8 +233,9 @@ php artisan test \
   tests/Feature/SiteContent
 ```
 
-Resultado: **50 testes, 573 asserções, todos verdes** — guarda do seed de QA,
-landing, SEO, catálogo e conteúdo dinâmico. Os restantes gates locais também
+Resultado: **51 testes, 575 asserções, todos verdes** — guarda do seed de QA,
+landing, SEO, catálogo e conteúdo dinâmico. A suite completa passou com
+**436 testes, 422 passados e 14 skipped**. Os restantes gates locais também
 passaram:
 
 - `vendor/bin/pint --test`

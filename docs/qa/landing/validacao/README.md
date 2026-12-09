@@ -87,7 +87,9 @@ preparação», e os preços só aparecem quando `landing.books.prices_validated
 ativado no cenário `configured`.
 
 O seed é fail-closed: só corre com `APP_ENV` `local`/`testing`,
-`DB_CONNECTION=sqlite` e um ficheiro `database/qa*.sqlite` já existente. Caso
-contrário, aborta com código 2 antes de inicializar o Laravel ou escrever na
-base. O teste `LandingSeedGuardTest` prova que uma base com uma linha sentinela
-fica intacta.
+`DB_CONNECTION=sqlite` e um ficheiro `database/qa*.sqlite` já existente.
+Rejeita ligações simbólicas e exige que o caminho canónico do ficheiro fique
+directamente em `database/`. Caso contrário, aborta com código 2 antes de
+inicializar o Laravel ou escrever na base. O teste `LandingSeedGuardTest` prova
+que uma base com uma linha sentinela fica intacta, incluindo através de um
+symlink para fora da pasta.
