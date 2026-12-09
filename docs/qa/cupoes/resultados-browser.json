@@ -1,0 +1,54 @@
+{
+    "base": "http://127.0.0.1:8127",
+    "ran_at": "2026-12-09T15:27:49.118Z",
+    "checks": [
+        {
+            "name": "regras admin: seis medalhas e valores guardados",
+            "status": "PASS",
+            "detail": "6 medalhas, 10%/30 dias, guardar visível"
+        },
+        {
+            "name": "regras admin: sem overflow e sem erros de página",
+            "status": "PASS",
+            "detail": "1440 px sem overflow"
+        },
+        {
+            "name": "regras admin: mobile sem overflow",
+            "status": "PASS",
+            "detail": "390 px sem overflow"
+        },
+        {
+            "name": "regras developer: só consulta",
+            "status": "PASS",
+            "detail": "campos desactivados, sem guardar, valores visíveis"
+        },
+        {
+            "name": "carteira mobile: estados, códigos e notificação",
+            "status": "PASS",
+            "detail": "estados completos e inbox visível"
+        },
+        {
+            "name": "carteira desktop: sem overflow",
+            "status": "PASS",
+            "detail": "1280 px sem overflow"
+        },
+        {
+            "name": "dashboard: cartão de cupões",
+            "status": "PASS",
+            "detail": "cartão e CTA visíveis"
+        }
+    ],
+    "screenshots": [
+        "01-regras-admin-desktop.png",
+        "02-regras-admin-mobile.png",
+        "03-regras-developer-desktop.png",
+        "04-carteira-mobile.png",
+        "05-carteira-desktop.png",
+        "06-dashboard-cupoes-mobile.png",
+        "07-dashboard-cupoes-desktop.png"
+    ],
+    "totals": {
+        "pass": 7,
+        "fail": 0
+    }
+}
