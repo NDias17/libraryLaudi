@@ -46,6 +46,7 @@ class EbookFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'status' => EbookStatus::Publicado,
             'published_at' => now(),
+            'first_published_at' => now(),
         ]);
     }
 }

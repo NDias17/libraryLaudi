@@ -249,6 +249,30 @@ export default function Dashboard({
                                     </p>
                                 </AccountCard>
                             </div>
+
+                            <AccountCard
+                                title="Os meus cupões"
+                                subtitle="Benefícios para os próximos lançamentos."
+                                badge={countLabel(
+                                    dashboard.coupons_count,
+                                    'cupão',
+                                    'cupões',
+                                )}
+                                action={
+                                    <CardLink
+                                        href={dashboard.urls.coupons}
+                                        primary
+                                    >
+                                        Ver cupões
+                                    </CardLink>
+                                }
+                            >
+                                <p className="text-sm text-[#2A1C13]/65">
+                                    {dashboard.coupons_count === 0
+                                        ? 'Ainda não tens cupões. Continua a ler para desbloquear benefícios em novos lançamentos.'
+                                        : 'Tens cupões disponíveis. Consulta os códigos e a validade na tua carteira.'}
+                                </p>
+                            </AccountCard>
                         </>
                     )}
 

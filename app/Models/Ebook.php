@@ -3,16 +3,19 @@
 namespace App\Models;
 
 use App\Enums\EbookStatus;
+use App\Jobs\IssueCouponsForEbook;
 use Database\Factories\EbookFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * @property EbookStatus $status
  * @property string|null $processing_error
+ * @property Carbon|null $first_published_at
  */
 #[Fillable([
     'slug',
@@ -51,6 +54,7 @@ class Ebook extends Model
             'preview_pages' => 'integer',
             'status' => EbookStatus::class,
             'published_at' => 'datetime',
+            'first_published_at' => 'datetime',
         ];
     }
 
@@ -173,10 +177,18 @@ class Ebook extends Model
 
     public function publish(): void
     {
+        $firstPublication = $this->first_published_at === null;
+        $publishedAt = now();
+
         $this->forceFill([
             'status' => EbookStatus::Publicado,
-            'published_at' => now(),
+            'published_at' => $publishedAt,
+            'first_published_at' => $this->first_published_at ?? $publishedAt,
         ])->save();
+
+        if ($firstPublication) {
+            IssueCouponsForEbook::dispatch($this);
+        }
     }
 
     public function unpublish(): void
