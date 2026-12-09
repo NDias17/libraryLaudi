@@ -46,6 +46,14 @@ class Medal extends Model
     }
 
     /**
+     * @return HasMany<CouponRule, $this>
+     */
+    public function couponRules(): HasMany
+    {
+        return $this->hasMany(CouponRule::class, 'minimum_medal_id');
+    }
+
+    /**
      * @return HasMany<UserMedal, $this>
      */
     public function userMedals(): HasMany
