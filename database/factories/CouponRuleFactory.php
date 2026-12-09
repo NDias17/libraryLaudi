@@ -1,10 +1,10 @@
 <?php
 
-namespace Database\\Factories;
+namespace Database\Factories;
 
-use App\\Models\\CouponRule;
-use App\\Models\\Medal;
-use Illuminate\\Database\\Eloquent\\Factories\\Factory;
+use App\Models\CouponRule;
+use App\Models\Medal;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
  * @extends Factory<CouponRule>
