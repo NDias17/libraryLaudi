@@ -11,5 +11,16 @@ Capturas do fluxo de avaliações com dados de teste fictícios, servidos por bu
 | `05-vazio-mobile.png` | Ebook sem avaliações: «Ainda não há avaliações para este Ebook.», sem média zero. |
 | `06-painel-admin-desktop.png` | Painel do admin: estado (`Visível`/`Oculta`), nome completo, motivo (coluna ocultável) e acções de ocultar/repor na linha (uso interno de moderação). |
 | `07-painel-developer-desktop.png` | Painel do developer: apenas avaliações públicas, primeiro nome, sem motivo, estado nem acções de moderação. |
+| `08-foco-teclado-mobile.png` | Formulário com o selector de estrelas; a opção 4 está selecionada e focada por teclado, com anel de foco visível. |
 
 O nome completo no painel é restrito à moderação administrativa; a apresentação pública usa apenas o primeiro segmento do nome.
+
+## Acessibilidade
+
+O guião `scripts/qa/reviews-a11y.cjs` verifica, na aplicação real, que o selector de estrelas é alcançável por Tab/Shift+Tab, que as setas movem o foco e que o indicador acompanha a opção focada (inclusive selecionada). Escreve `acessibilidade.json` e a captura `08-foco-teclado-mobile.png`.
+
+Pré-requisitos: `npm run build` e a aplicação servida com a base das capturas (`leitora@laudi.test` / `password`).
+
+```sh
+node scripts/qa/reviews-a11y.cjs
+```
