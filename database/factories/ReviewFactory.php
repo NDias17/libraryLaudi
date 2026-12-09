@@ -1,11 +1,11 @@
 <?php
 
-namespace Database\\Factories;
+namespace Database\Factories;
 
-use App\\Models\\Ebook;
-use App\\Models\\Review;
-use App\\Models\\User;
-use Illuminate\\Database\\Eloquent\\Factories\\Factory;
+use App\Models\Ebook;
+use App\Models\Review;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
  * @extends Factory<Review>
