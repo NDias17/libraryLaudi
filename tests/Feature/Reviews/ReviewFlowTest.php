@@ -3,6 +3,7 @@
 namespace Tests\Feature\Reviews;
 
 use App\Enums\PurchaseStatus;
+use App\Filament\Resources\Reviews\Pages\ListReviews;
 use App\Filament\Resources\Reviews\ReviewResource;
 use App\Models\Ebook;
 use App\Models\PageRead;
@@ -10,8 +11,10 @@ use App\Models\Purchase;
 use App\Models\Review;
 use App\Models\User;
 use Filament\Facades\Filament;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class ReviewFlowTest extends TestCase
@@ -192,5 +195,92 @@ class ReviewFlowTest extends TestCase
 
         $this->assertTrue(\Gate::forUser($admin)->allows('restore', $review->fresh()));
         $this->assertFalse(\Gate::forUser($developer)->allows('restore', $review->fresh()));
+    }
+
+    public function test_admin_can_hide_and_restore_through_the_panel_actions(): void
+    {
+        $review = Review::factory()->create();
+        $this->actingAs(User::factory()->admin()->create());
+
+        Livewire::test(ListReviews::class)
+            ->callTableAction('hide', $review, data: ['reason' => 'Comentário fora de tom.']);
+
+        $review->refresh();
+        $this->assertNotNull($review->hidden_at);
+        $this->assertSame('Comentário fora de tom.', $review->hidden_reason);
+
+        Livewire::test(ListReviews::class)
+            ->callTableAction('restore', $review);
+
+        $review->refresh();
+        $this->assertNull($review->hidden_at);
+        $this->assertNull($review->hidden_reason);
+    }
+
+    public function test_a_developer_cannot_run_moderation_actions(): void
+    {
+        $review = Review::factory()->create();
+        $developer = User::factory()->developer()->create();
+        $this->actingAs($developer);
+
+        // A acção não é oferecida ao developer e o servidor volta a recusar
+        // qualquer tentativa de a invocar.
+        $this->assertFalse(\Gate::forUser($developer)->allows('hide', $review));
+
+        Livewire::test(ListReviews::class)
+            ->assertTableActionHidden('hide', $review)
+            ->assertTableActionHidden('restore', $review);
+
+        $this->expectException(AuthorizationException::class);
+
+        \Gate::forUser($developer)->authorize('hide', $review);
+    }
+
+    public function test_developer_table_shows_only_public_data(): void
+    {
+        $visibleUser = User::factory()->create(['name' => 'Ana Maria Silva']);
+        $hidden = Review::factory()->hidden('Motivo interno.')->create();
+        $visible = Review::factory()->for($visibleUser, 'user')->create(['rating' => 4]);
+
+        $this->actingAs(User::factory()->developer()->create());
+
+        Livewire::test(ListReviews::class)
+            ->assertCanSeeTableRecords([$visible])
+            ->assertCanNotSeeTableRecords([$hidden])
+            ->assertSee('Ana')
+            ->assertDontSee('Motivo interno.')
+            ->assertDontSee('Maria Silva');
+    }
+
+    public function test_the_second_page_of_reviews_is_reachable(): void
+    {
+        $ebook = $this->ebook();
+
+        for ($index = 0; $index < 11; $index++) {
+            Review::factory()->for($ebook, 'ebook')->create(['rating' => 5]);
+        }
+
+        $this->get(route('biblioteca.show', $ebook).'?reviews_page=2')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('reviews.summary.count', 11)
+                ->where('reviews.page', 2)
+                ->where('reviews.has_more', false)
+                ->where('reviews.items.0.rating', 5)
+                ->etc());
+    }
+
+    public function test_links_in_comments_are_rejected(): void
+    {
+        $reader = User::factory()->create();
+        $ebook = $this->ebook();
+        Purchase::factory()->for($reader, 'user')->for($ebook)->approved()->create();
+
+        $this->actingAs($reader)
+            ->post(route('reviews.store', $ebook), [
+                'rating' => 5,
+                'comment' => 'Lê mais em https://exemplo.com',
+            ])
+            ->assertSessionHasErrors('comment');
     }
 }
