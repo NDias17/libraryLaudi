@@ -1,15 +1,15 @@
 <?php
 
-namespace Database\\Factories;
+namespace Database\Factories;
 
-use App\\Enums\\CouponStatus;
-use App\\Models\\Coupon;
-use App\\Models\\CouponRule;
-use App\\Models\\Ebook;
-use App\\Models\\Purchase;
-use App\\Models\\User;
-use Illuminate\\Database\\Eloquent\\Factories\\Factory;
-use Illuminate\\Support\\Str;
+use App\Enums\CouponStatus;
+use App\Models\Coupon;
+use App\Models\CouponRule;
+use App\Models\Ebook;
+use App\Models\Purchase;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 /**
  * @extends Factory<Coupon>
