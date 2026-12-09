@@ -27,10 +27,6 @@ use Illuminate\Support\Carbon;
     'percentage',
     'valid_from',
     'valid_until',
-    'status',
-    'purchase_id',
-    'reserved_at',
-    'used_at',
 ])]
 class Coupon extends Model
 {
