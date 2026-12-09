@@ -50,7 +50,7 @@ class Review extends Model
     }
 
     /**
-     * @param Builder<Review> $query
+     * @param  Builder<Review>  $query
      */
     public function scopeVisible(Builder $query): void
     {
