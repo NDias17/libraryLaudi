@@ -25,6 +25,8 @@ return new class extends Migration
             $table->timestamps();
 
             $table->unique(['coupon_rule_id', 'user_id', 'ebook_id'], 'coupons_rule_user_ebook_unique');
+            // The design contract also forbids multiple coupons per reader/Ebook across rules.
+            $table->unique(['user_id', 'ebook_id'], 'coupons_user_ebook_unique');
             $table->index(['user_id', 'status', 'valid_until']);
             $table->index(['ebook_id', 'user_id']);
         });
