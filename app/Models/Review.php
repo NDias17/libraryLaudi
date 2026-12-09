@@ -21,8 +21,6 @@ use Illuminate\Support\Carbon;
     'ebook_id',
     'rating',
     'comment',
-    'hidden_at',
-    'hidden_reason',
 ])]
 class Review extends Model
 {
