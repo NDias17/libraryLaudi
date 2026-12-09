@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * @property int $rating
+ * @property int         $rating
  * @property string|null $comment
  * @property Carbon|null $hidden_at
  * @property string|null $hidden_reason
