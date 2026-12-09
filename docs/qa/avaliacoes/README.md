@@ -9,7 +9,7 @@ Capturas do fluxo de avaliações com dados de teste fictícios, servidos por bu
 | `03-inelegivel-mobile.png` | Leitora sem compra nem `PageRead`: mensagem «Lê uma amostra ou compra este Ebook para poderes avaliar.». |
 | `04-oculta-motivo-mobile.png` | Autora de uma avaliação oculta: estado «Oculta pelo painel» e motivo visível; a avaliação não entra na lista pública. |
 | `05-vazio-mobile.png` | Ebook sem avaliações: «Ainda não há avaliações para este Ebook.», sem média zero. |
-| `06-painel-admin-desktop.png` | Painel do admin: estado, motivo, acções de ocultar/repor e nome completo (uso interno de moderação). |
+| `06-painel-admin-desktop.png` | Painel do admin: estado (`Visível`/`Oculta`), nome completo, motivo (coluna ocultável) e acções de ocultar/repor na linha (uso interno de moderação). |
 | `07-painel-developer-desktop.png` | Painel do developer: apenas avaliações públicas, primeiro nome, sem motivo, estado nem acções de moderação. |
 
 O nome completo no painel é restrito à moderação administrativa; a apresentação pública usa apenas o primeiro segmento do nome.
