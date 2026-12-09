@@ -43,12 +43,11 @@ final class ReviewsTable
                     ->label('Comentário')
                     ->limit(50)
                     ->toggleable(),
-                TextColumn::make('status')
+                TextColumn::make('status_label')
                     ->label('Estado')
                     ->visible(fn (): bool => auth()->user()?->isAdmin() === true)
                     ->badge()
-                    ->formatStateUsing(fn (Review $record): string => $record->isVisible() ? 'Visível' : 'Oculta')
-                    ->color(fn (Review $record): string => $record->isVisible() ? 'success' : 'gray'),
+                    ->color(fn (string $state): string => $state === 'Visível' ? 'success' : 'gray'),
                 TextColumn::make('hidden_reason')
                     ->label('Motivo')
                     ->visible(fn (): bool => auth()->user()?->isAdmin() === true)

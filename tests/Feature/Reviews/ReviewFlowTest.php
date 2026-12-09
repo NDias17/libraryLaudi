@@ -262,7 +262,8 @@ class ReviewFlowTest extends TestCase
 
         Livewire::test(ListReviews::class)
             ->assertCanSeeTableRecords([$review])
-            ->assertSee('Ana Maria Silva');
+            ->assertSee('Ana Maria Silva')
+            ->assertSee('Visível');
     }
 
     public function test_the_second_page_of_reviews_is_reachable(): void
