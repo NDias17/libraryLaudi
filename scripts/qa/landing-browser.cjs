@@ -6,7 +6,8 @@
  * Pré-requisitos, na raiz do repositório:
  *   npm run build
  *   node bootstrap/ssr/ssr.js
- *   APP_URL=http://127.0.0.1:8127 DB_DATABASE=database/qa.sqlite \
+ *   APP_URL=http://127.0.0.1:8127 DB_CONNECTION=sqlite \
+ *     DB_DATABASE=database/qa.sqlite \
  *     php -S 127.0.0.1:8127 -t public scripts/evidence-router.php
  *
  * Uso:
@@ -64,7 +65,11 @@ function assert(condition, message) {
 function seed(state) {
     execFileSync('php', ['scripts/qa/landing-seed.php', state], {
         cwd: ROOT,
-        env: { ...process.env, DB_DATABASE: DB },
+        env: {
+            ...process.env,
+            DB_CONNECTION: 'sqlite',
+            DB_DATABASE: DB,
+        },
         stdio: 'pipe',
     });
 }

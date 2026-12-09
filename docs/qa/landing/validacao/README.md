@@ -62,15 +62,17 @@ corrigido durante esta validação está descrito em
 
 ```bash
 # base de QA isolada
-DB_DATABASE=database/qa.sqlite php artisan migrate:fresh --force
-DB_DATABASE=database/qa.sqlite php scripts/qa/landing-seed.php fallback
+APP_ENV=local DB_CONNECTION=sqlite DB_DATABASE=database/qa.sqlite \
+  php artisan migrate:fresh --force
+APP_ENV=local DB_CONNECTION=sqlite DB_DATABASE=database/qa.sqlite \
+  php scripts/qa/landing-seed.php fallback
 
 # build de produção e SSR
 npm run build
 node bootstrap/ssr/ssr.js
 
 # servidor com gzip e cache de assets
-APP_URL=http://127.0.0.1:8127 DB_DATABASE=database/qa.sqlite \
+APP_URL=http://127.0.0.1:8127 DB_CONNECTION=sqlite DB_DATABASE=database/qa.sqlite \
   php -S 127.0.0.1:8127 -t public scripts/evidence-router.php
 
 # matriz de browser (alterna os estados pelo seed e termina em fallback)
@@ -83,3 +85,9 @@ ou na capa. Não foram introduzidos logótipo, copy, contactos, preços ou texto
 legais da Laura: o estado de fallback mantém «Preço a confirmar» e «Contacto em
 preparação», e os preços só aparecem quando `landing.books.prices_validated` é
 ativado no cenário `configured`.
+
+O seed é fail-closed: só corre com `APP_ENV` `local`/`testing`,
+`DB_CONNECTION=sqlite` e um ficheiro `database/qa*.sqlite` já existente. Caso
+contrário, aborta com código 2 antes de inicializar o Laravel ou escrever na
+base. O teste `LandingSeedGuardTest` prova que uma base com uma linha sentinela
+fica intacta.

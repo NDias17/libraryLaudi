@@ -6,8 +6,14 @@ declare(strict_types=1);
  * Cenário de QA da M7 (#115).
  *
  * Preparação (na raiz do repositório, com um SQLite isolado):
- *   DB_DATABASE=database/qa.sqlite php artisan migrate:fresh --force
- *   DB_DATABASE=database/qa.sqlite php scripts/qa/landing-seed.php fallback
+ *   APP_ENV=local DB_CONNECTION=sqlite DB_DATABASE=database/qa.sqlite \
+ *     php artisan migrate:fresh --force
+ *   APP_ENV=local DB_CONNECTION=sqlite DB_DATABASE=database/qa.sqlite \
+ *     php scripts/qa/landing-seed.php fallback
+ *
+ * O script é fail-closed: recusa produção, outro motor que não SQLite, bases
+ * fora de `database/` ou com nome diferente de `qa*.sqlite`. A validação corre
+ * antes de inicializar o Laravel e antes de qualquer escrita.
  *
  * Estados aceites:
  *   fallback   — nenhum override de SiteContent; três livros publicados.
@@ -25,11 +31,29 @@ use App\Enums\UserRole;
 use App\Models\Ebook;
 use App\Models\SiteContent;
 use App\Models\User;
+use App\Support\Qa\QaDatabaseGuard;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
 require __DIR__.'/../../vendor/autoload.php';
+
+$basePath = dirname(__DIR__, 2);
+$appEnv = getenv('APP_ENV')
+    ?: QaDatabaseGuard::envFromFile($basePath.'/.env', 'APP_ENV')
+    ?: 'production';
+
+try {
+    QaDatabaseGuard::assertSafe(
+        $basePath,
+        getenv('DB_CONNECTION') ?: null,
+        getenv('DB_DATABASE') ?: null,
+        $appEnv,
+    );
+} catch (RuntimeException $exception) {
+    fwrite(STDERR, "Seed de QA recusado: {$exception->getMessage()}\n");
+    exit(2);
+}
 
 $app = require __DIR__.'/../../bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();

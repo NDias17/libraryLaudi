@@ -133,6 +133,26 @@ explicitamente `storage/app/public` e a aplicar cache a esses ficheiros. Não é
 uma alteração de produção; sem ela, as capas apareciam quebradas e a medição de
 desempenho não era representativa.
 
+### 5.2 Seed de QA fail-closed
+
+O seed confiava em que o operador passasse `DB_DATABASE=database/qa.sqlite`. Sem
+essa variável, podia criar ou actualizar as contas `admin@` e `developer@` com a
+palavra-passe fixa, alterar livros e apagar todos os `SiteContent` na base normal
+da aplicação.
+
+Passou a existir `QaDatabaseGuard`, chamado **antes** de inicializar o Laravel:
+
+- `APP_ENV` tem de ser `local` ou `testing` (com leitura do `.env` como fallback);
+- `DB_CONNECTION=sqlite` explícito;
+- `DB_DATABASE` definido, dentro de `database/`, com nome `qa*.sqlite` e ficheiro
+  existente.
+
+Em caso de recusa, o script sai com código 2 e não escreve nada. O teste
+`tests/Feature/Qa/LandingSeedGuardTest.php` cobre produção, motor errado, base
+ausente ou fora de `database/`, a base normal da aplicação e ficheiro
+inexistente. Além disso, corre o script real contra uma SQLite com uma linha
+sentinela e prova que o ficheiro fica intacto.
+
 ## 6. Desempenho
 
 O orçamento formal é o da landing, definido em
@@ -203,14 +223,16 @@ Executados na raiz do repositório:
 
 ```bash
 php artisan test \
+  tests/Feature/Qa \
   tests/Feature/Landing \
   tests/Feature/Seo \
   tests/Feature/Catalog \
   tests/Feature/SiteContent
 ```
 
-Resultado: **42 testes, 556 asserções, todos verdes** — landing, SEO, catálogo e
-conteúdo dinâmico. Os restantes gates locais também passaram:
+Resultado: **50 testes, 573 asserções, todos verdes** — guarda do seed de QA,
+landing, SEO, catálogo e conteúdo dinâmico. Os restantes gates locais também
+passaram:
 
 - `vendor/bin/pint --test`
 - `vendor/bin/phpstan analyse --memory-limit=1G --no-progress`
@@ -263,15 +285,17 @@ está na matriz de browser e no `seo/home.html` desta evidência.
 
 ```bash
 # base de QA isolada
-DB_DATABASE=database/qa.sqlite php artisan migrate:fresh --force
-DB_DATABASE=database/qa.sqlite php scripts/qa/landing-seed.php fallback
+APP_ENV=local DB_CONNECTION=sqlite DB_DATABASE=database/qa.sqlite \
+  php artisan migrate:fresh --force
+APP_ENV=local DB_CONNECTION=sqlite DB_DATABASE=database/qa.sqlite \
+  php scripts/qa/landing-seed.php fallback
 
 # build de produção e SSR
 npm run build
 node bootstrap/ssr/ssr.js
 
 # servidor com gzip e cache de assets
-APP_URL=http://127.0.0.1:8127 DB_DATABASE=database/qa.sqlite \
+APP_URL=http://127.0.0.1:8127 DB_CONNECTION=sqlite DB_DATABASE=database/qa.sqlite \
   php -S 127.0.0.1:8127 -t public scripts/evidence-router.php
 
 # matriz de browser

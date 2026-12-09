@@ -1,7 +1,7 @@
 {
     "base": "http://127.0.0.1:8127",
     "database": "/home/marciliodu/coding/nd/libraryLaudi/database/qa.sqlite",
-    "ran_at": "2026-12-08T23:07:38.005Z",
+    "ran_at": "2026-12-09T00:19:56.219Z",
     "checks": [
         {
             "name": "landing mobile: hero e CTAs",
