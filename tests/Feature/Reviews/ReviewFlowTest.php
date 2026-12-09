@@ -146,8 +146,9 @@ class ReviewFlowTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('reviews.summary.count', 1)
-                ->where('reviews.summary.average', '5.0')
+                ->where('reviews.summary.average', '5,0')
                 ->where('reviews.items.0.id', $visible->id)
+                ->where('reviews.items.0.created_at', $visible->created_at->format('d/m/Y'))
                 ->missing('reviews.items.1')
                 ->etc());
 

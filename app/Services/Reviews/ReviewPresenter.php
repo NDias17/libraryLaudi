@@ -47,7 +47,7 @@ final class ReviewPresenter
             'rating' => $review->rating,
             'comment' => $review->comment,
             'public_name' => $this->publicName($review->user->name ?? 'Leitora'),
-            'created_at' => $review->created_at?->toDateString() ?? '',
+            'created_at' => $review->created_at?->format('d/m/Y') ?? '',
             'verified' => in_array($review->user_id, $verifiedIds, true),
         ])->all();
 
@@ -58,7 +58,7 @@ final class ReviewPresenter
         return [
             'summary' => [
                 'count' => $count,
-                'average' => $average === null ? null : number_format($average, 1, '.', ''),
+                'average' => $average === null ? null : number_format($average, 1, ',', ''),
             ],
             'items' => $items,
             'page' => $page,
