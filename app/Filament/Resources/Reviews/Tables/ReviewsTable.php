@@ -1,0 +1,87 @@
+<?php
+
+namespace App\Filament\Resources\Reviews\Tables;
+
+use App\Models\Review;
+use Filament\Actions\Action;
+use Filament\Forms\Components\Textarea;
+use Filament\Notifications\Notification;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Illuminate\Support\Facades\Gate;
+
+final class ReviewsTable
+{
+    public static function configure(Table $table): Table
+    {
+        return $table
+            ->columns([
+                TextColumn::make('ebook.title')
+                    ->label('Ebook')
+                    ->searchable(),
+                TextColumn::make('user.name')
+                    ->label('Leitora')
+                    ->searchable(),
+                TextColumn::make('rating')
+                    ->label('Estrelas')
+                    ->formatStateUsing(fn (int $state): string => str_repeat('★', $state)),
+                TextColumn::make('comment')
+                    ->label('Comentário')
+                    ->limit(50)
+                    ->toggleable(),
+                TextColumn::make('status')
+                    ->label('Estado')
+                    ->badge()
+                    ->formatStateUsing(fn (Review $record): string => $record->isVisible() ? 'Visível' : 'Oculta')
+                    ->color(fn (Review $record): string => $record->isVisible() ? 'success' : 'gray'),
+                TextColumn::make('hidden_reason')
+                    ->label('Motivo')
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('created_at')
+                    ->label('Data')
+                    ->dateTime('d/m/Y')
+                    ->sortable(),
+            ])
+            ->filters([
+                SelectFilter::make('visibility')
+                    ->label('Estado')
+                    ->options(['visible' => 'Visível', 'hidden' => 'Oculta'])
+                    ->query(fn ($query, array $data) => match ($data['value'] ?? null) {
+                        'visible' => $query->whereNull('hidden_at'),
+                        'hidden' => $query->whereNotNull('hidden_at'),
+                        default => $query,
+                    }),
+            ])
+            ->recordActions([
+                Action::make('hide')
+                    ->label('Ocultar')
+                    ->icon('heroicon-o-eye-slash')
+                    ->color('danger')
+                    ->visible(fn (Review $record): bool => Gate::allows('hide', $record))
+                    ->form([
+                        Textarea::make('reason')
+                            ->label('Motivo')
+                            ->required()
+                            ->maxLength(1000),
+                    ])
+                    ->action(function (Review $record, array $data): void {
+                        $record->forceFill([
+                            'hidden_at' => now(),
+                            'hidden_reason' => trim(strip_tags((string) $data['reason'])),
+                        ])->save();
+
+                        Notification::make()->title('Avaliação oculta')->success()->send();
+                    }),
+                Action::make('restore')
+                    ->label('Repor')
+                    ->icon('heroicon-o-eye')
+                    ->visible(fn (Review $record): bool => Gate::allows('restore', $record))
+                    ->action(function (Review $record): void {
+                        $record->forceFill(['hidden_at' => null, 'hidden_reason' => null])->save();
+
+                        Notification::make()->title('Avaliação reposta')->success()->send();
+                    }),
+            ]);
+    }
+}
