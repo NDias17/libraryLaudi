@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Ebooks\Tables;
 
 use App\Enums\EbookStatus;
+use App\Enums\LegacyPublicationStatus;
 use App\Filament\Resources\Ebooks\Actions\EbookActions;
 use App\Models\Ebook;
 use Filament\Actions\EditAction;
@@ -36,6 +37,16 @@ class EbooksTable
                     ->badge()
                     ->formatStateUsing(fn (EbookStatus $state): string => $state->label())
                     ->color(fn (EbookStatus $state): string => $state->color()),
+                TextColumn::make('legacy_publication_status')
+                    ->label('Cupões')
+                    ->badge()
+                    ->formatStateUsing(fn (LegacyPublicationStatus $state): string => $state->label())
+                    ->color(fn (LegacyPublicationStatus $state): string => match ($state) {
+                        LegacyPublicationStatus::Unclassified => 'warning',
+                        LegacyPublicationStatus::PreviouslyPublished => 'gray',
+                        LegacyPublicationStatus::NeverPublished => 'success',
+                    })
+                    ->toggleable(),
                 TextColumn::make('price_kz')
                     ->label('Preço')
                     ->formatStateUsing(fn (int $state): string => number_format($state, 0, ',', '.').' Kz')

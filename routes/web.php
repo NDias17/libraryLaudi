@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\Coupons\CouponWalletController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\LandingController;
@@ -72,6 +73,9 @@ if (app()->environment(['local', 'testing'])) {
 Route::middleware('auth')->group(function () {
     Route::get('/minha-biblioteca', [LibraryController::class, 'index'])
         ->name('library.index');
+
+    Route::get('/cupoes', CouponWalletController::class)
+        ->name('coupons.index');
 
     Route::post('/favoritos/{ebook:slug}', [FavoriteController::class, 'store'])
         ->name('favorites.store');

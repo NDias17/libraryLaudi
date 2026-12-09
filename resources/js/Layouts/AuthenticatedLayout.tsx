@@ -54,6 +54,14 @@ export default function Authenticated({
                                         >
                                             As minhas notas
                                         </NavLink>
+                                        <NavLink
+                                            href={route('coupons.index')}
+                                            active={route().current(
+                                                'coupons.*',
+                                            )}
+                                        >
+                                            Os meus cupões
+                                        </NavLink>
                                     </>
                                 )}
 
@@ -183,6 +191,12 @@ export default function Authenticated({
                                     active={route().current('notes.*')}
                                 >
                                     As minhas notas
+                                </ResponsiveNavLink>
+                                <ResponsiveNavLink
+                                    href={route('coupons.index')}
+                                    active={route().current('coupons.*')}
+                                >
+                                    Os meus cupões
                                 </ResponsiveNavLink>
                             </>
                         )}

@@ -3,16 +3,25 @@
 namespace App\Models;
 
 use App\Enums\EbookStatus;
+use App\Enums\LegacyPublicationStatus;
+use App\Jobs\IssueCouponsForEbook;
+use App\Services\Coupons\CouponIssuer;
 use Database\Factories\EbookFactory;
+use DomainException;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * @property EbookStatus $status
  * @property string|null $processing_error
+ * @property Carbon|null $first_published_at
+ * @property Carbon|null $coupons_issued_at
+ * @property array<string, mixed>|null $coupon_snapshot
+ * @property LegacyPublicationStatus $legacy_publication_status
  */
 #[Fillable([
     'slug',
@@ -51,6 +60,10 @@ class Ebook extends Model
             'preview_pages' => 'integer',
             'status' => EbookStatus::class,
             'published_at' => 'datetime',
+            'first_published_at' => 'datetime',
+            'coupons_issued_at' => 'datetime',
+            'coupon_snapshot' => 'array',
+            'legacy_publication_status' => LegacyPublicationStatus::class,
         ];
     }
 
@@ -173,10 +186,35 @@ class Ebook extends Model
 
     public function publish(): void
     {
+        if ($this->legacy_publication_status === LegacyPublicationStatus::Unclassified) {
+            throw new DomainException('Classifica este Ebook para cupões antes de publicar.');
+        }
+
+        $publishedAt = now();
+        $firstPublishedAt = $this->first_published_at;
+
+        // Num Ebook legado já publicado antes da M6 a data histórica é
+        // desconhecida. A republicação não pode inventá-la com a data actual.
+        if (
+            $firstPublishedAt === null
+            && $this->legacy_publication_status !== LegacyPublicationStatus::PreviouslyPublished
+        ) {
+            $firstPublishedAt = $publishedAt;
+        }
+
         $this->forceFill([
             'status' => EbookStatus::Publicado,
-            'published_at' => now(),
+            'published_at' => $publishedAt,
+            'first_published_at' => $firstPublishedAt,
         ])->save();
+
+        if (
+            $this->coupons_issued_at === null
+            && $this->legacy_publication_status !== LegacyPublicationStatus::PreviouslyPublished
+        ) {
+            app(CouponIssuer::class)->capture($this);
+            IssueCouponsForEbook::dispatch($this);
+        }
     }
 
     public function unpublish(): void
@@ -193,7 +231,8 @@ class Ebook extends Model
      */
     public function canBePublished(): bool
     {
-        return $this->status !== EbookStatus::AProcessar
+        return $this->legacy_publication_status !== LegacyPublicationStatus::Unclassified
+            && $this->status !== EbookStatus::AProcessar
             && $this->page_count > 0
             && $this->preview_pages <= $this->page_count
             && $this->pages()->count() === $this->page_count;

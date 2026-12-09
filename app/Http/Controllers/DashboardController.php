@@ -38,17 +38,34 @@ final class DashboardController extends Controller
                 'notes_count' => $isReader ? $user->notes()->count() : 0,
                 'medals_earned' => $state['earned_count'] ?? 0,
                 'medals_total' => $state['total_medals'] ?? 0,
+                'coupons_count' => $isReader ? $this->availableCoupons($user) : 0,
                 'continue' => $isReader ? $this->continueReading($user) : null,
                 'urls' => [
                     'catalog' => route('biblioteca.index'),
                     'library' => route('library.index'),
                     'notes' => route('notes.index'),
                     'medals' => route('library.medals'),
+                    'coupons' => route('coupons.index'),
                     'profile' => route('profile.edit'),
                     'panel' => route('filament.admin.pages.dashboard'),
                 ],
             ],
         ]);
+    }
+
+    /**
+     * Cupões disponíveis que o leitor ainda pode aplicar.
+     */
+    private function availableCoupons(User $user): int
+    {
+        $owned = $user->purchases()->approved()->pluck('ebook_id')->all();
+
+        return $user->coupons()
+            ->whereNull('status')
+            ->where('valid_from', '<=', now())
+            ->where('valid_until', '>', now())
+            ->whereNotIn('ebook_id', $owned)
+            ->count();
     }
 
     /**
