@@ -83,6 +83,14 @@ class Purchase extends Model
     }
 
     /**
+     * @return HasOne<Coupon, $this>
+     */
+    public function coupon(): HasOne
+    {
+        return $this->hasOne(Coupon::class);
+    }
+
+    /**
      * @return HasMany<PaymentProof, $this>
      */
     public function proofs(): HasMany
