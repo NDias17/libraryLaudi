@@ -191,11 +191,21 @@ class Ebook extends Model
         }
 
         $publishedAt = now();
+        $firstPublishedAt = $this->first_published_at;
+
+        // Num Ebook legado já publicado antes da M6 a data histórica é
+        // desconhecida. A republicação não pode inventá-la com a data actual.
+        if (
+            $firstPublishedAt === null
+            && $this->legacy_publication_status !== LegacyPublicationStatus::PreviouslyPublished
+        ) {
+            $firstPublishedAt = $publishedAt;
+        }
 
         $this->forceFill([
             'status' => EbookStatus::Publicado,
             'published_at' => $publishedAt,
-            'first_published_at' => $this->first_published_at ?? $publishedAt,
+            'first_published_at' => $firstPublishedAt,
         ])->save();
 
         if (

@@ -258,6 +258,7 @@ class EbookPublicationTest extends TestCase
             ->assertHasNoActionErrors();
 
         $this->assertSame(EbookStatus::Publicado, $ebook->fresh()->status);
+        $this->assertNull($ebook->fresh()->first_published_at);
         Queue::assertNotPushed(IssueCouponsForEbook::class);
     }
 
