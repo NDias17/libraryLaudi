@@ -1,5 +1,6 @@
 import FavoriteButton from '@/Components/FavoriteButton';
 import PublicLayout from '@/Components/Public/PublicLayout';
+import ReviewSection from '@/Components/Reviews/ReviewSection';
 import Seo from '@/Components/Seo';
 import { PageProps } from '@/types';
 import type {
@@ -7,6 +8,7 @@ import type {
     PublicNavigation,
     PublicSite,
 } from '@/types/public';
+import type { ReviewState } from '@/types/reviews';
 import type { SeoData } from '@/types/seo';
 import { Link } from '@inertiajs/react';
 import '../../../css/landing.css';
@@ -60,6 +62,7 @@ type ShowProps = PageProps<{
     favorite: FavoriteState | null;
     reading_progress: ReadingProgressState | null;
     library_url: string;
+    reviews: ReviewState;
     seo: SeoData;
 }>;
 
@@ -196,6 +199,7 @@ export default function Show({
     purchase,
     purchase_cta,
     reading_progress,
+    reviews,
     seo,
     site,
 }: ShowProps) {
@@ -315,6 +319,8 @@ export default function Show({
                         </div>
                     </div>
                 </div>
+
+                <ReviewSection reviews={reviews} />
             </div>
 
             <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[#513B2D]/15 bg-[#F9F5E9]/95 px-4 py-3 backdrop-blur sm:hidden">

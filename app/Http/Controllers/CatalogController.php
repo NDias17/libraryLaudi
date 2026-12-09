@@ -11,6 +11,7 @@ use App\Models\ReadingProgress;
 use App\Models\SiteContent;
 use App\Models\User;
 use App\Services\Reading\ReadingProgressPresenter;
+use App\Services\Reviews\ReviewPresenter;
 use App\Support\PublicSiteData;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -22,6 +23,7 @@ final class CatalogController extends Controller
 {
     public function __construct(
         private readonly ReadingProgressPresenter $progressPresenter,
+        private readonly ReviewPresenter $reviewPresenter,
     ) {}
 
     /**
@@ -114,6 +116,11 @@ final class CatalogController extends Controller
                 ? null
                 : $this->progressPresenter->present($progress, $ebook, $pageCount),
             'library_url' => route('biblioteca.index'),
+            'reviews' => $this->reviewPresenter->forBook(
+                $ebook,
+                $user instanceof User ? $user : null,
+                (int) $request->query('reviews_page', 1),
+            ),
         ]);
     }
 
