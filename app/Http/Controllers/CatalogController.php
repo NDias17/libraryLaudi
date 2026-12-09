@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\PurchaseStatus;
 use App\Enums\UserRole;
+use App\Models\Coupon;
 use App\Models\Ebook;
 use App\Models\Favorite;
 use App\Models\Purchase;
@@ -93,6 +94,11 @@ final class CatalogController extends Controller
         $progress = $this->readingProgress($user, $ebook);
         $pageCount = $ebook->effectivePageCount();
         $content = SiteContent::values();
+        $purchaseCta = $this->purchaseCta($purchase, $ebook, $user, $progress);
+
+        $coupon = $user instanceof User && $purchaseCta['state'] === 'buy'
+            ? $this->availableCoupon($user, $ebook)
+            : null;
 
         return Inertia::render('Catalog/Show', [
             'site' => PublicSiteData::site($content),
@@ -116,7 +122,10 @@ final class CatalogController extends Controller
                     'status_label' => $purchase->status->label(),
                     'url' => route('purchases.show', $purchase),
                 ],
-            'purchase_cta' => $this->purchaseCta($purchase, $ebook, $user, $progress),
+            'purchase_cta' => $purchaseCta,
+            'coupon' => $coupon === null
+                ? null
+                : $this->couponPayload($coupon, $ebook),
             'favorite' => $this->favoriteState($user, $ebook),
             'reading_progress' => $progress === null
                 ? null
@@ -180,6 +189,36 @@ final class CatalogController extends Controller
                 'redirect' => route('biblioteca.show', $ebook, false),
             ]),
             'method' => 'get',
+        ];
+    }
+
+    private function availableCoupon(User $user, Ebook $ebook): ?Coupon
+    {
+        return Coupon::query()
+            ->where('user_id', $user->id)
+            ->where('ebook_id', $ebook->id)
+            ->whereNull('status')
+            ->where('valid_from', '<=', now())
+            ->where('valid_until', '>', now())
+            ->first();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function couponPayload(Coupon $coupon, Ebook $ebook): array
+    {
+        $discount = $coupon->discountFor($ebook->price_kz);
+
+        return [
+            'id' => $coupon->id,
+            'percentage' => $coupon->percentage,
+            'discount_kz' => $discount,
+            'final_price_kz' => max(0, $ebook->price_kz - $discount),
+            'valid_until_label' => $coupon->valid_until
+                ?->copy()
+                ->timezone('Africa/Luanda')
+                ->format('d/m/Y'),
         ];
     }
 

@@ -36,6 +36,16 @@ class PurchasesTable
                     ->label('Preço')
                     ->formatStateUsing(fn (int $state): string => number_format($state, 0, ',', '.').' Kz')
                     ->sortable(),
+                TextColumn::make('discount_kz')
+                    ->label('Desconto')
+                    ->formatStateUsing(fn (int $state): string => $state > 0
+                        ? '−'.number_format($state, 0, ',', '.').' Kz'
+                        : '—')
+                    ->toggleable(),
+                TextColumn::make('coupon.percentage')
+                    ->label('Cupão')
+                    ->formatStateUsing(fn (?int $state): string => $state === null ? '—' : $state.'%')
+                    ->toggleable(),
                 TextColumn::make('status')
                     ->label('Estado')
                     ->badge()

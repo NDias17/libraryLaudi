@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\CouponStatus;
 use App\Enums\PurchaseStatus;
 use Database\Factories\PurchaseFactory;
 use DomainException;
@@ -11,8 +12,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -20,12 +21,14 @@ use Illuminate\Support\Str;
  * @property int $original_price_kz
  * @property int $discount_kz
  * @property int $final_price_kz
+ * @property int|null $coupon_id
  * @property string|null $rejection_reason
  * @property Carbon|null $reviewed_at
  */
 #[Fillable([
     'user_id',
     'ebook_id',
+    'coupon_id',
     'reference_code',
     'original_price_kz',
     'discount_kz',
@@ -83,11 +86,11 @@ class Purchase extends Model
     }
 
     /**
-     * @return HasOne<Coupon, $this>
+     * @return BelongsTo<Coupon, $this>
      */
-    public function coupon(): HasOne
+    public function coupon(): BelongsTo
     {
-        return $this->hasOne(Coupon::class);
+        return $this->belongsTo(Coupon::class);
     }
 
     /**
@@ -129,24 +132,36 @@ class Purchase extends Model
             throw new DomainException('É necessário anexar um comprovativo persistido a esta compra.');
         }
 
-        $this->forceFill([
-            'status' => PurchaseStatus::EmValidacao,
-            'rejection_reason' => null,
-            'reviewed_by' => null,
-            'reviewed_at' => null,
-        ])->save();
+        $wasRejected = $this->status === PurchaseStatus::Rejeitada;
+
+        DB::transaction(function () use ($wasRejected): void {
+            $this->forceFill([
+                'status' => PurchaseStatus::EmValidacao,
+                'rejection_reason' => null,
+                'reviewed_by' => null,
+                'reviewed_at' => null,
+            ])->save();
+
+            if ($wasRejected) {
+                $this->reserveCoupon();
+            }
+        });
     }
 
     public function approve(User $reviewer): void
     {
         $this->assertStatus(PurchaseStatus::EmValidacao);
 
-        $this->forceFill([
-            'status' => PurchaseStatus::Aprovada,
-            'rejection_reason' => null,
-            'reviewed_by' => $reviewer->id,
-            'reviewed_at' => now(),
-        ])->save();
+        DB::transaction(function () use ($reviewer): void {
+            $this->forceFill([
+                'status' => PurchaseStatus::Aprovada,
+                'rejection_reason' => null,
+                'reviewed_by' => $reviewer->id,
+                'reviewed_at' => now(),
+            ])->save();
+
+            $this->consumeCoupon();
+        });
     }
 
     public function reject(User $reviewer, string $reason): void
@@ -159,21 +174,29 @@ class Purchase extends Model
             throw new DomainException('É necessário indicar o motivo da rejeição.');
         }
 
-        $this->forceFill([
-            'status' => PurchaseStatus::Rejeitada,
-            'rejection_reason' => $reason,
-            'reviewed_by' => $reviewer->id,
-            'reviewed_at' => now(),
-        ])->save();
+        DB::transaction(function () use ($reviewer, $reason): void {
+            $this->forceFill([
+                'status' => PurchaseStatus::Rejeitada,
+                'rejection_reason' => $reason,
+                'reviewed_by' => $reviewer->id,
+                'reviewed_at' => now(),
+            ])->save();
+
+            $this->releaseCoupon();
+        });
     }
 
     public function cancel(): void
     {
         $this->assertStatus(PurchaseStatus::AguardaComprovativo, PurchaseStatus::EmValidacao);
 
-        $this->forceFill([
-            'status' => PurchaseStatus::Cancelada,
-        ])->save();
+        DB::transaction(function (): void {
+            $this->forceFill([
+                'status' => PurchaseStatus::Cancelada,
+            ])->save();
+
+            $this->releaseCoupon();
+        });
     }
 
     public static function generateReferenceCode(): string
@@ -202,6 +225,70 @@ class Purchase extends Model
             PurchaseStatus::AguardaComprovativo,
             PurchaseStatus::EmValidacao,
         ]);
+    }
+
+    private function reserveCoupon(): void
+    {
+        $coupon = $this->lockedCoupon();
+
+        if (! $coupon instanceof Coupon || $coupon->status !== null) {
+            return;
+        }
+
+        $coupon->forceFill([
+            'status' => CouponStatus::Reservado,
+            'purchase_id' => $this->id,
+            'reserved_at' => now(),
+        ])->save();
+    }
+
+    private function consumeCoupon(): void
+    {
+        $coupon = $this->lockedCoupon();
+
+        if (
+            ! $coupon instanceof Coupon
+            || $coupon->status !== CouponStatus::Reservado
+            || (int) $coupon->purchase_id !== (int) $this->id
+        ) {
+            return;
+        }
+
+        $coupon->forceFill([
+            'status' => CouponStatus::Usado,
+            'used_at' => now(),
+        ])->save();
+    }
+
+    private function releaseCoupon(): void
+    {
+        $coupon = $this->lockedCoupon();
+
+        if (
+            ! $coupon instanceof Coupon
+            || $coupon->status !== CouponStatus::Reservado
+            || (int) $coupon->purchase_id !== (int) $this->id
+        ) {
+            return;
+        }
+
+        $coupon->forceFill([
+            'status' => null,
+            'purchase_id' => null,
+            'reserved_at' => null,
+        ])->save();
+    }
+
+    private function lockedCoupon(): ?Coupon
+    {
+        if ($this->coupon_id === null) {
+            return null;
+        }
+
+        return Coupon::query()
+            ->whereKey($this->coupon_id)
+            ->lockForUpdate()
+            ->first();
     }
 
     private function assertStatus(PurchaseStatus ...$allowed): void

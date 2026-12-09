@@ -10,7 +10,8 @@ import type {
 } from '@/types/public';
 import type { ReviewState } from '@/types/reviews';
 import type { SeoData } from '@/types/seo';
-import { Link } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
+import { FormEvent, useState } from 'react';
 import '../../../css/landing.css';
 
 interface EbookDetail {
@@ -29,6 +30,14 @@ interface PurchaseCta {
     label: string;
     url: string;
     method: string;
+}
+
+interface PurchaseCoupon {
+    id: number;
+    percentage: number;
+    discount_kz: number;
+    final_price_kz: number;
+    valid_until_label: string | null;
 }
 
 interface PurchaseState {
@@ -59,6 +68,7 @@ type ShowProps = PageProps<{
     ebook: EbookDetail;
     purchase: PurchaseState | null;
     purchase_cta: PurchaseCta;
+    coupon: PurchaseCoupon | null;
     favorite: FavoriteState | null;
     reading_progress: ReadingProgressState | null;
     library_url: string;
@@ -133,17 +143,37 @@ function BookCover({ ebook }: { ebook: EbookDetail }) {
 function PurchaseActions({
     ebook,
     cta,
+    coupon,
     compact = false,
 }: {
     ebook: EbookDetail;
     cta: PurchaseCta;
+    coupon: PurchaseCoupon | null;
     compact?: boolean;
 }) {
+    const [applyCoupon, setApplyCoupon] = useState(coupon !== null);
+    const { post, processing, transform } = useForm<{
+        coupon_id: number | null;
+    }>({
+        coupon_id: coupon?.id ?? null,
+    });
+
     const showSample = ebook.preview_pages > 0 && cta.state !== 'approved';
+    const canChooseCoupon = cta.state === 'buy' && coupon !== null;
 
     const sampleClass = `font-landing-ui block rounded-lg border border-[#513B2D]/25 bg-[#EFDFC6] px-5 py-3 text-center text-sm font-semibold text-[#2A1C13] transition hover:border-[#513B2D]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]${compact ? ' w-full' : ''}`;
 
-    const primaryClass = `font-landing-ui block rounded-lg bg-[#513B2D] px-5 py-3 text-center text-sm font-semibold text-[#F9F5E9] transition hover:bg-[#2A1C13] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]${compact ? ' w-full' : ''}`;
+    const primaryClass = `font-landing-ui block rounded-lg bg-[#513B2D] px-5 py-3 text-center text-sm font-semibold text-[#F9F5E9] transition hover:bg-[#2A1C13] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D] disabled:cursor-not-allowed disabled:opacity-60${compact ? ' w-full' : ''}`;
+
+    const submitPurchase = (event: FormEvent<HTMLFormElement>): void => {
+        event.preventDefault();
+
+        transform(() => ({
+            coupon_id: applyCoupon && coupon !== null ? coupon.id : null,
+        }));
+
+        post(cta.url);
+    };
 
     const sampleLink = showSample ? (
         <Link href={ebook.sample_url} className={sampleClass}>
@@ -151,7 +181,20 @@ function PurchaseActions({
         </Link>
     ) : null;
 
-    const primaryLink = (
+    const primaryLink = canChooseCoupon ? (
+        <form
+            onSubmit={submitPurchase}
+            className={compact ? 'w-full' : 'min-w-0'}
+        >
+            <button
+                type="submit"
+                className={primaryClass}
+                disabled={processing}
+            >
+                {processing ? 'A processar…' : cta.label}
+            </button>
+        </form>
+    ) : (
         <Link
             href={cta.url}
             method={cta.method === 'post' ? 'post' : 'get'}
@@ -162,27 +205,63 @@ function PurchaseActions({
         </Link>
     );
 
+    const couponNotice =
+        coupon !== null && canChooseCoupon ? (
+            <div
+                className={`rounded-lg border border-[#513B2D]/20 bg-[#EFDFC6]/70 p-3 text-[#2A1C13]${compact ? 'mt-2' : 'mt-3'}`}
+            >
+                <label className="flex cursor-pointer items-start gap-2">
+                    <input
+                        type="checkbox"
+                        checked={applyCoupon}
+                        onChange={(event) =>
+                            setApplyCoupon(event.target.checked)
+                        }
+                        className="mt-0.5 h-4 w-4 rounded border-[#513B2D]/40 text-[#513B2D] focus:ring-[#513B2D]"
+                    />
+                    <span className="font-landing-ui text-sm">
+                        <span className="font-semibold">
+                            Aplicar cupão de {coupon.percentage}%
+                        </span>
+                        <span className="mt-0.5 block text-xs text-[#2A1C13]/70">
+                            Poupas {formatPrice(coupon.discount_kz)} · Total{' '}
+                            {formatPrice(coupon.final_price_kz)}
+                            {coupon.valid_until_label !== null
+                                ? ` · válido até ${coupon.valid_until_label}`
+                                : ''}
+                        </span>
+                    </span>
+                </label>
+            </div>
+        ) : null;
+
     if (compact) {
         return (
-            <div className="flex gap-2">
-                {sampleLink !== null && (
-                    <div className="min-w-0 flex-1">{sampleLink}</div>
-                )}
-                <div
-                    className={
-                        sampleLink === null ? 'w-full' : 'min-w-0 flex-1'
-                    }
-                >
-                    {primaryLink}
+            <div>
+                <div className="flex gap-2">
+                    {sampleLink !== null && (
+                        <div className="min-w-0 flex-1">{sampleLink}</div>
+                    )}
+                    <div
+                        className={
+                            sampleLink === null ? 'w-full' : 'min-w-0 flex-1'
+                        }
+                    >
+                        {primaryLink}
+                    </div>
                 </div>
+                {couponNotice}
             </div>
         );
     }
 
     return (
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            {sampleLink}
-            {primaryLink}
+        <div>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                {sampleLink}
+                {primaryLink}
+            </div>
+            {couponNotice}
         </div>
     );
 }
@@ -190,6 +269,7 @@ function PurchaseActions({
 export default function Show({
     auth,
     content,
+    coupon,
     ebook,
     favorite,
     flash,
@@ -305,7 +385,11 @@ export default function Show({
                         </p>
 
                         <div className="mt-8 hidden sm:block">
-                            <PurchaseActions ebook={ebook} cta={purchase_cta} />
+                            <PurchaseActions
+                                ebook={ebook}
+                                cta={purchase_cta}
+                                coupon={coupon}
+                            />
 
                             {purchase !== null &&
                                 purchase.status !== 'aprovada' && (
@@ -332,7 +416,12 @@ export default function Show({
                             : ''}
                     </p>
                 )}
-                <PurchaseActions ebook={ebook} cta={purchase_cta} compact />
+                <PurchaseActions
+                    ebook={ebook}
+                    cta={purchase_cta}
+                    coupon={coupon}
+                    compact
+                />
             </div>
         </PublicLayout>
     );

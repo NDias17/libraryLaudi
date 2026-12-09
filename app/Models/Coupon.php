@@ -16,6 +16,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $valid_from
  * @property Carbon $valid_until
  * @property CouponStatus|null $status
+ * @property int|null $purchase_id
  * @property Carbon|null $reserved_at
  * @property Carbon|null $used_at
  */
@@ -61,6 +62,20 @@ class Coupon extends Model
     public function isExpired(): bool
     {
         return $this->status === null && now()->greaterThanOrEqualTo($this->valid_until);
+    }
+
+    public function isWithinValidity(): bool
+    {
+        return now()->greaterThanOrEqualTo($this->valid_from)
+            && now()->lessThan($this->valid_until);
+    }
+
+    /**
+     * Desconto em Kz calculado sempre no servidor.
+     */
+    public function discountFor(int $priceKz): int
+    {
+        return (int) round($priceKz * $this->percentage / 100);
     }
 
     /**

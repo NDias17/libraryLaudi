@@ -69,6 +69,7 @@ class CouponFactory extends Factory
                 ->create();
 
             $coupon->forceFill(['purchase_id' => $purchase->id])->save();
+            $purchase->forceFill(['coupon_id' => $coupon->id])->save();
         });
     }
 
@@ -92,6 +93,7 @@ class CouponFactory extends Factory
                 ->create();
 
             $coupon->forceFill(['purchase_id' => $purchase->id])->save();
+            $purchase->forceFill(['coupon_id' => $coupon->id])->save();
         });
     }
 

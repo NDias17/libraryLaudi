@@ -23,6 +23,13 @@ class PurchaseInfolist
                     ->label('Email'),
                 TextEntry::make('ebook.title')
                     ->label('Ebook'),
+                TextEntry::make('original_price_kz')
+                    ->label('Preço original')
+                    ->formatStateUsing(fn (int $state): string => number_format($state, 0, ',', '.').' Kz'),
+                TextEntry::make('coupon.percentage')
+                    ->label('Cupão aplicado')
+                    ->formatStateUsing(fn (?int $state): string => $state === null ? '—' : $state.'%')
+                    ->placeholder('—'),
                 TextEntry::make('final_price_kz')
                     ->label('Preço final')
                     ->formatStateUsing(fn (int $state): string => number_format($state, 0, ',', '.').' Kz'),

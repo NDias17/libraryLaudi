@@ -10,6 +10,7 @@ interface PurchaseDetail {
     original_price_kz: number;
     discount_kz: number;
     final_price_kz: number;
+    coupon: { percentage: number; code: string } | null;
     created_at: string | null;
     can_submit_proof: boolean;
     is_approved: boolean;
@@ -435,7 +436,12 @@ export default function Show({
 
                             {purchase.discount_kz > 0 && (
                                 <div className="flex items-center justify-between gap-3">
-                                    <dt className="text-[#685D49]">Desconto</dt>
+                                    <dt className="text-[#685D49]">
+                                        Desconto
+                                        {purchase.coupon !== null
+                                            ? ` (cupão ${purchase.coupon.percentage}%)`
+                                            : ''}
+                                    </dt>
                                     <dd className="text-[#8A6A3A]">
                                         −{formatPrice(purchase.discount_kz)}
                                     </dd>
