@@ -43,10 +43,10 @@ Não são inventados nomes, imagens, preços, percentagens, contactos ou textos 
 | Média | Excluir avaliações ocultas e removidas. | [Assumido] — proposta do PLANO.md |
 | Apresentação | Média com uma casa decimal; mais recentes primeiro; sem ordenação por classificação. | [Assumido] |
 | Emissão | Um cupão por leitor/Ebook, uma única vez, na primeira publicação efectiva do Ebook. A elegibilidade é avaliada nesse instante; republicações, activação posterior de regras e leitores que só se tornam elegíveis depois não geram emissões retroactivas. | [Assumido] |
-| Elegibilidade de cupão | Medalha permanente de **sequência** igual ou superior à regra activa no instante da publicação e sem compra aprovada desse Ebook. Medalhas de volume não contam. | [Assumido] |
+| Elegibilidade de cupão | Medalha permanente de **sequência** igual ou superior à regra activa no instante da primeira publicação e sem compra aprovada desse Ebook. Medalhas de volume não contam. | [Assumido] |
 | Regra aplicável | Se várias regras forem elegíveis, usar a medalha mínima mais alta já alcançada. Um cupão por leitor/Ebook. | [Assumido] |
 | Percentagem e dias | Sem defaults numéricos. Laura fornece/aprova a tabela medalha → percentagem → dias; regras ficam inactivas até então. | [Dependente da Laura] |
-| Validade | Começa no instante da publicação; valid_until = published_at + N dias; apresentar no fuso Africa/Luanda. | [Assumido] |
+| Validade | Começa no instante da primeira publicação; `valid_until = first_published_at + N dias`; apresentar no fuso Africa/Luanda. | [Assumido] |
 | Acumulação/uso | Um cupão por compra; não combina com outro desconto; uso único e não transferível. | [Decidido] |
 | Reserva | Reservado ao criar compra; consumido ao aprovar; libertado ao rejeitar/cancelar. | [Decidido] |
 | Reserva e expiração | Reserva numa compra activa suspende a expiração para proteger o leitor de atrasos administrativos. Ao libertar, reavaliar validade. | [Assumido] |
@@ -59,11 +59,9 @@ Não são inventados nomes, imagens, preços, percentagens, contactos ou textos 
 
 - Tabela de medalha mínima → percentagem → dias de validade.
 - Confirmação da regra de nome público (primeiro segmento do campo `name`, sem escolha de nome alternativo na v1).
-- Confirmação de que a validade começa no instante da primeira publicação.
-- Nome público preferido.
 - Aprovação do limite de comentário e da política de edição/remoção.
 - Copy comercial final de email/notificação e eventuais condições.
-- Confirmação de que a validade começa no instante da publicação.
+- Confirmação de que a validade começa no instante da primeira publicação.
 
 Não preencher valores comerciais fictícios. Sem tabela aprovada, nenhuma regra pode ser activada nem cupão emitido.
 
