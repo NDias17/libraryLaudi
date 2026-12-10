@@ -25,6 +25,7 @@ use Illuminate\Support\Str;
  * @property int|null $coupon_id
  * @property string|null $rejection_reason
  * @property Carbon|null $reviewed_at
+ * @property Carbon|null $expires_at
  */
 #[Fillable([
     'user_id',
@@ -34,6 +35,7 @@ use Illuminate\Support\Str;
     'original_price_kz',
     'discount_kz',
     'final_price_kz',
+    'expires_at',
 ])]
 class Purchase extends Model
 {
@@ -59,6 +61,7 @@ class Purchase extends Model
             'final_price_kz' => 'integer',
             'status' => PurchaseStatus::class,
             'reviewed_at' => 'datetime',
+            'expires_at' => 'datetime',
         ];
     }
 
@@ -116,6 +119,68 @@ class Purchase extends Model
     }
 
     /**
+     * Prazo configurado no domínio de compras para submeter o comprovativo.
+     */
+    public static function proofDeadlineHours(): int
+    {
+        return max(1, (int) config('purchases.proof_deadline_hours', 48));
+    }
+
+    /**
+     * Instante limite do comprovativo. Compras antigas sem `expires_at`
+     * usam `created_at` como fallback para não ficarem activas para sempre.
+     */
+    public function proofDeadline(): ?Carbon
+    {
+        if ($this->expires_at instanceof Carbon) {
+            return $this->expires_at;
+        }
+
+        return $this->created_at === null
+            ? null
+            : (new Carbon($this->created_at))->addHours(self::proofDeadlineHours());
+    }
+
+    public function isExpired(): bool
+    {
+        $deadline = $this->proofDeadline();
+
+        return $deadline !== null && now()->greaterThanOrEqualTo($deadline);
+    }
+
+    /**
+     * Cancela uma compra que aguardava comprovativo e libertou o cupão.
+     *
+     * O bloqueio e a revalidação impedem que a expiração concorra com uma
+     * submissão ou aprovação. Devolve `false` quando já não há nada a fazer.
+     */
+    public function expire(): bool
+    {
+        $expired = DB::transaction(function (): bool {
+            $purchase = $this->lockForUpdatePurchase();
+
+            if (
+                $purchase->status !== PurchaseStatus::AguardaComprovativo
+                || ! $purchase->isExpired()
+            ) {
+                return false;
+            }
+
+            $purchase->forceFill([
+                'status' => PurchaseStatus::Cancelada,
+            ])->save();
+
+            $purchase->releaseCoupon();
+
+            return true;
+        });
+
+        $this->refresh();
+
+        return $expired;
+    }
+
+    /**
      * O comprovativo tem de estar persistido e pertencer a esta compra.
      *
      * A transição e a reserva (no caso de re-submissão após rejeição) correm
@@ -128,6 +193,15 @@ class Purchase extends Model
             $purchase = $this->lockForUpdatePurchase();
 
             $purchase->assertStatus(PurchaseStatus::AguardaComprovativo, PurchaseStatus::Rejeitada);
+
+            if (
+                $purchase->status === PurchaseStatus::AguardaComprovativo
+                && $purchase->isExpired()
+            ) {
+                // O `purchases:expire` corre no scheduler; esta verificação
+                // evita aceitar um comprovativo no intervalo entre execuções.
+                throw PurchaseException::purchaseExpired();
+            }
 
             if (
                 ! $proof instanceof PaymentProof
@@ -288,6 +362,10 @@ class Purchase extends Model
 
     private function consumeCoupon(): void
     {
+        if ($this->coupon_id === null) {
+            return;
+        }
+
         $coupon = $this->lockedCoupon();
 
         if (
@@ -295,7 +373,7 @@ class Purchase extends Model
             || $coupon->status !== CouponStatus::Reservado
             || (int) $coupon->purchase_id !== (int) $this->id
         ) {
-            return;
+            throw PurchaseException::couponReservationMismatch();
         }
 
         $coupon->forceFill([

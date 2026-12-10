@@ -65,4 +65,14 @@ final class PurchaseException extends DomainException
     {
         return new self('Este cupão ainda não está válido.');
     }
+
+    public static function couponReservationMismatch(): self
+    {
+        return new self('A reserva do cupão desta compra já não é válida.');
+    }
+
+    public static function purchaseExpired(): self
+    {
+        return new self('O prazo para submeter o comprovativo terminou. Inicia uma nova compra.');
+    }
 }

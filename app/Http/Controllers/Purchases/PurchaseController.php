@@ -81,6 +81,7 @@ final class PurchaseController extends Controller
                         'code' => $purchase->coupon->code,
                     ],
                 'created_at' => $purchase->created_at?->toIso8601String(),
+                'expires_at' => $purchase->expires_at?->toIso8601String(),
                 'can_submit_proof' => $purchase->status->canSubmitProof(),
                 'is_approved' => $purchase->isApproved(),
             ],

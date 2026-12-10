@@ -12,6 +12,7 @@ interface PurchaseDetail {
     final_price_kz: number;
     coupon: { percentage: number; code: string } | null;
     created_at: string | null;
+    expires_at: string | null;
     can_submit_proof: boolean;
     is_approved: boolean;
     cancel_url: string | null;
@@ -422,6 +423,13 @@ export default function Show({
                                         {formatDate(purchase.created_at)}
                                     </p>
                                 )}
+                                {purchase.status === 'aguarda_comprovativo' &&
+                                    purchase.expires_at !== null && (
+                                        <p className="mt-1 text-xs text-[#8B7A6D]">
+                                            Submete o comprovativo até{' '}
+                                            {formatDate(purchase.expires_at)}.
+                                        </p>
+                                    )}
                             </div>
                         </div>
 

@@ -33,6 +33,7 @@ class PurchaseFactory extends Factory
             'rejection_reason' => null,
             'reviewed_by' => null,
             'reviewed_at' => null,
+            'expires_at' => now()->addHours(Purchase::proofDeadlineHours()),
         ];
     }
 

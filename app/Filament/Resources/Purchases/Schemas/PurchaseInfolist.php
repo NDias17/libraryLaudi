@@ -58,6 +58,10 @@ class PurchaseInfolist
                     ->label('Revista em')
                     ->dateTime('d/m/Y H:i')
                     ->placeholder('—'),
+                TextEntry::make('expires_at')
+                    ->label('Comprovativo até')
+                    ->dateTime('d/m/Y H:i')
+                    ->placeholder('—'),
                 TextEntry::make('created_at')
                     ->label('Criada em')
                     ->dateTime('d/m/Y H:i'),

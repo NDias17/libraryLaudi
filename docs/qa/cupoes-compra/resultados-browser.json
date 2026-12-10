@@ -1,6 +1,6 @@
 {
     "base": "http://127.0.0.1:8128",
-    "ran_at": "2026-12-10T00:05:02.507Z",
+    "ran_at": "2026-12-10T06:07:29.915Z",
     "checks": [
         {
             "name": "livro: aviso do cupão com desconto e total",
@@ -15,7 +15,7 @@
         {
             "name": "checkout: compra com o cupão cria o resumo",
             "status": "PASS",
-            "detail": "desconto e preço final persistidos"
+            "detail": "desconto, preço final e prazo do comprovativo persistidos"
         },
         {
             "name": "carteira: disponível, reservado, usado e expirado",
@@ -30,7 +30,7 @@
         {
             "name": "painel: percentagem e desconto sem código",
             "status": "PASS",
-            "detail": "20% e 4.000 Kz visíveis, código oculto"
+            "detail": "20%, 4.000 Kz e prazo visíveis, código oculto"
         }
     ],
     "screenshots": [

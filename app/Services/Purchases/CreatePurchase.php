@@ -79,6 +79,7 @@ final class CreatePurchase
                 'original_price_kz' => $price,
                 'discount_kz' => $discount,
                 'final_price_kz' => max(0, $price - $discount),
+                'expires_at' => now()->addHours(Purchase::proofDeadlineHours()),
             ]);
 
             if ($coupon instanceof Coupon) {

@@ -497,6 +497,43 @@ class CouponOnPurchaseTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_approving_a_purchase_whose_coupon_is_no_longer_reserved_is_blocked(): void
+    {
+        $user = User::factory()->create();
+        $reviewer = User::factory()->admin()->create();
+        $ebook = Ebook::factory()->published()->create(['price_kz' => 5000]);
+        $coupon = Coupon::factory()
+            ->available()
+            ->for($user, 'user')
+            ->for($ebook, 'ebook')
+            ->create(['percentage' => 50]);
+
+        $purchase = Purchase::factory()
+            ->emValidacao()
+            ->for($user, 'user')
+            ->for($ebook, 'ebook')
+            ->create([
+                'coupon_id' => $coupon->id,
+                'original_price_kz' => 5000,
+                'discount_kz' => 2500,
+                'final_price_kz' => 2500,
+            ]);
+
+        try {
+            $purchase->approve($reviewer);
+
+            $this->fail('A aprovação devia ter sido bloqueada.');
+        } catch (PurchaseException $exception) {
+            $this->assertSame(
+                'A reserva do cupão desta compra já não é válida.',
+                $exception->getMessage(),
+            );
+        }
+
+        $this->assertSame(PurchaseStatus::EmValidacao, $purchase->fresh()->status);
+        $this->assertTrue($coupon->fresh()->isAvailable());
+    }
+
     public function test_an_ineligible_coupon_returns_a_clear_error(): void
     {
         $user = User::factory()->create();

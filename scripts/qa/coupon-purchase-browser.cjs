@@ -197,8 +197,12 @@ function compact(value) {
             );
             assert(prices.includes('−4000Kz'), 'valor do desconto ausente');
             assert(prices.includes('16000Kz'), 'preço final ausente');
+            assert(
+                text.includes('Submete o comprovativo até'),
+                'prazo para o comprovativo ausente',
+            );
 
-            return 'desconto e preço final persistidos';
+            return 'desconto, preço final e prazo do comprovativo persistidos';
         });
 
         const purchaseUrl = new URL(reader.page.url()).pathname;
@@ -283,10 +287,14 @@ function compact(value) {
             assert(text.includes('20%'), 'percentagem do cupão ausente');
             assert(text.includes('4.000 Kz'), 'desconto ausente no painel');
             assert(
+                text.includes('Comprovativo até'),
+                'prazo do comprovativo ausente no painel',
+            );
+            assert(
                 !text.includes('LM-QA-COMPRA-25'),
                 'código do cupão exposto no painel',
             );
-            return '20% e 4.000 Kz visíveis, código oculto';
+            return '20%, 4.000 Kz e prazo visíveis, código oculto';
         });
 
         await capture(admin.page, '06-painel-compra-desktop.png');
