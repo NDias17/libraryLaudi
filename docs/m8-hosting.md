@@ -75,7 +75,49 @@ Planos baratos raramente garantem PHP 8.5, workers de fila, scheduler,
 `qpdf`/`poppler`, storage privado e backups com restauro. O risco de bloquear o
 processamento de PDFs e a fila é alto. Não recomendo para este produto.
 
+### 2.1 Tier gratuito — para o arranque sem orçamento
+
+O GitHub Student Developer Pack actual (consultado hoje) **não lista crédito
+DigitalOcean na lista pública**. Lista Azure for Students ($100, sem cartão),
+Heroku ($13/mês durante 24 meses), domínios Name.com/Namecheap/.TECH, Sentry e
+Datadog. Nenhum
+destes dá, sozinho, um servidor com RAM suficiente para MySQL + SSR + worker +
+`qpdf`; o Heroku não tem filesystem persistente e o crédito não cobre web +
+worker + base.
+
+A opção gratuita mais completa é o **Oracle Cloud Always Free**:
+
+- 2 OCPU Ampere A1 + 12 GB RAM + 200 GB de block storage na região home;
+- 10 TB de tráfego de saída por mês; 20 GB de Object Storage; MySQL HeatWave
+  Always Free com 50 GB; Email Delivery com 3.000 emails/mês;
+- root/SSH: instalar Ubuntu 24.04, Docker/PHP, MySQL, `qpdf`/`poppler`, Caddy ou
+  Nginx, worker e scheduler;
+- riscos: normalmente pede cartão para verificação; a capacidade A1 pode faltar
+  na região; instâncias Always Free **podem ser recuperadas pela Oracle se
+  ficarem idle** (CPU e rede <20% e memória <20% durante 7 dias); não há SLA e
+  os ops são nossos. Alocar ~6 GB em vez dos 12 GB ajuda a manter a memória
+  acima de 20%, e monitorização/backups mitigam — mas não eliminam o risco.
+  Região: Johannesburg (`af-johannesburg-1`) para menor latência, se houver
+  capacidade; caso contrário, UE.
+
+**Azure for Students** ($100, 12 meses, sem cartão) é o melhor plano B: 750
+horas/mês de B1s/B2ats v2/B2pts v2 (1 GB RAM, insuficiente para o stack
+completo) e $100 para uma VM maior durante poucos meses. Serve de ponte ou
+staging, não de produção duradoura.
+
+**Heroku** ($13/mês × 24) não é adequado: filesystem efémero, precisa de storage
+externo e o crédito não cobre web + worker + base. As opções gratuitas de
+**Render/Koyeb/Fly** que vimos dormem ou não dão disco persistente + worker +
+RAM suficiente; **shared hosting** raramente tem PHP 8.5/`qpdf`/fila.
+**Contabo** é pago (não é opção gratuita), mas fica como alternativa de VPS
+barata para quando houver receita.
+
 ## 3. Comparação
+
+Para o arranque sem orçamento, a comparação relevante é Oracle Always Free vs
+Azure $100; o Oracle é a única opção gratuita que aguenta o stack completo por
+tempo indeterminado. A tabela abaixo mantém as opções pagas para quando houver
+receita.
 
 | Critério | A. VPS + Ploi | B. VPS + Docker | C. Laravel Cloud | D. Shared |
 | --- | --- | --- | --- | --- |
@@ -89,7 +131,24 @@ processamento de PDFs e a fila é alto. Não recomendo para este produto.
 | Região UE | Sim (DE/FI) | Sim | Sim | Variável |
 | Risco de refactor | Baixo | Baixo | Médio/alto | Alto |
 
-## 4. Custos da recomendação
+## 4. Custos
+
+### Fase 0 — arranque sem orçamento
+
+| Item | Opção | Custo |
+| --- | --- | --- |
+| Servidor | Oracle Cloud Always Free, 2 OCPU / 12 GB / 200 GB (Johannesburg ou UE) | €0 |
+| Domínio | Name.com `.app`/`.dev`, Namecheap `.me` ou `.TECH` via Pack | €0 no 1.º ano; renovação paga |
+| Email | Resend Free, 3.000 emails/mês (100/dia) | €0 |
+| Backups | OCI Object Storage 20 GB / Cloudflare R2 10 GB / Backblaze B2 10 GB | €0 |
+| Monitorização | UptimeRobot + Sentry do Pack | €0 |
+| **Total** | | **€0/mês no 1.º ano**, com os riscos do tier gratuito |
+
+O domínio é gratuito no primeiro ano; a renovação é paga e deve ser confirmada
+no registrar. O cartão de verificação da Oracle, se for exigido, não é uma
+mensalidade.
+
+### Fase 1 — quando houver receita
 
 Valores mensais, sem IVA, consultados a 2026-12-10:
 
@@ -104,10 +163,12 @@ Valores mensais, sem IVA, consultados a 2026-12-10:
 | Domínio `.com` | Registrar à escolha (Cloudflare/Namecheap) | ≈$10–15/ano |
 | Domínio `.ao` | Registrar angolano; exige BI/passaporte e documento da empresa | ≈24.900–40.000 Kz/ano |
 
-**Recomendação de arranque:** CPX32 + Ploi Pro + Object Storage + Postmark
-Basic → **≈ €37 + US$31/mês**, mais domínio. O CPX22 baixa para ≈ €23 + US$31,
-mas o SSR, MySQL, worker e `qpdf` no mesmo servidor deixam pouca folga; o CPX32 é
-mais seguro para a carga de PDFs e para os primeiros meses.
+**Recomendação paga, quando houver receita:** CPX32 + Ploi Pro + Object Storage
++ Postmark Basic → **≈ €37 + US$31/mês**, mais domínio. O CPX22 baixa para
+≈ €23 + US$31, mas o SSR, MySQL, worker e `qpdf` no mesmo servidor deixam pouca
+folga; o CPX32 é mais seguro para a carga de PDFs e para os primeiros meses.
+**Contabo** é uma alternativa de VPS mais barata a comparar nessa fase; não é
+gratuita.
 
 O backup automático da Hetzner (7 slots; a partir de ≈€1,10/mês por servidor) não
 substitui o Object Storage: é cópia do disco do servidor e fica ligado ao
@@ -115,30 +176,43 @@ servidor. O Object Storage é o destino offsite do Ploi/script de backup.
 
 ## 5. Domínio
 
+- **Grátis via GitHub Student Pack**: Name.com oferece um domínio em extensões
+  como `.app`, `.dev`, `.live`, `.studio` e `.software`; Namecheap oferece um
+  `.me` por um ano; `.TECH` oferece um `.TECH` por um ano. Confirmar
+  elegibilidade, disponibilidade e **preço de renovação** antes de escolher.
+  `.app` e `.dev` são HSTS (exigem HTTPS), o que é adequado a este produto.
 - **`.com`** (ex.: `laudimaison.com`): registo simples, ≈$10–15/ano, DNS na
-  Cloudflare. Não exige documentos angolanos. É a opção de arranque.
-- **`.ao`**: mais local, mas o registo é feito por registrars angolanos e exige
+  Cloudflare. Não exige documentos angolanos; fica para quando houver receita.
+- **`.ao`**: mais local, mas o registo é feito por registars angolanos e exige
   BI/passaporte (e documento da empresa, se aplicável); preços entre ≈24.900 e
-  40.000 Kz/ano. Pode ficar como redireccionamento para o `.com`, se a Laura
-  quiser a marca angolana.
-- Verificar disponibilidade e evitar nomes que colidam com a marca; não registar
-  sem aprovação da Laura.
+  40.000 Kz/ano. Pode ficar como redireccionamento para o domínio principal, se
+  a Laura quiser a marca angolana.
+- DNS gratuito na Cloudflare (ou no registrar); configurar SPF, DKIM e DMARC
+  para o email transaccional. Verificar disponibilidade e evitar nomes que
+  colidam com a marca; não registar sem aprovação da Laura.
 
 ## 6. SMTP
 
 | Fornecedor | Plano de arranque | Custo | Nota |
 | --- | --- | --- | --- |
-| Postmark | Basic, 10.000 emails/mês | $15/mês | Boa entregabilidade e retenção de 45 dias |
-| Resend | Pro, 50.000 emails/mês | $20/mês | Plano grátis de 3.000/mês (100/dia) para testes |
+| Resend | Free, 3.000 emails/mês (100/dia) | €0 | Melhor opção gratuita para o arranque; SMTP, domínio, SPF/DKIM/DMARC |
+| Resend | Pro, 50.000 emails/mês | $20/mês | Quando o volume ou a retenção crescerem |
+| Postmark | Free, 100 emails/mês | €0 | Demasiado baixo para produção; útil para testes |
+| Postmark | Basic, 10.000 emails/mês | $15/mês | Alternativa paga com boa entregabilidade |
+| MailerSend | Free, 500 emails/mês (100/dia) | €0 | Limite mensal demasiado baixo para o lançamento |
+| OCI Email Delivery | 3.000 emails/mês | €0 | Incluído no Oracle Always Free; setup adicional |
 | Amazon SES | Pay-as-you-go | Muito baixo | Mais setup IAM/sandbox; menos simples |
 
-Recomendação: **Postmark Basic** para o lançamento; Resend é a alternativa se já
-houver conta. Configurar SPF, DKIM e DMARC no domínio escolhido. Todos os envios
-continuam por fila.
+Recomendação **gratuita**: **Resend Free** (3.000/mês) no arranque; se o volume
+ultrapassar 100/dia, Resend Pro ou Postmark Basic. MailerSend Free (500/mês) não
+chega para produção. Configurar SPF, DKIM e DMARC no domínio escolhido. Todos os
+envios continuam por fila.
 
 ## 7. Ambientes
 
-- **Produção:** servidor recomendado, base e storage reais.
+- **Produção (arranque sem orçamento):** Oracle Always Free, base e storage
+  reais; domínio do Pack e Resend Free.
+- **Produção (com receita):** Hetzner + Ploi, mantendo o mesmo storage/backups.
 - **QA/local:** mantém-se o SQLite/MySQL local e os scripts de evidência.
 - **Staging:** não abrir um segundo servidor no arranque. Se for necessário, um
   CPX12 (€9,99/mês) ou um subdomínio com base/storage separados; decidir depois
@@ -148,33 +222,50 @@ continuam por fila.
 
 - Servidor único: indisponibilidade ou corrupção só se resolvem com backup
   offsite e restauro testado; ver #152.
+- Tier gratuito: a Oracle pode pedir cartão para verificação, a capacidade A1
+  pode faltar na região e instâncias idle podem ser recuperadas; não há SLA. A
+  memória alocada (~6 GB) e a monitorização reduzem, mas não eliminam, o risco
+  de reclaim. O domínio é grátis só no 1.º ano e o Resend Free tem 100/dia.
+  Azure $100 expira em 12 meses; Heroku não cobre web + worker + base.
 - `qpdf` com PDFs grandes (o PDF real da Laura tem 37 MB/22 páginas A2) pode
   consumir CPU/memória; validar no servidor escolhido antes do lançamento.
-- Latência de Angola para a UE: aceitável para leitura, mas medir no deploy;
-  Cloudflare pode cachear assets estáticos.
-- Ploi/Forge e Hetzner exigem cartão internacional; confirmar quem paga.
-- `.ao` exige documentos e pode demorar; o `.com` desbloqueia o arranque.
+- Latência de Angola para a região escolhida: medir no deploy; Cloudflare pode
+  cachear assets estáticos.
+- Oracle/Ploi/Hetzner podem exigir cartão internacional; confirmar quem paga.
+- `.ao` exige documentos e pode demorar; o domínio do Pack desbloqueia o
+  arranque.
 - O storage privado local obriga a backups do disco, não apenas da base.
 - Não foi contratado nada; a decisão final é da Laura/utilizador.
 
 ## 9. Recomendação
 
-**Hetzner Cloud CPX32 (HEL1 ou FSN1) + Ploi Pro + Hetzner Object Storage +
-Postmark Basic; domínio `.com` no arranque, com `.ao` opcional em
-redireccionamento; sem staging dedicado no dia um.**
+**Arranque sem orçamento (€0/mês):** Oracle Cloud Always Free (2 OCPU / 12 GB /
+200 GB, Johannesburg ou UE) + domínio grátis do GitHub Pack (`.app`/`.dev` ou
+`.me`/`.TECH`) + Resend Free (3.000 emails/mês) + Object Storage grátis para
+backups + UptimeRobot/Sentry. É a única combinação gratuita que aguenta o stack
+completo (MySQL, SSR, worker, `qpdf`/`pdfinfo` e storage privado local), com os
+riscos de capacidade/reclaim da Oracle.
+
+**Quando houver receita:** migrar para Hetzner CPX32 + Ploi Pro + Object Storage
++ Postmark Basic, mantendo o domínio e os backups. **Contabo** é a alternativa
+de VPS barata a comparar nessa fase.
 
 Se o objectivo for eliminar ops e o orçamento permitir, a alternativa é Laravel
 Cloud Growth, mas implica passar os discos privados para object storage e
-adaptar o código antes do deploy.
+resolver a ausência de `pdfinfo` nos add-ons.
 
 ## 10. Próximos passos
 
-1. Aprovar provider/região, domínio, SMTP e orçamento.
-2. Registar o domínio e criar a conta de email; configurar SPF/DKIM/DMARC.
-3. Provisionar o servidor e executar #151 (deploy).
-4. Configurar backups/restauro e executar #152.
+1. Aprovar a fase gratuita (Oracle Always Free, domínio do Pack, Resend Free) e
+   confirmar se há cartão para a verificação da Oracle.
+2. Criar a conta Oracle na região home (Johannesburg se houver capacidade A1;
+   caso contrário, UE) e provisionar a instância.
+3. Registar o domínio do Pack, configurar DNS/Cloudflare e SPF/DKIM/DMARC no
+   Resend.
+4. Executar #151 (deploy) e #152 (backups/restauro); validar `qpdf`/`pdfinfo` e
+   o reclaim/uptime.
 5. Só depois seguir para conteúdo final (#153), livros reais (#154) e aceitação
-   (#155).
+   (#155); a migração para Hetzner+Ploi fica para quando houver receita.
 
 ## 11. Fontes
 
@@ -182,10 +273,17 @@ Consultadas a 2026-12-10:
 
 - Hetzner Cloud, preços e regiões: <https://www.hetzner.com/cloud/regular-performance/>
 - Hetzner Object Storage: <https://www.hetzner.com/storage/object-storage/>
+- Oracle Cloud Always Free: <https://docs.oracle.com/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm>
+- GitHub Student Developer Pack: <https://education.github.com/pack>
+- Azure for Students: <https://azure.microsoft.com/en-us/free/students>
 - Laravel Forge, preços: <https://laravel.com/forge/pricing>
 - Ploi, preços: <https://ploi.io/pricing>
 - Laravel Cloud, preços: <https://laravel.com/cloud/pricing>
 - Laravel Cloud, build add-ons (qpdf): <https://laravel.com/cloud/docs/build-add-ons>
 - Postmark, preços: <https://postmarkapp.com/pricing>
 - Resend, preços: <https://resend.com/pricing>
+- MailerSend, limites do plano gratuito: <https://mailersend.com/help/plans-features-and-limits>
+- Cloudflare R2, preços: <https://developers.cloudflare.com/r2/pricing/>
+- Backblaze B2, preços: <https://www.backblaze.com/cloud-storage/pricing>
+- Name.com (Pack), Namecheap, .TECH: <https://education.github.com/pack>
 - Registo `.ao`: <https://angoweb.ao/dominios.php>, <https://www.registar.ao/domain/pricing>, <https://site.co.ao/registro-dom%C3%ADnio>
