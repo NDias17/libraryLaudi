@@ -267,6 +267,6 @@ class PurchaseModelTest extends TestCase
 
         $this->assertSame('private', $disk['visibility']);
         $this->assertTrue($disk['throw']);
-        $this->assertStringEndsWith('storage/app/private/proofs', $disk['root']);
+        $this->assertStringEndsWith('storage/app/private/proofs', str_replace('\\', '/', $disk['root']));
     }
 }

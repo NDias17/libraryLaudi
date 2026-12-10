@@ -1,0 +1,32 @@
+{
+    "admin": "admin@laudi.test",
+    "reader": "leitor@laudi.test",
+    "other_reader": "leitor2@laudi.test",
+    "ineligible_reader": "leitor3@laudi.test",
+    "password": "qa-password",
+    "books": {
+        "reviews": "qa-m6-rituais",
+        "hidden_only": "qa-m6-vozes",
+        "checkout": "qa-m6-checkout",
+        "approve": "qa-m6-aprovar",
+        "reject": "qa-m6-rejeitar",
+        "expired": "qa-m6-expirado",
+        "used": "qa-m6-usado",
+        "owned": "qa-m6-possuido",
+        "launch": "qa-m6-lancamento"
+    },
+    "coupons": {
+        "checkout": "LM-QA-M6-CHECKOUT",
+        "approve": "LM-QA-M6-APROVAR",
+        "reject": "LM-QA-M6-REJEITAR",
+        "used": "LM-QA-M6-USADO",
+        "expired": "LM-QA-M6-EXPIRADO",
+        "owned": "LM-QA-M6-POSSUIDO"
+    },
+    "purchases": {
+        "approve": 2,
+        "reject": 3,
+        "used": 4,
+        "owned": 5
+    }
+}

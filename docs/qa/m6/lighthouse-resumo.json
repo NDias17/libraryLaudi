@@ -1,0 +1,92 @@
+{
+    "measured_at": "2026-12-10T12:30:27.746Z",
+    "url": "http://127.0.0.1:8133",
+    "lighthouse": "13.7.0",
+    "form_factor": "mobile",
+    "throttling": "simulate",
+    "runs": [
+        {
+            "run": 1,
+            "performance": 66,
+            "accessibility": 100,
+            "fcp_ms": 810,
+            "lcp_ms": 3674,
+            "tbt_ms": 1056,
+            "cls": 0,
+            "speed_index_ms": 3810,
+            "observed_fcp_ms": 2004,
+            "observed_lcp_ms": 2071
+        },
+        {
+            "run": 2,
+            "performance": 82,
+            "accessibility": 100,
+            "fcp_ms": 816,
+            "lcp_ms": 816,
+            "tbt_ms": 714,
+            "cls": 0,
+            "speed_index_ms": 3063,
+            "observed_fcp_ms": 1534,
+            "observed_lcp_ms": 1534
+        },
+        {
+            "run": 3,
+            "performance": 68,
+            "accessibility": 100,
+            "fcp_ms": 808,
+            "lcp_ms": 3013,
+            "tbt_ms": 1383,
+            "cls": 0.004,
+            "speed_index_ms": 3844,
+            "observed_fcp_ms": 1966,
+            "observed_lcp_ms": 2049
+        },
+        {
+            "run": 4,
+            "performance": 76,
+            "accessibility": 100,
+            "fcp_ms": 1107,
+            "lcp_ms": 3548,
+            "tbt_ms": 529,
+            "cls": 0,
+            "speed_index_ms": 3046,
+            "observed_fcp_ms": 1557,
+            "observed_lcp_ms": 1624
+        },
+        {
+            "run": 5,
+            "performance": 81,
+            "accessibility": 100,
+            "fcp_ms": 1127,
+            "lcp_ms": 3261,
+            "tbt_ms": 425,
+            "cls": 0,
+            "speed_index_ms": 3063,
+            "observed_fcp_ms": 1515,
+            "observed_lcp_ms": 1548
+        },
+        {
+            "run": 6,
+            "performance": 80,
+            "accessibility": 100,
+            "fcp_ms": 1136,
+            "lcp_ms": 3498,
+            "tbt_ms": 402,
+            "cls": 0,
+            "speed_index_ms": 2978,
+            "observed_fcp_ms": 1524,
+            "observed_lcp_ms": 1607
+        }
+    ],
+    "medians": {
+        "performance": 78,
+        "accessibility": 100,
+        "fcp_ms": 962,
+        "lcp_ms": 3380,
+        "tbt_ms": 622,
+        "cls": 0,
+        "speed_index_ms": 3063,
+        "observed_fcp_ms": 1546,
+        "observed_lcp_ms": 1616
+    }
+}
