@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\CouponStatus;
 use App\Enums\PurchaseStatus;
+use App\Exceptions\Purchases\PurchaseException;
 use Database\Factories\PurchaseFactory;
 use DomainException;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -117,57 +118,63 @@ class Purchase extends Model
     /**
      * O comprovativo tem de estar persistido e pertencer a esta compra.
      *
-     * A criação do comprovativo e esta transição devem correr na mesma
-     * transacção; a #59 é responsável por esse limite.
+     * A transição e a reserva (no caso de re-submissão após rejeição) correm
+     * na mesma transacção. Se o cupão já não puder ser reservado, a compra
+     * não avança e o erro é devolvido ao formulário.
      */
     public function submitProof(?PaymentProof $proof = null): void
     {
-        $this->assertStatus(PurchaseStatus::AguardaComprovativo, PurchaseStatus::Rejeitada);
+        DB::transaction(function () use ($proof): void {
+            $purchase = $this->lockForUpdatePurchase();
 
-        if (
-            ! $proof instanceof PaymentProof
-            || ! $proof->exists
-            || (int) $proof->purchase_id !== (int) $this->id
-        ) {
-            throw new DomainException('É necessário anexar um comprovativo persistido a esta compra.');
-        }
+            $purchase->assertStatus(PurchaseStatus::AguardaComprovativo, PurchaseStatus::Rejeitada);
 
-        $wasRejected = $this->status === PurchaseStatus::Rejeitada;
+            if (
+                ! $proof instanceof PaymentProof
+                || ! $proof->exists
+                || (int) $proof->purchase_id !== (int) $purchase->id
+            ) {
+                throw new DomainException('É necessário anexar um comprovativo persistido a esta compra.');
+            }
 
-        DB::transaction(function () use ($wasRejected): void {
-            $this->forceFill([
+            if ($purchase->status === PurchaseStatus::Rejeitada) {
+                // Pode lançar PurchaseException: nesse caso nada é gravado.
+                $purchase->reserveCoupon();
+            }
+
+            $purchase->forceFill([
                 'status' => PurchaseStatus::EmValidacao,
                 'rejection_reason' => null,
                 'reviewed_by' => null,
                 'reviewed_at' => null,
             ])->save();
-
-            if ($wasRejected) {
-                $this->reserveCoupon();
-            }
         });
+
+        $this->refresh();
     }
 
     public function approve(User $reviewer): void
     {
-        $this->assertStatus(PurchaseStatus::EmValidacao);
-
         DB::transaction(function () use ($reviewer): void {
-            $this->forceFill([
+            $purchase = $this->lockForUpdatePurchase();
+
+            $purchase->assertStatus(PurchaseStatus::EmValidacao);
+
+            $purchase->consumeCoupon();
+
+            $purchase->forceFill([
                 'status' => PurchaseStatus::Aprovada,
                 'rejection_reason' => null,
                 'reviewed_by' => $reviewer->id,
                 'reviewed_at' => now(),
             ])->save();
-
-            $this->consumeCoupon();
         });
+
+        $this->refresh();
     }
 
     public function reject(User $reviewer, string $reason): void
     {
-        $this->assertStatus(PurchaseStatus::EmValidacao);
-
         $reason = trim($reason);
 
         if ($reason === '') {
@@ -175,28 +182,42 @@ class Purchase extends Model
         }
 
         DB::transaction(function () use ($reviewer, $reason): void {
-            $this->forceFill([
+            $purchase = $this->lockForUpdatePurchase();
+
+            $purchase->assertStatus(PurchaseStatus::EmValidacao);
+
+            $purchase->forceFill([
                 'status' => PurchaseStatus::Rejeitada,
                 'rejection_reason' => $reason,
                 'reviewed_by' => $reviewer->id,
                 'reviewed_at' => now(),
             ])->save();
 
-            $this->releaseCoupon();
+            $purchase->releaseCoupon();
         });
+
+        $this->refresh();
     }
 
     public function cancel(): void
     {
-        $this->assertStatus(PurchaseStatus::AguardaComprovativo, PurchaseStatus::EmValidacao);
-
         DB::transaction(function (): void {
-            $this->forceFill([
+            $purchase = $this->lockForUpdatePurchase();
+
+            $purchase->assertStatus(
+                PurchaseStatus::AguardaComprovativo,
+                PurchaseStatus::EmValidacao,
+                PurchaseStatus::Rejeitada,
+            );
+
+            $purchase->forceFill([
                 'status' => PurchaseStatus::Cancelada,
             ])->save();
 
-            $this->releaseCoupon();
+            $purchase->releaseCoupon();
         });
+
+        $this->refresh();
     }
 
     public static function generateReferenceCode(): string
@@ -229,10 +250,33 @@ class Purchase extends Model
 
     private function reserveCoupon(): void
     {
+        if ($this->coupon_id === null) {
+            return;
+        }
+
         $coupon = $this->lockedCoupon();
 
-        if (! $coupon instanceof Coupon || $coupon->status !== null) {
+        if (! $coupon instanceof Coupon) {
+            throw PurchaseException::couponNotOwned();
+        }
+
+        if (
+            $coupon->status === CouponStatus::Reservado
+            && (int) $coupon->purchase_id === (int) $this->id
+        ) {
             return;
+        }
+
+        if ($coupon->status !== null || $coupon->purchase_id !== null) {
+            throw PurchaseException::couponUnavailable();
+        }
+
+        if (now()->greaterThanOrEqualTo($coupon->valid_until)) {
+            throw PurchaseException::couponExpired();
+        }
+
+        if (now()->lessThan($coupon->valid_from)) {
+            throw PurchaseException::couponNotYetValid();
         }
 
         $coupon->forceFill([
@@ -289,6 +333,14 @@ class Purchase extends Model
             ->whereKey($this->coupon_id)
             ->lockForUpdate()
             ->first();
+    }
+
+    private function lockForUpdatePurchase(): self
+    {
+        return self::query()
+            ->whereKey($this->getKey())
+            ->lockForUpdate()
+            ->firstOrFail();
     }
 
     private function assertStatus(PurchaseStatus ...$allowed): void

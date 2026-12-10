@@ -114,7 +114,7 @@ final class CreatePurchase
             ->first();
 
         if (! $coupon instanceof Coupon) {
-            throw PurchaseException::couponNotFound();
+            throw PurchaseException::couponNotOwned();
         }
 
         if ((int) $coupon->user_id !== (int) $user->id) {

@@ -63,7 +63,7 @@ class PurchaseConcurrencyTest extends TestCase
         $this->assertCount(2, $results);
     }
 
-    public function test_concurrent_purchase_creation_with_the_same_coupon_reserves_it_once(): void
+    public function test_concurrent_purchase_creation_with_the_same_coupon_creates_one_purchase_and_one_reservation(): void
     {
         $user = User::factory()->create();
         $ebook = Ebook::factory()->published()->create(['price_kz' => 4000]);

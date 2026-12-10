@@ -117,6 +117,10 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('purchase')
         ->name('purchases.proofs.store');
 
+    Route::post('/compras/{purchase}/cancelar', [PurchaseController::class, 'cancel'])
+        ->whereNumber('purchase')
+        ->name('purchases.cancel');
+
     Route::post('/leitor/{ebook}/notas', [ReaderNoteController::class, 'store'])
         ->name('leitor.notas.store');
 

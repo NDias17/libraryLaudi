@@ -14,6 +14,7 @@ interface PurchaseDetail {
     created_at: string | null;
     can_submit_proof: boolean;
     is_approved: boolean;
+    cancel_url: string | null;
 }
 
 interface EbookSummary {
@@ -657,6 +658,20 @@ export default function Show({
                                     Ler Ebook
                                 </Link>
                             )}
+
+                            {purchase.status === 'rejeitada' &&
+                                purchase.cancel_url !== null && (
+                                    <Link
+                                        href={purchase.cancel_url}
+                                        method="post"
+                                        as="button"
+                                        className="mt-4 inline-flex rounded-md border border-[#8A3A32] px-4 py-2 text-sm font-semibold text-[#8A3A32] transition hover:bg-[#FBE3DF]"
+                                    >
+                                        {purchase.coupon !== null
+                                            ? 'Cancelar compra e comprar sem cupão'
+                                            : 'Cancelar compra'}
+                                    </Link>
+                                )}
 
                             {(purchase.status === 'cancelada' ||
                                 purchase.status === 'rejeitada') && (

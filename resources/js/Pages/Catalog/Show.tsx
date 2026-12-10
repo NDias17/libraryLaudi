@@ -224,11 +224,20 @@ function PurchaseActions({
                             Aplicar cupão de {coupon.percentage}%
                         </span>
                         <span className="mt-0.5 block text-xs text-[#2A1C13]/70">
-                            Poupas {formatPrice(coupon.discount_kz)} · Total{' '}
-                            {formatPrice(coupon.final_price_kz)}
-                            {coupon.valid_until_label !== null
-                                ? ` · válido até ${coupon.valid_until_label}`
-                                : ''}
+                            {applyCoupon ? (
+                                <>
+                                    Poupas {formatPrice(coupon.discount_kz)} ·
+                                    Total {formatPrice(coupon.final_price_kz)}
+                                    {coupon.valid_until_label !== null
+                                        ? ` · válido até ${coupon.valid_until_label}`
+                                        : ''}
+                                </>
+                            ) : (
+                                <>
+                                    Sem cupão · Total{' '}
+                                    {formatPrice(ebook.price_kz)}
+                                </>
+                            )}
                         </span>
                     </span>
                 </label>

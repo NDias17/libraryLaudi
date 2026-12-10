@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Purchases\Schemas;
 
 use App\Enums\PurchaseStatus;
 use App\Models\PaymentProof;
+use App\Models\Purchase;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Schema;
@@ -28,7 +29,12 @@ class PurchaseInfolist
                     ->formatStateUsing(fn (int $state): string => number_format($state, 0, ',', '.').' Kz'),
                 TextEntry::make('coupon.percentage')
                     ->label('Cupão aplicado')
-                    ->formatStateUsing(fn (?int $state): string => $state === null ? '—' : $state.'%')
+                    ->formatStateUsing(fn (?int $state, Purchase $record): string => match (true) {
+                        $state === null => '—',
+                        $record->status === PurchaseStatus::Rejeitada,
+                        $record->status === PurchaseStatus::Cancelada => $state.'% (libertado)',
+                        default => $state.'%',
+                    })
                     ->placeholder('—'),
                 TextEntry::make('final_price_kz')
                     ->label('Preço final')

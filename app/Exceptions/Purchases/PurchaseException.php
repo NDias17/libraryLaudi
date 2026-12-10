@@ -41,14 +41,9 @@ final class PurchaseException extends DomainException
         return new self('Não foi possível guardar o comprovativo.');
     }
 
-    public static function couponNotFound(): self
-    {
-        return new self('O cupão indicado não existe.');
-    }
-
     public static function couponNotOwned(): self
     {
-        return new self('Este cupão não pertence à tua conta.');
+        return new self('Este cupão não está disponível para a tua conta.');
     }
 
     public static function couponWrongEbook(): self

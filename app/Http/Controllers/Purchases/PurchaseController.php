@@ -10,6 +10,7 @@ use App\Models\Purchase;
 use App\Models\User;
 use App\Services\Purchases\CreatePurchase;
 use App\Services\Purchases\SubmitPaymentProof;
+use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -99,6 +100,9 @@ final class PurchaseController extends Controller
             'payment' => $this->paymentConfig(),
             'proof_max_kb' => (int) config('purchases.proof_max_kb'),
             'store_proof_url' => route('purchases.proofs.store', $purchase),
+            'cancel_url' => $purchase->status->canBeCancelled()
+                ? route('purchases.cancel', $purchase)
+                : null,
             'book_url' => route('biblioteca.show', $ebook),
             'library_url' => route('biblioteca.index'),
             'reader_url' => $purchase->isApproved()
@@ -151,6 +155,23 @@ final class PurchaseController extends Controller
         return redirect()
             ->route('purchases.show', $purchase)
             ->with('success', 'Comprovativo submetido. A compra está em validação.');
+    }
+
+    public function cancel(Purchase $purchase): RedirectResponse
+    {
+        Gate::authorize('cancel', $purchase);
+
+        $ebook = $purchase->ebook;
+
+        try {
+            $purchase->cancel();
+        } catch (DomainException $exception) {
+            return back()->with('error', $exception->getMessage());
+        }
+
+        return redirect()
+            ->route('biblioteca.show', $ebook)
+            ->with('success', 'Compra cancelada. Podes iniciar uma nova compra sem o cupão.');
     }
 
     private function redirectAfterPurchaseConflict(

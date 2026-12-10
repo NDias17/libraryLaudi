@@ -15,6 +15,7 @@ use App\Services\Purchases\SubmitPaymentProof;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class CouponOnPurchaseTest extends TestCase
@@ -80,7 +81,7 @@ class CouponOnPurchaseTest extends TestCase
             ->create();
 
         $this->expectException(PurchaseException::class);
-        $this->expectExceptionMessage('Este cupão não pertence à tua conta.');
+        $this->expectExceptionMessage('Este cupão não está disponível para a tua conta.');
 
         app(CreatePurchase::class)->handle($user, $ebook, $coupon->id);
     }
@@ -290,6 +291,210 @@ class CouponOnPurchaseTest extends TestCase
         $this->assertSame($coupon->id, $purchase->coupon_id);
         $this->assertSame(2000, $purchase->discount_kz);
         $this->assertSame(6000, $purchase->final_price_kz);
+    }
+
+    public function test_resubmitting_after_the_coupon_expires_is_blocked_without_changing_the_purchase(): void
+    {
+        $user = User::factory()->create();
+        $reviewer = User::factory()->admin()->create();
+        $ebook = Ebook::factory()->published()->create(['price_kz' => 5000]);
+        $coupon = Coupon::factory()
+            ->available()
+            ->for($user, 'user')
+            ->for($ebook, 'ebook')
+            ->create(['percentage' => 50]);
+
+        $purchase = app(CreatePurchase::class)->handle($user, $ebook, $coupon->id);
+        $purchase->forceFill(['status' => PurchaseStatus::EmValidacao])->save();
+        $purchase->reject($reviewer, 'Comprovativo ilegível.');
+
+        $coupon->forceFill([
+            'valid_from' => now()->subDays(2),
+            'valid_until' => now()->subHour(),
+        ])->save();
+
+        try {
+            app(SubmitPaymentProof::class)->handle(
+                $purchase->fresh(),
+                new UploadedFile(
+                    base_path('tests/Fixtures/pdf/texto-simples.pdf'),
+                    'comprovativo.pdf',
+                    'application/pdf',
+                    null,
+                    true,
+                ),
+            );
+
+            $this->fail('A re-submissão devia ter sido bloqueada.');
+        } catch (PurchaseException $exception) {
+            $this->assertSame('Este cupão terminou a validade.', $exception->getMessage());
+        }
+
+        $this->assertSame(PurchaseStatus::Rejeitada, $purchase->fresh()->status);
+        $this->assertDatabaseCount('payment_proofs', 0);
+
+        $coupon->refresh();
+
+        $this->assertNull($coupon->status);
+        $this->assertNull($coupon->purchase_id);
+        $this->assertSame($purchase->coupon_id, $coupon->id);
+    }
+
+    public function test_resubmitting_with_the_coupon_reserved_by_another_purchase_is_blocked(): void
+    {
+        $user = User::factory()->create();
+        $reviewer = User::factory()->admin()->create();
+        $ebook = Ebook::factory()->published()->create(['price_kz' => 5000]);
+        $coupon = Coupon::factory()
+            ->available()
+            ->for($user, 'user')
+            ->for($ebook, 'ebook')
+            ->create(['percentage' => 50]);
+
+        $purchase = app(CreatePurchase::class)->handle($user, $ebook, $coupon->id);
+        $purchase->forceFill(['status' => PurchaseStatus::EmValidacao])->save();
+        $purchase->reject($reviewer, 'Comprovativo ilegível.');
+
+        $otherPurchase = Purchase::factory()
+            ->for($user, 'user')
+            ->for($ebook, 'ebook')
+            ->create();
+
+        $coupon->forceFill([
+            'status' => CouponStatus::Reservado,
+            'purchase_id' => $otherPurchase->id,
+            'reserved_at' => now(),
+        ])->save();
+
+        try {
+            app(SubmitPaymentProof::class)->handle(
+                $purchase->fresh(),
+                new UploadedFile(
+                    base_path('tests/Fixtures/pdf/texto-simples.pdf'),
+                    'comprovativo.pdf',
+                    'application/pdf',
+                    null,
+                    true,
+                ),
+            );
+
+            $this->fail('A re-submissão devia ter sido bloqueada.');
+        } catch (PurchaseException $exception) {
+            $this->assertSame('Este cupão já foi usado ou está reservado noutra compra.', $exception->getMessage());
+        }
+
+        $this->assertSame(PurchaseStatus::Rejeitada, $purchase->fresh()->status);
+        $this->assertDatabaseCount('payment_proofs', 0);
+        $this->assertSame($otherPurchase->id, $coupon->fresh()->purchase_id);
+    }
+
+    public function test_the_checkout_can_create_a_purchase_without_applying_the_coupon(): void
+    {
+        $user = User::factory()->create();
+        $ebook = Ebook::factory()->published()->create(['price_kz' => 8000]);
+        $coupon = Coupon::factory()
+            ->available()
+            ->for($user, 'user')
+            ->for($ebook, 'ebook')
+            ->create(['percentage' => 25]);
+
+        $this->actingAs($user)
+            ->post(route('purchases.store', $ebook), ['coupon_id' => null])
+            ->assertRedirect();
+
+        $purchase = Purchase::query()->firstOrFail();
+
+        $this->assertNull($purchase->coupon_id);
+        $this->assertSame(0, $purchase->discount_kz);
+        $this->assertSame(8000, $purchase->final_price_kz);
+        $this->assertTrue($coupon->fresh()->isAvailable());
+    }
+
+    public function test_the_purchase_page_shows_the_coupon_percentage_and_discount(): void
+    {
+        $user = User::factory()->create();
+        $ebook = Ebook::factory()->published()->create(['price_kz' => 8000]);
+        $coupon = Coupon::factory()
+            ->available()
+            ->for($user, 'user')
+            ->for($ebook, 'ebook')
+            ->create(['percentage' => 25]);
+
+        $purchase = app(CreatePurchase::class)->handle($user, $ebook, $coupon->id);
+
+        $this->actingAs($user)
+            ->get(route('purchases.show', $purchase))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('purchase.discount_kz', 2000)
+                ->where('purchase.final_price_kz', 6000)
+                ->where('purchase.coupon.percentage', 25)
+                ->where('purchase.coupon.code', $coupon->code),
+            );
+    }
+
+    public function test_a_coupon_is_not_offered_when_the_reader_already_has_an_active_or_approved_purchase(): void
+    {
+        $user = User::factory()->create();
+        $ebook = Ebook::factory()->published()->create();
+        Coupon::factory()
+            ->available()
+            ->for($user, 'user')
+            ->for($ebook, 'ebook')
+            ->create();
+
+        Purchase::factory()
+            ->emValidacao()
+            ->for($user, 'user')
+            ->for($ebook, 'ebook')
+            ->create();
+
+        $this->actingAs($user)
+            ->get(route('biblioteca.show', $ebook))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('coupon', null));
+    }
+
+    public function test_cancelling_a_rejected_purchase_allows_a_new_purchase_without_the_coupon(): void
+    {
+        $user = User::factory()->create();
+        $reviewer = User::factory()->admin()->create();
+        $ebook = Ebook::factory()->published()->create(['price_kz' => 5000]);
+        $coupon = Coupon::factory()
+            ->available()
+            ->for($user, 'user')
+            ->for($ebook, 'ebook')
+            ->create(['percentage' => 50]);
+
+        $purchase = app(CreatePurchase::class)->handle($user, $ebook, $coupon->id);
+        $purchase->forceFill(['status' => PurchaseStatus::EmValidacao])->save();
+        $purchase->reject($reviewer, 'Comprovativo ilegível.');
+
+        $this->actingAs($user)
+            ->post(route('purchases.cancel', $purchase))
+            ->assertRedirect(route('biblioteca.show', $ebook));
+
+        $this->assertSame(PurchaseStatus::Cancelada, $purchase->fresh()->status);
+
+        $this->actingAs($user)
+            ->post(route('purchases.store', $ebook))
+            ->assertRedirect();
+
+        $newPurchase = Purchase::query()->latest('id')->firstOrFail();
+
+        $this->assertNotSame($purchase->id, $newPurchase->id);
+        $this->assertNull($newPurchase->coupon_id);
+        $this->assertSame(5000, $newPurchase->final_price_kz);
+        $this->assertTrue($coupon->fresh()->isAvailable());
+    }
+
+    public function test_a_reader_cannot_cancel_someone_elses_purchase(): void
+    {
+        $purchase = Purchase::factory()->rejected()->create();
+
+        $this->actingAs(User::factory()->create())
+            ->post(route('purchases.cancel', $purchase))
+            ->assertForbidden();
     }
 
     public function test_an_ineligible_coupon_returns_a_clear_error(): void
