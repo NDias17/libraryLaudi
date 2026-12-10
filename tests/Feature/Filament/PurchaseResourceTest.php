@@ -2,9 +2,11 @@
 
 namespace Tests\Feature\Filament;
 
+use App\Enums\CouponStatus;
 use App\Enums\PurchaseStatus;
 use App\Filament\Resources\Purchases\Pages\ListPurchases;
 use App\Filament\Resources\Purchases\Pages\ViewPurchase;
+use App\Models\Coupon;
 use App\Models\PaymentProof;
 use App\Models\Purchase;
 use App\Models\User;
@@ -146,5 +148,54 @@ class PurchaseResourceTest extends TestCase
         Livewire::test(ViewPurchase::class, ['record' => $purchase->getRouteKey()])
             ->assertSee('Abrir comprovativo')
             ->assertDontSee('purchases/'.$purchase->id.'/segredo.pdf');
+    }
+
+    public function test_the_review_page_shows_the_coupon_and_discount_without_the_code(): void
+    {
+        $coupon = Coupon::factory()->available()->create(['percentage' => 25]);
+        $purchase = Purchase::factory()
+            ->emValidacao()
+            ->for($coupon->user, 'user')
+            ->for($coupon->ebook, 'ebook')
+            ->create([
+                'coupon_id' => $coupon->id,
+                'original_price_kz' => 8000,
+                'discount_kz' => 2000,
+                'final_price_kz' => 6000,
+            ]);
+
+        $coupon->forceFill([
+            'status' => CouponStatus::Reservado,
+            'purchase_id' => $purchase->id,
+            'reserved_at' => now(),
+        ])->save();
+
+        $this->actingAs(User::factory()->admin()->create());
+
+        Livewire::test(ViewPurchase::class, ['record' => $purchase->getRouteKey()])
+            ->assertSee('Cupão aplicado')
+            ->assertSee('25%')
+            ->assertSee('2.000 Kz')
+            ->assertDontSee($coupon->code);
+    }
+
+    public function test_the_review_page_shows_a_released_coupon_as_released(): void
+    {
+        $coupon = Coupon::factory()->available()->create(['percentage' => 25]);
+        $purchase = Purchase::factory()
+            ->rejected()
+            ->for($coupon->user, 'user')
+            ->for($coupon->ebook, 'ebook')
+            ->create([
+                'coupon_id' => $coupon->id,
+                'original_price_kz' => 8000,
+                'discount_kz' => 2000,
+                'final_price_kz' => 6000,
+            ]);
+
+        $this->actingAs(User::factory()->admin()->create());
+
+        Livewire::test(ViewPurchase::class, ['record' => $purchase->getRouteKey()])
+            ->assertSee('25% (libertado)');
     }
 }

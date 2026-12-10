@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Purchases\Schemas;
 
 use App\Enums\PurchaseStatus;
 use App\Models\PaymentProof;
+use App\Models\Purchase;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Schema;
@@ -23,6 +24,18 @@ class PurchaseInfolist
                     ->label('Email'),
                 TextEntry::make('ebook.title')
                     ->label('Ebook'),
+                TextEntry::make('original_price_kz')
+                    ->label('Preço original')
+                    ->formatStateUsing(fn (int $state): string => number_format($state, 0, ',', '.').' Kz'),
+                TextEntry::make('coupon.percentage')
+                    ->label('Cupão aplicado')
+                    ->formatStateUsing(fn (?int $state, Purchase $record): string => match (true) {
+                        $state === null => '—',
+                        $record->status === PurchaseStatus::Rejeitada,
+                        $record->status === PurchaseStatus::Cancelada => $state.'% (libertado)',
+                        default => $state.'%',
+                    })
+                    ->placeholder('—'),
                 TextEntry::make('final_price_kz')
                     ->label('Preço final')
                     ->formatStateUsing(fn (int $state): string => number_format($state, 0, ',', '.').' Kz'),
@@ -43,6 +56,10 @@ class PurchaseInfolist
                     ->placeholder('—'),
                 TextEntry::make('reviewed_at')
                     ->label('Revista em')
+                    ->dateTime('d/m/Y H:i')
+                    ->placeholder('—'),
+                TextEntry::make('expires_at')
+                    ->label('Comprovativo até')
                     ->dateTime('d/m/Y H:i')
                     ->placeholder('—'),
                 TextEntry::make('created_at')

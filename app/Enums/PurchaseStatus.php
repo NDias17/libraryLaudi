@@ -66,6 +66,10 @@ enum PurchaseStatus: string
 
     public function canBeCancelled(): bool
     {
-        return in_array($this, [self::AguardaComprovativo, self::EmValidacao], true);
+        return in_array($this, [
+            self::AguardaComprovativo,
+            self::EmValidacao,
+            self::Rejeitada,
+        ], true);
     }
 }

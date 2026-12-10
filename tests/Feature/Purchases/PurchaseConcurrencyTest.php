@@ -4,6 +4,7 @@ namespace Tests\Feature\Purchases;
 
 use App\Enums\PurchaseStatus;
 use App\Exceptions\Purchases\PurchaseException;
+use App\Models\Coupon;
 use App\Models\Ebook;
 use App\Models\PaymentProof;
 use App\Models\Purchase;
@@ -60,6 +61,41 @@ class PurchaseConcurrencyTest extends TestCase
         $this->assertContains('ok', $results);
         $this->assertContains('blocked', $results);
         $this->assertCount(2, $results);
+    }
+
+    public function test_concurrent_purchase_creation_with_the_same_coupon_creates_one_purchase_and_one_reservation(): void
+    {
+        $user = User::factory()->create();
+        $ebook = Ebook::factory()->published()->create(['price_kz' => 4000]);
+        $coupon = Coupon::factory()
+            ->available()
+            ->for($user, 'user')
+            ->for($ebook, 'ebook')
+            ->create(['percentage' => 10]);
+        $userId = $user->id;
+        $ebookId = $ebook->id;
+        $couponId = $coupon->id;
+
+        $results = $this->runConcurrently(function () use ($userId, $ebookId, $couponId): void {
+            app(CreatePurchase::class)->handle(
+                User::query()->findOrFail($userId),
+                Ebook::query()->findOrFail($ebookId),
+                $couponId,
+            );
+        });
+
+        $this->assertContains('ok', $results);
+        $this->assertContains('blocked', $results);
+        $this->assertCount(2, $results);
+        $this->assertSame(1, Purchase::query()
+            ->where('user_id', $userId)
+            ->where('ebook_id', $ebookId)
+            ->where('coupon_id', $couponId)
+            ->count());
+        $this->assertSame(1, Coupon::query()
+            ->whereKey($couponId)
+            ->whereNotNull('purchase_id')
+            ->count());
     }
 
     public function test_concurrent_proof_submissions_keep_one_proof_and_delete_the_losing_file(): void

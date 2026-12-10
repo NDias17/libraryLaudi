@@ -10,6 +10,7 @@ use App\Models\Purchase;
 use App\Models\User;
 use App\Services\Purchases\CreatePurchase;
 use App\Services\Purchases\SubmitPaymentProof;
+use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -34,8 +35,16 @@ final class PurchaseController extends Controller
             abort(403);
         }
 
+        $validated = $request->validate([
+            'coupon_id' => ['nullable', 'integer'],
+        ]);
+
         try {
-            $purchase = $createPurchase->handle($user, $ebook);
+            $purchase = $createPurchase->handle(
+                $user,
+                $ebook,
+                isset($validated['coupon_id']) ? (int) $validated['coupon_id'] : null,
+            );
         } catch (PurchaseException $exception) {
             return $this->redirectAfterPurchaseConflict($user, $ebook, $exception);
         }
@@ -49,7 +58,7 @@ final class PurchaseController extends Controller
     {
         Gate::authorize('view', $purchase);
 
-        $purchase->load(['ebook', 'proofs']);
+        $purchase->load(['ebook', 'proofs', 'coupon']);
         $ebook = $purchase->ebook;
 
         abort_unless($ebook instanceof Ebook, 404);
@@ -65,7 +74,14 @@ final class PurchaseController extends Controller
                 'original_price_kz' => $purchase->original_price_kz,
                 'discount_kz' => $purchase->discount_kz,
                 'final_price_kz' => $purchase->final_price_kz,
+                'coupon' => $purchase->coupon === null
+                    ? null
+                    : [
+                        'percentage' => $purchase->coupon->percentage,
+                        'code' => $purchase->coupon->code,
+                    ],
                 'created_at' => $purchase->created_at?->toIso8601String(),
+                'expires_at' => $purchase->expires_at?->toIso8601String(),
                 'can_submit_proof' => $purchase->status->canSubmitProof(),
                 'is_approved' => $purchase->isApproved(),
             ],
@@ -85,6 +101,9 @@ final class PurchaseController extends Controller
             'payment' => $this->paymentConfig(),
             'proof_max_kb' => (int) config('purchases.proof_max_kb'),
             'store_proof_url' => route('purchases.proofs.store', $purchase),
+            'cancel_url' => $purchase->status->canBeCancelled()
+                ? route('purchases.cancel', $purchase)
+                : null,
             'book_url' => route('biblioteca.show', $ebook),
             'library_url' => route('biblioteca.index'),
             'reader_url' => $purchase->isApproved()
@@ -137,6 +156,23 @@ final class PurchaseController extends Controller
         return redirect()
             ->route('purchases.show', $purchase)
             ->with('success', 'Comprovativo submetido. A compra está em validação.');
+    }
+
+    public function cancel(Purchase $purchase): RedirectResponse
+    {
+        Gate::authorize('cancel', $purchase);
+
+        $ebook = $purchase->ebook;
+
+        try {
+            $purchase->cancel();
+        } catch (DomainException $exception) {
+            return back()->with('error', $exception->getMessage());
+        }
+
+        return redirect()
+            ->route('biblioteca.show', $ebook)
+            ->with('success', 'Compra cancelada. Podes iniciar uma nova compra sem o cupão.');
     }
 
     private function redirectAfterPurchaseConflict(

@@ -10,9 +10,12 @@ interface PurchaseDetail {
     original_price_kz: number;
     discount_kz: number;
     final_price_kz: number;
+    coupon: { percentage: number; code: string } | null;
     created_at: string | null;
+    expires_at: string | null;
     can_submit_proof: boolean;
     is_approved: boolean;
+    cancel_url: string | null;
 }
 
 interface EbookSummary {
@@ -420,6 +423,13 @@ export default function Show({
                                         {formatDate(purchase.created_at)}
                                     </p>
                                 )}
+                                {purchase.status === 'aguarda_comprovativo' &&
+                                    purchase.expires_at !== null && (
+                                        <p className="mt-1 text-xs text-[#8B7A6D]">
+                                            Submete o comprovativo até{' '}
+                                            {formatDate(purchase.expires_at)}.
+                                        </p>
+                                    )}
                             </div>
                         </div>
 
@@ -435,7 +445,12 @@ export default function Show({
 
                             {purchase.discount_kz > 0 && (
                                 <div className="flex items-center justify-between gap-3">
-                                    <dt className="text-[#685D49]">Desconto</dt>
+                                    <dt className="text-[#685D49]">
+                                        Desconto
+                                        {purchase.coupon !== null
+                                            ? ` (cupão ${purchase.coupon.percentage}%)`
+                                            : ''}
+                                    </dt>
                                     <dd className="text-[#8A6A3A]">
                                         −{formatPrice(purchase.discount_kz)}
                                     </dd>
@@ -651,6 +666,20 @@ export default function Show({
                                     Ler Ebook
                                 </Link>
                             )}
+
+                            {purchase.status === 'rejeitada' &&
+                                purchase.cancel_url !== null && (
+                                    <Link
+                                        href={purchase.cancel_url}
+                                        method="post"
+                                        as="button"
+                                        className="mt-4 inline-flex rounded-md border border-[#8A3A32] px-4 py-2 text-sm font-semibold text-[#8A3A32] transition hover:bg-[#FBE3DF]"
+                                    >
+                                        {purchase.coupon !== null
+                                            ? 'Cancelar compra e comprar sem cupão'
+                                            : 'Cancelar compra'}
+                                    </Link>
+                                )}
 
                             {(purchase.status === 'cancelada' ||
                                 purchase.status === 'rejeitada') && (

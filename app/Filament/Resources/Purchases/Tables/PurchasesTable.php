@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Purchases\Tables;
 
 use App\Enums\PurchaseStatus;
 use App\Filament\Resources\Purchases\Actions\PurchaseActions;
+use App\Models\Purchase;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -36,6 +37,21 @@ class PurchasesTable
                     ->label('Preço')
                     ->formatStateUsing(fn (int $state): string => number_format($state, 0, ',', '.').' Kz')
                     ->sortable(),
+                TextColumn::make('discount_kz')
+                    ->label('Desconto')
+                    ->formatStateUsing(fn (int $state): string => $state > 0
+                        ? '−'.number_format($state, 0, ',', '.').' Kz'
+                        : '—')
+                    ->toggleable(),
+                TextColumn::make('coupon.percentage')
+                    ->label('Cupão')
+                    ->formatStateUsing(fn (?int $state, Purchase $record): string => match (true) {
+                        $state === null => '—',
+                        $record->status === PurchaseStatus::Rejeitada,
+                        $record->status === PurchaseStatus::Cancelada => $state.'% (libertado)',
+                        default => $state.'%',
+                    })
+                    ->toggleable(),
                 TextColumn::make('status')
                     ->label('Estado')
                     ->badge()

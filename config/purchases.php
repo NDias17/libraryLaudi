@@ -16,6 +16,14 @@ return [
 
     'proof_max_kb' => (int) env('PURCHASE_PROOF_MAX_KB', 5120),
 
+    /*
+    | Prazo para submeter o comprovativo, em horas. Uma compra em
+    | `aguarda_comprovativo` que o ultrapasse é cancelada automaticamente e
+    | liberta o cupão reservado. O valor é configurável porque é uma decisão
+    | de produto, não uma regra dos cupões.
+    */
+    'proof_deadline_hours' => (int) env('PURCHASE_PROOF_DEADLINE_HOURS', 48),
+
     'proof_mime_types' => [
         'application/pdf',
         'image/jpeg',

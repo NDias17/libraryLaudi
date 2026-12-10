@@ -28,6 +28,12 @@ final class PurchasePolicy
             && $purchase->status->canSubmitProof();
     }
 
+    public function cancel(User $user, Purchase $purchase): bool
+    {
+        return $purchase->user_id === $user->id
+            && $purchase->status->canBeCancelled();
+    }
+
     private function isStaff(User $user): bool
     {
         return $user->role->canAccessPanel();
