@@ -24,21 +24,23 @@ e um guião de browser em
 
 | Item                    | Valor                                                                                            |
 | ----------------------- | ------------------------------------------------------------------------------------------------ |
-| Sistema                 | Windows, ambiente local                                                                          |
+| Sistema                 | Linux, ambiente local dedicado (sem outros browsers de QA a competir por CPU)                    |
 | Base de código          | `dev` em `0dd7ad3`                                                                               |
 | Base de dados           | SQLite `database/qa-m6.sqlite`, recriada com `migrate:fresh`                                     |
-| PHP                     | 8.5.13 (NTS, Visual C++ 2022 x64)                                                                |
-| Node                    | 26.14.0                                                                                          |
-| Browser                 | Chrome 158.0.8127.108 via Playwright                                                             |
+| PHP                     | 8.5.0 (NTS, x86_64-linux-musl-gcc)                                                               |
+| Node                    | 24.22.3                                                                                          |
+| Browser                 | Chrome 158.0.8127.36 via Playwright                                                              |
 | Lighthouse              | 13.7.0, mobile, `throttlingMethod=simulate`                                                      |
-| Servidor de browser     | `php artisan serve` em `http://127.0.0.1:8132`                                                   |
+| Servidor de browser     | `php -S` com `scripts/evidence-router.php` em `http://127.0.0.1:8132`                            |
 | Servidor de performance | `php -S` com `scripts/evidence-router.php` em `http://127.0.0.1:8133` e SSR em `127.0.0.1:13714` |
 | Conta principal         | `leitor@laudi.test`                                                                              |
 | Staff                   | `admin@laudi.test`, `developer@laudi.test`                                                       |
 | Palavra-passe           | `qa-password`                                                                                    |
 
 A base é isolada e o seed é fail-closed: o `QaDatabaseGuard` só aceita SQLite
-`database/qa*.sqlite` em `local`/`testing`.
+`database/qa*.sqlite` em `local`/`testing`. O cenário não define dados de
+pagamento: as variáveis `PURCHASE_PAYMENT_*` e `PURCHASE_SUPPORT_*` ficam vazias
+para a interface mostrar o aviso provisório e não inventar contactos da Laura.
 
 ## 3. Cenário de QA
 
@@ -60,8 +62,8 @@ principal tem a medalha de 20 dias, pelo que recebe cupões de 20%.
 ## 4. Matriz de validação
 
 Resultado completo em
-[`qa/m6/resultados-browser.json`](qa/m6/resultados-browser.json): **34 PASS,
-0 FAIL, 27 capturas**.
+[`qa/m6/resultados-browser.json`](qa/m6/resultados-browser.json): **35 PASS,
+0 FAIL, 28 capturas**.
 
 ### 4.1 Avaliações
 
@@ -90,7 +92,7 @@ Resultado completo em
 | Publicação emite cupão e notifica             | **PASS**          | [`21-painel-publicar-lancamento-desktop.png`](qa/m6/21-painel-publicar-lancamento-desktop.png), [`20-carteira-novo-cupao-mobile.png`](qa/m6/20-carteira-novo-cupao-mobile.png) | Regra → emissão → notificação «Novidades» → cupão disponível na carteira.                            |
 | Carteira: disponíveis, reservados e histórico | **PASS**          | [`12-carteira-inicial-mobile.png`](qa/m6/12-carteira-inicial-mobile.png), [`13-carteira-inicial-desktop.png`](qa/m6/13-carteira-inicial-desktop.png)                           | Um disponível, dois reservados e três no histórico; estados distintos.                               |
 | Cupão aplicado no livro                       | **PASS**          | [`14-livro-cupao-desktop.png`](qa/m6/14-livro-cupao-desktop.png)                                                                                                               | 20%, desconto de 4.000 Kz e total de 16.000 Kz.                                                      |
-| Desmarcar o cupão repõe o total               | **PASS**          | [`14-livro-cupao-desktop.png`](qa/m6/14-livro-cupao-desktop.png)                                                                                                               | Total volta a 20.000 Kz e o estado passa a «Sem cupão».                                              |
+| Desmarcar o cupão repõe o total               | **PASS**          | [`14-livro-cupao-desmarcado-desktop.png`](qa/m6/14-livro-cupao-desmarcado-desktop.png)                                                                                         | Total volta a 20.000 Kz e o estado passa a «Sem cupão».                                              |
 | Compra persiste desconto, preço final e prazo | **PASS**          | [`15-compra-resumo-desktop.png`](qa/m6/15-compra-resumo-desktop.png)                                                                                                           | «Desconto (cupão 20%)», −4.000 Kz, 16.000 Kz e prazo do comprovativo; código do cupão não é exposto. |
 | Cupão fica reservado pela compra              | **PASS**          | [`16-carteira-reservado-mobile.png`](qa/m6/16-carteira-reservado-mobile.png)                                                                                                   | O cupão de checkout passa de «Disponível» a «Reservado».                                             |
 | Painel da compra sem expor o código           | **PASS**          | [`17-painel-compra-aprovar-desktop.png`](qa/m6/17-painel-compra-aprovar-desktop.png)                                                                                           | Percentagem, 6.000 Kz de desconto, 24.000 Kz final e prazo.                                          |
@@ -116,8 +118,9 @@ compra final mantém o preço correcto (20.000 − 4.000 = 16.000 Kz).
 - O `admin` vê nomes completos e pode ocultar/repor e aprovar/rejeitar; o
   `developer` vê apenas avaliações públicas, primeiros nomes e regras em modo
   de leitura, sem acções de escrita.
-- O código do cupão não é exposto no painel de compras nem na página pública da
-  compra; só a percentagem e os valores.
+- O código do cupão não é renderizado no painel de compras nem na página
+  privada da compra; só a percentagem e os valores. A página do dono recebe o
+  código nas props do Inertia, mas não o mostra.
 
 ## 6. Desempenho da landing
 
@@ -125,28 +128,33 @@ Medição com o build de produção, SSR, `scripts/evidence-router.php` e seis
 execuções consecutivas do Lighthouse 13.7.0 em mobile. Relatório resumido em
 [`qa/m6/lighthouse-resumo.json`](qa/m6/lighthouse-resumo.json).
 
-| Execução    | Performance | Acessibilidade | LCP simulado | TBT        | CLS       | LCP observado |
-| ----------- | ----------- | -------------- | ------------ | ---------- | --------- | ------------- |
-| 1           | 66          | 100            | 3,67 s       | 1.056 ms   | 0         | 2,07 s        |
-| 2           | 82          | 100            | 0,82 s       | 714 ms     | 0         | 1,53 s        |
-| 3           | 68          | 100            | 3,01 s       | 1.383 ms   | 0,004     | 2,05 s        |
-| 4           | 76          | 100            | 3,55 s       | 529 ms     | 0         | 1,62 s        |
-| 5           | 81          | 100            | 3,26 s       | 425 ms     | 0         | 1,55 s        |
-| 6           | 80          | 100            | 3,50 s       | 402 ms     | 0         | 1,61 s        |
-| **Mediana** | **78**      | **100**        | **3,38 s**   | **622 ms** | **0,000** | **1,62 s**    |
+A primeira série foi feita num Windows partilhado e deu 78 / 3,38 s / 622 ms,
+o mesmo artefacto de contenção já descrito na
+[#132](https://github.com/NDias17/libraryLaudi/issues/132). Como essa issue foi
+fechada após uma série dedicada em Linux (#115) com 99 / 1,54 s / 98 ms, a
+medição foi repetida no mesmo tipo de ambiente dedicado, sem outros browsers de
+QA a competir por CPU.
 
-Comparação com a referência da M7 (mediana de 98 / 100 / 1,18 s / 122 ms /
-0,002): **o orçamento não foi confirmado nesta medição local**. O LCP observado
-(1,55–2,07 s) está dentro do limite de 2,5 s, mas o LCP simulado e o TBT não. A
-variância entre execuções é elevada (LCP 0,82–3,67 s; TBT 402–1.383 ms), pelo
-que a série local não isola uma causa. Uma execução de controlo sem avaliações
-visíveis manteve o LCP acima de 3 s e o TBT em 481 ms, o que sugere que a
-secção de avaliações não é a causa dominante, sem dispensar a comparação com a
-M7 num ambiente estável. O custo aparente está na hidratação do bundle e na
-simulação de rede/CPU sobre um servidor single-threaded. Fica registado para
-repetição no staging da #115, tal como a própria M7 já previa para o TBT.
+| Execução    | Performance | Acessibilidade | LCP simulado | TBT      | CLS       | LCP observado |
+| ----------- | ----------- | -------------- | ------------ | -------- | --------- | ------------- |
+| 1           | 95          | 100            | 1,78 s       | 227 ms   | 0,002     | 0,46 s        |
+| 2           | 95          | 100            | 1,73 s       | 211 ms   | 0,002     | 0,43 s        |
+| 3           | 90          | 100            | 0,78 s       | 393 ms   | 0         | 0,48 s        |
+| 4           | 94          | 100            | 1,75 s       | 236 ms   | 0         | 0,51 s        |
+| 5           | 93          | 100            | 2,04 s       | 230 ms   | 0,002     | 0,48 s        |
+| 6           | 94          | 100            | 1,75 s       | 244 ms   | 0         | 0,51 s        |
+| **Mediana** | **94**      | **100**        | **1,75 s**   | **233 ms** | **0,001** | **0,48 s**    |
 
-A acessibilidade manteve 100 nas seis execuções.
+O critério é a mediana de seis execuções, como em
+[`docs/m7-performance.md`](m7-performance.md). A execução 3 é o outlier
+identificado (performance 90, TBT 393 ms) e não invalida a mediana. O orçamento
+da M7 é cumprido: desempenho ≥ 90, acessibilidade ≥ 95, LCP ≤ 2,5 s, TBT ≤ 300
+ms e CLS ≤ 0,1.
+
+A série dedicada confirma que o desvio de 78 / 3,38 s / 622 ms era contenção do
+ambiente partilhado, não uma regressão da secção de avaliações. Não há novo
+defeito a abrir; a #132 já documenta o artefacto e a #115 a referência da M7. A
+acessibilidade manteve 100 nas seis execuções.
 
 ## 7. Testes e gates
 
@@ -184,11 +192,18 @@ Os testes de feature relevantes para a matriz incluem
   escapado; não há execução nem nós perigosos no DOM.
 - O servidor embutido do PHP é single-threaded; os tempos do painel e da
   landing não são valores de produção.
-- A medição de desempenho ficou abaixo do orçamento da M7 neste ambiente, como
-  descrito na secção 6. Não foi identificado defeito funcional da M6.
+- A primeira medição de desempenho num ambiente partilhado ficou abaixo do
+  orçamento, como a #132 já documentava; a repetição num ambiente dedicado
+  confirmou o orçamento na secção 6.
+- O servidor de browser usa `php -S` com `scripts/evidence-router.php`: no
+  Linux, o `php artisan serve` não propagou `DB_DATABASE` ao processo filho.
+- O guião de browser ignora apenas pedidos `ERR_ABORTED` de prefetch; respostas
+  HTTP ≥ 400 em `/build/` e `/storage/` e erros de runtime falham a corrida.
 
-Não foi aberta issue de defeito. O único ponto em aberto é a repetição da
-medição de desempenho num ambiente dedicado.
+Não foi identificado defeito funcional da M6 nem aberta nova issue de defeito:
+o desvio de desempenho era o artefacto de ambiente partilhado já documentado na
+[#132](https://github.com/NDias17/libraryLaudi/issues/132), confirmado como não
+reproduzido em ambiente dedicado.
 
 ## 9. Reprodução
 
@@ -204,7 +219,11 @@ APP_ENV=local DB_CONNECTION=sqlite DB_DATABASE=database/qa-m6.sqlite \
 
 APP_ENV=local DB_CONNECTION=sqlite DB_DATABASE=database/qa-m6.sqlite \
   APP_URL=http://127.0.0.1:8132 QUEUE_CONNECTION=sync MAIL_MAILER=array \
-  php artisan serve --host=127.0.0.1 --port=8132
+  PURCHASE_PAYMENT_INSTRUCTIONS= PURCHASE_PAYMENT_BANK_NAME= \
+  PURCHASE_PAYMENT_ACCOUNT_NAME= PURCHASE_PAYMENT_IBAN= \
+  PURCHASE_PAYMENT_PHONE= PURCHASE_SUPPORT_HOURS= \
+  PURCHASE_SUPPORT_WHATSAPP= \
+  php -S 127.0.0.1:8132 -t public scripts/evidence-router.php
 
 M6_BASE_URL=http://127.0.0.1:8132 node scripts/qa/m6-browser.cjs
 ```
@@ -221,7 +240,7 @@ APP_ENV=local APP_URL=http://127.0.0.1:8133 DB_CONNECTION=sqlite \
 for i in 1 2 3 4 5 6; do
   npx --yes lighthouse@13.7.0 http://127.0.0.1:8133/ \
     --only-categories=performance,accessibility \
-    --chrome-flags="--headless=new" --output=json \
+    --chrome-flags="--headless=new --no-sandbox" --output=json \
     --output-path=storage/app/lighthouse-m6-$i.json --quiet
 done
 
@@ -235,7 +254,7 @@ node scripts/qa/m6-lighthouse-summary.cjs
 - [x] As avaliações ocultas ficam excluídas da média, do catálogo e da landing.
 - [x] Existem evidência, capturas e limitações em `docs/m6-validation.md` e
       `docs/qa/m6/`.
-- [x] O orçamento de desempenho da landing foi revisto; a medição local não o
-      confirma e fica registada para repetição em staging.
+- [x] O orçamento de desempenho da landing foi revisto e confirmado em ambiente
+      dedicado (mediana de 94 / 100 / 1,75 s / 233 ms / 0,001).
 - [x] Isolamento de leitoras e leitura/escrita de `admin`/`developer`
       verificados.

@@ -1,6 +1,6 @@
 {
     "base": "http://127.0.0.1:8132",
-    "ran_at": "2026-12-10T12:35:11.200Z",
+    "ran_at": "2026-12-10T14:54:37.611Z",
     "checks": [
         {
             "name": "landing: médias, testemunhos, média fraccionária e estado vazio",
@@ -50,7 +50,7 @@
         {
             "name": "carteira inicial: disponíveis, reservados e histórico",
             "status": "PASS",
-            "detail": "1 disponível, 2 reservados e 3 no histórico"
+            "detail": "1 disponível, 2 reservados e 3 no histórico, por secção"
         },
         {
             "name": "carteira desktop: sem overflow",
@@ -171,6 +171,11 @@
             "name": "uso único: cupão usado não volta a ser oferecido",
             "status": "PASS",
             "detail": "sem nova oferta do cupão consumido"
+        },
+        {
+            "name": "browser: sem erros de runtime nem assets em falta",
+            "status": "PASS",
+            "detail": "7 páginas sem erros"
         }
     ],
     "screenshots": [
@@ -186,6 +191,7 @@
         "12-carteira-inicial-mobile.png",
         "13-carteira-inicial-desktop.png",
         "14-livro-cupao-desktop.png",
+        "14-livro-cupao-desmarcado-desktop.png",
         "15-compra-resumo-desktop.png",
         "16-carteira-reservado-mobile.png",
         "17-painel-compra-aprovar-desktop.png",
@@ -203,7 +209,7 @@
         "27-livro-cupao-usado-mobile.png"
     ],
     "totals": {
-        "pass": 34,
+        "pass": 35,
         "fail": 0
     }
 }

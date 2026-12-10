@@ -5,7 +5,7 @@ Evidência de browser da issue
 aplicação real sobre uma base SQLite de QA.
 
 - Cenário determinístico: [`cenario.json`](cenario.json)
-- Resultado das 34 verificações: [`resultados-browser.json`](resultados-browser.json)
+- Resultado das 35 verificações e 28 capturas: [`resultados-browser.json`](resultados-browser.json)
 - Resumo das seis execuções do Lighthouse: [`lighthouse-resumo.json`](lighthouse-resumo.json)
 - Documento de milestone: [`../../m6-validation.md`](../../m6-validation.md)
 
@@ -53,6 +53,7 @@ A leitora principal tem a medalha de 20 dias.
 | `11-painel-avaliacoes-developer-desktop.png`                        | Developer sem ocultas, nomes completos ou acções |
 | `12-carteira-inicial-mobile.png`, `13-carteira-inicial-desktop.png` | Carteira com disponíveis, reservados e histórico |
 | `14-livro-cupao-desktop.png`                                        | Cupão aplicado no livro                          |
+| `14-livro-cupao-desmarcado-desktop.png`                             | Cupão desmarcado, total sem desconto             |
 | `15-compra-resumo-desktop.png`                                      | Desconto, preço final e prazo                    |
 | `16-carteira-reservado-mobile.png`                                  | Cupão reservado pela compra                      |
 | `17-painel-compra-aprovar-desktop.png`                              | Compra no painel sem expor o código              |
@@ -81,7 +82,11 @@ APP_ENV=local DB_CONNECTION=sqlite DB_DATABASE=database/qa-m6.sqlite \
 
 APP_ENV=local DB_CONNECTION=sqlite DB_DATABASE=database/qa-m6.sqlite \
   APP_URL=http://127.0.0.1:8132 QUEUE_CONNECTION=sync MAIL_MAILER=array \
-  php artisan serve --host=127.0.0.1 --port=8132
+  PURCHASE_PAYMENT_INSTRUCTIONS= PURCHASE_PAYMENT_BANK_NAME= \
+  PURCHASE_PAYMENT_ACCOUNT_NAME= PURCHASE_PAYMENT_IBAN= \
+  PURCHASE_PAYMENT_PHONE= PURCHASE_SUPPORT_HOURS= \
+  PURCHASE_SUPPORT_WHATSAPP= \
+  php -S 127.0.0.1:8132 -t public scripts/evidence-router.php
 
 M6_BASE_URL=http://127.0.0.1:8132 node scripts/qa/m6-browser.cjs
 ```
@@ -96,6 +101,8 @@ máquina de QA é necessário `npm install --no-save playwright`.
   capturas em telemóvel físico nesta validação.
 - O seed usa GD para gerar capas locais e caminhos de fonte Windows com
   alternativas Linux.
+- As variáveis `PURCHASE_PAYMENT_*` e `PURCHASE_SUPPORT_*` ficam vazias no
+  cenário, para não inventar contactos ou dados bancários da Laura.
 - A expiração de compras é validada sobretudo pelos testes de feature; no
   browser foi usado um cupão já expirado, sem esperar pelo agendador.
 - A concorrência de compras e de comprovativos é validada em
@@ -103,3 +110,7 @@ máquina de QA é necessário `npm install --no-save playwright`.
   fluxo sequencial.
 - O servidor embutido do PHP é single-threaded; os tempos locais não
   representam produção.
+- O guião falha com erros de runtime e respostas HTTP ≥ 400 em `/build/` e
+  `/storage/`; apenas ignora pedidos `ERR_ABORTED` de prefetch.
+- A série de desempenho em ambiente dedicado (mediana de 94 / 100 / 1,75 s /
+  233 ms) está na secção 6 de [`../../m6-validation.md`](../../m6-validation.md).

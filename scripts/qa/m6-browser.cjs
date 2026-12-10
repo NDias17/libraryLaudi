@@ -11,7 +11,11 @@
  *     APP_URL=http://127.0.0.1:8132 php scripts/qa/m6-seed.php
  *   APP_ENV=local DB_CONNECTION=sqlite DB_DATABASE=database/qa-m6.sqlite \
  *     APP_URL=http://127.0.0.1:8132 QUEUE_CONNECTION=sync \
- *     php artisan serve --host=127.0.0.1 --port=8132
+ *     PURCHASE_PAYMENT_INSTRUCTIONS= PURCHASE_PAYMENT_BANK_NAME= \
+ *     PURCHASE_PAYMENT_ACCOUNT_NAME= PURCHASE_PAYMENT_IBAN= \
+ *     PURCHASE_PAYMENT_PHONE= PURCHASE_SUPPORT_HOURS= \
+ *     PURCHASE_SUPPORT_WHATSAPP= \
+ *     php -S 127.0.0.1:8132 -t public scripts/evidence-router.php
  *
  * Uso:
  *   M6_BASE_URL=http://127.0.0.1:8132 node scripts/qa/m6-browser.cjs
@@ -36,6 +40,7 @@ const PASSWORD = SCENARIO.password;
 
 const results = [];
 const screenshots = [];
+const opened = [];
 
 function assert(condition, message) {
     if (!condition) {
@@ -75,14 +80,32 @@ async function open(browser, viewport, mobile) {
         await dialog.dismiss().catch(() => {});
     });
     page.on('requestfailed', (request) => {
+        const failure = request.failure()?.errorText ?? '';
+
         if (
             request.url().startsWith(BASE) &&
             !request.url().includes('favicon') &&
-            !request.url().includes('/build/assets/')
+            !failure.includes('ERR_ABORTED')
         ) {
-            pageErrors.push(`pedido local falhou: ${request.url()}`);
+            pageErrors.push(
+                `pedido local falhou: ${request.url()} (${failure})`,
+            );
         }
     });
+
+    page.on('response', (response) => {
+        const url = response.url();
+
+        if (
+            url.startsWith(BASE) &&
+            (url.includes('/build/') || url.includes('/storage/')) &&
+            response.status() >= 400
+        ) {
+            pageErrors.push(`HTTP ${response.status()}: ${url}`);
+        }
+    });
+
+    opened.push({ page, pageErrors });
 
     return { context, page, pageErrors, dialogs };
 }
@@ -100,8 +123,8 @@ async function login(page, email) {
 }
 
 async function go(page, pathName) {
-    await page.goto(`${BASE}${pathName}`, { waitUntil: 'networkidle' });
-    await page.waitForTimeout(250);
+    await page.goto(`${BASE}${pathName}`, { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(500);
 }
 
 async function prepareStatic(page) {
@@ -159,6 +182,18 @@ function compact(value) {
 
 async function text(page) {
     return page.locator('body').innerText();
+}
+
+function couponSection(page, label) {
+    return page.locator(`section[aria-label="${label}"]`);
+}
+
+async function couponSectionText(page, label) {
+    return couponSection(page, label).innerText();
+}
+
+async function couponSectionCount(page, label) {
+    return couponSection(page, label).locator('article').count();
 }
 
 async function rowByText(page, needle) {
@@ -358,7 +393,7 @@ async function waitForToast(page, needle) {
         await check(
             'avaliação: HTML/script é sanitizado e não executa',
             async () => {
-                anon.dialogs.length = 0;
+                ana.dialogs.length = 0;
                 await ana.page
                     .locator('textarea')
                     .fill(
@@ -369,8 +404,8 @@ async function waitForToast(page, needle) {
                     .click();
                 await waitForToast(ana.page, 'A tua avaliação foi actualizada');
                 assert(
-                    anon.dialogs.length === 0,
-                    `diálogo inesperado: ${anon.dialogs.join(' | ')}`,
+                    ana.dialogs.length === 0,
+                    `diálogo inesperado: ${ana.dialogs.join(' | ')}`,
                 );
                 await go(ana.page, `/biblioteca/${SCENARIO.books.reviews}`);
                 const body = await text(ana.page);
@@ -452,27 +487,52 @@ async function waitForToast(page, needle) {
         await check(
             'carteira inicial: disponíveis, reservados e histórico',
             async () => {
-                const body = await text(ana.page);
-                for (const value of [
-                    'DISPONÍVEL',
-                    'RESERVADO',
-                    'Histórico',
-                    'LM-QA-M6-CHECKOUT',
-                    'LM-QA-M6-APROVAR',
-                    'LM-QA-M6-REJEITAR',
-                    'LM-QA-M6-USADO',
-                    'LM-QA-M6-EXPIRADO',
-                    'LM-QA-M6-POSSUIDO',
-                    'Já tens este Ebook',
-                    'Expirado',
-                ]) {
-                    assert(body.includes(value), `texto em falta: ${value}`);
-                }
+                const available = await couponSectionText(
+                    ana.page,
+                    'Disponíveis',
+                );
+                const reserved = await couponSectionText(
+                    ana.page,
+                    'Reservados',
+                );
+                const history = await couponSectionText(ana.page, 'Histórico');
+
+                assert(
+                    available.includes('LM-QA-M6-CHECKOUT') &&
+                        available.includes('DISPONÍVEL'),
+                    'cupão disponível fora da secção «Disponíveis»',
+                );
+                assert(
+                    reserved.includes('LM-QA-M6-APROVAR') &&
+                        reserved.includes('LM-QA-M6-REJEITAR') &&
+                        reserved.includes('RESERVADO'),
+                    'cupões reservados fora da secção «Reservados»',
+                );
+                assert(
+                    history.includes('LM-QA-M6-USADO') &&
+                        history.includes('LM-QA-M6-EXPIRADO') &&
+                        history.includes('LM-QA-M6-POSSUIDO') &&
+                        history.includes('Expirado') &&
+                        history.includes('Já tens este Ebook'),
+                    'histórico incompleto',
+                );
+                assert(
+                    (await couponSectionCount(ana.page, 'Disponíveis')) === 1,
+                    'contagem de disponíveis diferente de 1',
+                );
+                assert(
+                    (await couponSectionCount(ana.page, 'Reservados')) === 2,
+                    'contagem de reservados diferente de 2',
+                );
+                assert(
+                    (await couponSectionCount(ana.page, 'Histórico')) === 3,
+                    'contagem do histórico diferente de 3',
+                );
                 assert(
                     await noOverflow(ana.page),
                     'scroll horizontal na carteira',
                 );
-                return '1 disponível, 2 reservados e 3 no histórico';
+                return '1 disponível, 2 reservados e 3 no histórico, por secção';
             },
         );
         await capture(ana.page, '12-carteira-inicial-mobile.png');
@@ -534,6 +594,10 @@ async function waitForToast(page, needle) {
                 (await text(anaDesktop.page)).includes('Sem cupão'),
                 'estado sem cupão ausente',
             );
+            await capture(
+                anaDesktop.page,
+                '14-livro-cupao-desmarcado-desktop.png',
+            );
             await toggle.check();
             return 'total sem cupão: 20.000 Kz';
         });
@@ -578,12 +642,25 @@ async function waitForToast(page, needle) {
 
         await go(ana.page, '/cupoes');
         await check('carteira: cupão da compra fica reservado', async () => {
-            const body = await text(ana.page);
+            const reserved = await couponSectionText(ana.page, 'Reservados');
+            const available = await couponSectionText(ana.page, 'Disponíveis');
             assert(
-                body.includes('LM-QA-M6-CHECKOUT'),
-                'código do cupão ausente',
+                reserved.includes('LM-QA-M6-CHECKOUT') &&
+                    reserved.includes('RESERVADO'),
+                'cupão da compra não está na secção «Reservados»',
             );
-            assert(body.includes('RESERVADO'), 'estado reservado ausente');
+            assert(
+                !available.includes('LM-QA-M6-CHECKOUT'),
+                'cupão reservado continua em «Disponíveis»',
+            );
+            assert(
+                (await couponSectionCount(ana.page, 'Reservados')) === 3,
+                'contagem de reservados diferente de 3',
+            );
+            assert(
+                (await couponSectionCount(ana.page, 'Disponíveis')) === 0,
+                'disponíveis deveriam estar a zero',
+            );
             return 'cupão da nova compra passou a reservado';
         });
         await capture(ana.page, '16-carteira-reservado-mobile.png');
@@ -633,15 +710,21 @@ async function waitForToast(page, needle) {
 
         await go(ana.page, '/cupoes');
         await check('carteira: cupão aprovado passa a usado', async () => {
-            const body = await text(ana.page);
+            const history = await couponSectionText(ana.page, 'Histórico');
+            const reserved = await couponSectionText(ana.page, 'Reservados');
             assert(
-                body.includes(SCENARIO.coupons.approve),
-                'código do cupão ausente',
+                history.includes(SCENARIO.coupons.approve) &&
+                    history.includes('USADO') &&
+                    history.includes('Este cupão já foi utilizado.'),
+                'cupão aprovado não está no histórico como usado',
             );
-            assert(body.includes('USADO'), 'estado usado ausente');
             assert(
-                body.includes('Este cupão já foi utilizado.'),
-                'mensagem de utilizado ausente',
+                !reserved.includes(SCENARIO.coupons.approve),
+                'cupão aprovado continua em «Reservados»',
+            );
+            assert(
+                (await couponSectionCount(ana.page, 'Histórico')) === 4,
+                'histórico deveria ter 4 cupões',
             );
             return 'cupão consumido e apresentado no histórico';
         });
@@ -669,14 +752,30 @@ async function waitForToast(page, needle) {
         await check(
             'carteira: cupão rejeitado volta a disponível',
             async () => {
-                const body = await text(ana.page);
-                assert(
-                    body.includes(SCENARIO.coupons.reject),
-                    'código do cupão ausente',
+                const available = await couponSectionText(
+                    ana.page,
+                    'Disponíveis',
+                );
+                const reserved = await couponSectionText(
+                    ana.page,
+                    'Reservados',
                 );
                 assert(
-                    body.includes('DISPONÍVEL'),
-                    'estado disponível ausente',
+                    available.includes(SCENARIO.coupons.reject) &&
+                        available.includes('DISPONÍVEL'),
+                    'cupão rejeitado não voltou a «Disponíveis»',
+                );
+                assert(
+                    !reserved.includes(SCENARIO.coupons.reject),
+                    'cupão rejeitado continua em «Reservados»',
+                );
+                assert(
+                    (await couponSectionCount(ana.page, 'Disponíveis')) === 1,
+                    'disponíveis deveriam ter 1 cupão',
+                );
+                assert(
+                    (await couponSectionCount(ana.page, 'Reservados')) === 1,
+                    'reservados deveriam ter 1 cupão',
                 );
                 return 'cupão libertado para a carteira';
             },
@@ -725,6 +824,8 @@ async function waitForToast(page, needle) {
 
             return 'seis medalhas; 10→11→10% guardado e persistido; acção de guardar';
         });
+        await admin.page.evaluate(() => window.scrollTo(0, 0));
+        await admin.page.waitForTimeout(250);
         await capture(admin.page, '24-painel-regras-admin-desktop.png', {
             fullPage: false,
         });
@@ -1024,6 +1125,22 @@ async function waitForToast(page, needle) {
             },
         );
         await capture(ana.page, '27-livro-cupao-usado-mobile.png');
+
+        await check(
+            'browser: sem erros de runtime nem assets em falta',
+            async () => {
+                const failures = opened.flatMap(({ page, pageErrors }) =>
+                    pageErrors.map(
+                        (message) =>
+                            `${new URL(page.url()).pathname}: ${message}`,
+                    ),
+                );
+
+                assert(failures.length === 0, failures.join(' | '));
+
+                return `${opened.length} páginas sem erros`;
+            },
+        );
     } finally {
         await anon.context.close();
         await browser.close();
