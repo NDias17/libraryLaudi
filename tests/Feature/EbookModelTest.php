@@ -147,7 +147,7 @@ class EbookModelTest extends TestCase
 
         $this->assertSame('private', $disk['visibility']);
         $this->assertTrue($disk['throw']);
-        $this->assertStringEndsWith('storage/app/private/ebooks', $disk['root']);
+        $this->assertStringEndsWith('storage/app/private/ebooks', str_replace('\\', '/', $disk['root']));
     }
 
     public function test_the_slug_is_unique(): void
