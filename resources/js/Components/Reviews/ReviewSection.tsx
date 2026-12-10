@@ -1,17 +1,7 @@
 import type { ReviewState } from '@/types/reviews';
 import { Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
-
-function Stars({ rating }: { rating: number }) {
-    return (
-        <span aria-label={`${rating} de 5 estrelas`} className="text-[#513B2D]">
-            <span aria-hidden="true">{'★'.repeat(rating)}</span>
-            <span className="text-[#513B2D]/25" aria-hidden="true">
-                {'★'.repeat(5 - rating)}
-            </span>
-        </span>
-    );
-}
+import Stars from './Stars';
 
 export default function ReviewSection({ reviews }: { reviews: ReviewState }) {
     const own = reviews.own;

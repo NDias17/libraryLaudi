@@ -1,3 +1,5 @@
+import type { ReviewSummary } from './reviews';
+
 export interface PublicSite {
     name: string;
     logo_url: string | null;
@@ -28,6 +30,7 @@ export interface FeaturedBook {
     price_kz: number;
     page_count: number;
     url: string;
+    rating: ReviewSummary;
 }
 
 export interface PublicContent {

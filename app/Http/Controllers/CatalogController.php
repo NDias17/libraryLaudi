@@ -39,18 +39,24 @@ final class CatalogController extends Controller
             ->published()
             ->orderByDesc('published_at')
             ->orderBy('title')
-            ->paginate(12)
-            ->through(fn (Ebook $ebook): array => [
-                'slug' => $ebook->slug,
-                'title' => $ebook->title,
-                'summary' => $this->summary($ebook->description),
-                'cover_url' => $this->coverUrl($ebook),
-                'price_kz' => $ebook->price_kz,
-                'page_count' => $ebook->effectivePageCount(),
-                // A página de detalhe é entregue pela #56; centralizar o URL
-                // aqui evita repetir o caminho em cada cartão.
-                'url' => url('/biblioteca/'.$ebook->slug),
-            ]);
+            ->paginate(12);
+
+        $summaries = $this->reviewPresenter->summariesFor(
+            collect($ebooks->items()),
+        );
+
+        $ebooks = $ebooks->through(fn (Ebook $ebook): array => [
+            'slug' => $ebook->slug,
+            'title' => $ebook->title,
+            'summary' => $this->summary($ebook->description),
+            'cover_url' => $this->coverUrl($ebook),
+            'price_kz' => $ebook->price_kz,
+            'page_count' => $ebook->effectivePageCount(),
+            // A página de detalhe é entregue pela #56; centralizar o URL
+            // aqui evita repetir o caminho em cada cartão.
+            'url' => url('/biblioteca/'.$ebook->slug),
+            'rating' => $summaries[$ebook->id] ?? ['count' => 0, 'average' => null],
+        ]);
 
         $content = SiteContent::values();
 
