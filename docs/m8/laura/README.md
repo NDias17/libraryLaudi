@@ -25,5 +25,15 @@ Antes de usar em produção:
 - confirmar os direitos de utilização das imagens.
 
 A capa ainda tem de ser carregada no ebook real através do painel (issue #154).
+
+## Documentos de trabalho
+
+| Documento | Para que serve |
+| --- | --- |
+| [`termos-e-condicoes.md`](termos-e-condicoes.md) | Minuta dos Termos e Condições para aprovação. |
+| [`privacidade.md`](privacidade.md) | Minuta da Política de Privacidade para aprovação. |
+| [`politicas-pendentes-proposta.md`](politicas-pendentes-proposta.md) | Proposta de reembolsos, acesso vitalício e conservação de comprovativos, com decisões para a Laura. |
+| [`imagens-necessarias.md`](imagens-necessarias.md) | O que é o hero, a amostra do leitor e a imagem Open Graph, com dimensões e sugestões. |
+
 Ver o inventário completo e o que falta em
 [`docs/m8-conteudo-laura.md`](../m8-conteudo-laura.md).

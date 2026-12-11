@@ -79,18 +79,23 @@ Não vendemos dados pessoais nem os cedemos para publicidade de terceiros.
 
 Guardamos os dados pelo tempo necessário às finalidades descritas:
 
-- **Conta:** enquanto a conta estiver activa e durante o período necessário para
-  cumprir obrigações legais ou resolver litígios.
-- **Compras e comprovativos:** durante o prazo legal, fiscal e contabilístico
-  aplicável.
+- **Conta:** enquanto a conta estiver activa. Depois do encerramento, os dados
+  necessários para cumprir obrigações legais, fiscais ou para defesa em
+  processos podem ser conservados até 5 anos, com acesso restrito.
+- **Compras e comprovativos:** durante 5 anos após a transacção, para cumprir
+  obrigações fiscais, contabilísticas e de defesa em caso de reclamação, ou
+  durante o prazo legal aplicável, se for diferente.
 - **Marketing:** até retirares o consentimento ou pedires para deixar de receber
   comunicações.
 - **Registos de segurança:** durante o período necessário para prevenir e
-  investigar incidentes.
+  investigar incidentes, até 12 meses.
 
 Quando os dados deixarem de ser necessários, serão eliminados ou tornados
 anónimos de forma segura. Se existir uma obrigação legal de conservação, os
 dados podem ser mantidos pelo período exigido, com acesso restrito.
+
+As cópias de segurança são conservadas por um período limitado (30 dias) e
+eliminadas de forma segura, sem serem usadas para outras finalidades.
 
 ## 6. Os teus direitos
 

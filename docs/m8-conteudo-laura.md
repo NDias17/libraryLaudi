@@ -103,17 +103,22 @@ As páginas `/termos` e `/privacidade` já lêem o texto do `SiteContent`
 
 - [`termos-e-condicoes.md`](m8/laura/termos-e-condicoes.md)
 - [`privacidade.md`](m8/laura/privacidade.md)
+- [`politicas-pendentes-proposta.md`](m8/laura/politicas-pendentes-proposta.md) —
+  proposta concreta para reembolsos, acesso vitalício e conservação de
+  comprovativos.
 
 Para pré-visualizar, colar o texto a partir do primeiro `##` no campo
 correspondente do painel. O editor aceita `##` para subtítulos, `**negrito**`,
 `[texto](url)` para links e uma linha em branco entre parágrafos.
 
-Falta a aprovação da Laura e, quando existirem, os dados legais:
+A proposta de políticas já está integrada nas minutas. Falta a aprovação da
+Laura e, quando existirem, os dados legais:
 
 - NIF e domicílio da marca.
 - Email de contacto dedicado.
 - Encarregado de protecção de dados, se a lei exigir.
-- Confirmação da política de reembolso e do acesso vitalício.
+- Confirmação das três políticas propostas (reembolsos, acesso vitalício e
+  conservação de comprovativos).
 - Prazo concreto de conservação dos comprovativos de pagamento. Este dado também
   é necessário para a issue #152 (backups).
 
@@ -142,11 +147,15 @@ Falta a aprovação da Laura e, quando existirem, os dados legais:
 
 ### 5.4 Imagens
 
-- Fotografia/ilustração aprovada para o hero.
-- Imagem da amostra do leitor.
-- Imagem Open Graph.
-- Capa real do livro no catálogo (issue #154).
-- Logótipo horizontal com transparência.
+O guia para a Laura explica o que é cada imagem, onde aparece e as dimensões:
+[`imagens-necessarias.md`](m8/laura/imagens-necessarias.md).
+
+- **Hero:** imagem horizontal no topo da landing, 1600 × 900, JPG/PNG/WebP até
+  5 MB.
+- **Amostra do leitor:** imagem do ebook aberto no leitor, 1200 × 900.
+- **Open Graph:** imagem de partilha em WhatsApp/redes, 1200 × 630.
+- **Capa real do livro:** recebida; falta carregar no ebook (issue #154).
+- **Logótipo horizontal:** falta versão transparente e legível a 32–40 px.
 - Direitos de utilização e créditos das imagens, se aplicável.
 
 ### 5.5 Revisão final
@@ -156,6 +165,41 @@ Falta a aprovação da Laura e, quando existirem, os dados legais:
 - SEO: títulos, descrições, canonical, Open Graph, `robots`, `sitemap.xml`.
 - Substituir o aviso de conteúdo provisório só depois de tudo validado.
 - Registar a validação com data, responsável e ligação à evidência.
+
+### 5.6 Registo do ebook no catálogo
+
+O catálogo local só tem registos de demonstração. O ebook real ainda não foi
+criado porque falta o PDF final. Para o registar (issue
+[#154](https://github.com/NDias17/libraryLaudi/issues/154)):
+
+1. **Receber o PDF final** com texto seleccionável e sem protecção por
+   palavra-passe. O limite é 100 MB.
+2. **Confirmar os metadados** com a Laura:
+   - título: `The Beauty Method — The Art of Self-Makeup`;
+   - slug: `the-beauty-method-the-art-of-self-makeup`;
+   - descrição comercial;
+   - preço: `5000` Kz;
+   - páginas de degustação (quantas páginas ficam visíveis antes da compra).
+3. **Garantir a infraestrutura local:** `php artisan storage:link`, worker da fila
+   (`php artisan queue:work`, porque `QUEUE_CONNECTION=database`) e caminhos do
+   `qpdf`/`pdfinfo` no `.env`.
+4. **Criar no painel** em `Ebooks` → `Criar`:
+   - capa: `docs/m8/laura/capa-the-beauty-method.jpeg`;
+   - PDF do ebook;
+   - descrição, preço e páginas de degustação.
+5. **Esperar pelo processamento.** O job divide o PDF, conta as páginas e grava
+   as dimensões. O estado passa por `A processar` e termina em `Rascunho`. Se
+   falhar, o erro aparece no painel.
+6. **Verificar** que o número de páginas processadas está correcto e que a
+   degustação é menor ou igual ao total.
+7. **Publicar.** O estado passa a `Publicado` e o livro aparece em
+   `/biblioteca`. Na primeira publicação são capturados/emitidos cupões, se
+   existirem regras e leitores elegíveis.
+8. **Ligar a landing:** adicionar o slug a `landing.books.featured_slugs`, ligar
+   `landing.books.prices_validated` e confirmar que o preço e a capa aparecem.
+9. **Testar** a compra, o comprovativo e a leitura no telemóvel.
+
+O PDF e as páginas ficam no armazenamento privado; nunca são versionados no git.
 
 ## 6. Chaves de `SiteContent` a actualizar
 
@@ -196,20 +240,30 @@ confirmado; o que falta é o registo do livro e da capa.
 ## 7. Mensagem para enviar à Laura
 
 > Olá Laura! Já registámos o banco, o titular, o preço de 5 000 Kz, o prazo de
-> 24 horas e as redes sociais. Também preparámos as minutas dos termos e da
-> privacidade para aprovares.
+> 24 horas e as redes sociais. Preparámos também os textos legais e três
+> propostas para aprovares.
 >
-> 1. Podes rever os dois textos em anexo e dizer-nos se aprovas ou queres alterar
->    alguma coisa?
-> 2. Quando tiveres NIF, endereço e email, envia-nos para completarmos a
+> 1. Revê os Termos e Condições e a Política de Privacidade em anexo. Aprovam-se
+>    como estão ou queres alterar alguma coisa?
+> 2. A proposta de reembolsos diz: reembolso integral antes do acesso; depois do
+>    acesso, só por defeito ou pagamento duplicado; defeitos reclamados em 30
+>    dias; devolução até 10 dias úteis. Concordas?
+> 3. A proposta de acesso vitalício diz: ligado à conta enquanto o serviço
+>    existir; se o serviço encerrar, aviso de 30 dias e descarga do ebook, se for
+>    possível. Concordas?
+> 4. A proposta de conservação diz: comprovativos guardados 5 anos após a
+>    transacção e cópias de segurança 30 dias. Concordas? Podes confirmar com o
+>    teu contabilista?
+> 5. Quando tiveres NIF, endereço e email, envia-nos para completarmos a
 >    identificação legal.
-> 3. Confirmas que o acesso ao ebook é vitalício e que os comprovativos podem ser
->    guardados pelo prazo legal, sem um limite fixo?
-> 4. Qual é o horário de atendimento e a localização que devemos mostrar?
-> 5. O preço de 5 000 Kz inclui impostos? Vais ter cupões ou promoções?
-> 6. Podes enviar a fotografia do hero, uma imagem para a amostra e o logótipo
->    horizontal com fundo transparente?
-> 7. A frase do logótipo é «BEAUTY THAT REVELS YOU» ou «REVEALS YOU»?
+> 6. Qual é o horário de atendimento e a localização que devemos mostrar?
+> 7. O preço de 5 000 Kz inclui impostos? Vais ter cupões ou promoções?
+> 8. Para as imagens, precisamos de: uma foto horizontal para o topo do site
+>    (1600 × 900), uma imagem do ebook aberto no leitor (1200 × 900) e uma imagem
+>    para partilhar o link no WhatsApp/redes (1200 × 630). O guia em anexo
+>    explica cada uma. Podes também enviar o logótipo horizontal com fundo
+>    transparente?
+> 9. A frase do logótipo é «BEAUTY THAT REVELS YOU» ou «REVEALS YOU»?
 
 ## 8. Registo de validação
 
@@ -218,6 +272,8 @@ confirmado; o que falta é o registo do livro e da capa.
 | 2026-12-11 | NDias17 | Contacto, Express, IBAN (formato), preço base e logótipos recebidos | `docs/m8/laura/` |
 | 2026-12-11 | NDias17 | Banco Millennium Atlântico, titular Laureana Cabongo, prazo de 24h, preço único de 5 000 Kz, Instagram, TikTok e capa | `docs/m8/laura/` |
 | 2026-12-11 | NDias17 | Minutas de termos e privacidade redigidas para aprovação | `docs/m8/laura/termos-e-condicoes.md`, `docs/m8/laura/privacidade.md` |
+| 2026-12-11 | NDias17 | Proposta de reembolsos, acesso vitalício e conservação de comprovativos, integrada nas minutas | `docs/m8/laura/politicas-pendentes-proposta.md` |
+| 2026-12-11 | NDias17 | Guia das imagens necessárias (hero, amostra, Open Graph e logótipo) | `docs/m8/laura/imagens-necessarias.md` |
 | — | — | Aprovação dos textos legais | Pendente |
 | — | — | Copy final e preços por livro | Pendente |
 | — | — | Imagens e redes sociais | Pendente |

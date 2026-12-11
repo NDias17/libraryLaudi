@@ -101,29 +101,38 @@ ebook para uso pessoal, mas não pode:
 - remover marcas de água, avisos de direitos ou mecanismos de protecção;
 - utilizar o conteúdo para fins comerciais sem autorização escrita.
 
-O acesso é vitalício, mantendo-se disponível enquanto a conta e o serviço da
-Laudi Maison se mantiverem activos. Podemos fazer alterações técnicas ao leitor
-desde que o acesso ao ebook adquirido seja preservado.
+O acesso é vitalício e mantém-se enquanto a conta e o serviço da Laudi Maison
+estiverem activos. Inclui correcções e melhorias técnicas do leitor, sem custo
+adicional, desde que o acesso ao ebook adquirido seja preservado.
 
 O acesso depende de um dispositivo compatível e de ligação à internet. Se o
-utilizador não conseguir aceder ao ebook adquirido, deve contactar-nos para
-que o problema seja resolvido.
+utilizador não conseguir abrir o ebook adquirido, deve contactar-nos para que o
+problema seja resolvido.
+
+Se a Laudi Maison encerrar o serviço, avisaremos com pelo menos 30 dias de
+antecedência e, sempre que tecnicamente possível, disponibilizaremos uma forma
+de descarregar o ebook adquirido para uso pessoal. Se for o utilizador a apagar
+a conta, o acesso termina e a reactivação não é garantida.
 
 ## 7. Cancelamento e reembolsos
 
-Antes de o acesso ser disponibilizado, o utilizador pode cancelar a compra e
-receber o reembolso integral.
+Antes de o ebook ficar disponível na conta, o utilizador pode cancelar a compra
+e receber o reembolso integral, sem indicar justificação.
 
-Depois de o acesso começar, tratando-se de conteúdo digital disponibilizado
-imediatamente, o utilizador não pode invocar o direito de livre resolução, sem
-prejuízo dos direitos legais aplicáveis.
+Depois de o ebook ficar disponível, tratando-se de conteúdo digital
+disponibilizado imediatamente, o utilizador não pode desistir da compra e pedir
+reembolso. Esta regra não afecta os direitos legais do consumidor.
 
-Se o ebook estiver corrompido, incompleto ou não corresponder ao descrito,
-corrigimos o acesso ou reembolsamos o valor pago. Se houver pagamento
-duplicado, reembolsamos o valor cobrado em excesso.
+Se o ebook estiver defeituoso, incompleto ou não corresponder ao descrito, o
+utilizador deve contactar-nos no prazo de 30 dias após a compra. Corrigimos o
+acesso ou devolvemos o valor pago. Se houver pagamento duplicado, devolvemos o
+valor cobrado em excesso.
 
-Os reembolsos são processados no mesmo meio de pagamento, depois de confirmados
-os dados necessários, no prazo legal aplicável.
+Os pedidos são feitos pelo WhatsApp +244 924 619 310, com o nome, o email, a
+referência da encomenda e o motivo. Podemos pedir informação adicional para
+confirmar a compra. Os reembolsos são processados no mesmo meio de pagamento, no
+prazo de até 10 dias úteis depois de aprovados, sem prejuízo dos prazos legais
+aplicáveis.
 
 ## 8. Disponibilidade e responsabilidade
 
