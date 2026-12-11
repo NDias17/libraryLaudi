@@ -46,7 +46,7 @@ export default function Show({
                 <h1 className="font-landing-display mt-3 text-3xl font-semibold text-[#513B2D] sm:text-4xl">
                     {title}
                 </h1>
-                <p className="font-landing-editorial mt-6 text-lg leading-8 text-[#2A1C13]/80">
+                <p className="font-landing-editorial mt-6 text-lg leading-8 whitespace-pre-line text-[#2A1C13]/80">
                     {body}
                 </p>
             </div>

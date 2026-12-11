@@ -54,6 +54,32 @@ final class SiteContentSchema
                     'help' => 'Sem imagem, as páginas de livro usam a capa.',
                 ],
             ],
+            'Páginas legais' => [
+                'legal.terms.title' => [
+                    'type' => 'text',
+                    'label' => 'Título dos termos',
+                    'default' => 'Termos e condições',
+                ],
+                'legal.terms.body' => [
+                    'type' => 'textarea',
+                    'label' => 'Texto dos termos',
+                    'default' => 'Os termos e condições serão publicados depois da aprovação da Laura. Até lá, esta página serve apenas para manter a navegação funcional.',
+                    'help' => 'Texto provisório até à aprovação da Laura. Aceita parágrafos separados por linhas em branco.',
+                    'max_length' => 20000,
+                ],
+                'legal.privacy.title' => [
+                    'type' => 'text',
+                    'label' => 'Título da privacidade',
+                    'default' => 'Privacidade',
+                ],
+                'legal.privacy.body' => [
+                    'type' => 'textarea',
+                    'label' => 'Texto da privacidade',
+                    'default' => 'A política de privacidade será publicada depois da aprovação da Laura. Até lá, esta página serve apenas para manter a navegação funcional.',
+                    'help' => 'Texto provisório até à aprovação da Laura. Aceita parágrafos separados por linhas em branco.',
+                    'max_length' => 20000,
+                ],
+            ],
             'Hero' => [
                 'landing.hero.eyebrow' => [
                     'type' => 'text',

@@ -254,6 +254,18 @@ A implementação pertence à [#111](https://github.com/NDias17/libraryLaudi/iss
 - Links de contacto e redes sociais vazios não são renderizados; não se usam URLs de demonstração.
 - Nenhuma chave expõe notas, progresso, favoritos ou dados de leitoras.
 
+### 7.10 Páginas legais
+
+| Chave | Tipo | Fallback | Notas |
+| --- | --- | --- | --- |
+| `legal.terms.title` | text | `Termos e condições` | Título da página `/termos` |
+| `legal.terms.body` | textarea | Texto provisório | Texto aprovado pela Laura; aceita parágrafos |
+| `legal.privacy.title` | text | `Privacidade` | Título da página `/privacidade` |
+| `legal.privacy.body` | textarea | Texto provisório | Texto aprovado pela Laura; aceita parágrafos |
+
+Os textos legais só são considerados finais depois da aprovação da Laura. Até lá,
+as páginas mantêm o aviso de conteúdo provisório no footer.
+
 ## 8. Animações e acessibilidade
 
 - Entradas suaves por CSS/scroll, sem biblioteca pesada e sem parallax em mobile.

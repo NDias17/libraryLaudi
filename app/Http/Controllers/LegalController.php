@@ -12,23 +12,15 @@ final class LegalController extends Controller
 {
     public function terms(Request $request): Response
     {
-        return $this->render(
-            $request,
-            'Termos e condições',
-            'Os termos e condições serão publicados depois da aprovação da Laura. Até lá, esta página serve apenas para manter a navegação funcional.',
-        );
+        return $this->render($request, 'legal.terms');
     }
 
     public function privacy(Request $request): Response
     {
-        return $this->render(
-            $request,
-            'Privacidade',
-            'A política de privacidade será publicada depois da aprovação da Laura. Até lá, esta página serve apenas para manter a navegação funcional.',
-        );
+        return $this->render($request, 'legal.privacy');
     }
 
-    private function render(Request $request, string $title, string $body): Response
+    private function render(Request $request, string $prefix): Response
     {
         $content = SiteContent::values();
 
@@ -37,8 +29,8 @@ final class LegalController extends Controller
             'content' => $content,
             'navigation' => PublicSiteData::navigation($request->user()),
             'provisional' => PublicSiteData::provisional(),
-            'title' => $title,
-            'body' => $body,
+            'title' => (string) ($content[$prefix.'.title'] ?? ''),
+            'body' => (string) ($content[$prefix.'.body'] ?? ''),
         ]);
     }
 }

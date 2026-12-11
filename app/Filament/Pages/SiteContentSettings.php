@@ -166,7 +166,7 @@ class SiteContentSettings extends Page
                 ->label($label)
                 ->helperText($help)
                 ->rows(4)
-                ->maxLength(5000)
+                ->maxLength((int) ($definition['max_length'] ?? 5000))
                 ->disabled($disabled)
                 ->columnSpanFull(),
 

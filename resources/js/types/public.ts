@@ -34,6 +34,10 @@ export interface FeaturedBook {
 }
 
 export interface PublicContent {
+    'legal.terms.title': string;
+    'legal.terms.body': string;
+    'legal.privacy.title': string;
+    'legal.privacy.body': string;
     'landing.hero.eyebrow': string;
     'landing.hero.title': string;
     'landing.hero.body': string;
