@@ -11,3 +11,8 @@ Artisan::command('inspire', function () {
 // Uma compra que não recebe comprovativo dentro do prazo é cancelada e o
 // cupão reservado volta a ficar disponível (ou expirado, se já passou).
 Schedule::command('purchases:expire')->everyMinute()->withoutOverlapping();
+
+Schedule::command('backup:create')
+    ->dailyAt('02:00')
+    ->withoutOverlapping()
+    ->onFailure(fn () => report(new RuntimeException('A tarefa agendada de backup falhou.')));
