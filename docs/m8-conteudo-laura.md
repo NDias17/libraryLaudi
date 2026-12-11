@@ -141,6 +141,8 @@ Laura e, quando existirem, os dados legais:
 
 - Confirmar o horário de atendimento e a localização.
 - Confirmar se o preço de 5 000 Kz inclui impostos e se haverá cupões/promoções.
+  O preço de 5 000 Kz e a faixa de degustação de 5–7 páginas foram confirmados;
+  falta escolher se o primeiro registo usa 5, 6 ou 7 páginas.
 - Instagram, TikTok e WhatsApp confirmados e já configurados como valores por
   omissão no rodapé.
 - Confirmar o email de contacto, quando existir.
@@ -168,38 +170,62 @@ O guia para a Laura explica o que é cada imagem, onde aparece e as dimensões:
 
 ### 5.6 Registo do ebook no catálogo
 
-O catálogo local só tem registos de demonstração. O ebook real ainda não foi
-criado porque falta o PDF final. Para o registar (issue
+O PDF foi recebido em `C:\Users\PC\Downloads\dados\Laudi Maison.pdf`. A pedido
+da Laura, a inserção será feita manualmente pela equipa no painel para testar o
+fluxo completo. O PDF não foi copiado para o repositório nem carregado no painel.
+
+**Verificação técnica do ficheiro recebido:**
+
+| Propriedade | Resultado |
+| --- | --- |
+| Tamanho | 37 344 041 bytes (≈ 35,6 MiB) |
+| SHA-256 local | `490f5fa733ff3f5f2ff17af38fb68fdcd804ce7efe61cd89aabb7a443206c786` |
+| Integridade | Não está cifrado; `qpdf` consegue ler e dividir em 22 ficheiros, mas reporta duas referências internas inválidas (`0 0 R`) e avisa que o resultado pode ter problemas. |
+| Páginas | 22 |
+| Dimensões | Todas A2 (1190,25 × 1683,75 pt); confirmar visualmente no telemóvel, pois é um formato invulgar para leitura digital. |
+| Texto | Há texto seleccionável e o conteúdo corresponde ao guia de auto-maquiagem. |
+
+Antes de publicar, recomendamos pedir à Laura uma nova exportação do Canva/PDF,
+se possível, e confirmar que as 22 páginas (incluindo capa, índice e última
+página) são legíveis. Se usarem o ficheiro actual para o teste, confiram cada
+página processada e o leitor em telemóvel; não publicar se houver páginas em
+falta, erros visuais ou conteúdo truncado.
+
+**Metadados para preencher no painel** (preço e intervalo de degustação
+confirmados pela Laura; a descrição abaixo é uma proposta editorial):
+
+- Título: `The Beauty Method — The Art of Self-Makeup`
+- Slug: `the-beauty-method-the-art-of-self-makeup` (gerado do título; verificar
+  se já existe)
+- Descrição: `Um guia prático de auto-maquiagem para compreender o formato do rosto e dos olhos, conhecer o tipo e o tom de pele, montar um kit de produtos e materiais e explorar técnicas para criar looks com confiança.`
+- Preço: `5000` Kz
+- Páginas de degustação: escolher `5`, `6` ou `7` no campo (é a quantidade de
+  páginas iniciais abertas antes da compra; recomendação para o teste: `7`).
+- Capa: `docs/m8/laura/capa-the-beauty-method.jpeg`
+- PDF: seleccionar localmente `C:\Users\PC\Downloads\dados\Laudi Maison.pdf`
+
+**Passos para a equipa inserir e testar** (issue
 [#154](https://github.com/NDias17/libraryLaudi/issues/154)):
 
-1. **Receber o PDF final** com texto seleccionável e sem protecção por
-   palavra-passe. O limite é 100 MB.
-2. **Confirmar os metadados** com a Laura:
-   - título: `The Beauty Method — The Art of Self-Makeup`;
-   - slug: `the-beauty-method-the-art-of-self-makeup`;
-   - descrição comercial;
-   - preço: `5000` Kz;
-   - páginas de degustação (quantas páginas ficam visíveis antes da compra).
-3. **Garantir a infraestrutura local:** `php artisan storage:link`, worker da fila
-   (`php artisan queue:work`, porque `QUEUE_CONNECTION=database`) e caminhos do
-   `qpdf`/`pdfinfo` no `.env`.
-4. **Criar no painel** em `Ebooks` → `Criar`:
-   - capa: `docs/m8/laura/capa-the-beauty-method.jpeg`;
-   - PDF do ebook;
-   - descrição, preço e páginas de degustação.
-5. **Esperar pelo processamento.** O job divide o PDF, conta as páginas e grava
-   as dimensões. O estado passa por `A processar` e termina em `Rascunho`. Se
-   falhar, o erro aparece no painel.
-6. **Verificar** que o número de páginas processadas está correcto e que a
-   degustação é menor ou igual ao total.
-7. **Publicar.** O estado passa a `Publicado` e o livro aparece em
-   `/biblioteca`. Na primeira publicação são capturados/emitidos cupões, se
-   existirem regras e leitores elegíveis.
-8. **Ligar a landing:** adicionar o slug a `landing.books.featured_slugs`, ligar
-   `landing.books.prices_validated` e confirmar que o preço e a capa aparecem.
-9. **Testar** a compra, o comprovativo e a leitura no telemóvel.
+1. Abrir o painel com uma conta administradora e ir a `Ebooks` → `Criar`.
+2. Preencher título, capa, PDF, descrição, preço `5000` e degustação `7`
+   (ou escolher `5`/`6`, conforme a decisão da equipa).
+3. Guardar e aguardar o estado `A processar` passar a `Rascunho`. O worker da
+   fila tem de estar activo (`php artisan queue:work`; a fila local é `database`).
+   `storage:link` e os caminhos de `qpdf`/`pdfinfo` já estão configurados neste
+   ambiente.
+4. No painel, confirmar `22` páginas processadas e degustação não superior a 22.
+   Rever a capa, a primeira, as páginas de degustação, algumas páginas do meio e
+   a última no leitor, incluindo num telemóvel.
+5. Se estiver tudo correcto, usar a acção `Publicar`. O livro passa a aparecer
+   em `/biblioteca`; a primeira publicação também pode emitir cupões conforme as
+   regras activas e os leitores elegíveis.
+6. Só depois adicionar o slug a `landing.books.featured_slugs` e ligar
+   `landing.books.prices_validated`; confirmar o preço e a capa na landing.
+7. Testar a compra e o envio de comprovativo em ambiente local/de teste.
 
-O PDF e as páginas ficam no armazenamento privado; nunca são versionados no git.
+O PDF e as páginas processadas ficam no armazenamento privado; nunca são
+versionados no git. **Não executei a criação no painel nem publiquei o ebook.**
 
 ## 6. Chaves de `SiteContent` a actualizar
 
@@ -217,7 +243,7 @@ O PDF e as páginas ficam no armazenamento privado; nunca são versionados no gi
 | `landing.hero.image_path` | Fotografia aprovada | Pendente |
 | `landing.hero.image_alt` | Descrição da fotografia | Pendente |
 | `landing.how.steps` | Passos finais, com validação em 24h | Quase pronto |
-| `landing.books.prices_validated` | Ligar quando o livro real estiver publicado | Preço confirmado; catálogo pendente |
+| `landing.books.prices_validated` | Ligar depois de validar o ebook no catálogo | Preço confirmado; aguarda inserção e teste no painel |
 | `landing.sample.body` | Copy final | Pendente |
 | `landing.sample.image_path` | Imagem aprovada | Pendente |
 | `landing.faq.items` | Respostas finais | Parcialmente pronto |
@@ -233,9 +259,10 @@ O PDF e as páginas ficam no armazenamento privado; nunca são versionados no gi
 | `site.default_meta_description` | Descrição SEO final | Pendente |
 | `site.catalog_meta_description` | Descrição SEO do catálogo | Pendente |
 
-Enquanto o livro real não estiver no catálogo, `landing.books.prices_validated`
-continua `false` e o site mostra «Preço a confirmar». O preço de 5 000 Kz já está
-confirmado; o que falta é o registo do livro e da capa.
+Enquanto o ebook não estiver inserido, processado e validado no catálogo,
+`landing.books.prices_validated` continua `false` e o site mostra «Preço a
+confirmar». O preço de 5 000 Kz, a faixa de degustação de 5–7 páginas e a capa
+estão confirmados/recebidos; falta a equipa fazer a inserção e o teste no painel.
 
 ## 7. Mensagem para enviar à Laura
 
@@ -258,12 +285,14 @@ confirmado; o que falta é o registo do livro e da capa.
 >    identificação legal.
 > 6. Qual é o horário de atendimento e a localização que devemos mostrar?
 > 7. O preço de 5 000 Kz inclui impostos? Vais ter cupões ou promoções?
-> 8. Para as imagens, precisamos de: uma foto horizontal para o topo do site
+> 8. Confirmas a descrição proposta e que usemos 7 páginas de degustação (dentro
+>    das 5–7 que indicaste)?
+> 9. Para as imagens, precisamos de: uma foto horizontal para o topo do site
 >    (1600 × 900), uma imagem do ebook aberto no leitor (1200 × 900) e uma imagem
 >    para partilhar o link no WhatsApp/redes (1200 × 630). O guia em anexo
 >    explica cada uma. Podes também enviar o logótipo horizontal com fundo
 >    transparente?
-> 9. A frase do logótipo é «BEAUTY THAT REVELS YOU» ou «REVEALS YOU»?
+> 10. A frase do logótipo é «BEAUTY THAT REVELS YOU» ou «REVEALS YOU»?
 
 ## 8. Registo de validação
 
@@ -271,6 +300,7 @@ confirmado; o que falta é o registo do livro e da capa.
 | --- | --- | --- | --- |
 | 2026-12-11 | NDias17 | Contacto, Express, IBAN (formato), preço base e logótipos recebidos | `docs/m8/laura/` |
 | 2026-12-11 | NDias17 | Banco Millennium Atlântico, titular Laureana Cabongo, prazo de 24h, preço único de 5 000 Kz, Instagram, TikTok e capa | `docs/m8/laura/` |
+| 2026-12-11 | NDias17 | PDF recebido; 22 páginas, texto seleccionável e divisão técnica bem-sucedida com avisos de referências internas | PDF local não versionado; passos em §5.6 |
 | 2026-12-11 | NDias17 | Minutas de termos e privacidade redigidas para aprovação | `docs/m8/laura/termos-e-condicoes.md`, `docs/m8/laura/privacidade.md` |
 | 2026-12-11 | NDias17 | Proposta de reembolsos, acesso vitalício e conservação de comprovativos, integrada nas minutas | `docs/m8/laura/politicas-pendentes-proposta.md` |
 | 2026-12-11 | NDias17 | Guia das imagens necessárias (hero, amostra, Open Graph e logótipo) | `docs/m8/laura/imagens-necessarias.md` |
@@ -286,7 +316,7 @@ confirmado; o que falta é o registo do livro e da capa.
 - [ ] Textos legais aprovados pela Laura.
 - [ ] Dados legais (NIF, domicílio, email) preenchidos.
 - [ ] Copy final, imagens e logótipo aprovados.
-- [ ] Livro real e capa publicados no catálogo.
+- [ ] Ebook real criado, processado, validado e publicado no catálogo (issue #154).
 - [ ] `SiteContent` actualizado.
 - [ ] Aviso provisório removido.
 - [ ] Revisão de acessibilidade e SEO registada.
@@ -297,8 +327,8 @@ confirmado; o que falta é o registo do livro e da capa.
 1. Enviar as minutas dos textos legais à Laura e recolher a aprovação.
 2. Aplicar no `.env` do ambiente de teste os dados de pagamento já confirmados e
    testar o checkout com uma compra de teste.
-3. Carregar a capa e o livro real no painel; só depois ligar
-   `landing.books.prices_validated`.
+3. A equipa deve inserir o ebook no painel, validar as 22 páginas (ver §5.6) e
+   só depois ligar `landing.books.prices_validated`.
 4. Confirmar no painel do `SiteContent` os links de Instagram, TikTok e WhatsApp,
    já definidos como valores por omissão.
 5. Publicar termos e privacidade finais e rever acessibilidade/SEO.
