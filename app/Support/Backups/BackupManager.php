@@ -85,7 +85,8 @@ final class BackupManager
             $this->decrypt($encryptedFile, $archive);
             $this->assertSafeArchive($archive);
             $this->run([
-                config('backups.tar_binary'), '-xzf', $archive, '-C', $work,
+                config('backups.tar_binary'), '--extract', '--gzip', '--file', $archive,
+                '--directory', $work, '--no-same-owner', '--no-same-permissions',
             ]);
 
             $manifestPath = $work.'/manifest.json';
@@ -280,11 +281,38 @@ final class BackupManager
 
     private function assertSafeArchive(string $archive): void
     {
-        $listing = $this->run([config('backups.tar_binary'), '-tzf', $archive])->getOutput();
-        foreach (preg_split('/\R/', trim($listing)) ?: [] as $entry) {
-            $path = ltrim($entry, './');
-            if ($path === '' || str_starts_with($path, '/') || preg_match('~(^|/)\.\.(/|$)~', $path)) {
+        $tar = config('backups.tar_binary');
+        $listing = $this->run([$tar, '--list', '--gzip', '--file', $archive, '--quoting-style=literal'])->getOutput();
+        $entries = preg_split('/\R/', rtrim($listing, "\r\n")) ?: [];
+        $seen = [];
+
+        foreach ($entries as $entry) {
+            $path = $entry;
+            while (str_starts_with($path, './')) {
+                $path = substr($path, 2);
+            }
+            $path = rtrim($path, '/');
+            $parts = explode('/', $path);
+            if ($path === ''
+                || str_starts_with($path, '/')
+                || str_contains($path, '\\')
+                || preg_match('/^[A-Za-z]:/', $path)
+                || in_array('..', $parts, true)
+                || in_array('.', $parts, true)
+                || in_array('', $parts, true)
+                || ! in_array($parts[0], ['database', 'private', 'manifest.json'], true)
+                || ($parts[0] === 'manifest.json' && count($parts) !== 1)
+                || ($parts[0] === 'database' && (count($parts) > 2 || (count($parts) === 2 && ! in_array($parts[1], ['database.sqlite', 'database.sql'], true))))
+                || isset($seen[$path])) {
                 throw new RuntimeException('O backup contém um caminho de extração inseguro.');
+            }
+            $seen[$path] = true;
+        }
+
+        $verboseListing = $this->run([$tar, '--list', '--verbose', '--gzip', '--file', $archive, '--quoting-style=literal'])->getOutput();
+        foreach (preg_split('/\R/', trim($verboseListing)) ?: [] as $entry) {
+            if (! in_array($entry[0] ?? '', ['-', 'd'], true)) {
+                throw new RuntimeException('O backup contém um link ou tipo de ficheiro não permitido.');
             }
         }
     }

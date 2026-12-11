@@ -7,6 +7,7 @@ use App\Support\Backups\BackupManager;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
 final class BackupRestoreTest extends TestCase
@@ -116,6 +117,109 @@ final class BackupRestoreTest extends TestCase
         $this->assertFileExists($unrelated);
     }
 
+    public function test_restore_rejects_parent_relative_archive_paths_before_extraction(): void
+    {
+        $escapeName = 'laudi-backup-escape-'.bin2hex(random_bytes(8));
+        $outside = sys_get_temp_dir().'/'.$escapeName;
+        $this->assertFileDoesNotExist($outside);
+
+        $source = $this->work.'/traversal-source';
+        mkdir($source);
+        file_put_contents($source.'/payload', 'outside write attempt');
+        $archive = $this->encryptedTar('traversal', $source, ['payload'], [
+            '--absolute-names',
+            '--transform=s|payload|./../../'.$escapeName.'|',
+        ]);
+
+        try {
+            app(BackupManager::class)->restore($archive, $this->work.'/traversal-restore');
+            $this->fail('O restauro deveria rejeitar um caminho relativo ao diretório pai.');
+        } catch (\RuntimeException $exception) {
+            $this->assertStringContainsString('caminho de extração inseguro', $exception->getMessage());
+            $this->assertFileDoesNotExist($outside);
+        }
+    }
+
+    public function test_restore_rejects_absolute_archive_paths(): void
+    {
+        $outside = '/tmp/opencode/'.'laudi-absolute-'.bin2hex(random_bytes(8));
+        $this->assertFileDoesNotExist($outside);
+
+        $source = $this->work.'/absolute-source';
+        mkdir($source);
+        file_put_contents($source.'/payload', 'absolute write attempt');
+        $archive = $this->encryptedTar('absolute', $source, ['payload'], [
+            '--absolute-names',
+            '--transform=s|payload|'.$outside.'|',
+        ]);
+
+        try {
+            app(BackupManager::class)->restore($archive, $this->work.'/absolute-restore');
+            $this->fail('O restauro deveria rejeitar um caminho absoluto.');
+        } catch (\RuntimeException) {
+            $this->assertFileDoesNotExist($outside);
+        }
+    }
+
+    public function test_restore_rejects_symlink_followed_by_a_file_outside_the_staging_directory(): void
+    {
+        $outside = $this->work.'/symlink-target';
+        $source = $this->work.'/symlink-source';
+        mkdir($outside);
+        mkdir($source.'/private', 0700, true);
+        file_put_contents($outside.'/escape.txt', 'outside write attempt');
+        symlink($outside, $source.'/private/link');
+        $archive = $this->encryptedTar('symlink', $source, ['private/link', 'private/link/escape.txt']);
+        unlink($outside.'/escape.txt');
+
+        try {
+            app(BackupManager::class)->restore($archive, $this->work.'/symlink-restore');
+            $this->fail('O restauro deveria rejeitar links simbólicos.');
+        } catch (\RuntimeException $exception) {
+            $this->assertStringContainsString('link ou tipo de ficheiro', $exception->getMessage());
+            $this->assertFileDoesNotExist($outside.'/escape.txt');
+        }
+    }
+
+    public function test_restore_rejects_hardlinks_in_an_archive(): void
+    {
+        $source = $this->work.'/hardlink-source';
+        mkdir($source.'/private', 0700, true);
+        file_put_contents($source.'/private/original', 'hardlink fixture');
+        link($source.'/private/original', $source.'/private/linked');
+        $archive = $this->encryptedTar('hardlink', $source, ['private/original', 'private/linked']);
+
+        try {
+            app(BackupManager::class)->restore($archive, $this->work.'/hardlink-restore');
+            $this->fail('O restauro deveria rejeitar hardlinks.');
+        } catch (\RuntimeException $exception) {
+            $this->assertStringContainsString('link ou tipo de ficheiro', $exception->getMessage());
+            $this->assertDirectoryDoesNotExist($this->work.'/hardlink-restore');
+        }
+    }
+
+    /** @param list<string> $members
+     * @param  list<string>  $options
+     */
+    private function encryptedTar(string $name, string $source, array $members, array $options = []): string
+    {
+        $tarPath = $this->work.'/'.$name.'.tar.gz';
+        $tar = new Process(array_merge([
+            'tar', '--create', '--gzip', '--file', $tarPath, '--directory', $source,
+        ], $options, $members));
+        $tar->mustRun();
+
+        $encrypted = $tarPath.'.gpg';
+        $gpg = new Process([
+            config('backups.gpg_binary'), '--batch', '--yes', '--pinentry-mode', 'loopback',
+            '--passphrase-fd', '0', '--symmetric', '--cipher-algo', 'AES256',
+            '--output', $encrypted, $tarPath,
+        ], null, null, config('backups.passphrase')."\n");
+        $gpg->mustRun();
+
+        return $encrypted;
+    }
+
     private function remove(string $directory): void
     {
         if (! is_dir($directory)) {
@@ -126,7 +230,11 @@ final class BackupRestoreTest extends TestCase
             \RecursiveIteratorIterator::CHILD_FIRST,
         );
         foreach ($items as $item) {
-            $item->isDir() ? rmdir($item->getPathname()) : unlink($item->getPathname());
+            if ($item->isLink() || ! $item->isDir()) {
+                unlink($item->getPathname());
+            } else {
+                rmdir($item->getPathname());
+            }
         }
         rmdir($directory);
     }
