@@ -70,7 +70,7 @@ As imagens completas são a referência visual; os recortes de implementação d
 - Corpo: edições digitais de estética, cuidados de pele e automaquilhagem para leitura no telemóvel.
 - CTA primário: «Explorar biblioteca» → `/biblioteca`.
 - CTA secundário: «Criar conta» → `/register`; para leitor autenticado pode passar a «A minha biblioteca».
-- Linha de confiança: «Compra validada manualmente · Leitura no telemóvel».
+- Linha de confiança: «Compra validada em até 24 horas · Leitura no telemóvel».
 - Imagem editorial e capa: **IMAGEM A CONFIRMAR — LAURA**. Não usar a imagem AI como definitiva.
 
 ### 5.3 Como funciona
@@ -169,7 +169,7 @@ A implementação pertence à [#111](https://github.com/NDias17/libraryLaudi/iss
 | `landing.hero.primary_url` | url | `/biblioteca` | Rota interna |
 | `landing.hero.secondary_label` | text | `Criar conta` | Para sessão autenticada: «A minha biblioteca» |
 | `landing.hero.secondary_url` | url | `/register` | Para sessão autenticada: `/minha-biblioteca` |
-| `landing.hero.trust_line` | text | `Compra validada manualmente · Leitura no telemóvel` | — |
+| `landing.hero.trust_line` | text | `Compra validada em até 24 horas · Leitura no telemóvel` | — |
 | `landing.hero.image_path` | image | `null` | Placeholder até Laura |
 | `landing.hero.image_alt` | text | `Ebook da Laudi Maison junto a um telemóvel com o leitor aberto` | — |
 
@@ -219,9 +219,9 @@ A implementação pertence à [#111](https://github.com/NDias17/libraryLaudi/iss
 | --- | --- | --- | --- |
 | `landing.contact.eyebrow` | text | `Concierge Laudi Maison` | — |
 | `landing.contact.title` | text | `Falar com o concierge` | — |
-| `landing.contact.body` | textarea | `Ajuda a escolher uma edição e a validar o comprovativo de pagamento.` | Copy provisória |
+| `landing.contact.body` | textarea | `Apoio na escolha do livro e na validação do comprovativo. A validação demora até 24 horas.` | Copy provisória |
 | `landing.contact.whatsapp_label` | text | `Falar no WhatsApp` | — |
-| `landing.contact.whatsapp_number` | text | `null` | Se vazio, esconde o CTA |
+| `landing.contact.whatsapp_number` | text | `+244 924 619 310` | Se vazio, esconde o CTA |
 | `landing.contact.hours` | text | `Atendimento em Luanda · WAT` | Horário a confirmar com a Laura |
 | `landing.contact.location` | text | `Luanda, Angola` | Confirmar |
 | `landing.contact.pending_label` | text | `Contacto em preparação` | Visível só sem número |
@@ -241,8 +241,9 @@ A implementação pertence à [#111](https://github.com/NDias17/libraryLaudi/iss
 | `landing.footer.privacy_label` | text | `Privacidade` | — |
 | `landing.footer.privacy_url` | url | `/privacidade` | Página a criar/aprovar |
 | `landing.footer.copyright` | text | `© 2026 Laudi Maison. Todos os direitos reservados.` | Ano dinâmico no código |
-| `landing.footer.instagram_url` | url | `null` | Ocultar se vazio |
-| `landing.footer.whatsapp_url` | url | `null` | Ocultar se vazio |
+| `landing.footer.instagram_url` | url | `https://www.instagram.com/laudimaison_makeup` | Ocultar se vazio |
+| `landing.footer.tiktok_url` | url | `https://www.tiktok.com/@laudimaison_makeup` | Ocultar se vazio |
+| `landing.footer.whatsapp_url` | url | `https://wa.me/244924619310` | Ocultar se vazio |
 
 ### 7.9 Regras de conteúdo
 
@@ -259,9 +260,9 @@ A implementação pertence à [#111](https://github.com/NDias17/libraryLaudi/iss
 | Chave | Tipo | Fallback | Notas |
 | --- | --- | --- | --- |
 | `legal.terms.title` | text | `Termos e condições` | Título da página `/termos` |
-| `legal.terms.body` | textarea | Texto provisório | Texto aprovado pela Laura; aceita parágrafos |
+| `legal.terms.body` | textarea | Texto provisório | Texto aprovado pela Laura; parágrafos, `##`, `**negrito**` e links |
 | `legal.privacy.title` | text | `Privacidade` | Título da página `/privacidade` |
-| `legal.privacy.body` | textarea | Texto provisório | Texto aprovado pela Laura; aceita parágrafos |
+| `legal.privacy.body` | textarea | Texto provisório | Texto aprovado pela Laura; parágrafos, `##`, `**negrito**` e links |
 
 Os textos legais só são considerados finais depois da aprovação da Laura. Até lá,
 as páginas mantêm o aviso de conteúdo provisório no footer.

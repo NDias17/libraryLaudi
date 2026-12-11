@@ -46,6 +46,22 @@ final class SeoData
             $title = "Biblioteca — {$siteName}";
             $description = (string) ($content['site.catalog_meta_description'] ?? '');
             $canonical = route('biblioteca.index');
+        } elseif ($route === 'legal.terms' || $route === 'legal.privacy') {
+            // As páginas legais só passam a indexáveis depois da aprovação final.
+            $robots = 'noindex, follow';
+            $prefix = $route === 'legal.terms' ? 'legal.terms' : 'legal.privacy';
+            $pageTitle = trim((string) ($content[$prefix.'.title'] ?? ''));
+            $pageBody = trim((string) ($content[$prefix.'.body'] ?? ''));
+            $title = $pageTitle !== '' ? "{$pageTitle} — {$siteName}" : $siteName;
+            $plainBody = (string) preg_replace(
+                ['/^##\s+/m', '/\*\*(.+?)\*\*/', '/\[([^\]]+)\]\([^)]+\)/'],
+                ['', '$1', '$1'],
+                strip_tags($pageBody),
+            );
+            $description = $pageBody !== ''
+                ? Str::limit(Str::squish($plainBody), 160)
+                : (string) ($content['site.default_meta_description'] ?? '');
+            $canonical = route($route);
         } elseif ($route === 'biblioteca.show' && $ebook instanceof Ebook) {
             $robots = 'index, follow';
             $title = "{$ebook->title} — {$siteName}";
@@ -118,12 +134,6 @@ final class SeoData
             }
 
             $jsonLd[] = $book;
-        } elseif ($route === 'legal.terms' || $route === 'legal.privacy') {
-            $robots = 'noindex, follow';
-            $title = $route === 'legal.terms'
-                ? "Termos e condições — {$siteName}"
-                : "Privacidade — {$siteName}";
-            $canonical = url()->current();
         }
 
         return [

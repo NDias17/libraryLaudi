@@ -19,6 +19,7 @@ export default function SiteFooter({
     provisional,
 }: SiteFooterProps) {
     const instagram = content['landing.footer.instagram_url'];
+    const tiktok = content['landing.footer.tiktok_url'];
     const whatsapp = content['landing.footer.whatsapp_url'];
 
     return (
@@ -129,7 +130,9 @@ export default function SiteFooter({
                         {content['landing.footer.copyright']}
                     </p>
 
-                    {(instagram !== null || whatsapp !== null) && (
+                    {(instagram !== null ||
+                        tiktok !== null ||
+                        whatsapp !== null) && (
                         <div className="flex items-center gap-5">
                             {instagram !== null && (
                                 <a
@@ -139,6 +142,16 @@ export default function SiteFooter({
                                     className="font-landing-ui text-sm font-medium text-[#513B2D] underline-offset-4 hover:underline"
                                 >
                                     Instagram
+                                </a>
+                            )}
+                            {tiktok !== null && (
+                                <a
+                                    href={tiktok}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="font-landing-ui text-sm font-medium text-[#513B2D] underline-offset-4 hover:underline"
+                                >
+                                    TikTok
                                 </a>
                             )}
                             {whatsapp !== null && (

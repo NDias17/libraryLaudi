@@ -56,7 +56,7 @@ return [
     'payment' => [
         'instructions' => env(
             'PURCHASE_PAYMENT_INSTRUCTIONS',
-            'Liquide através de canais bancários angolanos e conserve o recibo oficial.',
+            'Paga por Multicaixa Express ou transferência bancária e envia o comprovativo. A validação demora até 24 horas.',
         ),
         'bank_name' => env('PURCHASE_PAYMENT_BANK_NAME'),
         'account_name' => env('PURCHASE_PAYMENT_ACCOUNT_NAME'),

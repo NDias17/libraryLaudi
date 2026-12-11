@@ -191,13 +191,13 @@ const statusCopy: Record<
     aguarda_comprovativo: {
         title: 'Aguarda comprovativo',
         message:
-            'Falta submeter o comprovativo para a equipa validar o pagamento.',
+            'Falta submeter o comprovativo. Depois de o enviares, a validação demora até 24 horas.',
         tone: 'bg-[#FFF1EA] text-[#8A6A3A]',
     },
     em_validacao: {
         title: 'Comprovativo em análise',
         message:
-            'A equipa está a confirmar o pagamento. O estado actualiza nesta página.',
+            'A equipa está a confirmar o pagamento. A validação demora até 24 horas e o estado actualiza nesta página.',
         tone: 'bg-[#FFF1EA] text-[#8A6A3A]',
     },
     aprovada: {
@@ -535,7 +535,8 @@ export default function Show({
                         </h2>
                         <p className="mt-2 text-sm leading-relaxed text-[#685D49]">
                             Carregue o talão Multicaixa ou o PDF da
-                            transferência bancária.
+                            transferência bancária. A validação demora até 24
+                            horas após a submissão.
                         </p>
 
                         {proof !== null && (

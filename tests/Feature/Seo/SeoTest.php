@@ -103,6 +103,32 @@ class SeoTest extends TestCase
             );
     }
 
+    public function test_legal_pages_use_site_content_metadata_but_stay_noindex_until_approval(): void
+    {
+        SiteContent::put('legal.terms.title', 'Termos finais');
+        SiteContent::put(
+            'legal.terms.body',
+            "## 1. Identificação\n\n**Texto** dos [termos](/termos) aprovado.",
+        );
+
+        $this->get(route('legal.terms'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('seo.robots', 'noindex, follow')
+                ->where('seo.canonical', route('legal.terms'))
+                ->where('seo.title', 'Termos finais — Laudi Maison')
+                ->where('seo.description', '1. Identificação Texto dos termos aprovado.')
+            );
+
+        $this->get(route('legal.privacy'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('seo.robots', 'noindex, follow')
+                ->where('seo.canonical', route('legal.privacy'))
+                ->where('seo.title', 'Privacidade — Laudi Maison')
+            );
+    }
+
     public function test_private_pages_are_noindex(): void
     {
         $reader = User::factory()->create();

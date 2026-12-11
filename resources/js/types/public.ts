@@ -86,5 +86,6 @@ export interface PublicContent {
     'landing.footer.privacy_url': string;
     'landing.footer.copyright': string;
     'landing.footer.instagram_url': string | null;
+    'landing.footer.tiktok_url': string | null;
     'landing.footer.whatsapp_url': string | null;
 }

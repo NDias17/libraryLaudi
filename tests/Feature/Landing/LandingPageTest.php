@@ -42,7 +42,12 @@ class LandingPageTest extends TestCase
                     && $content['landing.hero.primary_url'] === '/biblioteca'
                     && $content['landing.books.prices_validated'] === false
                     && count($content['landing.how.steps']) === 3
-                    && count($content['landing.faq.items']) === 4)
+                    && count($content['landing.faq.items']) === 4
+                    && $content['landing.contact.whatsapp_number'] === '+244 924 619 310'
+                    && $content['landing.footer.instagram_url'] === 'https://www.instagram.com/laudimaison_makeup'
+                    && $content['landing.footer.tiktok_url'] === 'https://www.tiktok.com/@laudimaison_makeup'
+                    && $content['landing.footer.whatsapp_url'] === 'https://wa.me/244924619310'
+                    && str_contains($content['landing.how.steps'][1]['body'], '24 horas'))
             );
     }
 

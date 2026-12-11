@@ -64,7 +64,7 @@ final class SiteContentSchema
                     'type' => 'textarea',
                     'label' => 'Texto dos termos',
                     'default' => 'Os termos e condições serão publicados depois da aprovação da Laura. Até lá, esta página serve apenas para manter a navegação funcional.',
-                    'help' => 'Texto provisório até à aprovação da Laura. Aceita parágrafos separados por linhas em branco.',
+                    'help' => 'Texto provisório até à aprovação da Laura. Usa ## para subtítulos, **negrito** para destaque e [texto](url) para links. Deixa uma linha em branco entre parágrafos.',
                     'max_length' => 20000,
                 ],
                 'legal.privacy.title' => [
@@ -76,7 +76,7 @@ final class SiteContentSchema
                     'type' => 'textarea',
                     'label' => 'Texto da privacidade',
                     'default' => 'A política de privacidade será publicada depois da aprovação da Laura. Até lá, esta página serve apenas para manter a navegação funcional.',
-                    'help' => 'Texto provisório até à aprovação da Laura. Aceita parágrafos separados por linhas em branco.',
+                    'help' => 'Texto provisório até à aprovação da Laura. Usa ## para subtítulos, **negrito** para destaque e [texto](url) para links. Deixa uma linha em branco entre parágrafos.',
                     'max_length' => 20000,
                 ],
             ],
@@ -121,7 +121,7 @@ final class SiteContentSchema
                 'landing.hero.trust_line' => [
                     'type' => 'text',
                     'label' => 'Linha de confiança',
-                    'default' => 'Compra validada manualmente · Leitura no telemóvel',
+                    'default' => 'Compra validada em até 24 horas · Leitura no telemóvel',
                 ],
                 'landing.hero.image_path' => [
                     'type' => 'image',
@@ -152,7 +152,7 @@ final class SiteContentSchema
                         ],
                         [
                             'title' => 'Compra e envia comprovativo',
-                            'body' => 'Paga por Multicaixa Express ou transferência e envia o comprovativo para validação do concierge.',
+                            'body' => 'Paga por Multicaixa Express ou transferência e envia o comprovativo. A validação demora até 24 horas.',
                         ],
                         [
                             'title' => 'Lê no telemóvel',
@@ -261,10 +261,10 @@ final class SiteContentSchema
                     'format' => 'faq',
                     'label' => 'Perguntas e respostas',
                     'default' => [
-                        ['question' => 'Como recebo o Ebook depois da compra?', 'answer' => ''],
-                        ['question' => 'Posso ler no telemóvel?', 'answer' => ''],
-                        ['question' => 'Que formas de pagamento aceitam?', 'answer' => ''],
-                        ['question' => 'O acesso ao Ebook expira?', 'answer' => ''],
+                        ['question' => 'Como recebo o Ebook depois da compra?', 'answer' => 'Depois de enviares o comprovativo, a compra é validada em até 24 horas. Assim que for aprovada, o livro fica disponível na tua conta.'],
+                        ['question' => 'Posso ler no telemóvel?', 'answer' => 'Sim. O leitor funciona no navegador do telemóvel, tablet ou computador, sem instalar aplicações.'],
+                        ['question' => 'Que formas de pagamento aceitam?', 'answer' => 'Multicaixa Express ou transferência bancária. Os dados aparecem no checkout e o comprovativo é enviado no próprio site.'],
+                        ['question' => 'O acesso ao Ebook expira?', 'answer' => 'O acesso é vitalício e fica associado à tua conta, enquanto a conta e o serviço se mantiverem activos.'],
                     ],
                     'help' => 'Máximo de dez perguntas. Deixa a resposta vazia enquanto a Laura não confirmar a política.',
                 ],
@@ -283,7 +283,7 @@ final class SiteContentSchema
                 'landing.contact.body' => [
                     'type' => 'textarea',
                     'label' => 'Texto',
-                    'default' => 'Ajuda a escolher uma edição e a validar o comprovativo de pagamento.',
+                    'default' => 'Apoio na escolha do livro e na validação do comprovativo. A validação demora até 24 horas.',
                     'help' => 'Copy provisória até à aprovação editorial.',
                 ],
                 'landing.contact.whatsapp_label' => [
@@ -294,7 +294,7 @@ final class SiteContentSchema
                 'landing.contact.whatsapp_number' => [
                     'type' => 'text',
                     'label' => 'Número de WhatsApp',
-                    'default' => null,
+                    'default' => '+244 924 619 310',
                     'help' => 'Sem número, a landing mostra «Contacto em preparação» e esconde o botão.',
                 ],
                 'landing.contact.hours' => [
@@ -376,13 +376,19 @@ final class SiteContentSchema
                 'landing.footer.instagram_url' => [
                     'type' => 'url',
                     'label' => 'Instagram',
-                    'default' => null,
+                    'default' => 'https://www.instagram.com/laudimaison_makeup',
+                    'help' => 'Vazio: o link não é renderizado.',
+                ],
+                'landing.footer.tiktok_url' => [
+                    'type' => 'url',
+                    'label' => 'TikTok',
+                    'default' => 'https://www.tiktok.com/@laudimaison_makeup',
                     'help' => 'Vazio: o link não é renderizado.',
                 ],
                 'landing.footer.whatsapp_url' => [
                     'type' => 'url',
                     'label' => 'WhatsApp no footer',
-                    'default' => null,
+                    'default' => 'https://wa.me/244924619310',
                     'help' => 'Vazio: o link não é renderizado.',
                 ],
             ],

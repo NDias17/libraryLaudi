@@ -29,6 +29,11 @@ class SiteContentTest extends TestCase
         $this->assertFalse(SiteContent::get('landing.books.prices_validated'));
         $this->assertSame([], SiteContent::get('landing.books.featured_slugs'));
         $this->assertNull(SiteContent::get('landing.hero.image_path'));
+        $this->assertSame('+244 924 619 310', SiteContent::get('landing.contact.whatsapp_number'));
+        $this->assertSame('https://www.instagram.com/laudimaison_makeup', SiteContent::get('landing.footer.instagram_url'));
+        $this->assertSame('https://www.tiktok.com/@laudimaison_makeup', SiteContent::get('landing.footer.tiktok_url'));
+        $this->assertSame('https://wa.me/244924619310', SiteContent::get('landing.footer.whatsapp_url'));
+        $this->assertStringContainsString('até 24 horas', SiteContent::get('landing.how.steps')[1]['body']);
     }
 
     public function test_stored_values_are_typed_and_override_the_fallback(): void
@@ -159,6 +164,9 @@ class SiteContentTest extends TestCase
             'landing.contact.whatsapp_number',
             'landing.final_cta.title',
             'landing.footer.copyright',
+            'landing.footer.instagram_url',
+            'landing.footer.tiktok_url',
+            'landing.footer.whatsapp_url',
         ];
 
         foreach ($expected as $key) {
