@@ -28,6 +28,7 @@ RUN apt-get update \
         ca-certificates \
         default-mysql-client \
         gpg \
+        gpg-agent \
         libfreetype6-dev \
         libicu-dev \
         libjpeg62-turbo-dev \
