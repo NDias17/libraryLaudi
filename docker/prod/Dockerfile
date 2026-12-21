@@ -81,6 +81,7 @@ RUN mkdir -p \
     && php artisan package:discover --ansi \
     && php artisan filament:upgrade --ansi \
     && php artisan storage:link \
+    && chmod -R u+rwX,go+rX /var/www/html \
     && chown -R www-data:www-data \
         /var/backups/laudi \
         bootstrap/cache \
