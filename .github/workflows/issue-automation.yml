@@ -18,6 +18,12 @@ permissions:
   issues: write
   pull-requests: read
 
+# Serializa as execuções (pull_request, issues e dispatch) para que a mesma
+# issue não seja processada em paralelo por eventos duplicados.
+concurrency:
+  group: issue-automation
+  cancel-in-progress: false
+
 jobs:
   process:
     name: Fechar issues e avisar dependências
@@ -34,6 +40,9 @@ jobs:
             const repo = context.repo.repo;
             const { findClosingIssueNumbers } = require(
               `${process.env.GITHUB_WORKSPACE}/.github/scripts/closing-issues.cjs`,
+            );
+            const { READY_MARKER, wasReadyNotified } = require(
+              `${process.env.GITHUB_WORKSPACE}/.github/scripts/issue-automation.cjs`,
             );
             const numbers = new Set();
             let mergedPullRequest = null;
@@ -94,6 +103,11 @@ jobs:
                         author { login }
                         assignees(first: 10) { nodes { login } }
                         labels(first: 50) { nodes { name } }
+                        comments(last: 50) {
+                          nodes {
+                            body
+                          }
+                        }
                         blockedBy(first: 50) {
                           nodes { number state title }
                         }
@@ -142,9 +156,17 @@ jobs:
                 }
 
                 const labels = dependent.labels.nodes.map((label) => label.name);
+                const comments = dependent.comments?.nodes ?? [];
 
                 if (labels.includes('estado:pronta')) {
                   core.info(`#${dependent.number} já está marcada como pronta; ignorada.`);
+                  continue;
+                }
+
+                if (wasReadyNotified(labels, comments)) {
+                  await addLabel(dependent.number, 'estado:pronta');
+                  await removeLabel(dependent.number, 'estado:bloqueada');
+                  core.info(`#${dependent.number} já tinha sido avisada; garantidos os labels sem repetir o comentário.`);
                   continue;
                 }
 
@@ -180,7 +202,7 @@ jobs:
                   owner,
                   repo,
                   issue_number: dependent.number,
-                  body: `${[...mentions].join(' ')} — a issue #${closedIssue.number} (${closedIssue.title}) foi fechada com sucesso. Todas as dependências desta issue estão concluídas. Já podes dar sequência.\n\n_Comentário automático._`,
+                  body: `${[...mentions].join(' ')} — a issue #${closedIssue.number} (${closedIssue.title}) foi fechada com sucesso. Todas as dependências desta issue estão concluídas. Já podes dar sequência.\n\n_Comentário automático._\n${READY_MARKER}`,
                 });
 
                 await addLabel(dependent.number, 'estado:pronta');

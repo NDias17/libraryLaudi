@@ -40,6 +40,13 @@ Se todas as dependências de uma issue estiverem concluídas, o workflow:
 
 O comentário e as menções geram notificação no GitHub. O envio de email depende das preferências de notificação de cada pessoa.
 
+O workflow é serializado (`concurrency`) para impedir execuções concorrentes
+entre `pull_request`, `issues` e `workflow_dispatch`. Os avisos são idempotentes:
+além do label `estado:pronta`, o comentário automático inclui uma marca HTML
+oculta (`<!-- laudi:automacao:pronta -->`); se a marca já existir num comentário
+ou o label já estiver aplicado, o comentário não é repetido (os labels em falta
+são corrigidos).
+
 ## Limitações
 
 - As palavras de fecho (`Closes`, `Fixes`, `Resolves`) só contam em texto normal. Dentro de código Markdown são ignoradas: blocos cercados com três crases ou três tis, blocos indentados com quatro espaços ou um tab, código inline com uma ou várias crases e comentários HTML.
@@ -51,4 +58,4 @@ O comentário e as menções geram notificação no GitHub. O envio de email dep
   gh workflow run issue-automation.yml --ref dev -f issue_number=3
   ```
 - As relações têm de ser declaradas; uma dependência escrita apenas no texto da issue não é detectada.
-- A limpeza do corpo do PR está em `.github/scripts/closing-issues.cjs` e tem testes próprios (`node --test .github/scripts/closing-issues.test.cjs`).
+- Os scripts de automação em `.github/scripts/` têm testes próprios (`node --test .github/scripts/*.test.cjs`).
