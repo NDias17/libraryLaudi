@@ -67,18 +67,22 @@ rede interna do Compose.
 
 ## 3. Deploy repetível
 
-Depois do bootstrap, o deploy normal corre no host, a partir do ramo `prod`:
+Depois do bootstrap, o deploy corre no host e usa o commit actualmente
+checkout; o script não muda de ramo por si. Para actualizar explicitamente um
+ramo publicado:
 
 ```bash
 cd /opt/laudi/app
-./scripts/deploy-prod.sh
+DEPLOY_BRANCH=prod ./scripts/deploy-prod.sh
+# Enquanto decorrem testes antes do release, pode indicar-se outro ramo:
+DEPLOY_BRANCH=dev ./scripts/deploy-prod.sh
 ```
 
-O script verifica o working tree, faz `git fetch` + checkout/pull de `prod`,
-constrói a imagem (`docker compose build --pull`), sobe os serviços, espera que
-`app` fique saudável e corre `scripts/smoke-prod.sh`. Para testar um ramo antes
-do merge, usar `DEPLOY_BRANCH=<ramo>` com o repositório já nesse ramo (ou fazer
-o checkout manualmente e `SKIP_GIT=1 ./scripts/deploy-prod.sh`).
+O script verifica o working tree, faz `git fetch` + checkout/pull apenas quando
+`DEPLOY_BRANCH` é indicado, guarda a imagem actual como `laudi-app:previous`,
+constrói a nova imagem (`docker compose build --pull`), sobe os serviços, espera
+que `app` fique saudável e corre `scripts/smoke-prod.sh`. Sem `DEPLOY_BRANCH`,
+constrói e sobe exactamente o commit já presente no host.
 
 Fluxo de arranque dos contentores:
 
@@ -117,13 +121,19 @@ leitor (ver §8 para o registo da execução).
 
 ## 6. Rollback
 
-1. Escolher o commit anterior publicado: `git log --oneline -10`.
-2. Correr `./scripts/rollback-prod.sh <commit-ou-tag>`.
+1. Antes de construir uma nova imagem, `scripts/deploy-prod.sh` guarda a imagem
+   actual como `laudi-app:previous`.
+2. Correr `./scripts/rollback-prod.sh`. O script restaura essa imagem
+   (`laudi-app:previous` → `laudi-app:prod`), recria os contentores com o
+   Compose actual do host (não faz checkout nem build de versões antigas, por
+   isso não depende de ficheiros de deploy que possam não existir no commit
+   anterior), espera que `app` fique saudável e corre o smoke test.
 3. As migrações são só de avanço: se a versão anterior não for compatível com o
    esquema actual, restaurar primeiro um backup cifrado da base e do storage
    num ambiente limpo (ver `docs/m8-backups.md`), validar e só depois repor o
    tráfego. O script não reverte migrações automaticamente.
-4. Confirmar `/up` e os fluxos principais depois do rollback.
+4. Confirmar `/up` e os fluxos principais depois do rollback; se o smoke falhar,
+   o script termina com erro e mostra os logs de `app`/`web`.
 
 ## 7. Limitações conhecidas do arranque gratuito
 
