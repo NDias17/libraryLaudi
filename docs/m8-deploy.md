@@ -182,6 +182,11 @@ leitor (ver §8 para o registo da execução).
   2026-12-21 22:44 UTC). `backup:restore` num directório limpo validou o
   manifesto e as 26 tabelas da base; os PDFs/comprovativos reais ainda não
   existem (0 ficheiros privados).
+- **Rollback:** ensaiado em produção após o deploy de `4823be8`: a imagem
+  anterior foi restaurada por `scripts/rollback-prod.sh` com recriação dos
+  contentores, healthcheck e smoke test a passar; o commit `4823be8` foi depois
+  reposto com `scripts/deploy-prod.sh`. O deploy passou a usar explicitamente o
+  commit actual ou `DEPLOY_BRANCH`, sem checkout implícito de `prod`.
 - **Notas de operação:** o volume `backup_offsite` continua no mesmo disco da
   VM; falta montar um destino externo (Object Storage) para offsite real. A VM
   usa temporariamente o credential helper local para `git pull` porque a conta
