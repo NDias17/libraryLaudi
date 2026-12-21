@@ -36,8 +36,9 @@ rede interna do Compose.
    (regra `vm-prod-ip`).
 2. Na VM, instalar Docker/Compose, adicionar swap (2 GB) e criar o utilizador de
    deploy `laudiadmin` com acesso ao grupo `docker`.
-3. Autorizar o acesso do host ao repositório privado com uma deploy key SSH
-   (read-only) e clonar para `/opt/laudi/app`:
+3. Autorizar o acesso do host ao repositório privado com credenciais de leitura
+   do GitHub (deploy key read-only ou credential helper apenas no host; nunca
+   guardar credenciais no repositório) e clonar para `/opt/laudi/app`:
    ```bash
    sudo mkdir -p /opt/laudi && sudo chown "$USER":"$USER" /opt/laudi
    git clone git@github.com:NDias17/libraryLaudi.git /opt/laudi/app
@@ -141,5 +142,38 @@ leitor (ver §8 para o registo da execução).
 
 ## 8. Registo do deploy
 
-_(Preencher após a implantação com data UTC, commit, imagem/serviços, resultado
-do smoke test e limitações observadas.)_
+- **Data UTC:** 2026-12-21
+- **Ambiente:** Azure for Students, `spaincentral`; grupo `laudi-prod-rg`; VM
+  `laudi-app-1` (`68.221.138.210`); MySQL `laudi-mysql-prod-2026` (firewall
+  restrito à regra `vm-prod-ip` = IP da VM); NSG `laudi-app-1NSG` com regra
+  `allow-http-https` (TCP 80/443).
+- **DNS:** `lib`, `@` e `www` → `68.221.138.210`; `@`/`www` redireccionam
+  (301) para `https://lib.laudimaison.app`; HTTP → HTTPS (308); certificados
+  automáticos do Caddy emitidos para os três nomes.
+- **Serviços:** `app` saudável (PHP 8.5.14, `APP_ENV=production`,
+  `APP_DEBUG=false`), `web` Caddy com HTTPS, `queue` e `scheduler` activos
+  (`purchases:expire` corre a cada minuto), `ssr` Node 24 ativo na porta 13714.
+- **Dados:** migrações aplicadas; `AdminUserSeeder` e `MedalSeeder` executados;
+  base ficou com 1 administrador, 0 ebooks e 0 compras após a limpeza do
+  fixture sintético de smoke.
+- **Smoke test público:** `scripts/smoke-prod.sh` PASS — 200 em `/up`, `/`,
+  `/biblioteca`, `/login`, `/painel/login`, `/sitemap.xml` e `/robots.txt`;
+  landing com SSR (`<title data-inertia>`), redireccionamentos corretos.
+- **Smoke autenticado:** login de leitor, compra criada (`/compras/1`),
+  aprovação, leitor (`/leitor/smoke-deploy-151/1`) e descarregamento da página
+  PDF (`application/pdf`, 200); login de administrador e `/painel` OK. Fixture
+  PDF de teste processado pela fila `queue` (2 páginas) e removido no fim.
+- **SMTP:** email de teste enviado por Resend SMTP (`smtp.resend.com:587`) para
+  a conta de operação e confirmado como `Delivered` no painel Resend; domínio
+  `laudimaison.app` verificado (SPF/DKIM/DMARC).
+- **Backups:** `backup:create` executado no contentor `scheduler`; cópia local
+  e cópia cifrada no volume `backup_offsite` criadas com o mesmo SHA-256
+  (`878b24ecf88ff2a0a39c16e6499d46dde772d84053472218f0909ca73a652f04`,
+  2026-12-21 22:44 UTC). `backup:restore` num directório limpo validou o
+  manifesto e as 26 tabelas da base; os PDFs/comprovativos reais ainda não
+  existem (0 ficheiros privados).
+- **Notas de operação:** o volume `backup_offsite` continua no mesmo disco da
+  VM; falta montar um destino externo (Object Storage) para offsite real. A VM
+  usa temporariamente o credential helper local para `git pull` porque a conta
+  de deploy não tem permissão de administrador para adicionar deploy keys ao
+  repositório; substituir por uma deploy key read-only quando o owner puder.
