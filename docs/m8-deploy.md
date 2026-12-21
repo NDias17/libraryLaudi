@@ -1,0 +1,145 @@
+# M8 — Deploy de produção
+
+> Issue: [#151](https://github.com/NDias17/libraryLaudi/issues/151) · Ambiente: Azure for Students (`spaincentral`)
+> URL canónica: <https://lib.laudimaison.app> · Estado: em preparação
+
+Este documento registra a arquitectura, os procedimentos repetíveis de deploy e
+rollback e os cuidados de operação. Nenhum segredo, `.env` real ou dado da Laura
+entra no repositório; os valores vivem apenas no servidor de produção.
+
+## 1. Arquitectura gratuita
+
+| Componente | Serviço | Notas |
+| --- | --- | --- |
+| Servidor | VM Azure `laudi-app-1` (`Standard_B2ats_v2`, 2 vCPU, 1 GB RAM, 60 GB, swap 2 GB) | `spaincentral`; Ubuntu 24.04; Docker 29 + Compose v2 |
+| Base de dados | Azure Database for MySQL Flexible Server `laudi-mysql-prod-2026` (MySQL 8.4, B1ms, 32 GB) | TLS obrigatório; firewall restrito ao IP público da VM |
+| DNS | Name.com (`laudimaison.app`, Pack GitHub Students) | `A lib` → IP da VM; `@` e `www` redireccionam para `lib` |
+| Email | Resend Free (domínio verificado, SPF/DKIM/DMARC) | SMTP `smtp.resend.com:587`; remetente `nao-responder@laudimaison.app` |
+| Proxy/TLS | Caddy 2 na imagem da aplicação | HTTPS automático (Let's Encrypt); HTTP → HTTPS; redirect de `@`/`www` |
+| Aplicação | PHP 8.5 FPM + Caddy 2 + Node 24 (`qpdf`/`poppler-utils`) | `APP_DEBUG=false`; caches de config/rotas/views no arranque |
+| Workers | Contentores `queue` e `scheduler` | fila `database`; `schedule:work` corre `purchases:expire` e backup diário |
+| SSR | Contentor Node 24 (`bootstrap/ssr/ssr.js`) | `INERTIA_SSR_URL=http://ssr:13714`; fallback cliente se indisponível |
+| Storage | Volume Docker `laudi-prod_storage` | `storage/app/private` (PDFs/comprovativos) e `public`; persistente |
+| Backups | Volumes Docker `backup_local` e `backup_offsite` | Cifrados com GPG; offsite real num host/Object Storage separado fica pendente (ver §7) |
+
+A imagem de produção está em `docker/prod/Dockerfile` (PHP 8.5 FPM, extensões,
+`qpdf`, `poppler-utils`, `gpg`, `mysqldump`, Caddy e Node) e é partilhada pelos
+serviços `app`, `web`, `queue`, `scheduler` e `ssr` através de
+`compose.prod.yaml`. Só `web` publica portas (80/443); PHP-FPM e SSR ficam na
+rede interna do Compose.
+
+## 2. Preparação inicial do host
+
+1. Criar a VM e o MySQL gerido na subscrição `Azure for Students`, na região
+   `spaincentral` (política `sys.regionrestriction`). Criar a base `laudi` e o
+   utilizador `laudi`, e restringir a firewall do MySQL ao IP público da VM
+   (regra `vm-prod-ip`).
+2. Na VM, instalar Docker/Compose, adicionar swap (2 GB) e criar o utilizador de
+   deploy `laudiadmin` com acesso ao grupo `docker`.
+3. Autorizar o acesso do host ao repositório privado com uma deploy key SSH
+   (read-only) e clonar para `/opt/laudi/app`:
+   ```bash
+   sudo mkdir -p /opt/laudi && sudo chown "$USER":"$USER" /opt/laudi
+   git clone git@github.com:NDias17/libraryLaudi.git /opt/laudi/app
+   cd /opt/laudi/app
+   ```
+4. Copiar `.env.production.example` para `/opt/laudi/app/.env.production`
+   (modo `600`) e preencher os segredos apenas no host:
+   - `APP_KEY` (`php artisan key:generate --show` ou `openssl rand -base64 32`,
+     com prefixo `base64:`);
+   - `DB_HOST`, `DB_PASSWORD` do MySQL gerido;
+   - `MAIL_PASSWORD` com a API key do Resend;
+   - `BACKUP_ENCRYPTION_PASSPHRASE` (≥16 caracteres aleatórios) e
+     `BACKUP_ALERT_EMAIL`;
+   - `ADMIN_EMAIL`/`ADMIN_PASSWORD` para o seed inicial do administrador.
+   Os dados de pagamento da Laura (`PURCHASE_PAYMENT_*`) ficam vazios até ela os
+   fornecer.
+5. Abrir 80/443 no Network Security Group da VM e confirmar que o DNS
+   `lib.laudimaison.app` aponta para o IP público.
+6. No primeiro arranque, semear o administrador e as medalhas:
+   ```bash
+   docker compose --env-file .env.production -f compose.prod.yaml exec app \
+       php artisan db:seed --force
+   ```
+   O `AdminUserSeeder` só cria/actualiza o administrador definido no `.env`; não
+   executar novamente sem necessidade.
+
+## 3. Deploy repetível
+
+Depois do bootstrap, o deploy normal corre no host, a partir do ramo `prod`:
+
+```bash
+cd /opt/laudi/app
+./scripts/deploy-prod.sh
+```
+
+O script verifica o working tree, faz `git fetch` + checkout/pull de `prod`,
+constrói a imagem (`docker compose build --pull`), sobe os serviços, espera que
+`app` fique saudável e corre `scripts/smoke-prod.sh`. Para testar um ramo antes
+do merge, usar `DEPLOY_BRANCH=<ramo>` com o repositório já nesse ramo (ou fazer
+o checkout manualmente e `SKIP_GIT=1 ./scripts/deploy-prod.sh`).
+
+Fluxo de arranque dos contentores:
+
+- `app`: `php artisan migrate --force`, `php artisan optimize` (config, rotas,
+  views), permissões de `storage`/`bootstrap/cache`, depois `php-fpm`;
+- `queue`: espera `app` saudável, aquece caches e corre
+  `queue:work --tries=1 --timeout=600 --max-time=3600`;
+- `scheduler`: espera `app` saudável e corre `schedule:work`
+  (`purchases:expire` por minuto e `backup:create` às 02:00);
+- `web`: Caddy com HTTPS automático para `lib.laudimaison.app` e redirect
+  permanente de `laudimaison.app`/`www.laudimaison.app` para `lib`;
+- `ssr`: Node 24 a servir o bundle SSR em `0.0.0.0:13714`.
+
+## 4. Smoke test
+
+O smoke test público automatizado verifica `/up`, landing, catálogo, login,
+painel, sitemap e robots:
+
+```bash
+./scripts/smoke-prod.sh https://lib.laudimaison.app
+```
+
+O ensaio manual de aceitação cobre ainda login com o administrador, compra e
+leitor (ver §8 para o registo da execução).
+
+## 5. Logs, saúde e monitorização
+
+- Saúde: `GET https://lib.laudimaison.app/up`; o contentor `app` tem healthcheck
+  TCP no PHP-FPM e os serviços esperam por `service_healthy`.
+- Estado: `docker compose --env-file .env.production -f compose.prod.yaml ps`.
+- Logs: `docker compose --env-file .env.production -f compose.prod.yaml logs -f
+  app web queue scheduler ssr`; logs Laravel em `storage/logs` (canal `daily`).
+- Monitorização externa: configurar um monitor HTTP gratuito (por exemplo
+  UptimeRobot) para `/up` e alertas de falha de backup via `BACKUP_ALERT_EMAIL`.
+- `APP_DEBUG=false` e `APP_ENV=production` estão fixos no `.env.production`.
+
+## 6. Rollback
+
+1. Escolher o commit anterior publicado: `git log --oneline -10`.
+2. Correr `./scripts/rollback-prod.sh <commit-ou-tag>`.
+3. As migrações são só de avanço: se a versão anterior não for compatível com o
+   esquema actual, restaurar primeiro um backup cifrado da base e do storage
+   num ambiente limpo (ver `docs/m8-backups.md`), validar e só depois repor o
+   tráfego. O script não reverte migrações automaticamente.
+4. Confirmar `/up` e os fluxos principais depois do rollback.
+
+## 7. Limitações conhecidas do arranque gratuito
+
+- A VM tem 1 GB de RAM + 2 GB de swap; PHP-FPM está em `ondemand` (máx. 4
+  processos) e os workers são reiniciados a cada hora (`--max-time=3600`). A
+  carga inicial é pequena, mas PDFs grandes podem competir por memória/CPU.
+- O Azure for Students dá $100/12 meses; o domínio renova a $26.99/ano e o
+  Resend Free tem limite de 100 emails/dia.
+- O volume `backup_offsite` está no mesmo disco da VM; para offsite real é
+  preciso montar/transferir para Object Storage ou outro host (a documentação de
+  backups da #152 descreve o procedimento). RPO/RTO de produção continuam por
+  medir depois de validar o host.
+- O `laudimaison.app` redirecciona para `lib.laudimaison.app` enquanto não
+  existir uma landing própria na raiz; o planner/landing actual continua no
+  mesmo Laravel.
+
+## 8. Registo do deploy
+
+_(Preencher após a implantação com data UTC, commit, imagem/serviços, resultado
+do smoke test e limitações observadas.)_

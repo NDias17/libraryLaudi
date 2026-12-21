@@ -1,0 +1,94 @@
+name: laudi-prod
+
+services:
+  app:
+    image: laudi-app:prod
+    build:
+      context: .
+      dockerfile: docker/prod/Dockerfile
+    env_file:
+      - .env.production
+    environment:
+      HOME: /tmp
+      INERTIA_SSR_URL: http://ssr:13714
+    volumes:
+      - storage:/var/www/html/storage
+      - backup_local:/var/backups/laudi/local
+      - backup_offsite:/var/backups/laudi/offsite
+    command: ["php-fpm"]
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "php -r 'exit(@fsockopen(\"127.0.0.1\", 9000) ? 0 : 1);'",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    restart: unless-stopped
+
+  web:
+    image: laudi-app:prod
+    entrypoint: ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - storage:/var/www/html/storage:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+
+  queue:
+    image: laudi-app:prod
+    user: "33:33"
+    env_file:
+      - .env.production
+    environment:
+      HOME: /tmp
+    volumes:
+      - storage:/var/www/html/storage
+    command: ["php", "artisan", "queue:work", "--tries=1", "--timeout=600", "--sleep=3", "--max-time=3600"]
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+
+  scheduler:
+    image: laudi-app:prod
+    user: "33:33"
+    env_file:
+      - .env.production
+    environment:
+      HOME: /tmp
+    volumes:
+      - storage:/var/www/html/storage
+      - backup_local:/var/backups/laudi/local
+      - backup_offsite:/var/backups/laudi/offsite
+    command: ["php", "artisan", "schedule:work"]
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ssr:
+    image: laudi-app:prod
+    user: "33:33"
+    environment:
+      NODE_ENV: production
+      HOME: /tmp
+      INERTIA_SSR_HOST: 0.0.0.0
+    entrypoint: ["node", "bootstrap/ssr/ssr.js"]
+    restart: unless-stopped
+
+volumes:
+  storage:
+  backup_local:
+  backup_offsite:
+  caddy_data:
+  caddy_config:
