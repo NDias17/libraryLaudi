@@ -49,6 +49,27 @@ class AdminDashboardTest extends TestCase
         $this->assertFalse(SystemStatus::canView());
     }
 
+    public function test_dashboard_widgets_are_rendered_without_lazy_loading(): void
+    {
+        foreach ([
+            PendingPurchases::class,
+            EbooksNeedingAttention::class,
+            RecentNotifications::class,
+            AdminShortcuts::class,
+            SystemStatus::class,
+            DeveloperShortcuts::class,
+        ] as $widget) {
+            $this->assertFalse($widget::isLazyLoaded(), $widget);
+        }
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->get('/painel')
+            ->assertOk()
+            ->assertSee('Sem compras por validar')
+            ->assertSee('Nada à espera')
+            ->assertSee('Ainda sem notificações');
+    }
+
     public function test_developer_sees_the_technical_dashboard_and_not_the_editorial_one(): void
     {
         $this->actingAs(User::factory()->developer()->create())

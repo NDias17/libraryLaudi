@@ -165,9 +165,10 @@ leitor (ver §8 para o registo da execução).
 
 ## 7. Limitações conhecidas do arranque gratuito
 
-- A VM tem 1 GB de RAM + 2 GB de swap; PHP-FPM está em `ondemand` (máx. 4
-  processos) e os workers são reiniciados a cada hora (`--max-time=3600`). A
-  carga inicial é pequena, mas PDFs grandes podem competir por memória/CPU.
+- A VM tem 1 GB de RAM + 2 GB de swap; PHP-FPM está em `dynamic` (máx. 8
+  processos, 1–3 ociosos) e os workers são reiniciados a cada hora
+  (`--max-time=3600`). A carga inicial é pequena, mas PDFs grandes podem
+  competir por memória/CPU.
 - O Azure for Students dá $100/12 meses; o domínio renova a $26.99/ano e o
   Resend Free tem limite de 100 emails/dia.
 - O volume `backup_offsite` está no mesmo disco da VM; para offsite real é
