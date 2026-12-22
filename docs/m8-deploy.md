@@ -165,10 +165,31 @@ leitor (ver §8 para o registo da execução).
 
 ## 7. Limitações conhecidas do arranque gratuito
 
-- A VM tem 1 GB de RAM + 2 GB de swap; PHP-FPM está em `dynamic` (máx. 8
-  processos, 1–3 ociosos) e os workers são reiniciados a cada hora
-  (`--max-time=3600`). A carga inicial é pequena, mas PDFs grandes podem
-  competir por memória/CPU.
+- A VM tem 1 GB de RAM + 2 GB de swap; PHP-FPM está em `dynamic`
+  (`max_children = 6`, `start_servers = 2`, `min_spare_servers = 1`,
+  `max_spare_servers = 2`, `max_requests = 500`) e os workers são reiniciados a
+  cada hora (`--max-time=3600`). A carga inicial é pequena, mas PDFs grandes
+  podem competir por memória/CPU.
+
+  **Medição que sustenta o limite (2026-12-22 UTC):** na VM de produção
+  (887 MB RAM + 2047 MB swap, contentores `app/web/queue/scheduler/ssr`), com
+  20 clientes concorrentes durante 20 s em `/`, `/biblioteca`, `/login` e
+  `/painel/login` (~651 pedidos, todos 200), em paralelo com um
+  `ProcessEbookPdf` síncrono de 3 páginas (0,48 s), a configuração candidata
+  `dynamic` com `max_children = 6` atingiu:
+
+  - workers activos no pico: **6**;
+  - RSS máximo por worker: **68 492 KB (~67 MiB)**;
+  - RSS agregado dos workers no pico: **397 844 KB (~388 MiB)**;
+  - memória do contentor `app` no pico: **160,8 MiB**;
+  - RAM do host no pico: **493 MB usados / 394 MB disponíveis**;
+  - swap no pico: **525 MB** (sem OOM nem erros).
+
+  `max_children = 8` foi rejeitado: com o orçamento conservador de ~67–70 MiB
+  por worker, dois workers adicionais consumiriam ~134–140 MiB, deixando pouco
+  mais de ~250 MB livres no mesmo cenário antes de picos de PDF. `6` mantém
+  ~394 MB disponíveis no pico e absorve os picos normais; `max_spare_servers = 2`
+  evita manter mais de dois workers ociosos em memória.
 - O Azure for Students dá $100/12 meses; o domínio renova a $26.99/ano e o
   Resend Free tem limite de 100 emails/dia.
 - O volume `backup_offsite` está no mesmo disco da VM; para offsite real é
