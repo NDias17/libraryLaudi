@@ -56,7 +56,9 @@ automático inclui uma marca HTML oculta (`<!-- laudi:automacao:pronta -->`). A
 detecção percorre **todos** os comentários da issue com paginação (sem limite de
 50), pelo que uma marca antiga continua a ser encontrada mesmo que o label tenha
 sido removido; nesse caso os labels em falta são corrigidos sem repetir o
-comentário.
+comentário. As relações `blocking` (planeamento) e `blockedBy` (avisos) também
+são paginadas em páginas de 100, para não ignorar dependências ou dependentes
+além do primeiro lote.
 
 ## Limitações
 

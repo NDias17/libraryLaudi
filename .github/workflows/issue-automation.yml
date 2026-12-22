@@ -43,6 +43,9 @@ jobs:
             const { findClosingIssueNumbers } = require(
               `${process.env.GITHUB_WORKSPACE}/.github/scripts/closing-issues.cjs`,
             );
+            const { collectPaginatedNodes } = require(
+              `${process.env.GITHUB_WORKSPACE}/.github/scripts/issue-automation.cjs`,
+            );
 
             const issuesToClose = new Set();
             const dependents = new Set();
@@ -62,28 +65,22 @@ jobs:
             `;
 
             const addOpenDependents = async (issueNumber) => {
-              let cursor = null;
-              do {
+              const nodes = await collectPaginatedNodes(async (cursor) => {
                 const result = await github.graphql(blockingQuery, {
                   owner,
                   repo,
                   number: issueNumber,
                   cursor,
                 });
-                const blocking = result.repository.issue?.blocking;
 
-                if (!blocking) {
-                  break;
+                return result.repository.issue?.blocking;
+              });
+
+              for (const dependent of nodes) {
+                if (dependent.state === 'OPEN') {
+                  dependents.add(dependent.number);
                 }
-
-                for (const dependent of blocking.nodes) {
-                  if (dependent.state === 'OPEN') {
-                    dependents.add(dependent.number);
-                  }
-                }
-
-                cursor = blocking.pageInfo.hasNextPage ? blocking.pageInfo.endCursor : null;
-              } while (cursor);
+              }
             };
 
             if (context.eventName === 'pull_request') {
@@ -246,7 +243,7 @@ jobs:
             const owner = context.repo.owner;
             const repo = context.repo.repo;
             const issueNumber = Number(process.env.ISSUE_NUMBER);
-            const { READY_MARKER, hasReadyMarker } = require(
+            const { READY_MARKER, hasReadyMarker, collectPaginatedNodes, pendingDependencies } = require(
               `${process.env.GITHUB_WORKSPACE}/.github/scripts/issue-automation.cjs`,
             );
 
@@ -261,9 +258,6 @@ jobs:
                       author { login }
                       assignees(first: 10) { nodes { login } }
                       labels(first: 50) { nodes { name } }
-                      blockedBy(first: 100) {
-                        nodes { number state stateReason title }
-                      }
                     }
                   }
                 }
@@ -282,17 +276,32 @@ jobs:
               return;
             }
 
-            const dependencies = issue.blockedBy.nodes;
+            const dependencies = await collectPaginatedNodes(async (cursor) => {
+              const blocked = await github.graphql(
+                `
+                  query ($owner: String!, $repo: String!, $number: Int!, $cursor: String) {
+                    repository(owner: $owner, name: $repo) {
+                      issue(number: $number) {
+                        blockedBy(first: 100, after: $cursor) {
+                          nodes { number state stateReason title }
+                          pageInfo { hasNextPage endCursor }
+                        }
+                      }
+                    }
+                  }
+                `,
+                { owner, repo, number: issueNumber, cursor },
+              );
+
+              return blocked.repository.issue?.blockedBy;
+            });
 
             if (dependencies.length === 0) {
               core.info(`#${issueNumber} não tem dependências declaradas; ignorada.`);
               return;
             }
 
-            const pending = dependencies.filter(
-              (dependency) =>
-                dependency.state !== 'CLOSED' || dependency.stateReason === 'NOT_PLANNED',
-            );
+            const pending = pendingDependencies(dependencies);
             const labels = issue.labels.nodes.map((label) => label.name);
 
             if (pending.length > 0) {
