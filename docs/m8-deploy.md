@@ -84,6 +84,31 @@ constrói a nova imagem (`docker compose build --pull`), sobe os serviços, espe
 que `app` fique saudável e corre `scripts/smoke-prod.sh`. Sem `DEPLOY_BRANCH`,
 constrói e sobe exactamente o commit já presente no host.
 
+### 3.1 CI/CD automático a partir de `prod`
+
+O workflow `.github/workflows/deploy-prod.yml` faz deploy automático quando o CI
+(`CI`) termina com sucesso num push para `prod`; também pode ser disparado
+manualmente (`workflow_dispatch`). O workflow:
+
+1. faz checkout do commit exacto que passou no CI;
+2. entra por SSH na VM com uma chave dedicada, faz `git fetch` + checkout/reset
+   de `prod` para esse commit e corre `scripts/deploy-prod.sh`;
+3. repete um smoke test externo a `/up`, `/`, `/biblioteca`, `/login` e
+   `/painel/login`;
+4. cria uma GitHub Release/tag `v0.YYYYMMDD-<run_number>` apontada ao commit
+   testado (as releases finais `v1.0.0` ficam para o gate #156).
+
+Guarda contra deploys perigosos: só corre após `CI` verde de um push em `prod`,
+usa `concurrency: deploy-producao` (sem deploys simultâneos), mantém
+`laudi-app:previous` para rollback e falha se o healthcheck ou o smoke test não
+passarem.
+
+Secrets necessários no repositório (configurados apenas no GitHub, nunca no
+código): `PROD_HOST` (IP/DNS da VM), `PROD_USER` (`laudiadmin`),
+`PROD_SSH_KEY` (chave privada dedicada do runner) e `PROD_KNOWN_HOSTS` (linhas
+de `ssh-keyscan` do host). A chave pública correspondente está em
+`~laudiadmin/.ssh/authorized_keys` na VM.
+
 Fluxo de arranque dos contentores:
 
 - `app`: `php artisan migrate --force`, `php artisan optimize` (config, rotas,
@@ -182,6 +207,9 @@ leitor (ver §8 para o registo da execução).
   2026-12-21 22:44 UTC). `backup:restore` num directório limpo validou o
   manifesto e as 26 tabelas da base; os PDFs/comprovativos reais ainda não
   existem (0 ficheiros privados).
+- **Ramo de produção:** `prod` actualizado para `9df2b99` (merge do #71) e VM
+  em `prod` com `scripts/deploy-prod.sh` (`DEPLOY_BRANCH=prod`); smoke test
+  verde após o deploy.
 - **Rollback:** ensaiado em produção após o deploy de `4823be8`: a imagem
   anterior foi restaurada por `scripts/rollback-prod.sh` com recriação dos
   contentores, healthcheck e smoke test a passar; o commit `4823be8` foi depois
