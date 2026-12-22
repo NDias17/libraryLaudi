@@ -1,0 +1,48 @@
+name: Funcionalidade
+description: Propor uma funcionalidade ou melhoria de produto.
+title: "[Funcionalidade] "
+labels:
+  - tipo:funcionalidade
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Antes de abrir, confirma que a funcionalidade está dentro da v1 do `PLANO.md`.
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto
+      description: Que problema resolve e para quem?
+    validations:
+      required: true
+  - type: textarea
+    id: comportamento
+    attributes:
+      label: Comportamento desejado
+      description: O que deve acontecer, do ponto de vista da leitora ou da administradora.
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Critérios de aceitação
+      description: Lista verificável. Cada item deve poder ser testado.
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+  - type: textarea
+    id: fora
+    attributes:
+      label: Fora do âmbito
+      description: O que fica deliberadamente de fora desta issue?
+    validations:
+      required: false
+  - type: textarea
+    id: notas
+    attributes:
+      label: Notas técnicas
+      description: Riscos, dependências, ligações ao plano.
+    validations:
+      required: false

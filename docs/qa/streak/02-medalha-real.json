@@ -1,0 +1,86 @@
+{
+  "issue": "#107",
+  "environment": "http://192.168.18.3:8001",
+  "account": "leitor@laudi.test",
+  "ebook": "demo-m2",
+  "captured_at": "2026-12-07T00:30:19.551Z",
+  "responses": [
+    {
+      "action": "visivel",
+      "status": 204,
+      "body": null
+    },
+    {
+      "action": "lida",
+      "status": 200,
+      "body": {
+        "pages_today": 1,
+        "pages_target": 5,
+        "today_counts": false,
+        "current_streak": 0,
+        "longest_streak": 0,
+        "grace": {
+          "available": true,
+          "used_week": null
+        },
+        "new_medals": [
+          {
+            "code": "volume_first_page",
+            "name": "Primeira página",
+            "type": "volume",
+            "icon": "page",
+            "earned_at": "2026-12-07T01:30:19+01:00"
+          },
+          {
+            "code": "volume_first_book",
+            "name": "Primeiro livro",
+            "type": "volume",
+            "icon": "book",
+            "earned_at": "2026-12-07T01:30:19+01:00"
+          }
+        ]
+      }
+    },
+    {
+      "action": "lida",
+      "status": 200,
+      "body": {
+        "pages_today": 1,
+        "pages_target": 5,
+        "today_counts": false,
+        "current_streak": 0,
+        "longest_streak": 0,
+        "grace": {
+          "available": true,
+          "used_week": null
+        },
+        "new_medals": []
+      }
+    }
+  ],
+  "database": {
+    "page_reads": [
+      {
+        "ebook": "demo-m2",
+        "page": 1,
+        "day": "2026-12-07"
+      }
+    ],
+    "streak": null,
+    "user_medals": [
+      {
+        "code": "volume_first_page",
+        "earned_at": "2026-12-07 01:30:19"
+      },
+      {
+        "code": "volume_first_book",
+        "earned_at": "2026-12-07 01:30:19"
+      }
+    ]
+  },
+  "notes": [
+    "A primeira página conta e devolve as medalhas de volume conquistadas nesse pedido.",
+    "O segundo pedido à mesma página no mesmo dia devolve new_medals vazio (deduplicação).",
+    "As medalhas são as do catálogo semeado; alterar limiares não remove nem reatribui as antigas."
+  ]
+}

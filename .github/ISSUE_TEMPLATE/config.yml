@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Plano do projecto
+    url: https://github.com/NDias17/libraryLaudi/blob/dev/PLANO.md
+    about: Lê o PLANO.md antes de abrir uma issue.
+  - name: Processo de contribuição
+    url: https://github.com/NDias17/libraryLaudi/blob/dev/CONTRIBUTING.md
+    about: Ramos, commits, PRs e revisão.

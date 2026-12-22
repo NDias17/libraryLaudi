@@ -1,0 +1,48 @@
+{
+    "base": "http://127.0.0.1:8128",
+    "ran_at": "2026-12-10T06:07:29.915Z",
+    "checks": [
+        {
+            "name": "livro: aviso do cupão com desconto e total",
+            "status": "PASS",
+            "detail": "20%, 4.000 Kz de desconto, total 16.000 Kz"
+        },
+        {
+            "name": "livro: desmarcar o cupão repõe o total",
+            "status": "PASS",
+            "detail": "total sem cupão: 20.000 Kz"
+        },
+        {
+            "name": "checkout: compra com o cupão cria o resumo",
+            "status": "PASS",
+            "detail": "desconto, preço final e prazo do comprovativo persistidos"
+        },
+        {
+            "name": "carteira: disponível, reservado, usado e expirado",
+            "status": "PASS",
+            "detail": "estados e códigos completos após a compra"
+        },
+        {
+            "name": "carteira mobile: sem overflow",
+            "status": "PASS",
+            "detail": "390 px sem overflow"
+        },
+        {
+            "name": "painel: percentagem e desconto sem código",
+            "status": "PASS",
+            "detail": "20%, 4.000 Kz e prazo visíveis, código oculto"
+        }
+    ],
+    "screenshots": [
+        "01-livro-cupao-desktop.png",
+        "02-livro-cupao-desmarcado.png",
+        "03-compra-resumo-desktop.png",
+        "04-carteira-desktop.png",
+        "05-carteira-mobile.png",
+        "06-painel-compra-desktop.png"
+    ],
+    "totals": {
+        "pass": 6,
+        "fail": 0
+    }
+}
