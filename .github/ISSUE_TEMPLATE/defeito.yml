@@ -1,0 +1,49 @@
+name: Defeito
+description: Reportar um comportamento incorrecto.
+title: "[Defeito] "
+labels:
+  - tipo:defeito
+body:
+  - type: textarea
+    id: descricao
+    attributes:
+      label: Descrição
+      description: O que está errado?
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Passos para reproduzir
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Comportamento esperado
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Comportamento actual
+    validations:
+      required: true
+  - type: input
+    id: ambiente
+    attributes:
+      label: Ambiente
+      description: Telemóvel/computador, navegador, versão, ramo.
+    validations:
+      required: false
+  - type: textarea
+    id: evidencias
+    attributes:
+      label: Evidências
+      description: Capturas, logs sem dados pessoais, ligações.
+    validations:
+      required: false

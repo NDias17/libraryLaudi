@@ -1,0 +1,25 @@
+{
+    "base": "http://127.0.0.1:8131",
+    "ran_at": "2026-12-09T21:23:23.432Z",
+    "checks": [
+        {
+            "name": "o selector é alcançável por Tab e Shift+Tab",
+            "status": "PASS",
+            "detail": "Tab → TEXTAREA, Shift+Tab → 3 estrelas"
+        },
+        {
+            "name": "as setas movem o foco e o indicador acompanha",
+            "status": "PASS",
+            "detail": "seta direita → 4 estrelas, anel presente"
+        },
+        {
+            "name": "o indicador é visível também na opção selecionada",
+            "status": "PASS",
+            "detail": "selecionada com anel rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(249, 245, 233) 0px 0px 0px 2px, rgb(81, 59, 45) 0px 0px 0px 4px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+        }
+    ],
+    "totals": {
+        "pass": 3,
+        "fail": 0
+    }
+}

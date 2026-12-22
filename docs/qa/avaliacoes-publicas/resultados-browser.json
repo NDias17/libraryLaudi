@@ -1,0 +1,43 @@
+{
+    "base": "http://127.0.0.1:8131",
+    "ran_at": "2026-12-09T23:04:37.047Z",
+    "checks": [
+        {
+            "name": "landing mobile: médias, testemunhos e estado vazio",
+            "status": "PASS",
+            "detail": "3 testemunhos visíveis, oculta excluída e 4,5 desenhado a 90%"
+        },
+        {
+            "name": "landing desktop: sem overflow",
+            "status": "PASS",
+            "detail": "1280 px sem overflow"
+        },
+        {
+            "name": "catálogo mobile: média nos cartões e estado vazio",
+            "status": "PASS",
+            "detail": "médias, contagem e estado vazio"
+        },
+        {
+            "name": "livro mobile: lista, média e compra verificada",
+            "status": "PASS",
+            "detail": "média, comentário visível e selo"
+        },
+        {
+            "name": "livro sem avaliações: estado vazio editorial",
+            "status": "PASS",
+            "detail": "sem média zero nem conteúdo fictício"
+        }
+    ],
+    "screenshots": [
+        "01-landing-mobile.png",
+        "02-landing-desktop.png",
+        "03-catalogo-mobile.png",
+        "04-catalogo-desktop.png",
+        "05-livro-mobile.png",
+        "06-livro-sem-avaliacoes-mobile.png"
+    ],
+    "totals": {
+        "pass": 5,
+        "fail": 0
+    }
+}

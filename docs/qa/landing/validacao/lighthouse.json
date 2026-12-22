@@ -1,0 +1,115 @@
+{
+    "measured_at": "2026-12-08T23:05:15.629Z",
+    "url": "http://127.0.0.1:8127",
+    "lighthouse": "13.7.0",
+    "form_factor": "mobile",
+    "landing": {
+        "runs": [
+            {
+                "performance": 99,
+                "accessibility": 96,
+                "lcp": 1568,
+                "tbt": 103,
+                "cls": 0.002,
+                "fcp": 1568,
+                "speedIndex": 2071
+            },
+            {
+                "performance": 99,
+                "accessibility": 96,
+                "lcp": 1514,
+                "tbt": 93,
+                "cls": 0.002,
+                "fcp": 1514,
+                "speedIndex": 2071
+            },
+            {
+                "performance": 99,
+                "accessibility": 96,
+                "lcp": 1570,
+                "tbt": 98,
+                "cls": 0.002,
+                "fcp": 1570,
+                "speedIndex": 2044
+            },
+            {
+                "performance": 99,
+                "accessibility": 96,
+                "lcp": 754,
+                "tbt": 123,
+                "cls": 0.001,
+                "fcp": 754,
+                "speedIndex": 2051
+            },
+            {
+                "performance": 100,
+                "accessibility": 96,
+                "lcp": 752,
+                "tbt": 84,
+                "cls": 0.002,
+                "fcp": 752,
+                "speedIndex": 2029
+            },
+            {
+                "performance": 99,
+                "accessibility": 96,
+                "lcp": 1561,
+                "tbt": 98,
+                "cls": 0.002,
+                "fcp": 1561,
+                "speedIndex": 2053
+            }
+        ],
+        "median": {
+            "performance": 99,
+            "accessibility": 96,
+            "lcp": 1537.5,
+            "tbt": 98,
+            "cls": 0.002
+        }
+    },
+    "catalogo": {
+        "runs": [
+            {
+                "performance": 100,
+                "accessibility": 96,
+                "lcp": 1483,
+                "tbt": 58,
+                "cls": 0.025,
+                "fcp": 1483,
+                "speedIndex": 2144
+            },
+            {
+                "performance": 99,
+                "accessibility": 96,
+                "lcp": 1535,
+                "tbt": 65,
+                "cls": 0.025,
+                "fcp": 1535,
+                "speedIndex": 2098
+            }
+        ]
+    },
+    "livro": {
+        "runs": [
+            {
+                "performance": 100,
+                "accessibility": 95,
+                "lcp": 1127,
+                "tbt": 50,
+                "cls": 0,
+                "fcp": 752,
+                "speedIndex": 1920
+            },
+            {
+                "performance": 100,
+                "accessibility": 95,
+                "lcp": 1051,
+                "tbt": 49,
+                "cls": 0,
+                "fcp": 753,
+                "speedIndex": 1899
+            }
+        ]
+    }
+}

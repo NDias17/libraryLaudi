@@ -1,0 +1,215 @@
+{
+    "base": "http://127.0.0.1:8132",
+    "ran_at": "2026-12-10T14:54:37.611Z",
+    "checks": [
+        {
+            "name": "landing: médias, testemunhos, média fraccionária e estado vazio",
+            "status": "PASS",
+            "detail": "4,5 desenhado a 90%, testemunhos visíveis, oculta excluída"
+        },
+        {
+            "name": "catálogo mobile: médias e estado vazio",
+            "status": "PASS",
+            "detail": "médias, contagem e estado vazio sem overflow"
+        },
+        {
+            "name": "livro: avaliações visíveis, média e selo",
+            "status": "PASS",
+            "detail": "média 4,5, dois comentários e selo de compra"
+        },
+        {
+            "name": "livro sem avaliações visíveis: estado vazio",
+            "status": "PASS",
+            "detail": "estado editorial sem média zero"
+        },
+        {
+            "name": "avaliação: editar uma leitura existente e ver o formulário",
+            "status": "PASS",
+            "detail": "um formulário, estrelas 1–5 e contador"
+        },
+        {
+            "name": "avaliação: comentário com link é recusado",
+            "status": "PASS",
+            "detail": "erro «O comentário não pode conter links.»"
+        },
+        {
+            "name": "avaliação: HTML/script é sanitizado e não executa",
+            "status": "PASS",
+            "detail": "tags removidas; texto simples escapado e sem execução"
+        },
+        {
+            "name": "avaliação: repor o comentário original e manter uma por leitora",
+            "status": "PASS",
+            "detail": "edição substitui a anterior; contagem continua 2"
+        },
+        {
+            "name": "avaliação oculta: autora vê o motivo",
+            "status": "PASS",
+            "detail": "motivo visível apenas para a autora"
+        },
+        {
+            "name": "carteira inicial: disponíveis, reservados e histórico",
+            "status": "PASS",
+            "detail": "1 disponível, 2 reservados e 3 no histórico, por secção"
+        },
+        {
+            "name": "carteira desktop: sem overflow",
+            "status": "PASS",
+            "detail": "1280 px sem overflow"
+        },
+        {
+            "name": "livro: cupão aplicado com desconto e total",
+            "status": "PASS",
+            "detail": "20%, 4.000 Kz de desconto e total 16.000 Kz"
+        },
+        {
+            "name": "livro: desmarcar o cupão repõe o total",
+            "status": "PASS",
+            "detail": "total sem cupão: 20.000 Kz"
+        },
+        {
+            "name": "compra: cria resumo com desconto e prazo",
+            "status": "PASS",
+            "detail": "desconto, preço final e prazo persistidos"
+        },
+        {
+            "name": "carteira: cupão da compra fica reservado",
+            "status": "PASS",
+            "detail": "cupão da nova compra passou a reservado"
+        },
+        {
+            "name": "painel da compra: percentagem e desconto sem código do cupão",
+            "status": "PASS",
+            "detail": "20%, 6.000 Kz, 24.000 Kz e prazo; código oculto"
+        },
+        {
+            "name": "admin: aprovar a compra consome o cupão",
+            "status": "PASS",
+            "detail": "compra aprovada no painel"
+        },
+        {
+            "name": "carteira: cupão aprovado passa a usado",
+            "status": "PASS",
+            "detail": "cupão consumido e apresentado no histórico"
+        },
+        {
+            "name": "admin: rejeitar a compra liberta o cupão",
+            "status": "PASS",
+            "detail": "compra rejeitada no painel"
+        },
+        {
+            "name": "carteira: cupão rejeitado volta a disponível",
+            "status": "PASS",
+            "detail": "cupão libertado para a carteira"
+        },
+        {
+            "name": "admin edita as regras de cupões",
+            "status": "PASS",
+            "detail": "seis medalhas; 10→11→10% guardado e persistido; acção de guardar"
+        },
+        {
+            "name": "developer consulta as regras sem editar",
+            "status": "PASS",
+            "detail": "campos desactivados, sem guardar, valores visíveis"
+        },
+        {
+            "name": "painel: admin vê nome completo e acções de moderação",
+            "status": "PASS",
+            "detail": "nomes completos, estado e acções visíveis"
+        },
+        {
+            "name": "admin: ocultar avaliação remove-a da média",
+            "status": "PASS",
+            "detail": "média e lista públicas excluem a avaliação oculta"
+        },
+        {
+            "name": "autora vê o motivo depois da ocultação",
+            "status": "PASS",
+            "detail": "motivo do painel visível para a autora"
+        },
+        {
+            "name": "admin: repor a avaliação devolve a média",
+            "status": "PASS",
+            "detail": "média e comentário voltaram ao público"
+        },
+        {
+            "name": "developer: sem dados ocultos nem moderação",
+            "status": "PASS",
+            "detail": "apenas avaliações públicas e primeiro nome"
+        },
+        {
+            "name": "admin publica o rascunho de lançamento",
+            "status": "PASS",
+            "detail": "publicação confirmada; emissão síncrona em fila"
+        },
+        {
+            "name": "publicação: cupão emitido, notificação e carteira",
+            "status": "PASS",
+            "detail": "regra → emissão → notificação → carteira"
+        },
+        {
+            "name": "isolamento: outra leitora não vê cupões alheios",
+            "status": "PASS",
+            "detail": "carteira vazia; nenhum código da Ana"
+        },
+        {
+            "name": "isolamento: outra leitora não vê a avaliação oculta",
+            "status": "PASS",
+            "detail": "sem conteúdo nem motivo da avaliação oculta"
+        },
+        {
+            "name": "avaliação: leitora sem compra/progresso é inelegível",
+            "status": "PASS",
+            "detail": "mensagem clara e sem formulário"
+        },
+        {
+            "name": "cupão expirado não é oferecido no livro",
+            "status": "PASS",
+            "detail": "sem oferta de cupão expirado"
+        },
+        {
+            "name": "uso único: cupão usado não volta a ser oferecido",
+            "status": "PASS",
+            "detail": "sem nova oferta do cupão consumido"
+        },
+        {
+            "name": "browser: sem erros de runtime nem assets em falta",
+            "status": "PASS",
+            "detail": "7 páginas sem erros"
+        }
+    ],
+    "screenshots": [
+        "01-landing-mobile.png",
+        "02-landing-desktop.png",
+        "03-catalogo-mobile.png",
+        "04-catalogo-desktop.png",
+        "05-livro-avaliacoes-mobile.png",
+        "06-livro-sem-avaliacoes-mobile.png",
+        "07-formulario-avaliacao-mobile.png",
+        "26-xss-comentario-mobile.png",
+        "08-avaliacao-oculta-autora-mobile.png",
+        "12-carteira-inicial-mobile.png",
+        "13-carteira-inicial-desktop.png",
+        "14-livro-cupao-desktop.png",
+        "14-livro-cupao-desmarcado-desktop.png",
+        "15-compra-resumo-desktop.png",
+        "16-carteira-reservado-mobile.png",
+        "17-painel-compra-aprovar-desktop.png",
+        "18-carteira-usado-mobile.png",
+        "19-carteira-libertado-mobile.png",
+        "24-painel-regras-admin-desktop.png",
+        "25-painel-regras-developer-desktop.png",
+        "10-painel-avaliacoes-admin-desktop.png",
+        "11-painel-avaliacoes-developer-desktop.png",
+        "21-painel-publicar-lancamento-desktop.png",
+        "20-carteira-novo-cupao-mobile.png",
+        "22-carteira-isolamento-mobile.png",
+        "09-inelegivel-mobile.png",
+        "23-livro-cupao-expirado-mobile.png",
+        "27-livro-cupao-usado-mobile.png"
+    ],
+    "totals": {
+        "pass": 35,
+        "fail": 0
+    }
+}

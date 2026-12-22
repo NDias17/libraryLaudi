@@ -1,0 +1,40 @@
+name: Spike
+description: Investigação com prazo, para reduzir incerteza antes de decidir.
+title: "[Spike] "
+labels:
+  - tipo:spike
+body:
+  - type: textarea
+    id: pergunta
+    attributes:
+      label: Pergunta a responder
+      description: Uma pergunta concreta e decisível.
+    validations:
+      required: true
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto
+      description: Porque precisamos de responder agora? Que decisão depende disto?
+    validations:
+      required: true
+  - type: input
+    id: prazo
+    attributes:
+      label: Timebox
+      description: "Ex.: 1 dia, 4 horas."
+    validations:
+      required: true
+  - type: textarea
+    id: resultado
+    attributes:
+      label: Resultado esperado
+      description: "Que artefacto fica? Ex.: nota de decisão, protótipo, benchmark."
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Critérios de conclusão
+    validations:
+      required: true

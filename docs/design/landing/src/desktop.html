@@ -1,0 +1,696 @@
+﻿<!DOCTYPE html>
+
+<html lang="pt-PT"><head>
+<!-- Stitch exploration adapted to the official Laudi Maison palette. -->
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Laudi Maison — Biblioteca Digital de Beleza</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..600;1,400..600&amp;family=Playfair+Display:ital,wght@0,400..700;1,400..600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-low": "#EFDFC6",
+            "surface-container-high": "#EFDFC6",
+            "on-secondary": "#F9F5E9",
+            "tertiary-fixed-dim": "#513B2D",
+            "secondary-fixed-dim": "#EFDFC6",
+            "secondary": "#513B2D",
+            "on-secondary-fixed": "#221a0b",
+            "on-error": "#F9F5E9",
+            "inverse-on-surface": "#F9F5E9",
+            "primary-fixed-dim": "#EFDFC6",
+            "on-primary-container": "#c4a593",
+            "tertiary": "#513B2D",
+            "primary-fixed": "#EFDFC6",
+            "surface-container": "#EFDFC6",
+            "background": "#F9F5E9",
+            "tertiary-container": "#513B2D",
+            "surface-variant": "#EFDFC6",
+            "on-primary-fixed-variant": "#513B2D",
+            "outline-variant": "#EFDFC6",
+            "outline": "#513B2D",
+            "primary-container": "#513B2D",
+            "on-secondary-fixed-variant": "#513B2D",
+            "secondary-container": "#EFDFC6",
+            "surface": "#F9F5E9",
+            "on-tertiary-fixed": "#2A1C13",
+            "inverse-surface": "#2A1C13",
+            "surface-container-highest": "#EFDFC6",
+            "on-primary": "#F9F5E9",
+            "on-tertiary-fixed-variant": "#513B2D",
+            "on-primary-fixed": "#2A1C13",
+            "on-tertiary": "#F9F5E9",
+            "secondary-fixed": "#EFDFC6",
+            "on-surface": "#2A1C13",
+            "tertiary-fixed": "#EFDFC6",
+            "error": "#513B2D",
+            "inverse-primary": "#EFDFC6",
+            "surface-dim": "#EFDFC6",
+            "on-tertiary-container": "#4e3d00",
+            "surface-bright": "#F9F5E9",
+            "error-container": "#EFDFC6",
+            "on-secondary-container": "#2A1C13",
+            "primary": "#513B2D",
+            "surface-container-lowest": "#F9F5E9",
+            "on-background": "#2A1C13",
+            "surface-tint": "#513B2D",
+            "on-surface-variant": "#2A1C13",
+            "on-error-container": "#513B2D"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "gutter-mobile": "1rem",
+            "space-md": "1rem",
+            "margin-tablet": "2rem",
+            "margin": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2.5rem",
+            "margin-mobile": "1rem",
+            "space-sm": "0.5rem",
+            "gutter": "1.5rem",
+            "gutter-desktop": "2rem",
+            "margin-desktop": "4rem"
+          },
+          "fontFamily": {
+            "editorial-lg": [
+              "EB Garamond"
+            ],
+            "ui-body-strong": [
+              "Plus Jakarta Sans"
+            ],
+            "editorial-md": [
+              "EB Garamond"
+            ],
+            "headline-lg": [
+              "Playfair Display"
+            ],
+            "display-lg": [
+              "Playfair Display"
+            ],
+            "display-lg-mobile": [
+              "Playfair Display"
+            ],
+            "editorial-sm": [
+              "EB Garamond"
+            ],
+            "display-md": [
+              "Playfair Display"
+            ],
+            "label-sm": [
+              "Plus Jakarta Sans"
+            ],
+            "display-md-mobile": [
+              "Playfair Display"
+            ],
+            "label-md": [
+              "Plus Jakarta Sans"
+            ],
+            "ui-body": [
+              "Plus Jakarta Sans"
+            ],
+            "headline-sm": [
+              "Playfair Display"
+            ]
+          },
+          "fontSize": {
+            "editorial-lg": [
+              "1.375rem",
+              {
+                "lineHeight": "2.125rem",
+                "fontWeight": "400"
+              }
+            ],
+            "ui-body-strong": [
+              "0.9375rem",
+              {
+                "lineHeight": "1.5rem",
+                "fontWeight": "600"
+              }
+            ],
+            "editorial-md": [
+              "1.125rem",
+              {
+                "lineHeight": "1.875rem",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-lg": [
+              "2rem",
+              {
+                "lineHeight": "2.5rem",
+                "fontWeight": "500"
+              }
+            ],
+            "display-lg": [
+              "3.5rem",
+              {
+                "lineHeight": "4rem",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "600"
+              }
+            ],
+            "display-lg-mobile": [
+              "2.25rem",
+              {
+                "lineHeight": "2.75rem",
+                "letterSpacing": "-0.01em",
+                "fontWeight": "600"
+              }
+            ],
+            "editorial-sm": [
+              "1rem",
+              {
+                "lineHeight": "1.625rem",
+                "fontWeight": "400"
+              }
+            ],
+            "display-md": [
+              "2.5rem",
+              {
+                "lineHeight": "3rem",
+                "letterSpacing": "-0.01em",
+                "fontWeight": "500"
+              }
+            ],
+            "label-sm": [
+              "0.6875rem",
+              {
+                "lineHeight": "0.875rem",
+                "letterSpacing": "0.08em",
+                "fontWeight": "700"
+              }
+            ],
+            "display-md-mobile": [
+              "1.75rem",
+              {
+                "lineHeight": "2.25rem",
+                "letterSpacing": "0em",
+                "fontWeight": "500"
+              }
+            ],
+            "label-md": [
+              "0.8125rem",
+              {
+                "lineHeight": "1.125rem",
+                "letterSpacing": "0.04em",
+                "fontWeight": "500"
+              }
+            ],
+            "ui-body": [
+              "0.9375rem",
+              {
+                "lineHeight": "1.5rem",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-sm": [
+              "1.25rem",
+              {
+                "lineHeight": "1.75rem",
+                "letterSpacing": "0.01em",
+                "fontWeight": "600"
+              }
+            ]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .book-spine-shadow {
+      box-shadow: 0 12px 24px -6px rgba(42, 28, 19, 0.18), 0 2px 4px rgba(42, 28, 19, 0.08);
+    }
+    .book-spine-crimp {
+      box-shadow: inset 4px 0 6px -2px rgba(255, 253, 249, 0.4), inset -4px 0 8px -1px rgba(42, 28, 19, 0.25);
+    }
+    .hairline-card {
+      border: 1px solid rgba(81, 59, 45, 0.15);
+    }
+    .frosted-ivory {
+      background: rgba(255, 253, 249, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      box-shadow: 0 16px 32px -8px rgba(42, 28, 19, 0.12);
+    }
+    .focus-gold:focus-visible {
+      outline: 2px solid #513B2D;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- 1. Header -->
+<header class="sticky top-0 w-full z-50 bg-surface">
+<div class="flex justify-between items-center w-full px-4 md:px-16 max-w-7xl mx-auto h-16">
+<a class="font-headline-sm text-headline-sm text-primary tracking-wide font-bold focus-gold rounded-lg px-1" href="#">
+        Laudi Maison
+      </a>
+<nav aria-label="Navegação principal" class="hidden md:flex items-center gap-8">
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors duration-200 focus-gold rounded-lg px-2 py-1" href="#biblioteca">Biblioteca</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors duration-200 focus-gold rounded-lg px-2 py-1" href="#como-funciona">Como funciona</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors duration-200 focus-gold rounded-lg px-2 py-1" href="#livros">Livros</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors duration-200 focus-gold rounded-lg px-2 py-1" href="#contacto">Contacto</a>
+</nav>
+<div class="hidden md:flex items-center gap-4">
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors duration-200 px-3 py-2 focus-gold rounded-lg" href="#entrar">
+          Entrar
+        </a>
+<a class="bg-primary-container text-on-primary font-label-md text-label-md px-5 py-2.5 rounded-lg hover:bg-primary transition-all duration-200 active:scale-[0.98] focus-gold" href="#criar-conta">
+          Criar conta
+        </a>
+</div>
+<button aria-expanded="false" aria-label="Abrir menu" class="md:hidden text-primary p-2 rounded-lg focus-gold" id="mobile-menu-btn" type="button">
+<span class="material-symbols-outlined">menu</span>
+</button>
+</div>
+<!-- Mobile Navigation Drawer -->
+<div class="hidden md:hidden bg-surface-container-low px-4 py-6 space-y-4" id="mobile-menu">
+<nav class="flex flex-col space-y-3">
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary py-2" href="#biblioteca">Biblioteca</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary py-2" href="#como-funciona">Como funciona</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary py-2" href="#livros">Livros</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary py-2" href="#contacto">Contacto</a>
+</nav>
+<div class="pt-4 flex flex-col gap-3">
+<a class="text-center font-label-md text-label-md text-primary py-2.5 rounded-lg bg-surface-container" href="#entrar">Entrar</a>
+<a class="text-center bg-primary-container text-on-primary font-label-md text-label-md py-2.5 rounded-lg" href="#criar-conta">Criar conta</a>
+</div>
+</div>
+</header>
+<main>
+<!-- 2. Hero -->
+<section class="max-w-7xl mx-auto px-4 md:px-16 pt-12 pb-20 md:pt-20 md:pb-28" id="biblioteca">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+<!-- Left Column -->
+<div class="lg:col-span-6 space-y-8">
+<p class="font-label-sm text-label-sm text-tertiary tracking-widest">
+            BIBLIOTECA DIGITAL DE BELEZA
+          </p>
+<h1 class="font-display-lg-mobile text-display-lg-mobile md:font-display-lg md:text-display-lg text-primary">
+            Beleza que se lê, página a página.
+          </h1>
+<p class="font-editorial-lg text-editorial-lg text-on-surface-variant max-w-xl">
+            Edições digitais de estética, cuidados de pele e automaquilhagem concebidas para uma leitura serena e íntima directamente no seu telemóvel.
+          </p>
+<div class="flex flex-wrap items-center gap-4 pt-2">
+<a class="bg-primary-container text-on-primary font-label-md text-label-md px-7 py-3.5 rounded-lg hover:bg-primary transition-all duration-200 active:scale-[0.98] focus-gold" href="#livros">
+              Explorar biblioteca
+            </a>
+<a class="bg-secondary-container text-primary-container font-label-md text-label-md px-7 py-3.5 rounded-lg hover:bg-surface-container-high transition-all duration-200 active:scale-[0.98] focus-gold" href="#criar-conta">
+              Criar conta
+            </a>
+</div>
+<p class="font-ui-body text-ui-body text-outline flex items-center gap-2 pt-2">
+<span class="material-symbols-outlined text-tertiary text-base">verified</span>
+            Compra validada manualmente · Leitura no telemóvel
+          </p>
+</div>
+<!-- Right Column -->
+<div class="lg:col-span-6 relative">
+<div class="bg-surface-container-low rounded-xl p-6 md:p-10 hairline-card relative">
+<div class="absolute top-4 right-4 z-20 bg-surface-container-lowest/95 px-3 py-1.5 rounded-lg hairline-card">
+<span class="font-label-sm text-label-sm text-tertiary">IMAGEM A CONFIRMAR — LAURA</span>
+</div>
+<div class="grid grid-cols-12 gap-4 items-end">
+<!-- Ebook Cover -->
+<div class="col-span-7 relative">
+<div class="aspect-[3/4] rounded-lg overflow-hidden book-spine-shadow relative bg-surface-container-high">
+<div class="absolute inset-y-0 left-0 w-3 book-spine-crimp bg-primary-container/20 z-10 pointer-events-none"></div>
+<img class="w-full h-full object-cover" data-alt="An editorial luxury beauty book cover resting on a warm ivory linen surface, bathed in soft golden morning sunlight. The minimalist cover features warm cocoa and cream tones with subtle gold-rosé embossed typography, evoking a serene, tactile high-fashion print publication." src="images/image-07.jpg"/>
+</div>
+</div>
+<!-- Subtle Phone Reader Preview -->
+<div class="col-span-5 -ml-6 mb-4 z-10">
+<div class="bg-surface-container-lowest rounded-xl p-3 book-spine-shadow hairline-card">
+<div class="aspect-[9/16] rounded-lg bg-surface p-3 flex flex-col justify-between overflow-hidden">
+<div class="flex justify-between items-center text-outline">
+<span class="font-label-sm text-label-sm">CAPÍTULO I</span>
+<span class="material-symbols-outlined text-sm">menu_book</span>
+</div>
+<div class="space-y-2 my-auto">
+<p class="font-headline-sm text-headline-sm text-primary leading-tight">A luz antes do espelho</p>
+<p class="font-editorial-sm text-editorial-sm text-on-surface-variant line-clamp-4">
+                        Preparar a pele é um gesto de atenção. Antes da cor, existe o silêncio da hidratação e o respeito pelo tempo natural do rosto.
+                      </p>
+</div>
+<div class="flex justify-between items-center pt-2">
+<span class="w-3 h-3 rounded-full bg-surface border border-outline-variant"></span>
+<span class="font-label-sm text-label-sm text-outline">12%</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. How it works -->
+<section class="bg-surface-container-low py-20 md:py-28" id="como-funciona">
+<div class="max-w-7xl mx-auto px-4 md:px-16">
+<div class="max-w-2xl mb-14">
+<h2 class="font-display-md-mobile text-display-md-mobile md:font-display-md md:text-display-md text-primary">
+            Como funciona
+          </h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<!-- Step 01 -->
+<div class="bg-surface-container-lowest p-8 rounded-xl hairline-card flex flex-col justify-between space-y-6">
+<span class="font-headline-lg text-headline-lg text-tertiary">01</span>
+<div class="space-y-3">
+<h3 class="font-headline-sm text-headline-sm text-primary">Escolhe e degusta</h3>
+<p class="font-ui-body text-ui-body text-on-surface-variant">
+                Explore o catálogo curado e leia gratuitamente as primeiras páginas de cada edição antes de decidir a sua compra.
+              </p>
+</div>
+</div>
+<!-- Step 02 -->
+<div class="bg-surface-container-lowest p-8 rounded-xl hairline-card flex flex-col justify-between space-y-6">
+<span class="font-headline-lg text-headline-lg text-tertiary">02</span>
+<div class="space-y-3">
+<h3 class="font-headline-sm text-headline-sm text-primary">Compra e envia comprovativo</h3>
+<p class="font-ui-body text-ui-body text-on-surface-variant">
+                Efectue o pagamento por Multicaixa Express ou transferência bancária e envie o comprovativo para validação pelo nosso concierge.
+              </p>
+</div>
+</div>
+<!-- Step 03 -->
+<div class="bg-surface-container-lowest p-8 rounded-xl hairline-card flex flex-col justify-between space-y-6">
+<span class="font-headline-lg text-headline-lg text-tertiary">03</span>
+<div class="space-y-3">
+<h3 class="font-headline-sm text-headline-sm text-primary">Lê no telemóvel</h3>
+<p class="font-ui-body text-ui-body text-on-surface-variant">
+                Após a aprovação, aceda à edição completa directamente no leitor web da Laudi Maison, sem necessidade de instalar aplicações.
+              </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 4. Featured books -->
+<section class="max-w-7xl mx-auto px-4 md:px-16 py-20 md:py-28" id="livros">
+<div class="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-4">
+<h2 class="font-display-md-mobile text-display-md-mobile md:font-display-md md:text-display-md text-primary">
+          Livros em destaque
+        </h2>
+<p class="font-ui-body text-ui-body text-on-surface-variant">
+          Edições digitais disponíveis para leitura imediata após validação.
+        </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+<!-- Book 1 -->
+<article class="flex flex-col space-y-5">
+<div class="aspect-[3/4] rounded-lg overflow-hidden book-spine-shadow relative bg-surface-container-high">
+<div class="absolute inset-y-0 left-0 w-3 book-spine-crimp bg-primary-container/20 z-10 pointer-events-none"></div>
+<img class="w-full h-full object-cover" data-alt="Minimalist luxury skincare ebook cover in warm ivory and soft sand tones, featuring a delicate glass dropper bottle and natural linen texture under gentle morning light, evoking calm editorial beauty." src="images/image-05.jpg"/>
+</div>
+<div class="space-y-2 flex-1 flex flex-col justify-between">
+<div class="space-y-2">
+<p class="font-label-sm text-label-sm text-tertiary">Cuidados de Pele</p>
+<h3 class="font-headline-sm text-headline-sm text-primary">Rituais de Beleza</h3>
+<p class="font-ui-body text-ui-body text-on-surface-variant">
+                Um guia sereno sobre limpeza, hidratação e construção de uma rotina diária respeitadora da pele.
+              </p>
+</div>
+<div class="pt-4 space-y-2">
+<div class="flex items-baseline justify-between">
+<span class="font-label-sm text-label-sm text-outline">Preço a confirmar</span>
+</div>
+<a class="inline-flex items-center gap-1.5 font-label-md text-label-md text-primary hover:text-tertiary transition-colors focus-gold rounded-lg py-1" href="#livro-rituais">
+                Ver livro
+                <span class="material-symbols-outlined text-base">arrow_forward</span>
+</a>
+</div>
+</div>
+</article>
+<!-- Book 2 -->
+<article class="flex flex-col space-y-5">
+<div class="aspect-[3/4] rounded-lg overflow-hidden book-spine-shadow relative bg-surface-container-high">
+<div class="absolute inset-y-0 left-0 w-3 book-spine-crimp bg-primary-container/20 z-10 pointer-events-none"></div>
+<img class="w-full h-full object-cover" data-alt="Editorial beauty book cover with warm terracotta and cream parchment aesthetics, showing soft shadows of botanical leaves on a stone surface, conveying stillness, presence, and refined self-care." src="images/image-04.jpg"/>
+</div>
+<div class="space-y-2 flex-1 flex flex-col justify-between">
+<div class="space-y-2">
+<p class="font-label-sm text-label-sm text-tertiary">Estética &amp; Presença</p>
+<h3 class="font-headline-sm text-headline-sm text-primary">O Gesto Lento</h3>
+<p class="font-ui-body text-ui-body text-on-surface-variant">
+                Reflexões práticas sobre postura, cuidado facial consciente e a elegância dos gestos quotidianos.
+              </p>
+</div>
+<div class="pt-4 space-y-2">
+<div class="flex items-baseline justify-between">
+<span class="font-label-sm text-label-sm text-outline">Preço a confirmar</span>
+</div>
+<a class="inline-flex items-center gap-1.5 font-label-md text-label-md text-primary hover:text-tertiary transition-colors focus-gold rounded-lg py-1" href="#livro-gesto">
+                Ver livro
+                <span class="material-symbols-outlined text-base">arrow_forward</span>
+</a>
+</div>
+</div>
+</article>
+<!-- Book 3 -->
+<article class="flex flex-col space-y-5">
+<div class="aspect-[3/4] rounded-lg overflow-hidden book-spine-shadow relative bg-surface-container-high">
+<div class="absolute inset-y-0 left-0 w-3 book-spine-crimp bg-primary-container/20 z-10 pointer-events-none"></div>
+<img class="w-full h-full object-cover" data-alt="High-fashion editorial makeup book cover in deep cocoa and warm champagne tones, featuring artisanal makeup brushes arranged on creamy travertine stone with soft directional studio lighting." src="images/image-02.jpg"/>
+</div>
+<div class="space-y-2 flex-1 flex flex-col justify-between">
+<div class="space-y-2">
+<p class="font-label-sm text-label-sm text-tertiary">Automaquilhagem</p>
+<h3 class="font-headline-sm text-headline-sm text-primary">A Arte da Maquilhagem</h3>
+<p class="font-ui-body text-ui-body text-on-surface-variant">
+                Técnicas de preparação de pele, luz e equilíbrio cromático pensadas para realçar a beleza natural.
+              </p>
+</div>
+<div class="pt-4 space-y-2">
+<div class="flex items-baseline justify-between">
+<span class="font-label-sm text-label-sm text-outline">Preço a confirmar</span>
+</div>
+<a class="inline-flex items-center gap-1.5 font-label-md text-label-md text-primary hover:text-tertiary transition-colors focus-gold rounded-lg py-1" href="#livro-maquilhagem">
+                Ver livro
+                <span class="material-symbols-outlined text-base">arrow_forward</span>
+</a>
+</div>
+</div>
+</article>
+</div>
+</section>
+<!-- 5. Reader sample -->
+<section class="bg-surface-container-low py-20 md:py-28">
+<div class="max-w-7xl mx-auto px-4 md:px-16">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+<!-- Left: Phone/Reader Mockup -->
+<div class="lg:col-span-6 flex justify-center">
+<div class="w-full max-w-sm bg-surface-container-lowest rounded-xl p-4 book-spine-shadow hairline-card">
+<div class="rounded-lg bg-surface text-on-surface p-6 space-y-6">
+<div class="flex justify-between items-center">
+<span class="font-label-sm text-label-sm opacity-70">LAUDI MAISON · AMOSTRA</span>
+<span class="material-symbols-outlined text-base opacity-70">bookmark_border</span>
+</div>
+<div class="space-y-4">
+<h3 class="font-headline-lg text-headline-lg leading-tight">A luz antes do espelho</h3>
+<p class="font-editorial-md text-editorial-md">
+                    Antes de qualquer pincel tocar o rosto, há um instante silencioso em que observamos a luz. A pele responde melhor à delicadeza do que à pressa: hidratar com calma, aguardar que o séruns assentem e escolher apenas o essencial.
+                  </p>
+</div>
+<!-- Floating Reader Controls -->
+<div class="frosted-ivory rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 text-primary">
+<div aria-label="Modalidade de leitura" class="flex items-center gap-2" role="group">
+<span class="font-label-sm text-label-sm bg-primary-container text-on-primary px-3 py-1.5 rounded-full">Página a página</span>
+<span class="font-label-sm text-label-sm border border-outline rounded-full px-3 py-1.5">Contínua</span>
+</div>
+<div class="flex items-center gap-2" aria-label="Zoom">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Zoom</span>
+<span class="font-label-md text-label-md px-2 py-1 rounded-lg border border-outline">−</span>
+<span class="font-label-sm text-label-sm min-w-12 text-center">100%</span>
+<span class="font-label-md text-label-md px-2 py-1 rounded-lg border border-outline">+</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right: Editorial Copy -->
+<div class="lg:col-span-6 space-y-6">
+<h2 class="font-display-md-mobile text-display-md-mobile md:font-display-md md:text-display-md text-primary">
+              Lê uma amostra antes de comprar
+            </h2>
+<p class="font-editorial-lg text-editorial-lg text-on-surface-variant">
+              O nosso leitor web foi desenhado com tipografia editorial de elevada legibilidade, permitindo ler página a página ou em modo contínuo e ajustar o zoom ao seu conforto.
+            </p>
+<div>
+<a class="inline-flex items-center gap-2 font-label-md text-label-md text-primary hover:text-tertiary transition-colors focus-gold rounded-lg py-1" href="#livros">
+                Ler amostra
+                <span class="material-symbols-outlined text-base">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 6. FAQ -->
+<section class="max-w-7xl mx-auto px-4 md:px-16 py-20 md:py-28">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+<div class="lg:col-span-5 space-y-4">
+<h2 class="font-display-md-mobile text-display-md-mobile md:font-display-md md:text-display-md text-primary">
+            Perguntas frequentes
+          </h2>
+<p class="font-ui-body text-ui-body text-on-surface-variant">
+            Esclarecimentos sobre o processo de compra, validação manual e leitura no telemóvel.
+          </p>
+</div>
+<div class="lg:col-span-7 space-y-4">
+<!-- FAQ Item 1 -->
+<div class="bg-surface-container-lowest rounded-xl hairline-card overflow-hidden">
+<button aria-expanded="false" class="w-full flex items-center justify-between p-6 text-left focus-gold" onclick="toggleFaq(this)" type="button">
+<span class="font-ui-body-strong text-ui-body-strong text-primary">Como recebo o ebook depois da compra?</span>
+<span class="material-symbols-outlined text-primary transition-transform duration-200">expand_more</span>
+</button>
+<div class="hidden px-6 pb-6 font-ui-body text-ui-body text-on-surface-variant">
+              Assim que o seu comprovativo de pagamento for validado manualmente pelo nosso concierge, o livro fica imediatamente disponível na sua biblioteca pessoal dentro da Laudi Maison.
+            </div>
+</div>
+<!-- FAQ Item 2 -->
+<div class="bg-surface-container-lowest rounded-xl hairline-card overflow-hidden">
+<button aria-expanded="false" class="w-full flex items-center justify-between p-6 text-left focus-gold" onclick="toggleFaq(this)" type="button">
+<span class="font-ui-body-strong text-ui-body-strong text-primary">Posso ler no telemóvel?</span>
+<span class="material-symbols-outlined text-primary transition-transform duration-200">expand_more</span>
+</button>
+<div class="hidden px-6 pb-6 font-ui-body text-ui-body text-on-surface-variant">
+              Sim. Toda a experiência de leitura foi concebida para funcionar directamente no navegador do seu telemóvel, tablet ou computador, sem necessidade de instalar qualquer aplicação.
+            </div>
+</div>
+<!-- FAQ Item 3 -->
+<div class="bg-surface-container-lowest rounded-xl hairline-card overflow-hidden">
+<button aria-expanded="false" class="w-full flex items-center justify-between p-6 text-left focus-gold" onclick="toggleFaq(this)" type="button">
+<span class="font-ui-body-strong text-ui-body-strong text-primary">Que formas de pagamento aceitam?</span>
+<span class="material-symbols-outlined text-primary transition-transform duration-200">expand_more</span>
+</button>
+<div class="hidden px-6 pb-6 font-ui-body text-ui-body text-on-surface-variant">
+              Aceitamos pagamentos por Multicaixa Express e transferência bancária em Kwanzas (Kz), com envio do respectivo comprovativo para validação.
+            </div>
+</div>
+<!-- FAQ Item 4 -->
+<div class="bg-surface-container-lowest rounded-xl hairline-card overflow-hidden">
+<button aria-expanded="false" class="w-full flex items-center justify-between p-6 text-left focus-gold" onclick="toggleFaq(this)" type="button">
+<span class="font-ui-body-strong text-ui-body-strong text-primary">O acesso ao ebook expira?</span>
+<span class="material-symbols-outlined text-primary transition-transform duration-200">expand_more</span>
+</button>
+<div class="hidden px-6 pb-6 font-ui-body text-ui-body text-on-surface-variant">
+              Não. Depois de validada a compra, o acesso à sua edição permanece activo na sua conta Laudi Maison para reler sempre que desejar.
+            </div>
+</div>
+</div>
+</div>
+</section>
+<!-- 7. Contact / Concierge -->
+<section class="bg-surface-container py-20 md:py-24" id="contacto">
+<div class="max-w-4xl mx-auto px-4 md:px-16 text-center space-y-6">
+<h2 class="font-display-md-mobile text-display-md-mobile md:font-display-md md:text-display-md text-primary">
+          Concierge Laudi Maison
+        </h2>
+<p class="font-editorial-lg text-editorial-lg text-on-surface-variant max-w-2xl mx-auto">
+          Precisa de ajuda para escolher uma edição ou validar o seu comprovativo de pagamento? A nossa equipa acompanha cada pedido de forma próxima e dedicada.
+        </p>
+<!-- Estado sem número: o botão de WhatsApp só entra quando a Laura confirmar o contacto. -->
+<div class="pt-2">
+<span class="inline-flex items-center gap-2 border border-outline text-on-surface-variant font-label-md text-label-md px-8 py-3.5 rounded-lg">
+            Contacto em preparação
+          </span>
+</div>
+<p class="font-label-md text-label-md text-outline">
+          Atendimento em Luanda · WAT
+        </p>
+</div>
+</section>
+<!-- 8. Final CTA -->
+<section class="max-w-4xl mx-auto px-4 md:px-16 py-20 md:py-28 text-center space-y-8">
+<h2 class="font-display-md-mobile text-display-md-mobile md:font-display-md md:text-display-md text-primary">
+        Começa pela biblioteca
+      </h2>
+<div class="flex flex-wrap justify-center items-center gap-4">
+<a class="bg-primary-container text-on-primary font-label-md text-label-md px-8 py-3.5 rounded-lg hover:bg-primary transition-all duration-200 active:scale-[0.98] focus-gold" href="#livros">
+          Explorar biblioteca
+        </a>
+<a class="bg-secondary-container text-primary-container font-label-md text-label-md px-8 py-3.5 rounded-lg hover:bg-surface-container-high transition-all duration-200 active:scale-[0.98] focus-gold" href="#criar-conta">
+          Criar conta
+        </a>
+</div>
+</section>
+</main>
+<!-- 9. Footer -->
+<footer class="bg-surface-container-low">
+<div class="max-w-7xl mx-auto px-4 md:px-16 py-16">
+<div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12">
+<div class="md:col-span-5 space-y-4">
+<p class="font-headline-sm text-headline-sm text-primary font-bold">Laudi Maison</p>
+<p class="font-ui-body text-ui-body text-on-surface-variant max-w-sm">
+            Biblioteca digital angolana dedicada a edições de estética, cuidados de pele e automaquilhagem.
+          </p>
+
+</div>
+<div class="md:col-span-2 space-y-3">
+<p class="font-label-sm text-label-sm text-primary">Biblioteca</p>
+<ul class="space-y-2">
+<li><a class="font-ui-body text-ui-body text-on-surface-variant hover:text-primary transition-colors" href="#livros">Livros em destaque</a></li>
+<li><a class="font-ui-body text-ui-body text-on-surface-variant hover:text-primary transition-colors" href="#como-funciona">Como funciona</a></li>
+</ul>
+</div>
+<div class="md:col-span-2 space-y-3">
+<p class="font-label-sm text-label-sm text-primary">Ajuda</p>
+<ul class="space-y-2">
+<li><a class="font-ui-body text-ui-body text-on-surface-variant hover:text-primary transition-colors" href="#contacto">Concierge</a></li>
+<li><a class="font-ui-body text-ui-body text-on-surface-variant hover:text-primary transition-colors" href="#entrar">Entrar</a></li>
+</ul>
+</div>
+<div class="md:col-span-3 space-y-3">
+<p class="font-label-sm text-label-sm text-primary">Legal</p>
+<ul class="space-y-2">
+<li><a class="font-ui-body text-ui-body text-on-surface-variant hover:text-primary transition-colors" href="#termos">Termos e condições</a></li>
+<li><a class="font-ui-body text-ui-body text-on-surface-variant hover:text-primary transition-colors" href="#privacidade">Privacidade</a></li>
+</ul>
+</div>
+</div>
+<div class="pt-8 border-t border-outline-variant/40 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+<p class="font-label-md text-label-md text-on-surface-variant">
+          © 2026 Laudi Maison. Todos os direitos reservados.
+        </p>
+<!-- 10. Closing note -->
+<p class="font-label-md text-label-md text-outline">
+          Conteúdo provisório: copy, contactos, preços, imagens e textos legais aguardam validação da Laura.
+        </p>
+</div>
+</div>
+</footer>
+<script>
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuBtn.addEventListener('click', () => {
+      const isHidden = mobileMenu.classList.toggle('hidden');
+      mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
+    });
+
+    function toggleFaq(button) {
+      const content = button.nextElementSibling;
+      const icon = button.querySelector('.material-symbols-outlined');
+      const isExpanded = button.getAttribute('aria-expanded') === 'true';
+      button.setAttribute('aria-expanded', String(!isExpanded));
+      content.classList.toggle('hidden');
+      icon.style.transform = isExpanded ? 'rotate(0deg)' : 'rotate(180deg)';
+    }
+
+  </script>
+</body></html>
