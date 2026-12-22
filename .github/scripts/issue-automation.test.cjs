@@ -15,6 +15,17 @@ test('deteta a marca persistente num comentário', () => {
     );
 });
 
+test('deteta a marca mesmo fora de uma janela fixa de comentários recentes', () => {
+    const comments = [
+        { body: `Aviso antigo.\n${READY_MARKER}` },
+        ...Array.from({ length: 150 }, (_, index) => ({
+            body: `Comentário posterior ${index}`,
+        })),
+    ];
+
+    assert.equal(hasReadyMarker(comments), true);
+});
+
 test('ignora comentários sem a marca', () => {
     assert.equal(hasReadyMarker([{ body: 'Comentário normal' }]), false);
     assert.equal(hasReadyMarker([]), false);
