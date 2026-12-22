@@ -18,7 +18,7 @@ concurrency:
 jobs:
   deploy:
     name: Deploy na VM de produção
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'prod')
+    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/prod') || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'prod')
     runs-on: ubuntu-latest
     environment:
       name: production
@@ -53,7 +53,7 @@ jobs:
             -o UserKnownHostsFile=~/.ssh/known_hosts \
             -o StrictHostKeyChecking=yes \
             "$PROD_USER@$PROD_HOST" \
-            "cd /opt/laudi/app && umask 022 && git fetch --prune origin prod && git checkout --force prod && git reset --hard $TARGET_SHA && chmod 600 .env.production && ./scripts/deploy-prod.sh"
+            "cd /opt/laudi/app && umask 022 && git fetch --prune origin prod && git merge-base --is-ancestor '$TARGET_SHA' origin/prod && git checkout --force prod && git reset --hard '$TARGET_SHA' && chmod 600 .env.production && ./scripts/deploy-prod.sh"
 
       - name: Smoke test externo
         run: |

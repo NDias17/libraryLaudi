@@ -88,7 +88,10 @@ constrói e sobe exactamente o commit já presente no host.
 
 O workflow `.github/workflows/deploy-prod.yml` faz deploy automático quando o CI
 (`CI`) termina com sucesso num push para `prod`; também pode ser disparado
-manualmente (`workflow_dispatch`). O workflow:
+manualmente (`workflow_dispatch`), mas apenas com `ref` = `prod`
+(`refs/heads/prod`), para nunca promover um commit de `dev`. O deploy na VM
+verifica ainda que o commit alvo é ancestral de `origin/prod` antes de o aplicar.
+O workflow:
 
 1. faz checkout do commit exacto que passou no CI;
 2. entra por SSH na VM com uma chave dedicada, faz `git fetch` + checkout/reset
