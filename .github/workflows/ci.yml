@@ -115,7 +115,7 @@ jobs:
         run: npm run format:check
 
       - name: Testes dos scripts de CI
-        run: node --test .github/scripts/closing-issues.test.cjs
+        run: node --test .github/scripts/*.test.cjs
 
       - name: Verificação de tipos (TypeScript)
         run: npm run typecheck

@@ -28,7 +28,9 @@ O workflow `issue-automation.yml` corre em três situações:
 
 - quando um PR é merged em `dev`;
 - quando uma issue é fechada como concluída (apenas quando o workflow está no ramo por defeito);
-- manualmente, por `workflow_dispatch`, com o número da issue.
+- manualmente, por `workflow_dispatch`, com o número da issue;
+- periodicamente (a cada 6 horas), para reconciliar issues abertas com
+  dependências e recuperar execuções falhadas ou coalescidas.
 
 Se todas as dependências de uma issue estiverem concluídas, o workflow:
 
@@ -39,6 +41,24 @@ Se todas as dependências de uma issue estiverem concluídas, o workflow:
 3. remove o label `estado:bloqueada`.
 
 O comentário e as menções geram notificação no GitHub. O envio de email depende das preferências de notificação de cada pessoa.
+
+O workflow separa o planeamento (`plan`), o fecho (`close`) e os avisos
+(`notify`). O fecho e os avisos correm em matriz por número de issue, com
+`concurrency` por issue/dependente e `cancel-in-progress: false`: eventos
+diferentes para a mesma issue podem coalescer, mas o job sobrevivente processa
+o estado actual; issues diferentes não bloqueiam umas às outras. A execução
+periódica é a rede de segurança para falhas ou eventos perdidos — a garantia
+efectiva é de reconciliação eventual (não notificação instantânea garantida em
+caso de falha do GitHub Actions).
+
+Os avisos são idempotentes: além do label `estado:pronta`, o comentário
+automático inclui uma marca HTML oculta (`<!-- laudi:automacao:pronta -->`). A
+detecção percorre **todos** os comentários da issue com paginação (sem limite de
+50), pelo que uma marca antiga continua a ser encontrada mesmo que o label tenha
+sido removido; nesse caso os labels em falta são corrigidos sem repetir o
+comentário. As relações `blocking` (planeamento) e `blockedBy` (avisos) também
+são paginadas em páginas de 100, para não ignorar dependências ou dependentes
+além do primeiro lote.
 
 ## Limitações
 
@@ -51,4 +71,4 @@ O comentário e as menções geram notificação no GitHub. O envio de email dep
   gh workflow run issue-automation.yml --ref dev -f issue_number=3
   ```
 - As relações têm de ser declaradas; uma dependência escrita apenas no texto da issue não é detectada.
-- A limpeza do corpo do PR está em `.github/scripts/closing-issues.cjs` e tem testes próprios (`node --test .github/scripts/closing-issues.test.cjs`).
+- Os scripts de automação em `.github/scripts/` têm testes próprios (`node --test .github/scripts/*.test.cjs`).
