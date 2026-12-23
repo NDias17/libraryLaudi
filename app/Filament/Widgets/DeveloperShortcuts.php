@@ -17,6 +17,11 @@ final class DeveloperShortcuts extends Widget
 {
     protected static ?int $sort = 2;
 
+    public static function isLazyLoaded(): bool
+    {
+        return false;
+    }
+
     protected string $view = 'filament.widgets.shortcuts';
 
     public static function canView(): bool
