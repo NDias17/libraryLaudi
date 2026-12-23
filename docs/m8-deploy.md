@@ -210,9 +210,12 @@ leitor (ver §8 para o registo da execução).
   2026-12-21 22:44 UTC). `backup:restore` num directório limpo validou o
   manifesto e as 26 tabelas da base; os PDFs/comprovativos reais ainda não
   existem (0 ficheiros privados).
-- **Ramo de produção:** `prod` actualizado para `9df2b99` (merge do #71) e VM
-  em `prod` com `scripts/deploy-prod.sh` (`DEPLOY_BRANCH=prod`); smoke test
-  verde após o deploy.
+- **Ramo de produção:** `prod` foi recuperado para `629c2e8` (merge commit com
+  os parents `2b6409e` + `8a97074`), substituindo o squash `9df2b99` do #71
+  (ver #182); a árvore é equivalente à do deploy actual, a VM está em `prod`
+  com `scripts/deploy-prod.sh` (`DEPLOY_BRANCH=prod`) e o smoke test passou. O
+  PR #180 (`dev → prod`) sincroniza `dev` com este histórico e activa o deploy
+  automático de `.github/workflows/deploy-prod.yml` (#178).
 - **Rollback:** ensaiado em produção após o deploy de `4823be8`: a imagem
   anterior foi restaurada por `scripts/rollback-prod.sh` com recriação dos
   contentores, healthcheck e smoke test a passar; o commit `4823be8` foi depois
