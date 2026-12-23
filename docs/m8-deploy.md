@@ -214,8 +214,9 @@ leitor (ver §8 para o registo da execução).
   os parents `2b6409e` + `8a97074`), substituindo o squash `9df2b99` do #71
   (ver #182); a árvore é equivalente à do deploy actual, a VM está em `prod`
   com `scripts/deploy-prod.sh` (`DEPLOY_BRANCH=prod`) e o smoke test passou. O
-  PR #180 (`dev → prod`) sincroniza `dev` com este histórico e activa o deploy
-  automático de `.github/workflows/deploy-prod.yml` (#178).
+  PR #180 (`dev → prod`) irá sincronizar `dev` e `prod` com este histórico e
+  activar o deploy automático de `.github/workflows/deploy-prod.yml` (#178)
+  quando for integrado.
 - **Rollback:** ensaiado em produção após o deploy de `4823be8`: a imagem
   anterior foi restaurada por `scripts/rollback-prod.sh` com recriação dos
   contentores, healthcheck e smoke test a passar; o commit `4823be8` foi depois
