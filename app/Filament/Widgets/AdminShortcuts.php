@@ -18,6 +18,11 @@ final class AdminShortcuts extends Widget
 {
     protected static ?int $sort = 4;
 
+    public static function isLazyLoaded(): bool
+    {
+        return false;
+    }
+
     protected string $view = 'filament.widgets.shortcuts';
 
     public static function canView(): bool
