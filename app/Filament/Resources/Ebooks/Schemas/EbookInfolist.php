@@ -35,6 +35,12 @@ class EbookInfolist
                     ->badge()
                     ->formatStateUsing(fn (EbookStatus $state): string => $state->label())
                     ->color(fn (EbookStatus $state): string => $state->color()),
+                TextEntry::make('publication_readiness')
+                    ->label('Estado e próximo passo')
+                    ->state(fn (Ebook $record): string => $record->publicationBlockers() === []
+                        ? 'Pronto para publicar.'
+                        : implode(' ', $record->publicationBlockers()))
+                    ->columnSpanFull(),
                 TextEntry::make('page_count')
                     ->label('Páginas')
                     ->numeric(),

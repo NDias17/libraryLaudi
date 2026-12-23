@@ -231,11 +231,36 @@ class Ebook extends Model
      */
     public function canBePublished(): bool
     {
-        return $this->legacy_publication_status !== LegacyPublicationStatus::Unclassified
-            && $this->status !== EbookStatus::AProcessar
-            && $this->page_count > 0
-            && $this->preview_pages <= $this->page_count
-            && $this->pages()->count() === $this->page_count;
+        return $this->publicationBlockers() === [];
+    }
+
+    /** @return list<string> */
+    public function publicationBlockers(): array
+    {
+        $blockers = [];
+
+        if ($this->legacy_publication_status === LegacyPublicationStatus::Unclassified) {
+            $blockers[] = 'Classifica este Ebook para cupões antes de publicar.';
+        }
+
+        if ($this->status === EbookStatus::AProcessar) {
+            $blockers[] = 'O PDF ainda está a ser processado.';
+        } elseif ($this->page_count < 1) {
+            $blockers[] = $this->status === EbookStatus::Falhou
+                ? 'O processamento do PDF falhou; corrige o erro ou reprocessa o ficheiro.'
+                : 'Carrega e processa um PDF com pelo menos uma página.';
+        } else {
+            $processedPages = $this->pages()->count();
+            if ($processedPages !== $this->page_count) {
+                $blockers[] = "As páginas processadas não correspondem ao total indicado ({$processedPages}/{$this->page_count}).";
+            }
+
+            if ($this->preview_pages > $this->page_count) {
+                $blockers[] = "A degustação tem {$this->preview_pages} páginas, mas o Ebook tem {$this->page_count}; reduz a degustação.";
+            }
+        }
+
+        return $blockers;
     }
 
     /**

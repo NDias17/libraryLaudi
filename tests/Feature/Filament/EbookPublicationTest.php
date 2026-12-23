@@ -56,6 +56,68 @@ class EbookPublicationTest extends TestCase
             ->assertTableActionDisabled('publish', $ebook);
     }
 
+    public function test_publication_blockers_are_explained_on_the_record_pages(): void
+    {
+        $ebook = $this->ebookWithPages(pageCount: 1, previewPages: 2);
+
+        $this->actingAs($this->admin());
+
+        Livewire::test(EditEbook::class, ['record' => $ebook->getRouteKey()])
+            ->assertSee('A degustação tem 2 páginas, mas o Ebook tem 1; reduz a degustação.')
+            ->assertActionVisible('publish')
+            ->assertActionDisabled('publish');
+
+        Livewire::test(ViewEbook::class, ['record' => $ebook->getRouteKey()])
+            ->assertSee('A degustação tem 2 páginas, mas o Ebook tem 1; reduz a degustação.')
+            ->assertActionVisible('publish')
+            ->assertActionDisabled('publish');
+    }
+
+    public function test_editorial_actions_are_available_on_edit_and_view_pages(): void
+    {
+        $ebook = $this->ebookWithPages();
+        $ebook->forceFill([
+            'legacy_publication_status' => LegacyPublicationStatus::Unclassified,
+        ])->save();
+
+        $this->actingAs($this->admin());
+
+        Livewire::test(EditEbook::class, ['record' => $ebook->getRouteKey()])
+            ->assertActionVisible('publish')
+            ->assertActionVisible('reprocess');
+
+        Livewire::test(ViewEbook::class, ['record' => $ebook->getRouteKey()])
+            ->assertActionVisible('publish')
+            ->assertActionVisible('reprocess')
+            ->assertActionVisible('classify_legacy');
+    }
+
+    public function test_preview_pages_cannot_be_saved_above_processed_page_count(): void
+    {
+        $ebook = $this->ebookWithPages(pageCount: 2, previewPages: 1);
+
+        $this->actingAs($this->admin());
+
+        Livewire::test(EditEbook::class, ['record' => $ebook->getRouteKey()])
+            ->fillForm(['preview_pages' => 3])
+            ->call('save')
+            ->assertHasFormErrors(['preview_pages']);
+
+        $this->assertSame(1, $ebook->fresh()->preview_pages);
+    }
+
+    public function test_slug_is_normalized_to_lowercase_hyphenated_preview(): void
+    {
+        $ebook = $this->ebookWithPages();
+
+        $this->actingAs($this->admin());
+
+        Livewire::test(EditEbook::class, ['record' => $ebook->getRouteKey()])
+            ->fillForm(['slug' => 'Meu Ebook Novo'])
+            ->assertFormSet(['slug' => 'meu-ebook-novo'])
+            ->assertSee('/biblioteca/meu-ebook-novo');
+    }
+
     public function test_publish_is_disabled_while_the_pdf_is_processing(): void
     {
         $ebook = $this->ebookWithPages(status: EbookStatus::AProcessar);

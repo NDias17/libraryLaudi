@@ -6,6 +6,7 @@ use App\Enums\EbookStatus;
 use App\Models\Ebook;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -41,11 +42,15 @@ class EbookForm
                     ->required()
                     ->maxLength(255)
                     ->unique(ignoreRecord: true)
-                    ->helperText('Gerado a partir do título. Pode ser editado.')
+                    ->live(onBlur: true)
+                    ->afterStateUpdated(fn (Set $set, ?string $state): mixed => $set('slug', Str::slug((string) $state)))
+                    ->helperText(fn (Get $get): string => 'URL: /biblioteca/'.(Str::slug((string) $get('slug')) ?: 'slug-do-ebook').'. Gerado a partir do título; use letras minúsculas, números e hífen.')
+                    ->rule('regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
                     ->validationMessages([
                         'required' => 'O slug é obrigatório.',
                         'unique' => 'Já existe um Ebook com este slug.',
                         'max' => 'O slug não pode ter mais de :max caracteres.',
+                        'regex' => 'O slug só pode conter letras minúsculas, números e hífens, sem espaços no início ou no fim.',
                     ]),
                 FileUpload::make('cover_path')
                     ->label('Capa')
@@ -95,6 +100,24 @@ class EbookForm
                     ->integer()
                     ->minValue(0)
                     ->default(0)
+                    ->rule(function (Get $get): \Closure {
+                        return function (string $attribute, mixed $value, \Closure $fail) use ($get): void {
+                            $pageCount = (int) $get('page_count');
+
+                            if (filled($get('pdf_upload'))) {
+                                return;
+                            }
+
+                            if ($pageCount > 0 && (int) $value > $pageCount) {
+                                $fail("A degustação não pode ultrapassar as {$pageCount} páginas processadas.");
+                            }
+                        };
+                    })
+                    ->helperText(fn (Get $get): string => filled($get('pdf_upload'))
+                        ? 'O total será actualizado depois do processamento deste PDF; a degustação será validada contra o novo total.'
+                        : ((int) $get('page_count') > 0
+                            ? 'Indica quantas páginas ficam disponíveis para degustação (máximo: '.$get('page_count').').'
+                            : 'Indica quantas páginas ficam disponíveis para degustação. O limite será validado depois do processamento do PDF.'))
                     ->validationMessages([
                         'required' => 'O número de páginas de degustação é obrigatório.',
                         'integer' => 'O número de páginas de degustação deve ser um número inteiro.',
@@ -127,6 +150,20 @@ class EbookForm
                     ->placeholder('—')
                     ->columnSpanFull()
                     ->helperText('Visível apenas no painel; o texto é truncado.'),
+                Placeholder::make('publication_blockers')
+                    ->label('Estado e próximo passo')
+                    ->content(function (?Ebook $record): string {
+                        if (! $record) {
+                            return 'Depois de criar o Ebook e processar o PDF, esta área mostra o estado de publicação.';
+                        }
+
+                        $blockers = $record->publicationBlockers();
+
+                        return $blockers === []
+                            ? 'Pronto para publicar. Usa a acção «Publicar» no topo desta página.'
+                            : implode(' ', $blockers);
+                    })
+                    ->columnSpanFull(),
 
             ]);
     }
