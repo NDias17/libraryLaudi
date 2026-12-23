@@ -93,20 +93,31 @@ function CardLink({
     href,
     children,
     primary = false,
+    native = false,
 }: {
     href: string;
     children: ReactNode;
     primary?: boolean;
+    native?: boolean;
 }) {
+    const classes = `inline-flex min-h-11 items-center justify-center rounded-full px-4 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D] ${
+        primary
+            ? 'bg-[#513B2D] text-[#F9F5E9] hover:bg-[#2A1C13]'
+            : 'border border-[#513B2D] text-[#513B2D] hover:bg-[#EFDFC6]'
+    }`;
+
+    // Páginas fora do Inertia (ex.: painel Filament) têm de navegar como
+    // âncora normal; um <Link> abriria o HTML no diálogo de erro da Inertia.
+    if (native) {
+        return (
+            <a href={href} className={classes}>
+                {children}
+            </a>
+        );
+    }
+
     return (
-        <Link
-            href={href}
-            className={`inline-flex min-h-11 items-center justify-center rounded-full px-4 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D] ${
-                primary
-                    ? 'bg-[#513B2D] text-[#F9F5E9] hover:bg-[#2A1C13]'
-                    : 'border border-[#513B2D] text-[#513B2D] hover:bg-[#EFDFC6]'
-            }`}
-        >
+        <Link href={href} className={classes}>
             {children}
         </Link>
     );
@@ -295,7 +306,11 @@ export default function Dashboard({
                             title="Painel de administração"
                             subtitle="Gestão de Ebooks, compras e conteúdo do site."
                             action={
-                                <CardLink href={dashboard.urls.panel} primary>
+                                <CardLink
+                                    href={dashboard.urls.panel}
+                                    primary
+                                    native
+                                >
                                     Abrir painel
                                 </CardLink>
                             }

@@ -84,6 +84,34 @@ constrói a nova imagem (`docker compose build --pull`), sobe os serviços, espe
 que `app` fique saudável e corre `scripts/smoke-prod.sh`. Sem `DEPLOY_BRANCH`,
 constrói e sobe exactamente o commit já presente no host.
 
+### 3.1 CI/CD automático a partir de `prod`
+
+O workflow `.github/workflows/deploy-prod.yml` faz deploy automático quando o CI
+(`CI`) termina com sucesso num push para `prod`; também pode ser disparado
+manualmente (`workflow_dispatch`), mas apenas com `ref` = `prod`
+(`refs/heads/prod`), para nunca promover um commit de `dev`. O deploy na VM
+verifica ainda que o commit alvo é ancestral de `origin/prod` antes de o aplicar.
+O workflow:
+
+1. faz checkout do commit exacto que passou no CI;
+2. entra por SSH na VM com uma chave dedicada, faz `git fetch` + checkout/reset
+   de `prod` para esse commit e corre `scripts/deploy-prod.sh`;
+3. repete um smoke test externo a `/up`, `/`, `/biblioteca`, `/login` e
+   `/painel/login`;
+4. cria uma GitHub Release/tag `v0.YYYYMMDD-<run_number>` apontada ao commit
+   testado (as releases finais `v1.0.0` ficam para o gate #156).
+
+Guarda contra deploys perigosos: só corre após `CI` verde de um push em `prod`,
+usa `concurrency: deploy-producao` (sem deploys simultâneos), mantém
+`laudi-app:previous` para rollback e falha se o healthcheck ou o smoke test não
+passarem.
+
+Secrets necessários no repositório (configurados apenas no GitHub, nunca no
+código): `PROD_HOST` (IP/DNS da VM), `PROD_USER` (`laudiadmin`),
+`PROD_SSH_KEY` (chave privada dedicada do runner) e `PROD_KNOWN_HOSTS` (linhas
+de `ssh-keyscan` do host). A chave pública correspondente está em
+`~laudiadmin/.ssh/authorized_keys` na VM.
+
 Fluxo de arranque dos contentores:
 
 - `app`: `php artisan migrate --force`, `php artisan optimize` (config, rotas,
@@ -137,9 +165,31 @@ leitor (ver §8 para o registo da execução).
 
 ## 7. Limitações conhecidas do arranque gratuito
 
-- A VM tem 1 GB de RAM + 2 GB de swap; PHP-FPM está em `ondemand` (máx. 4
-  processos) e os workers são reiniciados a cada hora (`--max-time=3600`). A
-  carga inicial é pequena, mas PDFs grandes podem competir por memória/CPU.
+- A VM tem 1 GB de RAM + 2 GB de swap; PHP-FPM está em `dynamic`
+  (`max_children = 6`, `start_servers = 2`, `min_spare_servers = 1`,
+  `max_spare_servers = 2`, `max_requests = 500`) e os workers são reiniciados a
+  cada hora (`--max-time=3600`). A carga inicial é pequena, mas PDFs grandes
+  podem competir por memória/CPU.
+
+  **Medição que sustenta o limite (2026-12-22 UTC):** na VM de produção
+  (887 MB RAM + 2047 MB swap, contentores `app/web/queue/scheduler/ssr`), com
+  20 clientes concorrentes durante 20 s em `/`, `/biblioteca`, `/login` e
+  `/painel/login` (~651 pedidos, todos 200), em paralelo com um
+  `ProcessEbookPdf` síncrono de 3 páginas (0,48 s), a configuração candidata
+  `dynamic` com `max_children = 6` atingiu:
+
+  - workers activos no pico: **6**;
+  - RSS máximo por worker: **68 492 KB (~67 MiB)**;
+  - RSS agregado dos workers no pico: **397 844 KB (~388 MiB)**;
+  - memória do contentor `app` no pico: **160,8 MiB**;
+  - RAM do host no pico: **493 MB usados / 394 MB disponíveis**;
+  - swap no pico: **525 MB** (sem OOM nem erros).
+
+  `max_children = 8` foi rejeitado: com o orçamento conservador de ~67–70 MiB
+  por worker, dois workers adicionais consumiriam ~134–140 MiB, deixando pouco
+  mais de ~250 MB livres no mesmo cenário antes de picos de PDF. `6` mantém
+  ~394 MB disponíveis no pico e absorve os picos normais; `max_spare_servers = 2`
+  evita manter mais de dois workers ociosos em memória.
 - O Azure for Students dá $100/12 meses; o domínio renova a $26.99/ano e o
   Resend Free tem limite de 100 emails/dia.
 - O volume `backup_offsite` está no mesmo disco da VM; para offsite real é
@@ -182,6 +232,13 @@ leitor (ver §8 para o registo da execução).
   2026-12-21 22:44 UTC). `backup:restore` num directório limpo validou o
   manifesto e as 26 tabelas da base; os PDFs/comprovativos reais ainda não
   existem (0 ficheiros privados).
+- **Ramo de produção:** `prod` foi recuperado para `629c2e8` (merge commit com
+  os parents `2b6409e` + `8a97074`), substituindo o squash `9df2b99` do #71
+  (ver #182); a árvore é equivalente à do deploy actual, a VM está em `prod`
+  com `scripts/deploy-prod.sh` (`DEPLOY_BRANCH=prod`) e o smoke test passou. O
+  PR #180 (`dev → prod`) irá sincronizar `dev` e `prod` com este histórico e
+  activar o deploy automático de `.github/workflows/deploy-prod.yml` (#178)
+  quando for integrado.
 - **Rollback:** ensaiado em produção após o deploy de `4823be8`: a imagem
   anterior foi restaurada por `scripts/rollback-prod.sh` com recriação dos
   contentores, healthcheck e smoke test a passar; o commit `4823be8` foi depois

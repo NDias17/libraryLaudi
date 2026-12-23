@@ -69,6 +69,7 @@ export default function Authenticated({
                                     <NavLink
                                         href="/painel"
                                         active={route().current('filament.*')}
+                                        native
                                     >
                                         Painel
                                     </NavLink>
@@ -205,6 +206,7 @@ export default function Authenticated({
                             <ResponsiveNavLink
                                 href="/painel"
                                 active={route().current('filament.*')}
+                                native
                             >
                                 Painel
                             </ResponsiveNavLink>

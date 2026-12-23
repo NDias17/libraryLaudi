@@ -19,6 +19,11 @@ final class PendingPurchases extends TableWidget
 {
     protected static ?int $sort = 1;
 
+    public static function isLazyLoaded(): bool
+    {
+        return false;
+    }
+
     public static function canView(): bool
     {
         $user = auth()->user();

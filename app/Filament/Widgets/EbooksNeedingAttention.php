@@ -19,6 +19,11 @@ final class EbooksNeedingAttention extends TableWidget
 {
     protected static ?int $sort = 2;
 
+    public static function isLazyLoaded(): bool
+    {
+        return false;
+    }
+
     public static function canView(): bool
     {
         $user = auth()->user();

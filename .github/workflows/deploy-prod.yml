@@ -1,0 +1,81 @@
+name: Deploy produção
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [prod]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: deploy-producao
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy na VM de produção
+    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/prod') || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'prod')
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://lib.laudimaison.app
+    env:
+      TARGET_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - name: Checkout do commit testado
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TARGET_SHA }}
+
+      - name: Configurar chave SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.PROD_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.PROD_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/prod_deploy
+          chmod 600 ~/.ssh/prod_deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Deploy na VM
+        env:
+          PROD_HOST: ${{ secrets.PROD_HOST }}
+          PROD_USER: ${{ secrets.PROD_USER }}
+        run: |
+          set -euo pipefail
+          ssh -i ~/.ssh/prod_deploy \
+            -o UserKnownHostsFile=~/.ssh/known_hosts \
+            -o StrictHostKeyChecking=yes \
+            "$PROD_USER@$PROD_HOST" \
+            "cd /opt/laudi/app && umask 022 && git fetch --prune origin prod && git merge-base --is-ancestor '$TARGET_SHA' origin/prod && git checkout --force prod && git reset --hard '$TARGET_SHA' && chmod 600 .env.production && ./scripts/deploy-prod.sh"
+
+      - name: Smoke test externo
+        run: |
+          set -euo pipefail
+          for path in /up / /biblioteca /login /painel/login; do
+            code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "https://lib.laudimaison.app$path")"
+            echo "$code $path"
+            test "$code" = "200"
+          done
+
+      - name: Criar release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="v0.$(date -u +%Y%m%d)-${GITHUB_RUN_NUMBER}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag já existe; ignorada."
+            exit 0
+          fi
+          gh release create "$tag" \
+            --target "$TARGET_SHA" \
+            --title "Deploy produção $tag" \
+            --generate-notes
+          echo "Release $tag criada para $TARGET_SHA."
