@@ -8,10 +8,10 @@ export default function NavLink({
     ...props
 }: InertiaLinkProps & { active: boolean; native?: boolean }) {
     const classes =
-        'inline-flex items-center border-b-2 px-1 pt-1 text-sm leading-5 font-medium transition duration-150 ease-in-out focus:outline-none ' +
+        'inline-flex min-h-11 items-center rounded-full px-3 text-sm leading-5 font-semibold transition duration-150 ease-in-out focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2E0F33] ' +
         (active
-            ? 'border-indigo-400 text-gray-900 focus:border-indigo-700 dark:border-indigo-600 dark:text-gray-100'
-            : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 focus:border-gray-300 focus:text-gray-700 dark:text-gray-400 dark:hover:border-gray-700 dark:hover:text-gray-300 dark:focus:border-gray-700 dark:focus:text-gray-300') +
+            ? 'bg-[#FFE4EC] text-[#2E0F33]'
+            : 'text-[#6B4A6E] hover:bg-[#FFE4EC] hover:text-[#2E0F33]') +
         className;
 
     if (native) {

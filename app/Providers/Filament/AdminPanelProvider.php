@@ -28,9 +28,10 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->databaseNotifications()
             ->brandName('Laudi Maison')
+            ->font('Instrument Sans')
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->colors([
-                'primary' => Color::hex('#513B2D'),
+                'primary' => Color::hex('#C2185B'),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

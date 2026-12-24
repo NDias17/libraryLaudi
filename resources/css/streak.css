@@ -32,11 +32,11 @@
 }
 
 .streak-sheet {
-    animation: streak-sheet-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: streak-sheet-in var(--lm-duration-content) var(--lm-ease);
 }
 
 .streak-seal {
-    animation: streak-seal-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: streak-seal-in var(--lm-duration-content) var(--lm-ease);
 }
 
 .streak-confetti {
