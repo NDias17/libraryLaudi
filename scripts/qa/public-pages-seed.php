@@ -31,7 +31,6 @@ use App\Models\SiteContent;
 use App\Models\User;
 use App\Support\Qa\QaDatabaseGuard;
 use Illuminate\Contracts\Console\Kernel;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -55,15 +54,20 @@ try {
     exit(2);
 }
 
+$state = $argv[1] ?? 'base';
+
+if (! in_array($state, ['base', 'configured', 'empty'], true)) {
+    fwrite(STDERR, "Estado inválido: {$state}. Usa base, configured ou empty.\n");
+    exit(1);
+}
+
 $app = require __DIR__.'/../../bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 
 const QA_PASSWORD = 'qa-password';
 
-$state = $argv[1] ?? 'base';
-
-// A base de QA é descartável: limpar no início mantém o cenário repetível.
-Cache::flush();
+// A base de QA é descartável: limpar apenas as tabelas desta base mantém o
+// cenário repetível sem tocar na cache global da aplicação.
 DB::table('notifications')->delete();
 DB::table('payment_proofs')->delete();
 DB::table('reviews')->delete();
@@ -81,11 +85,6 @@ DB::table('ebooks')->delete();
 DB::table('site_contents')->delete();
 DB::table('medals')->delete();
 DB::table('users')->delete();
-
-if (! in_array($state, ['base', 'configured', 'empty'], true)) {
-    fwrite(STDERR, "Estado inválido: {$state}. Usa base, configured ou empty.\n");
-    exit(1);
-}
 
 function qaUser(string $name, string $email, UserRole $role = UserRole::Leitor): User
 {
@@ -320,8 +319,6 @@ Review::factory()
         'comment' => 'Este comentário está oculto.',
     ]);
 
-SiteContent::flushCache();
-
 if ($state === 'configured') {
     SiteContent::putMany([
         'landing.books.prices_validated' => true,
@@ -353,6 +350,9 @@ if ($state === 'empty') {
         'published_at' => null,
     ]);
 }
+
+// Invalida apenas a chave de SiteContent; não se faz flush global de cache.
+SiteContent::flushCache();
 
 $published = Ebook::query()
     ->published()
