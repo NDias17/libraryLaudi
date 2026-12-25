@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Páginas legais</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:#C2185B}a:hover{color:#2E0F33}a:focus-visible,button:focus-visible,label:focus-within{outline:3px solid #2E0F33;outline-offset:2px}
+/* lm-motion */
+@keyframes lm-in{from{opacity:0;transform:translateY(12px)}}
+@keyframes lm-fade{from{opacity:0}}
+@keyframes lm-dlg{from{opacity:0;transform:translateY(24px) scale(.96)}}
+@keyframes lm-side{from{transform:translateX(-100%)}}
+@keyframes lm-toast{from{opacity:0;transform:translateX(24px)}}
+@keyframes lm-grow{from{clip-path:inset(0 100% 0 0)}}
+main>*:not(:only-child),main>div:only-child>*{animation:lm-in .32s cubic-bezier(.2,.8,.2,1) backwards}
+main>*:nth-child(2),main>div:only-child>*:nth-child(2){animation-delay:.05s}
+main>*:nth-child(3),main>div:only-child>*:nth-child(3){animation-delay:.1s}
+main>*:nth-child(n+4),main>div:only-child>*:nth-child(n+4){animation-delay:.15s}
+[style*="rgba(46,15,51,.45)"]{animation:lm-fade .2s ease-out backwards}
+[role=dialog]{animation:lm-dlg .26s cubic-bezier(.2,.8,.2,1) backwards}
+[role=toolbar]{animation:lm-dlg .18s ease-out backwards}
+[style*="rgba(46,15,51,.55)"]{animation:lm-fade .2s ease-out backwards}
+[role=status]{animation:lm-toast .3s cubic-bezier(.2,.8,.2,1) backwards}
+nav[aria-label=Menu]{animation:lm-side .26s cubic-bezier(.2,.8,.2,1) backwards}
+[role=img]>div,[role=progressbar]>div>div{animation:lm-grow .7s .15s cubic-bezier(.2,.8,.2,1) backwards}
+details[open]>p{animation:lm-in .2s ease-out backwards}
+button,a{transition:transform .12s ease-out,filter .12s ease-out,background-color .2s ease-out}
+button:active,a:active{transform:scale(.97)}
+@media (hover:hover){button:hover,a:hover{filter:brightness(.95)}}
+@supports (animation-timeline:view()){#livros>*,#como>*,footer>*{animation:lm-in linear backwards;animation-timeline:view();animation-range:entry 0% entry 60%}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="box-sizing:border-box;background:#FFFFFF;color:#2E0F33;font-family:'Instrument Sans',sans-serif;font-size:16px;line-height:1.5">
+<div style="display:flex;flex-direction:column;min-height:820px"><header style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px {{pad}};border-bottom:1px solid #FFE4EC"><span style="display:inline-flex;align-items:center;gap:10px;color:#2E0F33;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.01em;font-size:19px"><svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 0h20l12 12v20a8 8 0 01-8 8H8a8 8 0 01-8-8V8a8 8 0 018-8z" fill="#C2185B"/><path d="M28 0l12 12H32a4 4 0 01-4-4z" fill="#FF9A62"/><path d="M9 12v17h8M20 29V14l5.500 8 5.500-8v15" fill="none" stroke="#FFFFFF" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></svg>Laudi Maison</span>
+<sc-if value="{{isD}}" hint-placeholder-val="{{true}}"><div style="display:flex;gap:28px;align-items:center"><a href="#livros" style="color:#2E0F33;font-weight:600;text-decoration:none">Biblioteca</a><a href="#como" style="color:#2E0F33;font-weight:600;text-decoration:none">Como funciona</a><a href="#contacto" style="color:#2E0F33;font-weight:600;text-decoration:none">Contacto</a><a href="#entrar" style="color:#2E0F33;font-weight:700">Entrar</a><button type="button" style="background:#C2185B;color:#FFFFFF;border:2px solid #C2185B;min-height:48px;box-sizing:border-box;padding:0 22px;border-radius:999px;font:700 15px 'Instrument Sans',sans-serif;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">Criar conta</button></div></sc-if>
+<sc-if value="{{isM}}" hint-placeholder-val="{{false}}"><button type="button" aria-label="Abrir menu" style="width:44px;height:44px;border:0;background:#FFE4EC;border-radius:22px;color:#2E0F33"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></sc-if></header><sc-if value="{{termos}}" hint-placeholder-val="{{false}}"><main style="padding:40px {{pad}};display:flex;flex-direction:column;gap:20px;max-width:720px;box-sizing:border-box;width:100%;margin:0 auto"><h1 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.01em;font-size:{{h1}};line-height:1.1">Termos e condições</h1><div style="background:#FFE4EC;border-radius:16px;padding:18px"><strong>Texto em preparação.</strong><br>O conteúdo legal é fornecido e aprovado antes da publicação.</div><p style="margin:0;color:#6B4A6E">[Texto legal]</p></main></sc-if><sc-if value="{{privacidade}}" hint-placeholder-val="{{false}}"><main style="padding:40px {{pad}};display:flex;flex-direction:column;gap:20px;max-width:720px;box-sizing:border-box;width:100%;margin:0 auto"><h1 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.01em;font-size:{{h1}};line-height:1.1">Política de privacidade</h1><div style="background:#FFE4EC;border-radius:16px;padding:18px"><strong>Texto em preparação.</strong><br>O conteúdo legal é fornecido e aprovado antes da publicação.</div><p style="margin:0;color:#6B4A6E">[Texto legal]</p></main></sc-if><footer style="padding:32px {{pad}};background:#2E0F33;color:#FFFFFF;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;margin-top:auto"><span style="display:inline-flex;align-items:center;gap:10px;color:#FFFFFF;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.01em;font-size:19px"><svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 0h20l12 12v20a8 8 0 01-8 8H8a8 8 0 01-8-8V8a8 8 0 018-8z" fill="#C2185B"/><path d="M28 0l12 12H32a4 4 0 01-4-4z" fill="#FF9A62"/><path d="M9 12v17h8M20 29V14l5.500 8 5.500-8v15" fill="none" stroke="#FFFFFF" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></svg>Laudi Maison</span><span>Contacto em preparação. Luanda, Angola.</span><span>Termos e condições, Privacidade</span></footer></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["desktop","mobile"],"default":"desktop"},"ecra":{"editor":"enum","options":["termos", "privacidade"],"default":"termos"},"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+renderVals() {
+const m = (this.props.device ?? 'desktop') === 'mobile';
+const e=this.props.ecra??'termos'; const x={termos:e==='termos',privacidade:e==='privacidade'};return { isM:m,isD:!m,pad:m?'20px':'40px',cols3:m?'repeat(1,minmax(0,1fr))':'repeat(3,minmax(0,1fr))',cols2:m?'repeat(1,minmax(0,1fr))':'repeat(2,minmax(0,1fr))',h1:m?'30px':'40px',hInicio:m?'InicioTel.dc.html':'Inicio.dc.html',hBib:m?'BibliotecaTel.dc.html':'Biblioteca.dc.html',hLivro:m?'LivroTel.dc.html':'Livro2.dc.html',hCompra:m?'CompraTel.dc.html':'Compra2.dc.html', ...x };
+}
+}
+</script>
+</body>
+</html>

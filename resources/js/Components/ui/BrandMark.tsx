@@ -2,6 +2,7 @@ interface BrandMarkProps {
     className?: string;
     compact?: boolean;
     tone?: 'dark' | 'light';
+    name?: string;
 }
 
 /**
@@ -12,6 +13,7 @@ export default function BrandMark({
     className = '',
     compact = false,
     tone = 'dark',
+    name = 'Laudi Maison',
 }: BrandMarkProps) {
     return (
         <span
@@ -40,7 +42,7 @@ export default function BrandMark({
                     strokeLinejoin="round"
                 />
             </svg>
-            {!compact && <span>Laudi Maison</span>}
+            {!compact && <span>{name}</span>}
         </span>
     );
 }

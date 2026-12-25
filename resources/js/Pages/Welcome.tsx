@@ -1,7 +1,9 @@
+import BookCover from '@/Components/Public/BookCover';
 import PublicLayout from '@/Components/Public/PublicLayout';
 import RatingSummary from '@/Components/Reviews/RatingSummary';
 import Stars from '@/Components/Reviews/Stars';
 import Seo from '@/Components/Seo';
+import BrandMark from '@/Components/ui/BrandMark';
 import type { PageProps } from '@/types';
 import type {
     FeaturedBook,
@@ -28,6 +30,113 @@ type LandingProps = PageProps<{
     seo: SeoData;
 }>;
 
+type ToneKey =
+    'inicio' | 'notas' | 'streak' | 'medalhas' | 'amostra' | 'cupoes';
+
+interface Tone {
+    key: ToneKey;
+    label: string;
+    background: string;
+    foreground: string;
+    smear: string;
+    dot: string;
+}
+
+const TONES: Tone[] = [
+    {
+        key: 'inicio',
+        label: 'Início',
+        background: '#C2185B',
+        foreground: '#FFFFFF',
+        smear: '#D63A75',
+        dot: '#C2185B',
+    },
+    {
+        key: 'notas',
+        label: 'Notas',
+        background: '#FFC2D4',
+        foreground: '#2E0F33',
+        smear: '#FFD6E2',
+        dot: '#FFC2D4',
+    },
+    {
+        key: 'streak',
+        label: 'Streak',
+        background: '#FF9A62',
+        foreground: '#2E0F33',
+        smear: '#FFB38A',
+        dot: '#FF9A62',
+    },
+    {
+        key: 'medalhas',
+        label: 'Medalhas',
+        background: '#FFE4EC',
+        foreground: '#2E0F33',
+        smear: '#FFC2D4',
+        dot: '#FFE4EC',
+    },
+    {
+        key: 'amostra',
+        label: 'Amostra',
+        background: '#2E0F33',
+        foreground: '#FFFFFF',
+        smear: '#4A1D52',
+        dot: '#8E1244',
+    },
+    {
+        key: 'cupoes',
+        label: 'Cupões',
+        background: '#FFFFFF',
+        foreground: '#2E0F33',
+        smear: '#FFE4EC',
+        dot: '#FFFFFF',
+    },
+];
+
+const NOTE_COLORS = [
+    { label: 'Rosa', hex: '#FFC2D4' },
+    { label: 'Pêssego', hex: '#FF9A62' },
+    { label: 'Framboesa', hex: '#C2185B' },
+    { label: 'Ameixa', hex: '#2E0F33' },
+];
+
+const MEDAL_NAMES = [
+    'Cinco dias',
+    'Dez dias',
+    'Vinte dias',
+    'Trinta dias',
+    'Sessenta dias',
+    'Cem dias',
+    'Primeira página',
+    'Primeiro livro',
+    '100 páginas',
+    '500 páginas',
+];
+
+const RIBBON_ITEMS = [
+    'Notas na margem',
+    'Sublinhados a cores',
+    'Sequência de leitura',
+    'Medalhas',
+    'Amostra antes de comprar',
+    'Acesso vitalício',
+    'No telemóvel, sem instalar',
+];
+
+const SPINE_TONES = [
+    { background: '#C2185B', foreground: '#FFFFFF' },
+    { background: '#FF9A62', foreground: '#2E0F33' },
+    { background: '#2E0F33', foreground: '#FFFFFF' },
+    { background: '#FFC2D4', foreground: '#2E0F33' },
+];
+
+const SPINE_SIZES = [
+    { width: 74, height: 300 },
+    { width: 62, height: 262 },
+    { width: 84, height: 322 },
+    { width: 56, height: 280 },
+];
+
 const priceFormatter = new Intl.NumberFormat('pt-PT', {
     maximumFractionDigits: 0,
     useGrouping: 'always',
@@ -48,104 +157,725 @@ function BookIcon({ className = '' }: { className?: string }) {
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+            strokeWidth="1.9"
             aria-hidden="true"
         >
-            <path d="M12 6.5C10.5 4.8 8.4 4 6 4H3v14h3c2.4 0 4.5.8 6 2.5 1.5-1.7 3.6-2.5 6-2.5h3V4h-3c-2.4 0-4.5.8-6 2.5Z" />
-            <path d="M12 6.5V20" />
+            <path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v13" />
         </svg>
     );
 }
 
-function ArrowIcon() {
+function EyeIcon() {
     return (
         <svg
+            width="18"
+            height="18"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="h-4 w-4"
+            strokeWidth="1.9"
             aria-hidden="true"
+            className="flex-none"
         >
-            <path d="M5 12h14M13 6l6 6-6 6" />
+            <path d="M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6zM12 10a2 2 0 100 4 2 2 0 000-4z" />
         </svg>
     );
 }
 
-function FeaturedBookCard({
-    book,
+function PlusIcon({ size = 18 }: { size?: number }) {
+    return (
+        <svg
+            width={size}
+            height={size}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            aria-hidden="true"
+            className="flex-none"
+        >
+            <path d="M12 5v14M5 12h14" />
+        </svg>
+    );
+}
+
+function LockIcon({ className = '' }: { className?: string }) {
+    return (
+        <svg
+            className={className}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            aria-hidden="true"
+        >
+            <path d="M6 11h12v9H6zM9 11V8a3 3 0 016 0v3" />
+        </svg>
+    );
+}
+
+function ChatIcon({ className = '' }: { className?: string }) {
+    return (
+        <svg
+            className={className}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            aria-hidden="true"
+        >
+            <path d="M4 5h16v11H9l-5 4z" />
+        </svg>
+    );
+}
+
+function PaletteShowcase({
     content,
+    featuredBooks,
+    media,
+    sampleUrl,
+    secondaryLabel,
+    secondaryUrl,
 }: {
-    book: FeaturedBook;
     content: PublicContent;
+    featuredBooks: FeaturedBook[];
+    media: PublicMedia;
+    sampleUrl: string;
+    secondaryLabel: string;
+    secondaryUrl: string;
 }) {
-    const pricesValidated = content['landing.books.prices_validated'];
+    const [activeTone, setActiveTone] = useState<ToneKey>('inicio');
+    const [marked, setMarked] = useState(false);
+    const [noteColorIndex, setNoteColorIndex] = useState(1);
+    const [pagesToday, setPagesToday] = useState(0);
+    const [earnedMedals, setEarnedMedals] = useState<boolean[]>(() =>
+        MEDAL_NAMES.map(() => false),
+    );
+    const [samplePage, setSamplePage] = useState(1);
+    const [couponRevealed, setCouponRevealed] = useState(false);
+
+    const tone = TONES.find((item) => item.key === activeTone) ?? TONES[0];
+    const firstBook = featuredBooks[0] ?? null;
+    const emptyStageTitle =
+        content['landing.books.empty_message'].replace(/[.\s]+$/u, '').trim() ||
+        'Laudi Maison';
+    const sampleTitle = firstBook?.title ?? emptyStageTitle;
+    const sampleOpen = samplePage < 3;
+    const sampleProgress = Math.min(100, samplePage * 33.4);
+    const streakMessage =
+        pagesToday >= 5
+            ? 'Dia cumprido. A sequência começou.'
+            : 'de 5 páginas hoje';
+    const noteColor = NOTE_COLORS[noteColorIndex];
+
+    const toneHeading = (() => {
+        switch (activeTone) {
+            case 'notas':
+                return 'Sublinha. Anota.';
+            case 'streak':
+                return 'Cinco páginas. Todos os dias.';
+            case 'medalhas':
+                return 'Colecciona medalhas.';
+            case 'amostra':
+                return content['landing.sample.title'];
+            case 'cupoes':
+                return 'Quem lê, ganha.';
+            default:
+                return content['landing.hero.title'];
+        }
+    })();
 
     return (
-        <article className="flex flex-col">
-            <Link
-                href={book.url}
-                className="book-spine-shadow relative mb-6 block aspect-[3/4] overflow-hidden rounded-lg bg-[#EFDFC6] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#513B2D]"
-                tabIndex={-1}
-                aria-label={`Ver ${book.title}`}
+        <section
+            aria-labelledby="landing-tone-title"
+            className="relative box-border flex min-h-[780px] flex-col overflow-hidden px-4 pt-7 pb-5 md:px-16 md:pt-12 md:pb-7"
+            style={{
+                backgroundColor: tone.background,
+                color: tone.foreground,
+            }}
+        >
+            <svg
+                key={tone.key}
+                aria-hidden="true"
+                viewBox="0 0 1200 800"
+                preserveAspectRatio="none"
+                className="lm-palette-smear pointer-events-none absolute inset-0 h-full w-full"
             >
-                <span className="book-spine-edge absolute inset-y-0 left-0 z-10 w-3" />
-                {book.cover_url !== null ? (
-                    <img
-                        src={book.cover_url}
-                        alt={`Capa de ${book.title}`}
-                        width={600}
-                        height={800}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-full w-full object-cover"
-                    />
-                ) : (
-                    <span className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-[#EFDFC6] via-[#F9F5E9] to-[#EFDFC6] p-6 text-center text-[#513B2D]">
-                        <BookIcon className="h-12 w-12 opacity-70" />
-                        <span className="font-landing-ui text-[10px] font-semibold tracking-[0.18em] uppercase">
-                            Laudi Maison
-                        </span>
-                    </span>
-                )}
-            </Link>
+                <path
+                    d="M-80 640C180 520 260 700 520 540S760 160 1280 90"
+                    fill="none"
+                    stroke={tone.smear}
+                    strokeWidth="190"
+                    strokeLinecap="round"
+                    pathLength="100"
+                    strokeDasharray="100"
+                />
+            </svg>
 
-            <span className="font-landing-ui mb-2 text-[11px] font-bold tracking-[0.08em] text-[#513B2D] uppercase">
-                Ebook · {formatPages(book.page_count)}
-            </span>
-            <h3 className="font-landing-display mb-2 text-xl font-semibold text-[#513B2D]">
-                <Link
-                    href={book.url}
-                    className="transition hover:text-[#2A1C13] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#513B2D]"
+            <div className="relative mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-6">
+                <div className="flex flex-1 flex-wrap items-center justify-center gap-6 md:gap-12">
+                    <div className="flex min-w-0 flex-1 basis-[300px] flex-col items-start gap-5">
+                        {activeTone === 'inicio' && (
+                            <>
+                                <p className="m-0 text-[12px] font-bold tracking-[0.18em] uppercase opacity-85">
+                                    {content['landing.hero.eyebrow']}
+                                </p>
+                                <h1
+                                    id="landing-tone-title"
+                                    className="font-display m-0 text-[44px] leading-[0.95] font-bold tracking-[-0.03em] md:text-[72px]"
+                                >
+                                    {toneHeading}
+                                </h1>
+                                <p className="m-0 max-w-[24em] text-[19px] leading-7 md:text-[20px]">
+                                    {content['landing.hero.body']}
+                                </p>
+                                <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                                    <a
+                                        href={
+                                            content['landing.hero.primary_url']
+                                        }
+                                        className="lm-press text-ameixa inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full border-2 border-white bg-white px-6 text-base font-bold hover:brightness-95 focus-visible:outline-white"
+                                    >
+                                        <BookIcon className="h-[18px] w-[18px] flex-none" />
+                                        {content['landing.hero.primary_label']}
+                                    </a>
+                                    <a
+                                        href="#livros"
+                                        className="lm-press inline-flex min-h-11 items-center font-bold text-inherit underline-offset-4 hover:underline focus-visible:outline-white"
+                                    >
+                                        Saltar para os livros
+                                    </a>
+                                </div>
+                                <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-[15px]">
+                                    <a
+                                        href={secondaryUrl}
+                                        className="lm-press inline-flex min-h-11 items-center font-bold text-inherit underline underline-offset-4 focus-visible:outline-white"
+                                    >
+                                        {secondaryLabel}
+                                    </a>
+                                    <span className="opacity-85">
+                                        {content['landing.hero.trust_line']}
+                                    </span>
+                                </div>
+                            </>
+                        )}
+
+                        {activeTone === 'notas' && (
+                            <>
+                                <h1
+                                    id="landing-tone-title"
+                                    className="font-display m-0 text-[44px] leading-[0.95] font-bold tracking-[-0.03em] md:text-[72px]"
+                                >
+                                    {toneHeading}
+                                </h1>
+                                <p className="m-0 max-w-[24em] text-[19px]">
+                                    Marca um trecho, escolhe a cor e escreve. As
+                                    notas são privadas e só tu as vês.
+                                </p>
+                            </>
+                        )}
+
+                        {activeTone === 'streak' && (
+                            <>
+                                <h1
+                                    id="landing-tone-title"
+                                    className="font-display m-0 text-[44px] leading-[0.95] font-bold tracking-[-0.03em] md:text-[72px]"
+                                >
+                                    {toneHeading}
+                                </h1>
+                                <p className="m-0 max-w-[24em] text-[19px]">
+                                    Lê cinco páginas e o dia conta. A folga
+                                    semanal permite uma pausa sem quebrar a
+                                    sequência.
+                                </p>
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setPagesToday((value) =>
+                                            value >= 5 ? 0 : value + 1,
+                                        )
+                                    }
+                                    className="lm-press bg-ameixa focus-visible:outline-ameixa inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full px-6 text-base font-bold text-white hover:brightness-110 focus-visible:outline-offset-2"
+                                >
+                                    <PlusIcon />
+                                    Ler uma página
+                                </button>
+                            </>
+                        )}
+
+                        {activeTone === 'medalhas' && (
+                            <>
+                                <h1
+                                    id="landing-tone-title"
+                                    className="font-display m-0 text-[44px] leading-[0.95] font-bold tracking-[-0.03em] md:text-[72px]"
+                                >
+                                    {toneHeading}
+                                </h1>
+                                <p className="m-0 max-w-[24em] text-[19px]">
+                                    Dez medalhas por constância e por páginas
+                                    lidas. São só tuas: não há rankings.
+                                </p>
+                                <strong>Toca numa para a virar.</strong>
+                            </>
+                        )}
+
+                        {activeTone === 'amostra' && (
+                            <>
+                                <p className="m-0 text-[12px] font-bold tracking-[0.18em] uppercase opacity-85">
+                                    {content['landing.sample.eyebrow']}
+                                </p>
+                                <h1
+                                    id="landing-tone-title"
+                                    className="font-display m-0 text-[44px] leading-[0.95] font-bold tracking-[-0.03em] md:text-[72px]"
+                                >
+                                    {toneHeading}
+                                </h1>
+                                <p className="m-0 max-w-[24em] text-[19px]">
+                                    {content['landing.sample.body']}
+                                </p>
+                                <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setSamplePage((page) =>
+                                                page >= 3 ? 1 : page + 1,
+                                            )
+                                        }
+                                        aria-controls="sample-phone"
+                                        className="lm-press text-ameixa inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full border-2 border-white bg-white px-6 text-base font-bold hover:brightness-95 focus-visible:outline-offset-2 focus-visible:outline-white"
+                                    >
+                                        <EyeIcon />
+                                        {sampleOpen
+                                            ? 'Virar a página'
+                                            : 'Recomeçar'}
+                                    </button>
+                                    <a
+                                        href={sampleUrl}
+                                        className="lm-press inline-flex min-h-11 items-center font-bold text-inherit underline underline-offset-4 focus-visible:outline-white"
+                                    >
+                                        {content['landing.sample.cta_label']}
+                                    </a>
+                                </div>
+                            </>
+                        )}
+
+                        {activeTone === 'cupoes' && (
+                            <>
+                                <h1
+                                    id="landing-tone-title"
+                                    className="font-display m-0 text-[44px] leading-[0.95] font-bold tracking-[-0.03em] md:text-[72px]"
+                                >
+                                    {toneHeading}
+                                </h1>
+                                <p className="m-0 max-w-[24em] text-[19px]">
+                                    Benefícios emitidos quando um novo Ebook é
+                                    publicado, para quem conquista medalhas de
+                                    sequência.
+                                </p>
+                            </>
+                        )}
+                    </div>
+
+                    <div className="flex min-w-0 flex-1 basis-[300px] justify-center">
+                        {activeTone === 'inicio' && (
+                            <div className="border-ameixa relative flex h-[260px] w-[260px] items-center justify-center rounded-full border-[14px] bg-[linear-gradient(150deg,#FFFFFF_0%,#FFE4EC_45%,#FFC2D4_100%)] md:h-[400px] md:w-[400px]">
+                                {media.hero !== null ? (
+                                    <img
+                                        src={media.hero}
+                                        alt={content['landing.hero.image_alt']}
+                                        width={400}
+                                        height={400}
+                                        fetchPriority="high"
+                                        decoding="async"
+                                        className="h-full w-full rounded-full object-cover"
+                                    />
+                                ) : (
+                                    <div className="lm-palette-float rotate-[-8deg]">
+                                        <BookCover
+                                            title={sampleTitle}
+                                            coverUrl={
+                                                firstBook?.cover_url ?? null
+                                            }
+                                            colorIndex={0}
+                                            size="md"
+                                            priority
+                                        />
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {activeTone === 'notas' && (
+                            <div className="border-ameixa text-ameixa box-border flex w-full max-w-[400px] flex-col gap-3.5 rounded-[8px_28px_28px_8px] bg-white p-[26px] shadow-[inset_8px_0_0_#FFE4EC,0_24px_50px_rgba(46,15,51,0.3)]">
+                                <span className="text-secundario text-[13px]">
+                                    Página de demonstração
+                                </span>
+                                <span
+                                    aria-hidden="true"
+                                    className="bg-rubor h-2.5 rounded-[5px]"
+                                />
+                                <span
+                                    aria-hidden="true"
+                                    className="bg-rubor h-2.5 w-[86%] rounded-[5px]"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setMarked(true)}
+                                    aria-pressed={marked}
+                                    className="min-h-14 cursor-pointer rounded-lg p-2 text-left text-[21px] font-semibold"
+                                    style={{
+                                        backgroundColor: marked
+                                            ? noteColor.hex
+                                            : '#FFE4EC',
+                                        color:
+                                            marked && noteColorIndex > 1
+                                                ? '#FFFFFF'
+                                                : '#2E0F33',
+                                    }}
+                                >
+                                    Toca nesta frase para a marcares.
+                                </button>
+                                {marked && (
+                                    <div className="lm-pop bg-ameixa flex flex-col gap-3 rounded-[20px_20px_20px_4px] p-3.5 text-white">
+                                        <strong>
+                                            A tua nota, ao lado do texto
+                                        </strong>
+                                        <div className="flex gap-3">
+                                            {NOTE_COLORS.map((color, index) => (
+                                                <button
+                                                    key={color.label}
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setNoteColorIndex(index)
+                                                    }
+                                                    aria-label={color.label}
+                                                    aria-pressed={
+                                                        noteColorIndex === index
+                                                    }
+                                                    className="h-11 w-11 cursor-pointer rounded-full border-[3px] border-white focus-visible:outline-white"
+                                                    style={{
+                                                        backgroundColor:
+                                                            color.hex,
+                                                        boxShadow:
+                                                            noteColorIndex ===
+                                                            index
+                                                                ? '0 0 0 2px #FFFFFF'
+                                                                : '0 0 0 2px transparent',
+                                                    }}
+                                                />
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+                                <span
+                                    aria-hidden="true"
+                                    className="bg-rubor h-2.5 rounded-[5px]"
+                                />
+                                <span
+                                    aria-hidden="true"
+                                    className="bg-rubor h-2.5 w-[60%] rounded-[5px]"
+                                />
+                            </div>
+                        )}
+
+                        {activeTone === 'streak' && (
+                            <div className="flex flex-col items-center gap-[18px]">
+                                <span
+                                    className="font-display text-[110px] leading-[0.8] font-bold tracking-[-0.01em] md:text-[190px]"
+                                    aria-live="polite"
+                                >
+                                    {pagesToday}
+                                </span>
+                                <strong className="text-lg">
+                                    {streakMessage}
+                                </strong>
+                                <div
+                                    aria-hidden="true"
+                                    className="flex items-end gap-2.5"
+                                >
+                                    {[78, 96, 108, 98, 70].map(
+                                        (height, index) => (
+                                            <span
+                                                key={height}
+                                                className={`border-ameixa box-border w-11 rounded-[22px_22px_8px_8px] border-[3px] ${
+                                                    index < pagesToday
+                                                        ? 'bg-framboesa'
+                                                        : 'bg-white'
+                                                }`}
+                                                style={{ height }}
+                                            />
+                                        ),
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
+                        {activeTone === 'medalhas' && (
+                            <div className="flex max-w-[440px] flex-wrap justify-center gap-3.5">
+                                {MEDAL_NAMES.map((name, index) => {
+                                    const earned = earnedMedals[index];
+
+                                    return (
+                                        <button
+                                            key={name}
+                                            type="button"
+                                            onClick={() =>
+                                                setEarnedMedals((current) =>
+                                                    current.map(
+                                                        (value, itemIndex) =>
+                                                            itemIndex === index
+                                                                ? !value
+                                                                : value,
+                                                    ),
+                                                )
+                                            }
+                                            aria-label={name}
+                                            aria-pressed={earned}
+                                            className="border-ameixa text-ameixa box-border h-[68px] w-[68px] cursor-pointer rounded-full border-4 p-1.5 text-center text-[13px] leading-tight font-bold transition-colors md:h-24 md:w-24"
+                                            style={{
+                                                backgroundColor: earned
+                                                    ? '#FF9A62'
+                                                    : '#FFFFFF',
+                                            }}
+                                        >
+                                            {earned ? name : '?'}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        )}
+
+                        {activeTone === 'amostra' && (
+                            <div
+                                id="sample-phone"
+                                className="border-framboesa text-ameixa box-border flex min-h-[300px] w-[270px] flex-col gap-3 rounded-[40px] border-[10px] bg-white p-[18px_16px] md:min-h-[420px]"
+                            >
+                                <strong className="text-[13px]">
+                                    {sampleTitle}
+                                </strong>
+                                {sampleOpen ? (
+                                    <>
+                                        {media.sample !== null ? (
+                                            <img
+                                                src={media.sample}
+                                                alt={
+                                                    content[
+                                                        'landing.sample.image_alt'
+                                                    ]
+                                                }
+                                                width={390}
+                                                height={844}
+                                                loading="lazy"
+                                                decoding="async"
+                                                className="min-h-0 flex-1 rounded-xl object-cover"
+                                            />
+                                        ) : (
+                                            <div
+                                                aria-hidden="true"
+                                                className="flex flex-1 flex-col gap-3"
+                                            >
+                                                {[
+                                                    100, 92, 96, 70, 88, 100,
+                                                    84, 95,
+                                                ].map((width, index) => (
+                                                    <span
+                                                        key={`${width}-${index}`}
+                                                        className="bg-rubor h-2 rounded-[4px]"
+                                                        style={{
+                                                            width: `${width}%`,
+                                                        }}
+                                                    />
+                                                ))}
+                                            </div>
+                                        )}
+                                        <span className="mt-auto text-[13px] font-bold">
+                                            Página {samplePage} da degustação
+                                        </span>
+                                    </>
+                                ) : (
+                                    <div className="lm-pop flex flex-1 flex-col items-center justify-center gap-3 text-center">
+                                        <LockIcon className="h-11 w-11" />
+                                        <strong className="font-display text-[22px] font-bold tracking-[-0.01em]">
+                                            Fim da degustação
+                                        </strong>
+                                        <span className="text-sm">
+                                            O acesso, depois da compra, é
+                                            vitalício.
+                                        </span>
+                                    </div>
+                                )}
+                                <div
+                                    role="img"
+                                    aria-label="Progresso da degustação"
+                                    className="lm-progress"
+                                >
+                                    <span
+                                        style={{
+                                            width: `${sampleProgress}%`,
+                                        }}
+                                    />
+                                </div>
+                            </div>
+                        )}
+
+                        {activeTone === 'cupoes' && (
+                            <button
+                                type="button"
+                                onClick={() => setCouponRevealed(true)}
+                                aria-label={
+                                    couponRevealed
+                                        ? 'Exemplo de cupão revelado'
+                                        : 'Tocar para revelar o exemplo de cupão'
+                                }
+                                className="border-framboesa text-ameixa flex min-h-[230px] w-full max-w-[380px] -rotate-[4deg] cursor-pointer flex-col items-center justify-center gap-2.5 rounded-[28px] border-4 border-dashed bg-white px-6"
+                            >
+                                {!couponRevealed ? (
+                                    <span className="bg-framboesa rounded-full px-6 py-3.5 font-bold text-white">
+                                        Toca para revelar
+                                    </span>
+                                ) : (
+                                    <>
+                                        <span className="lm-pop font-display text-framboesa text-[80px] leading-none font-bold tracking-[-0.01em]">
+                                            [N]%
+                                        </span>
+                                        <strong>[Título do Ebook]</strong>
+                                        <span className="text-sm">
+                                            Exemplo de cupão
+                                        </span>
+                                    </>
+                                )}
+                            </button>
+                        )}
+                    </div>
+                </div>
+
+                <nav
+                    aria-label="Experiência: escolhe um tom"
+                    className="bg-ameixa relative grid w-full max-w-[620px] grid-cols-6 gap-1 self-center rounded-[32px] px-1.5 py-3.5 shadow-[0_18px_40px_rgba(46,15,51,0.35)] md:px-[18px]"
                 >
-                    {book.title}
-                </Link>
-            </h3>
-            <RatingSummary summary={book.rating} className="mb-3" />
+                    {TONES.map((item) => {
+                        const active = activeTone === item.key;
 
-            <p className="font-landing-ui mb-4 flex-1 text-sm leading-6 text-[#2A1C13]/70">
-                {book.summary ?? 'Sem descrição disponível.'}
-            </p>
+                        return (
+                            <button
+                                key={item.key}
+                                type="button"
+                                onClick={() => setActiveTone(item.key)}
+                                aria-current={active ? 'step' : undefined}
+                                className="lm-press flex min-w-0 cursor-pointer flex-col items-center gap-1.5 border-0 bg-transparent p-1 text-[11px] leading-tight font-semibold text-white focus-visible:outline-offset-2 focus-visible:outline-white md:text-sm"
+                            >
+                                <span
+                                    aria-hidden="true"
+                                    className="h-[38px] w-[38px] rounded-full md:h-14 md:w-14"
+                                    style={{
+                                        backgroundColor: item.dot,
+                                        boxShadow: `inset 0 4px 10px rgba(46,15,51,.35), 0 0 0 3px ${
+                                            active ? '#FFFFFF' : 'transparent'
+                                        }`,
+                                    }}
+                                />
+                                {item.label}
+                            </button>
+                        );
+                    })}
+                </nav>
 
-            <div className="mt-auto flex items-center justify-between gap-4 border-t border-[#513B2D]/15 pt-3">
-                <span className="font-landing-ui text-[11px] font-bold tracking-[0.04em] text-[#2A1C13]/70">
-                    {pricesValidated
-                        ? formatPrice(book.price_kz)
-                        : content['landing.books.price_note']}
+                <span className="relative self-center text-[13px]">
+                    Demonstração: nada fica guardado.
                 </span>
-                <Link
-                    href={book.url}
-                    className="font-landing-ui inline-flex items-center gap-1 py-2 text-[13px] font-semibold text-[#513B2D] transition hover:text-[#2A1C13] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
-                >
-                    {content['landing.books.cta_label']}
-                    <ArrowIcon />
-                </Link>
             </div>
-        </article>
+        </section>
+    );
+}
+
+function Ribbon() {
+    const [paused, setPaused] = useState(false);
+    const label = paused ? 'Retomar a fita' : 'Parar a fita';
+
+    return (
+        <div data-fita className="bg-ameixa flex h-16 items-center text-white">
+            <div aria-hidden="true" className="min-w-0 flex-1 overflow-hidden">
+                <div
+                    data-trilho
+                    className="lm-ribbon-track font-display flex w-max text-xl font-bold whitespace-nowrap"
+                    style={{
+                        animationPlayState: paused ? 'paused' : 'running',
+                    }}
+                >
+                    {[0, 1].map((copy) => (
+                        <div key={copy} className="flex flex-none">
+                            {RIBBON_ITEMS.map((item) => (
+                                <span
+                                    key={item}
+                                    className="flex items-center gap-7 pr-7"
+                                >
+                                    {item}
+                                    <svg
+                                        width="14"
+                                        height="14"
+                                        viewBox="0 0 14 14"
+                                        aria-hidden="true"
+                                        className="flex-none"
+                                    >
+                                        <path
+                                            d="M0 0h9l5 5v9H0z"
+                                            fill="#FF9A62"
+                                        />
+                                    </svg>
+                                </span>
+                            ))}
+                        </div>
+                    ))}
+                </div>
+            </div>
+            <button
+                type="button"
+                onClick={() => setPaused((value) => !value)}
+                aria-label={label}
+                title={label}
+                aria-pressed={paused}
+                className="lm-press mx-2.5 flex h-11 w-11 flex-none cursor-pointer items-center justify-center rounded-full border-0 bg-white/15 text-white hover:bg-white/25 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+                {paused ? (
+                    <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 16 16"
+                        fill="currentColor"
+                        aria-hidden="true"
+                    >
+                        <path d="M3 2l11 6-11 6z" />
+                    </svg>
+                ) : (
+                    <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 16 16"
+                        fill="currentColor"
+                        aria-hidden="true"
+                    >
+                        <path d="M3 2h4v12H3zM9 2h4v12H9z" />
+                    </svg>
+                )}
+            </button>
+        </div>
+    );
+}
+
+function ReefIcon() {
+    return (
+        <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            aria-hidden="true"
+            className="flex-none"
+        >
+            <path d="M12 4a4 4 0 100 8 4 4 0 000-8zM4 20c2-6 14-6 16 0" />
+        </svg>
     );
 }
 
@@ -161,8 +891,8 @@ export default function Welcome({
     site,
     testimonials,
 }: LandingProps) {
-    const [openFaq, setOpenFaq] = useState<number | null>(null);
     const isAuthenticated = auth.user !== null;
+    const [shelfIndex, setShelfIndex] = useState(0);
 
     const secondaryLabel = isAuthenticated
         ? navigation.account_label
@@ -178,11 +908,37 @@ export default function Welcome({
         ? navigation.account
         : content['landing.final_cta.secondary_url'];
 
+    const howCtaLabel = isAuthenticated
+        ? navigation.account_label
+        : content['landing.how.cta_label'];
+    const howCtaUrl = isAuthenticated
+        ? navigation.account
+        : content['landing.how.cta_url'];
+    const contactEyebrow = content['landing.contact.eyebrow'].trim();
+
     const whatsappNumber = content['landing.contact.whatsapp_number'];
     const whatsappUrl =
         whatsappNumber !== null && whatsappNumber.trim() !== ''
             ? `https://wa.me/${whatsappNumber.replace(/\D/g, '')}`
             : null;
+
+    const pricesValidated = content['landing.books.prices_validated'];
+    const selectedShelfIndex = featuredBooks.length
+        ? Math.min(shelfIndex, featuredBooks.length - 1)
+        : 0;
+    const selectedBook = featuredBooks[selectedShelfIndex] ?? null;
+
+    const contactHours = content['landing.contact.hours'].trim();
+    const contactLocation = content['landing.contact.location'].trim();
+    const locationWord =
+        contactLocation.split(',')[0]?.trim().toLowerCase() ?? '';
+    const contactMeta =
+        contactHours === ''
+            ? contactLocation
+            : locationWord !== '' &&
+                contactHours.toLowerCase().includes(locationWord)
+              ? contactHours
+              : `${contactLocation} · ${contactHours}`;
 
     return (
         <PublicLayout
@@ -191,406 +947,371 @@ export default function Welcome({
             content={content}
             isAuthenticated={isAuthenticated}
             provisional={provisional}
+            headerVariant="landing"
+            headerWide
+            footerVariant="full"
         >
             <Seo seo={seo} />
 
-            <section className="mx-auto max-w-7xl px-4 pt-10 pb-16 sm:px-6 md:pt-20 md:pb-24 lg:px-8">
-                <div className="mx-auto max-w-3xl text-center">
-                    <p className="font-landing-ui mb-4 text-[11px] font-bold tracking-[0.18em] text-[#513B2D] uppercase">
-                        {content['landing.hero.eyebrow']}
-                    </p>
-                    <h1 className="font-landing-display text-4xl leading-[1.15] font-semibold tracking-[-0.01em] text-[#513B2D] sm:text-5xl md:text-6xl">
-                        {content['landing.hero.title']}
-                    </h1>
-                    <p className="font-landing-editorial mx-auto mt-6 max-w-2xl text-lg leading-8 text-[#2A1C13]/75 md:text-xl">
-                        {content['landing.hero.body']}
-                    </p>
-
-                    <div className="mx-auto mt-8 mb-5 flex max-w-xl flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
-                        <a
-                            href={content['landing.hero.primary_url']}
-                            className="font-landing-ui inline-flex items-center justify-center rounded-lg bg-[#513B2D] px-8 py-3.5 text-sm font-semibold text-[#F9F5E9] transition hover:bg-[#2A1C13] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
-                        >
-                            {content['landing.hero.primary_label']}
-                        </a>
-                        <a
-                            href={secondaryUrl}
-                            className="font-landing-ui inline-flex items-center justify-center rounded-lg bg-[#EFDFC6] px-8 py-3.5 text-sm font-semibold text-[#513B2D] transition hover:bg-[#E3D2B6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
-                        >
-                            {secondaryLabel}
-                        </a>
-                    </div>
-
-                    <p className="font-landing-ui text-[13px] font-medium text-[#2A1C13]/70">
-                        {content['landing.hero.trust_line']}
-                    </p>
-                </div>
-
-                <div className="mx-auto mt-12 max-w-5xl md:mt-16">
-                    <div className="relative overflow-hidden rounded-xl border border-[#513B2D]/15 bg-[#EFDFC6]">
-                        {media.hero !== null ? (
-                            <img
-                                src={media.hero}
-                                alt={content['landing.hero.image_alt']}
-                                width={1600}
-                                height={900}
-                                fetchPriority="high"
-                                decoding="async"
-                                className="h-72 w-full object-cover sm:h-96 md:h-[30rem]"
-                            />
-                        ) : (
-                            <div className="landing-hero-pattern flex h-72 w-full items-center justify-center sm:h-96 md:h-[30rem]">
-                                <div className="relative flex h-52 w-40 items-center justify-center rounded-l-sm rounded-r-lg bg-[#513B2D] text-[#F9F5E9] shadow-2xl shadow-[#2A1C13]/20">
-                                    <span className="book-spine-edge absolute inset-y-0 left-0 w-3" />
-                                    <div className="px-5 text-center">
-                                        <BookIcon className="mx-auto h-10 w-10 text-[#EFDFC6]" />
-                                        <span className="font-landing-display mt-4 block text-sm leading-5">
-                                            Laudi
-                                            <br />
-                                            Maison
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-                        {media.hero === null && (
-                            <span className="font-landing-ui absolute top-4 left-4 rounded border border-[#513B2D]/20 bg-[#F9F5E9]/95 px-3 py-1.5 text-[10px] font-bold tracking-[0.08em] text-[#513B2D] uppercase">
-                                Imagem a confirmar — Laura
-                            </span>
-                        )}
-                    </div>
-                </div>
-            </section>
+            <PaletteShowcase
+                content={content}
+                featuredBooks={featuredBooks}
+                media={media}
+                sampleUrl={sampleUrl}
+                secondaryLabel={secondaryLabel}
+                secondaryUrl={secondaryUrl}
+            />
 
             <section
-                id="como-funciona"
-                className="landing-reveal bg-[#EFDFC6] px-4 py-16 sm:px-6 md:py-24 lg:px-8"
+                id="livros"
+                className="flex flex-col gap-7 bg-white px-5 py-10 md:px-16 md:py-[72px]"
             >
-                <div className="mx-auto max-w-7xl">
-                    <div className="mb-12 max-w-2xl">
-                        <h2 className="font-landing-display text-3xl font-semibold text-[#513B2D] md:text-4xl">
-                            {content['landing.how.title']}
+                <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-7">
+                    <div className="max-w-3xl">
+                        <h2 className="font-display text-ameixa m-0 text-[30px] leading-[1.08] font-bold tracking-[-0.01em] md:text-[44px]">
+                            {content['landing.books.title']}
                         </h2>
+                        {content['landing.books.intro'].trim() !== '' && (
+                            <p className="text-secundario mt-3 max-w-2xl text-[15px] leading-6">
+                                {content['landing.books.intro']}
+                            </p>
+                        )}
                     </div>
-                    <div className="grid gap-6 md:grid-cols-3 md:gap-8">
-                        {content['landing.how.steps'].map((step, index) => (
-                            <div
-                                key={`${step.title}-${index}`}
-                                className="rounded-xl border border-[#513B2D]/15 bg-[#F9F5E9] p-8"
+
+                    {featuredBooks.length === 0 ? (
+                        <div className="bg-rubor text-ameixa flex flex-col items-center gap-3 rounded-[28px] px-6 py-12 text-center">
+                            <BookIcon className="h-10 w-10" />
+                            <strong className="font-display text-2xl font-bold tracking-[-0.01em]">
+                                {content['landing.books.empty_message']}
+                            </strong>
+                            <Link
+                                href={navigation.library}
+                                className="lm-btn lm-btn-primary lm-btn-sm mt-2"
                             >
-                                <span className="font-landing-ui block text-[11px] font-bold tracking-[0.08em] text-[#513B2D]">
-                                    {String(index + 1).padStart(2, '0')}
-                                </span>
-                                <h3 className="font-landing-display mt-3 mb-3 text-xl font-semibold text-[#513B2D]">
-                                    {step.title}
-                                </h3>
-                                <p className="font-landing-ui text-sm leading-6 text-[#2A1C13]/70">
-                                    {step.body}
-                                </p>
+                                Ver o catálogo
+                            </Link>
+                        </div>
+                    ) : (
+                        <div className="flex flex-wrap items-end gap-12">
+                            <div className="min-w-0 flex-1 basis-[300px]">
+                                <div className="flex items-end justify-center gap-2 px-2 pt-6">
+                                    {featuredBooks.map((book, index) => {
+                                        const size =
+                                            SPINE_SIZES[index % 4] ??
+                                            SPINE_SIZES[0];
+                                        const spineTone =
+                                            SPINE_TONES[index % 4] ??
+                                            SPINE_TONES[0];
+                                        const selected =
+                                            index === selectedShelfIndex;
+
+                                        return (
+                                            <button
+                                                key={book.slug}
+                                                type="button"
+                                                onClick={() =>
+                                                    setShelfIndex(index)
+                                                }
+                                                aria-pressed={selected}
+                                                className="lm-shelf-spine font-display min-w-11 flex-[0_1_auto] cursor-pointer rounded-t-[10px] rounded-b-[2px] border-0 p-0 text-[17px] font-bold tracking-[-0.01em]"
+                                                style={{
+                                                    width: size.width,
+                                                    height: size.height,
+                                                    writingMode: 'vertical-rl',
+                                                    backgroundColor:
+                                                        spineTone.background,
+                                                    color: spineTone.foreground,
+                                                    transform: selected
+                                                        ? 'translateY(-22px)'
+                                                        : 'translateY(0)',
+                                                    boxShadow:
+                                                        'inset 6px 0 0 rgba(46,15,51,.2)',
+                                                }}
+                                            >
+                                                {book.title}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                                <div className="bg-ameixa h-3.5 rounded-[7px]" />
                             </div>
-                        ))}
-                    </div>
-                    <div className="mt-8">
-                        <a
-                            href={content['landing.how.cta_url']}
-                            className="font-landing-ui inline-flex items-center gap-2 py-2 text-sm font-semibold text-[#513B2D] transition hover:text-[#2A1C13] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
-                        >
-                            {content['landing.how.cta_label']}
-                            <ArrowIcon />
-                        </a>
-                    </div>
+
+                            <div className="min-w-0 flex-1 basis-[340px]">
+                                {selectedBook !== null && (
+                                    <div
+                                        key={selectedBook.slug}
+                                        className="lm-shelf-selected lm-pop flex flex-wrap items-center gap-5"
+                                    >
+                                        <div className="lm-shelf-cover">
+                                            <BookCover
+                                                title={selectedBook.title}
+                                                coverUrl={
+                                                    selectedBook.cover_url
+                                                }
+                                                colorIndex={
+                                                    selectedShelfIndex % 4
+                                                }
+                                                size="md"
+                                                priority
+                                            />
+                                        </div>
+                                        <div className="flex min-w-0 flex-col items-start gap-2">
+                                            <strong className="font-display text-ameixa text-[28px] leading-tight font-bold tracking-[-0.01em]">
+                                                {selectedBook.title}
+                                            </strong>
+                                            <span className="text-[15px]">
+                                                Ebook ·{' '}
+                                                {formatPages(
+                                                    selectedBook.page_count,
+                                                )}
+                                                {selectedBook.summary !== null
+                                                    ? ` · ${selectedBook.summary}`
+                                                    : ''}
+                                            </span>
+                                            {selectedBook.rating.count > 0 && (
+                                                <RatingSummary
+                                                    summary={
+                                                        selectedBook.rating
+                                                    }
+                                                />
+                                            )}
+                                            <strong className="font-bold">
+                                                {pricesValidated
+                                                    ? formatPrice(
+                                                          selectedBook.price_kz,
+                                                      )
+                                                    : content[
+                                                          'landing.books.price_note'
+                                                      ]}
+                                            </strong>
+                                            <Link
+                                                href={selectedBook.url}
+                                                className="lm-btn lm-btn-primary lm-press mt-1 min-h-[52px]"
+                                            >
+                                                <EyeIcon />
+                                                {
+                                                    content[
+                                                        'landing.books.cta_label'
+                                                    ]
+                                                }
+                                            </Link>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    )}
                 </div>
             </section>
 
+            <Ribbon />
+
             <section
-                id="biblioteca"
-                className="landing-reveal mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8"
+                id="como"
+                className="bg-framboesa flex flex-wrap items-center justify-center gap-10 overflow-clip px-5 py-10 text-white md:px-16 md:py-[72px]"
             >
-                <div className="mb-12 max-w-2xl">
-                    <h2 className="font-landing-display text-3xl font-semibold text-[#513B2D] md:text-4xl">
-                        {content['landing.books.title']}
+                <div className="flex min-w-0 flex-1 basis-[300px] flex-col items-start gap-[18px]">
+                    <h2 className="font-display m-0 text-[30px] leading-[1.08] font-bold tracking-[-0.01em] text-white md:text-[44px]">
+                        {content['landing.how.title']}
                     </h2>
-                    <p className="font-landing-ui mt-4 text-sm leading-6 text-[#2A1C13]/70">
-                        {content['landing.books.intro']}
+                    <p className="m-0 text-lg">
+                        Cada comprovativo é validado manualmente pelo concierge.
                     </p>
+                    <a
+                        href={howCtaUrl}
+                        className="lm-press text-ameixa inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full border-2 border-white bg-white px-6 text-base font-bold hover:brightness-95 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    >
+                        <ReefIcon />
+                        {howCtaLabel}
+                    </a>
                 </div>
 
-                {featuredBooks.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-[#513B2D]/25 bg-[#EFDFC6]/50 px-6 py-14 text-center">
-                        <BookIcon className="mx-auto h-10 w-10 text-[#513B2D]/60" />
-                        <p className="font-landing-editorial mt-4 text-lg text-[#2A1C13]/75">
-                            {content['landing.books.empty_message']}
-                        </p>
-                        <Link
-                            href={navigation.library}
-                            className="font-landing-ui mt-6 inline-flex items-center gap-2 rounded-lg bg-[#513B2D] px-6 py-3 text-sm font-semibold text-[#F9F5E9]"
+                <div className="lm-receipt text-ameixa min-w-0 flex-[0_1_380px] rotate-2 bg-white px-6 pt-[26px] pb-10">
+                    <div className="border-rubor border-b-2 border-dashed pb-3.5 text-center">
+                        <BrandMark name={site.name} className="text-[18px]" />
+                    </div>
+
+                    {content['landing.how.steps'].map((step, index) => (
+                        <div
+                            key={`${step.title}-${index}`}
+                            className="lm-receipt-step border-rubor flex gap-3.5 border-b-2 border-dashed py-3.5"
                         >
-                            Ver o catálogo
-                        </Link>
+                            <strong className="font-display text-framboesa text-[28px] leading-none font-bold">
+                                {index + 1}
+                            </strong>
+                            <span>
+                                <strong>{step.title}</strong>
+                                <br />
+                                <span className="text-sm">{step.body}</span>
+                            </span>
+                        </div>
+                    ))}
+
+                    <div className="flex flex-wrap items-center justify-between gap-2.5 pt-[18px]">
+                        <strong>
+                            {pricesValidated && featuredBooks[0] !== undefined
+                                ? formatPrice(featuredBooks[0].price_kz)
+                                : content['landing.books.price_note']}
+                        </strong>
+                        <span className="lm-receipt-stamp border-framboesa text-framboesa -rotate-8 rounded-xl border-[3px] px-2.5 py-1 font-bold">
+                            Acesso vitalício
+                        </span>
                     </div>
-                ) : (
-                    <div className="grid gap-8 md:grid-cols-3 md:gap-10">
-                        {featuredBooks.map((book) => (
-                            <FeaturedBookCard
-                                key={book.slug}
-                                book={book}
-                                content={content}
-                            />
-                        ))}
-                    </div>
-                )}
+                </div>
             </section>
 
             {testimonials.length > 0 && (
                 <section
                     aria-labelledby="landing-reviews-title"
-                    className="landing-reveal mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8"
+                    className="bg-white px-5 py-10 md:px-16 md:py-[72px]"
                 >
-                    <div className="mb-10 max-w-2xl">
-                        <p className="font-landing-ui text-[11px] font-bold tracking-[0.18em] text-[#513B2D] uppercase">
-                            Avaliações das leitoras
-                        </p>
-                        <h2
-                            id="landing-reviews-title"
-                            className="font-landing-display mt-3 text-3xl font-semibold text-[#513B2D] md:text-4xl"
-                        >
-                            O que dizem as leitoras
-                        </h2>
-                    </div>
-
-                    <div className="grid gap-5 md:grid-cols-3">
-                        {testimonials.map((testimonial) => (
-                            <article
-                                key={testimonial.id}
-                                className="font-landing-ui rounded-xl border border-[#513B2D]/15 bg-[#F9F5E9] p-5"
+                    <div className="mx-auto max-w-[1440px]">
+                        <div className="mb-8 max-w-2xl">
+                            <p className="text-secundario text-[12px] font-bold tracking-[0.18em] uppercase">
+                                Avaliações das leitoras
+                            </p>
+                            <h2
+                                id="landing-reviews-title"
+                                className="font-display text-ameixa mt-2 text-[30px] leading-[1.08] font-bold tracking-[-0.01em] md:text-[44px]"
                             >
-                                <Stars rating={testimonial.rating} />
-                                <p className="mt-3 text-sm leading-6 whitespace-pre-line text-[#2A1C13]/80">
-                                    {testimonial.comment}
-                                </p>
-                                <p className="mt-4 text-xs text-[#2A1C13]/60">
-                                    {testimonial.public_name}
-                                    {testimonial.verified
-                                        ? ' · Compra verificada'
-                                        : ''}
-                                </p>
-                                <Link
-                                    href={testimonial.ebook_url}
-                                    className="mt-2 inline-block text-xs font-semibold text-[#513B2D] underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
+                                O que dizem as leitoras
+                            </h2>
+                        </div>
+
+                        <div className="grid gap-5 md:grid-cols-3">
+                            {testimonials.map((testimonial) => (
+                                <article
+                                    key={testimonial.id}
+                                    className="border-rubor rounded-[20px] border-2 bg-white p-5"
                                 >
-                                    {testimonial.ebook_title}
-                                </Link>
-                            </article>
-                        ))}
+                                    <Stars
+                                        rating={testimonial.rating}
+                                        className="text-[15px]"
+                                    />
+                                    <p className="text-ameixa mt-3 text-[15px] leading-6 whitespace-pre-line">
+                                        {testimonial.comment}
+                                    </p>
+                                    <p className="text-secundario mt-4 text-xs">
+                                        {testimonial.public_name}
+                                        {testimonial.verified
+                                            ? ' · Compra verificada'
+                                            : ''}
+                                    </p>
+                                    <Link
+                                        href={testimonial.ebook_url}
+                                        className="text-framboesa mt-2 inline-flex min-h-11 items-center text-xs font-semibold underline underline-offset-4"
+                                    >
+                                        {testimonial.ebook_title}
+                                    </Link>
+                                </article>
+                            ))}
+                        </div>
                     </div>
                 </section>
             )}
 
-            <section className="landing-reveal bg-[#EFDFC6] px-4 py-16 sm:px-6 md:py-24 lg:px-8">
-                <div className="mx-auto grid max-w-7xl items-center gap-10 md:grid-cols-12 md:gap-12">
-                    <div className="flex justify-center md:col-span-6">
-                        {media.sample !== null ? (
-                            <img
-                                src={media.sample}
-                                alt={content['landing.sample.image_alt']}
-                                width={390}
-                                height={844}
-                                loading="lazy"
-                                decoding="async"
-                                className="w-full max-w-xs rounded-[2rem] border border-[#513B2D]/15"
-                            />
-                        ) : (
-                            <div className="w-full max-w-xs rounded-[2rem] border border-[#513B2D]/20 bg-[#F9F5E9] p-4 shadow-sm">
-                                <div className="rounded-[1.5rem] border border-[#513B2D]/10 bg-[#F9F5E9] p-6">
-                                    <div className="mb-6 flex items-center justify-between">
-                                        <span className="font-landing-ui text-[10px] font-bold tracking-[0.08em] text-[#2A1C13]/60 uppercase">
-                                            Capítulo I
-                                        </span>
-                                        <span className="font-landing-ui text-[10px] font-bold tracking-[0.08em] text-[#513B2D] uppercase">
-                                            Amostra ilustrativa
-                                        </span>
-                                    </div>
-                                    <h3 className="font-landing-display mb-4 text-xl font-semibold text-[#513B2D]">
-                                        A luz antes do espelho
-                                    </h3>
-                                    <p className="font-landing-editorial mb-4 text-base leading-7 text-[#2A1C13]">
-                                        Antes de qualquer pincel tocar a pele,
-                                        existe um momento de observação
-                                        silenciosa.
-                                    </p>
-                                    <p className="font-landing-editorial text-base leading-7 text-[#2A1C13]/70">
-                                        Cada gesto deve ter intenção e calma,
-                                        permitindo que o cuidado diário se torne
-                                        um ritual íntimo.
-                                    </p>
-                                    <div className="mt-8 space-y-3 border-t border-[#513B2D]/10 pt-4">
-                                        <div className="flex items-center gap-2">
-                                            <span className="font-landing-ui rounded-full bg-[#513B2D] px-2.5 py-1 text-[10px] font-semibold text-[#F9F5E9]">
-                                                Página a página
-                                            </span>
-                                            <span className="font-landing-ui rounded-full border border-[#513B2D]/20 px-2.5 py-1 text-[10px] font-medium text-[#2A1C13]/60">
-                                                Contínua
-                                            </span>
-                                        </div>
-                                        <div className="flex items-center justify-between">
-                                            <span className="font-landing-ui text-[10px] font-medium text-[#2A1C13]/60">
-                                                Zoom
-                                            </span>
-                                            <span className="font-landing-ui text-[10px] font-medium text-[#2A1C13]/60">
-                                                − 100% +
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-                        {media.sample === null && (
-                            <p className="font-landing-ui mt-4 max-w-xs text-center text-xs leading-5 text-[#2A1C13]/60">
-                                Mockup ilustrativo. O excerto não pertence a um
-                                livro publicado.
-                            </p>
-                        )}
-                    </div>
-
-                    <div className="max-w-xl md:col-span-6">
-                        <p className="font-landing-ui mb-3 text-[11px] font-bold tracking-[0.18em] text-[#513B2D] uppercase">
-                            {content['landing.sample.eyebrow']}
-                        </p>
-                        <h2 className="font-landing-display mb-5 text-3xl font-semibold text-[#513B2D] md:text-4xl">
-                            {content['landing.sample.title']}
+            <section
+                id="faq"
+                className="bg-white px-5 py-10 md:px-16 md:py-[72px]"
+            >
+                <div className="mx-auto flex max-w-[1440px] flex-wrap gap-8">
+                    <div className="flex min-w-0 flex-1 basis-[260px] flex-col gap-3">
+                        <h2 className="font-display text-ameixa m-0 text-[30px] leading-[1.08] font-bold tracking-[-0.01em] md:text-[44px]">
+                            {content['landing.faq.title']}
                         </h2>
-                        <p className="font-landing-editorial mb-8 text-lg leading-8 text-[#2A1C13]/75">
-                            {content['landing.sample.body']}
+                        <p className="text-secundario m-0">
+                            {content['landing.faq.intro']}
                         </p>
-                        <Link
-                            href={sampleUrl}
-                            className="font-landing-ui inline-flex items-center gap-2 py-2 text-sm font-semibold text-[#513B2D] transition hover:text-[#2A1C13] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
-                        >
-                            {content['landing.sample.cta_label']}
-                            <ArrowIcon />
-                        </Link>
                     </div>
-                </div>
-            </section>
-
-            <section className="landing-reveal mx-auto max-w-4xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
-                <h2 className="font-landing-display mb-4 text-3xl font-semibold text-[#513B2D] md:text-4xl">
-                    {content['landing.faq.title']}
-                </h2>
-                <p className="font-landing-ui mb-10 max-w-2xl text-sm leading-6 text-[#2A1C13]/70">
-                    {content['landing.faq.intro']}
-                </p>
-
-                <div className="divide-y divide-[#513B2D]/15 border-y border-[#513B2D]/15">
-                    {content['landing.faq.items'].map((item, index) => {
-                        const isOpen = openFaq === index;
-                        const panelId = `faq-panel-${index}`;
-                        const buttonId = `faq-button-${index}`;
-
-                        return (
-                            <div key={`${item.question}-${index}`}>
-                                <h3>
-                                    <button
-                                        id={buttonId}
-                                        type="button"
-                                        aria-expanded={isOpen}
-                                        aria-controls={panelId}
-                                        onClick={() =>
-                                            setOpenFaq(isOpen ? null : index)
-                                        }
-                                        className="font-landing-ui flex w-full items-center justify-between gap-4 py-5 text-left text-sm font-semibold text-[#513B2D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
-                                    >
-                                        <span>{item.question}</span>
-                                        <svg
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            strokeWidth="1.6"
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                            className={`h-5 w-5 shrink-0 transition-transform motion-reduce:transition-none ${
-                                                isOpen ? 'rotate-180' : ''
-                                            }`}
-                                            aria-hidden="true"
-                                        >
-                                            <path d="M6 9l6 6 6-6" />
-                                        </svg>
-                                    </button>
-                                </h3>
-                                <div
-                                    id={panelId}
-                                    role="region"
-                                    aria-labelledby={buttonId}
-                                    hidden={!isOpen}
-                                    className="font-landing-ui pb-5 text-sm leading-6 text-[#2A1C13]/70"
-                                >
-                                    {item.answer.trim() !== '' ? (
-                                        item.answer
-                                    ) : (
-                                        <em>Resposta em preparação.</em>
-                                    )}
-                                </div>
-                            </div>
-                        );
-                    })}
+                    <div className="flex min-w-0 flex-[2_1_360px] flex-col gap-2.5">
+                        {content['landing.faq.items'].map((item, index) => (
+                            <details
+                                key={`${item.question}-${index}`}
+                                className="lm-faq bg-rubor text-ameixa rounded-[20px] px-[18px]"
+                            >
+                                <summary className="flex min-h-[60px] cursor-pointer items-center justify-between gap-3 font-bold">
+                                    <span>{item.question}</span>
+                                    <span className="text-framboesa flex h-8 w-8 flex-none items-center justify-center rounded-full bg-white">
+                                        <PlusIcon size={18} />
+                                    </span>
+                                </summary>
+                                <p className="m-0 mb-[18px] text-[15px] leading-6">
+                                    {item.answer.trim() !== ''
+                                        ? item.answer
+                                        : 'Resposta em preparação.'}
+                                </p>
+                            </details>
+                        ))}
+                    </div>
                 </div>
             </section>
 
             <section
                 id="contacto"
-                className="landing-reveal bg-[#EFDFC6] px-4 py-16 sm:px-6 md:py-24 lg:px-8"
+                className="bg-white px-5 py-10 md:px-16 md:py-[72px]"
             >
-                <div className="mx-auto max-w-3xl text-center">
-                    <p className="font-landing-ui mb-3 text-[11px] font-bold tracking-[0.18em] text-[#513B2D] uppercase">
-                        {content['landing.contact.eyebrow']}
-                    </p>
-                    <h2 className="font-landing-display mb-4 text-3xl font-semibold text-[#513B2D] md:text-4xl">
-                        {content['landing.contact.title']}
-                    </h2>
-                    <p className="font-landing-editorial mb-8 text-lg leading-8 text-[#2A1C13]/75">
-                        {content['landing.contact.body']}
-                    </p>
+                <div className="mx-auto max-w-[1440px]">
+                    <div className="bg-pessego text-ameixa flex flex-wrap items-center justify-between gap-6 rounded-[40px_10px_40px_40px] px-5 py-10 md:px-16 md:py-[72px]">
+                        <div className="flex min-w-0 flex-1 basis-[300px] flex-col gap-2.5">
+                            {contactEyebrow !== '' &&
+                                contactEyebrow !==
+                                    content['landing.contact.title'] && (
+                                    <p className="m-0 text-[12px] font-bold tracking-[0.16em] uppercase">
+                                        {contactEyebrow}
+                                    </p>
+                                )}
+                            <h2 className="font-display m-0 text-[30px] leading-[1.08] font-bold tracking-[-0.01em] md:text-[44px]">
+                                {content['landing.contact.title']}
+                            </h2>
+                            <span>{content['landing.contact.body']}</span>
+                            <span className="font-bold">{contactMeta}</span>
+                        </div>
 
-                    <div className="mb-4">
                         {whatsappUrl !== null ? (
                             <a
                                 href={whatsappUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="font-landing-ui inline-flex items-center justify-center rounded-lg bg-[#513B2D] px-8 py-3.5 text-sm font-semibold text-[#F9F5E9] transition hover:bg-[#2A1C13]"
+                                className="lm-press text-ameixa focus-visible:outline-ameixa inline-flex min-h-[48px] items-center gap-2.5 rounded-full bg-white px-5 py-3.5 font-bold hover:brightness-95 focus-visible:outline-offset-2"
                             >
+                                <ChatIcon className="h-[22px] w-[22px] flex-none" />
                                 {content['landing.contact.whatsapp_label']}
                             </a>
                         ) : (
-                            <span className="font-landing-ui inline-flex items-center justify-center rounded-lg border border-[#513B2D]/20 px-8 py-3.5 text-sm font-medium text-[#2A1C13]/60">
+                            <span className="text-ameixa inline-flex min-h-[48px] items-center gap-2.5 rounded-full bg-white px-5 py-3.5 font-bold">
+                                <ChatIcon className="h-[22px] w-[22px] flex-none" />
                                 {content['landing.contact.pending_label']}
                             </span>
                         )}
                     </div>
-                    <p className="font-landing-ui text-[13px] font-medium text-[#2A1C13]/70">
-                        {content['landing.contact.hours']} ·{' '}
-                        {content['landing.contact.location']}
-                    </p>
                 </div>
             </section>
 
-            <section className="landing-reveal mx-auto max-w-4xl px-4 py-16 text-center sm:px-6 md:py-24 lg:px-8">
-                <h2 className="font-landing-display mb-8 text-3xl font-semibold text-[#513B2D] md:text-4xl">
-                    {content['landing.final_cta.title']}
-                </h2>
-                <div className="flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
-                    <a
-                        href={content['landing.final_cta.primary_url']}
-                        className="font-landing-ui inline-flex items-center justify-center rounded-lg bg-[#513B2D] px-8 py-3.5 text-sm font-semibold text-[#F9F5E9] transition hover:bg-[#2A1C13]"
+            <section
+                aria-labelledby="landing-final-cta-title"
+                className="bg-white px-5 pb-12 md:px-16 md:pb-20"
+            >
+                <div className="mx-auto flex max-w-3xl flex-col items-center gap-7 text-center">
+                    <h2
+                        id="landing-final-cta-title"
+                        className="font-display text-ameixa m-0 text-[30px] leading-[1.08] font-bold tracking-[-0.01em] md:text-[44px]"
                     >
-                        {content['landing.final_cta.primary_label']}
-                    </a>
-                    <a
-                        href={finalSecondaryUrl}
-                        className="font-landing-ui inline-flex items-center justify-center rounded-lg bg-[#EFDFC6] px-8 py-3.5 text-sm font-semibold text-[#513B2D] transition hover:bg-[#E3D2B6]"
-                    >
-                        {finalSecondaryLabel}
-                    </a>
+                        {content['landing.final_cta.title']}
+                    </h2>
+                    <div className="flex flex-wrap justify-center gap-3">
+                        <a
+                            href={content['landing.final_cta.primary_url']}
+                            className="lm-btn lm-btn-primary lm-press min-h-[52px]"
+                        >
+                            {content['landing.final_cta.primary_label']}
+                        </a>
+                        <a
+                            href={finalSecondaryUrl}
+                            className="lm-btn lm-btn-secondary lm-press min-h-[52px]"
+                        >
+                            {finalSecondaryLabel}
+                        </a>
+                    </div>
                 </div>
             </section>
         </PublicLayout>

@@ -1,15 +1,30 @@
+import BrandMark from '@/Components/ui/BrandMark';
 import type {
     PublicContent,
     PublicNavigation,
     PublicSite,
 } from '@/types/public';
 import { Link } from '@inertiajs/react';
+import type { ReactNode } from 'react';
 
 interface SiteFooterProps {
     site: PublicSite;
     navigation: PublicNavigation;
     content: PublicContent;
     provisional: boolean;
+    isAuthenticated: boolean;
+    variant?: 'full' | 'compact';
+}
+
+const footerLinkClass =
+    'lm-press inline-flex min-h-11 items-center text-[15px] text-white hover:text-pessego hover:underline hover:underline-offset-4';
+
+function FooterHeading({ children }: { children: ReactNode }) {
+    return (
+        <strong className="text-pessego text-[15px] font-bold">
+            {children}
+        </strong>
+    );
 }
 
 export default function SiteFooter({
@@ -17,118 +32,165 @@ export default function SiteFooter({
     navigation,
     content,
     provisional,
+    isAuthenticated,
+    variant = 'full',
 }: SiteFooterProps) {
     const instagram = content['landing.footer.instagram_url'];
     const whatsapp = content['landing.footer.whatsapp_url'];
+    const contactNumber = content['landing.contact.whatsapp_number'];
+    const contactWhatsapp =
+        contactNumber !== null && contactNumber.trim() !== ''
+            ? `https://wa.me/${contactNumber.replace(/\D/g, '')}`
+            : null;
+
+    if (variant === 'compact') {
+        return (
+            <footer className="bg-ameixa px-5 py-8 text-white md:px-10">
+                <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4">
+                    <Link
+                        href={navigation.home}
+                        className="lm-press inline-flex min-h-11 items-center"
+                    >
+                        <BrandMark
+                            tone="light"
+                            name={site.name}
+                            className="text-[19px]"
+                        />
+                    </Link>
+                    <span className="text-[15px] text-white/90">
+                        {contactWhatsapp !== null ? (
+                            <a
+                                href={contactWhatsapp}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="hover:text-pessego text-white underline underline-offset-4"
+                            >
+                                {content['landing.contact.whatsapp_label']}
+                            </a>
+                        ) : (
+                            content['landing.contact.pending_label']
+                        )}
+                        . {content['landing.contact.location']}.
+                    </span>
+                    <span className="flex flex-wrap items-center text-[15px]">
+                        <a
+                            href={content['landing.footer.legal_url']}
+                            className={footerLinkClass}
+                        >
+                            {content['landing.footer.legal_label']}
+                        </a>
+                        <span aria-hidden="true" className="pr-1">
+                            ,
+                        </span>
+                        <a
+                            href={content['landing.footer.privacy_url']}
+                            className={footerLinkClass}
+                        >
+                            {content['landing.footer.privacy_label']}
+                        </a>
+                    </span>
+                </div>
+                {provisional && (
+                    <p className="mx-auto mt-6 max-w-[1440px] border-t border-white/15 pt-5 text-center text-xs leading-5 text-white/75">
+                        Conteúdo provisório: copy, contactos, preços, imagens e
+                        textos legais aguardam validação da Laura.
+                    </p>
+                )}
+            </footer>
+        );
+    }
 
     return (
-        <footer className="bg-[#EFDFC6] px-4 pt-14 pb-10 sm:px-6 lg:px-8">
-            <div className="mx-auto max-w-7xl">
-                <div className="grid gap-10 border-b border-[#513B2D]/15 pb-12 md:grid-cols-12">
-                    <div className="md:col-span-5">
+        <footer className="bg-ameixa px-5 py-10 text-white md:px-16 md:py-[72px]">
+            <div className="mx-auto flex max-w-[1440px] flex-col gap-7">
+                <div className="flex flex-wrap justify-between gap-8">
+                    <div className="flex max-w-[320px] flex-col gap-3">
                         <Link
                             href={navigation.home}
-                            className="font-landing-display block text-xl font-semibold text-[#513B2D]"
+                            className="lm-press inline-flex min-h-11 items-center"
                         >
-                            {site.name}
+                            <BrandMark
+                                tone="light"
+                                name={site.name}
+                                className="text-[21px]"
+                            />
                         </Link>
-                        <p className="font-landing-ui mt-3 max-w-sm text-sm leading-6 text-[#2A1C13]/70">
+                        <span className="text-[15px] leading-6 text-white/90">
                             {content['landing.footer.description']}
-                        </p>
+                        </span>
                     </div>
 
-                    <div className="md:col-span-2">
-                        <h2 className="font-landing-ui text-[11px] font-bold tracking-[0.08em] text-[#513B2D] uppercase">
-                            Biblioteca
-                        </h2>
-                        <ul className="mt-4 space-y-3">
-                            <li>
-                                <a
-                                    href={`${navigation.home}#biblioteca`}
-                                    className="font-landing-ui text-[13px] font-medium text-[#2A1C13]/70 transition hover:text-[#513B2D]"
-                                >
-                                    Livros em destaque
-                                </a>
-                            </li>
-                            <li>
-                                <Link
-                                    href={navigation.library}
-                                    className="font-landing-ui text-[13px] font-medium text-[#2A1C13]/70 transition hover:text-[#513B2D]"
-                                >
-                                    Catálogo
-                                </Link>
-                            </li>
-                            <li>
-                                <a
-                                    href={`${navigation.home}#como-funciona`}
-                                    className="font-landing-ui text-[13px] font-medium text-[#2A1C13]/70 transition hover:text-[#513B2D]"
-                                >
-                                    Como funciona
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
+                    <nav
+                        aria-label="Biblioteca"
+                        className="flex flex-col gap-0.5"
+                    >
+                        <FooterHeading>Biblioteca</FooterHeading>
+                        <Link
+                            href={navigation.library}
+                            className={footerLinkClass}
+                        >
+                            Explorar biblioteca
+                        </Link>
+                        {isAuthenticated ? (
+                            <Link
+                                href={navigation.account}
+                                className={footerLinkClass}
+                            >
+                                {navigation.account_label}
+                            </Link>
+                        ) : (
+                            <Link
+                                href={navigation.register}
+                                className={footerLinkClass}
+                            >
+                                Criar conta
+                            </Link>
+                        )}
+                    </nav>
 
-                    <div className="md:col-span-2">
-                        <h2 className="font-landing-ui text-[11px] font-bold tracking-[0.08em] text-[#513B2D] uppercase">
-                            Ajuda
-                        </h2>
-                        <ul className="mt-4 space-y-3">
-                            <li>
-                                <a
-                                    href={`${navigation.home}#contacto`}
-                                    className="font-landing-ui text-[13px] font-medium text-[#2A1C13]/70 transition hover:text-[#513B2D]"
-                                >
-                                    Contacto
-                                </a>
-                            </li>
-                            <li>
-                                <Link
-                                    href={
-                                        navigation.account === navigation.login
-                                            ? navigation.login
-                                            : navigation.account
-                                    }
-                                    className="font-landing-ui text-[13px] font-medium text-[#2A1C13]/70 transition hover:text-[#513B2D]"
-                                >
-                                    {navigation.account === navigation.login
-                                        ? 'Entrar'
-                                        : 'A minha conta'}
-                                </Link>
-                            </li>
-                        </ul>
-                    </div>
+                    <nav aria-label="Ajuda" className="flex flex-col gap-0.5">
+                        <FooterHeading>Ajuda</FooterHeading>
+                        <a
+                            href={`${navigation.home}#como`}
+                            className={footerLinkClass}
+                        >
+                            Como funciona
+                        </a>
+                        <a
+                            href={`${navigation.home}#faq`}
+                            className={footerLinkClass}
+                        >
+                            Perguntas frequentes
+                        </a>
+                        <a
+                            href={`${navigation.home}#contacto`}
+                            className={footerLinkClass}
+                        >
+                            Contacto
+                        </a>
+                    </nav>
 
-                    <div className="md:col-span-3">
-                        <h2 className="font-landing-ui text-[11px] font-bold tracking-[0.08em] text-[#513B2D] uppercase">
-                            Legal
-                        </h2>
-                        <ul className="mt-4 space-y-3">
-                            <li>
-                                <a
-                                    href={content['landing.footer.legal_url']}
-                                    className="font-landing-ui text-[13px] font-medium text-[#2A1C13]/70 transition hover:text-[#513B2D]"
-                                >
-                                    {content['landing.footer.legal_label']}
-                                </a>
-                            </li>
-                            <li>
-                                <a
-                                    href={content['landing.footer.privacy_url']}
-                                    className="font-landing-ui text-[13px] font-medium text-[#2A1C13]/70 transition hover:text-[#513B2D]"
-                                >
-                                    {content['landing.footer.privacy_label']}
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
+                    <nav aria-label="Legal" className="flex flex-col gap-0.5">
+                        <FooterHeading>Legal</FooterHeading>
+                        <a
+                            href={content['landing.footer.legal_url']}
+                            className={footerLinkClass}
+                        >
+                            {content['landing.footer.legal_label']}
+                        </a>
+                        <a
+                            href={content['landing.footer.privacy_url']}
+                            className={footerLinkClass}
+                        >
+                            {content['landing.footer.privacy_label']}
+                        </a>
+                    </nav>
                 </div>
 
-                <div className="flex flex-col items-center justify-between gap-4 pt-8 md:flex-row">
-                    <p className="font-landing-ui text-sm text-[#2A1C13]/70">
+                <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                    <span className="text-sm text-white/85">
                         {content['landing.footer.copyright']}
-                    </p>
-
+                    </span>
                     {(instagram !== null || whatsapp !== null) && (
                         <div className="flex items-center gap-5">
                             {instagram !== null && (
@@ -136,7 +198,7 @@ export default function SiteFooter({
                                     href={instagram}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="font-landing-ui text-sm font-medium text-[#513B2D] underline-offset-4 hover:underline"
+                                    className={footerLinkClass}
                                 >
                                     Instagram
                                 </a>
@@ -146,7 +208,7 @@ export default function SiteFooter({
                                     href={whatsapp}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="font-landing-ui text-sm font-medium text-[#513B2D] underline-offset-4 hover:underline"
+                                    className={footerLinkClass}
                                 >
                                     WhatsApp
                                 </a>
@@ -156,7 +218,7 @@ export default function SiteFooter({
                 </div>
 
                 {provisional && (
-                    <p className="font-landing-ui mt-8 border-t border-[#513B2D]/15 pt-6 text-center text-xs leading-5 text-[#2A1C13]/75">
+                    <p className="border-t border-white/15 pt-6 text-center text-xs leading-5 text-white/75">
                         Conteúdo provisório: copy, contactos, preços, imagens e
                         textos legais aguardam validação da Laura.
                     </p>

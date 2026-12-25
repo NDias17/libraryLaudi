@@ -1,45 +1,194 @@
-.font-landing-display {
-    font-family: var(--font-display);
+/*
+ * Páginas públicas da ronda 1 (#190).
+ * Tokens, foco, botões e movimento base vivem em design-system.css.
+ */
+
+/* Paleta de funcionalidades */
+@keyframes lm-smear {
+    from {
+        stroke-dashoffset: 100;
+    }
+
+    to {
+        stroke-dashoffset: 0;
+    }
 }
 
-.font-landing-editorial {
-    font-family: var(--font-sans);
+@keyframes lm-pop {
+    from {
+        transform: scale(0.85);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
 }
 
-.font-landing-ui {
-    font-family: var(--font-sans);
+@keyframes lm-float {
+    50% {
+        translate: 0 -12px;
+    }
 }
 
-.book-spine-shadow {
-    box-shadow:
-        0 12px 24px -6px rgba(46, 15, 51, 0.18),
-        inset 4px 0 6px -2px rgba(255, 255, 255, 0.4),
-        inset -4px 0 8px -1px rgba(46, 15, 51, 0.25),
-        0 2px 4px rgba(46, 15, 51, 0.08);
+@keyframes lm-tape {
+    to {
+        transform: translateX(-50%);
+    }
 }
 
-.book-spine-edge {
-    background: linear-gradient(
-        90deg,
-        rgba(46, 15, 51, 0.22) 0%,
-        rgba(255, 255, 255, 0.25) 35%,
-        rgba(46, 15, 51, 0.1) 100%
+@keyframes lm-drop {
+    from {
+        opacity: 0;
+        translate: 0 -90px;
+        rotate: -7deg;
+    }
+
+    70% {
+        opacity: 1;
+        translate: 0 6px;
+        rotate: 1deg;
+    }
+}
+
+@keyframes lm-book {
+    from {
+        opacity: 0;
+        transform: perspective(900px) rotateY(-80deg) translateX(-30px);
+    }
+}
+
+@keyframes lm-print {
+    from {
+        opacity: 0;
+        clip-path: inset(0 0 100% 0);
+        translate: 0 -14px;
+    }
+
+    to {
+        clip-path: inset(0 0 0 0);
+    }
+}
+
+@keyframes lm-stamp {
+    from {
+        opacity: 0;
+        scale: 2.6;
+    }
+
+    70% {
+        opacity: 1;
+        scale: 0.9;
+    }
+}
+
+.lm-palette-smear {
+    animation: lm-smear 700ms var(--lm-ease) backwards;
+}
+
+.lm-palette-float {
+    animation: lm-float 5s ease-in-out infinite;
+}
+
+.lm-pop {
+    animation: lm-pop 300ms ease-out backwards;
+}
+
+.lm-ribbon-track {
+    animation: lm-tape 32s linear infinite;
+}
+
+[data-fita]:hover [data-trilho] {
+    animation-play-state: paused !important;
+}
+
+.lm-shelf-spine {
+    transition:
+        transform 250ms ease,
+        translate 200ms ease,
+        filter 120ms ease;
+}
+
+@media (hover: hover) {
+    .lm-shelf-spine:hover {
+        translate: 0 -10px;
+    }
+}
+
+.lm-shelf-selected .lm-shelf-cover {
+    animation: lm-book 550ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    transform-origin: left center;
+}
+
+.lm-receipt {
+    clip-path: polygon(
+        0 0,
+        100% 0,
+        100% 98%,
+        95% 100%,
+        90% 98%,
+        85% 100%,
+        80% 98%,
+        75% 100%,
+        70% 98%,
+        65% 100%,
+        60% 98%,
+        55% 100%,
+        50% 98%,
+        45% 100%,
+        40% 98%,
+        35% 100%,
+        30% 98%,
+        25% 100%,
+        20% 98%,
+        15% 100%,
+        10% 98%,
+        5% 100%,
+        0 98%
     );
 }
 
-.landing-hero-pattern {
-    background:
-        radial-gradient(
-            circle at 18% 22%,
-            rgba(194, 24, 91, 0.12) 0,
-            rgba(194, 24, 91, 0) 38%
-        ),
-        radial-gradient(
-            circle at 82% 76%,
-            rgba(255, 154, 98, 0.18) 0,
-            rgba(255, 154, 98, 0) 34%
-        ),
-        linear-gradient(145deg, #ffe4ec 0%, #ffffff 52%, #ffe4ec 100%);
+.lm-receipt-step {
+    animation: lm-print 320ms var(--lm-ease) backwards;
+}
+
+.lm-receipt-stamp {
+    animation: lm-stamp 320ms var(--lm-ease) backwards;
+}
+
+/* Perguntas frequentes */
+.lm-faq summary {
+    list-style: none;
+}
+
+.lm-faq summary::-webkit-details-marker {
+    display: none;
+}
+
+.lm-faq details[open] > p {
+    animation: lm-in 200ms ease-out backwards;
+}
+
+/* Barra de degustação do detalhe do Ebook */
+.lm-preview-progress {
+    height: 24px;
+    background: repeating-linear-gradient(
+        90deg,
+        var(--color-rubor) 0 4px,
+        transparent 4px 7px
+    );
+}
+
+.lm-preview-progress > span {
+    display: block;
+    height: 100%;
+    background: repeating-linear-gradient(
+        90deg,
+        var(--color-framboesa) 0 4px,
+        transparent 4px 7px
+    );
+    animation: lm-grow var(--lm-duration-progress) var(--lm-ease) backwards;
 }
 
 @media (max-width: 639px) {
@@ -48,34 +197,41 @@
     }
 }
 
-@keyframes landing-rise {
-    from {
-        opacity: 0;
-        transform: translateY(12px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
 @supports (animation-timeline: view()) {
-    .landing-reveal {
-        animation: landing-rise linear both;
+    .lm-shelf-spine {
+        animation: lm-drop linear backwards;
         animation-timeline: view();
-        animation-range: entry 5% entry 35%;
+        animation-range: entry 20% cover 28%;
+    }
+
+    .lm-shelf-spine:nth-child(2) {
+        animation-range: entry 45% cover 31%;
+    }
+
+    .lm-shelf-spine:nth-child(3) {
+        animation-range: entry 70% cover 34%;
+    }
+
+    .lm-shelf-spine:nth-child(4) {
+        animation-range: entry 95% cover 37%;
+    }
+
+    .lm-receipt-step {
+        animation: lm-print linear backwards;
+        animation-timeline: view();
+        animation-range: entry 30% cover 32%;
+    }
+
+    .lm-receipt-stamp {
+        animation: lm-stamp linear backwards;
+        animation-timeline: view();
+        animation-range: cover 28% cover 40%;
     }
 }
 
-@supports (content-visibility: auto) {
-    .landing-reveal {
-        contain-intrinsic-size: auto 760px;
-        content-visibility: auto;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .landing-reveal {
-        animation: none;
-    }
+#livros,
+#como,
+#faq,
+#contacto {
+    scroll-margin-top: 76px;
 }

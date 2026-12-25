@@ -1,5 +1,9 @@
 # A minha conta — desenho da página
 
+> **Actualizado pela #191:** a paleta, a tipografia e a navegação seguem agora [`design-system.md`](design-system.md).
+> A navegação tem os cinco itens do desenho (Início, Biblioteca, Notas, Cupões e Perfil): barra inferior no telemóvel e barra lateral no desktop.
+> As medalhas ficam dentro da Biblioteca; staff vê Início, Perfil e Painel. Evidência em [`../qa/conta-redesign/`](../qa/conta-redesign/README.md).
+
 Extensão do ecrã 10 de [`streak-medalhas.md`](streak-medalhas.md): esse ecrã cobre apenas o cartão «O meu ritmo». Esta página define a hierarquia completa do `/dashboard`.
 
 ## Princípios

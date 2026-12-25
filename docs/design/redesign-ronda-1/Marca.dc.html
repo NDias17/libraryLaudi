@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Marca: paletas e logótipo</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:#C2185B}a:hover{color:#2E0F33}a:focus-visible,button:focus-visible,label:focus-within{outline:3px solid #2E0F33;outline-offset:2px}
+/* lm-motion */
+@keyframes lm-in{from{opacity:0;transform:translateY(12px)}}
+@keyframes lm-fade{from{opacity:0}}
+@keyframes lm-dlg{from{opacity:0;transform:translateY(24px) scale(.96)}}
+@keyframes lm-side{from{transform:translateX(-100%)}}
+@keyframes lm-toast{from{opacity:0;transform:translateX(24px)}}
+@keyframes lm-grow{from{clip-path:inset(0 100% 0 0)}}
+main>*:not(:only-child),main>div:only-child>*{animation:lm-in .32s cubic-bezier(.2,.8,.2,1) backwards}
+main>*:nth-child(2),main>div:only-child>*:nth-child(2){animation-delay:.05s}
+main>*:nth-child(3),main>div:only-child>*:nth-child(3){animation-delay:.1s}
+main>*:nth-child(n+4),main>div:only-child>*:nth-child(n+4){animation-delay:.15s}
+[style*="rgba(46,15,51,.45)"]{animation:lm-fade .2s ease-out backwards}
+[role=dialog]{animation:lm-dlg .26s cubic-bezier(.2,.8,.2,1) backwards}
+[role=toolbar]{animation:lm-dlg .18s ease-out backwards}
+[style*="rgba(46,15,51,.55)"]{animation:lm-fade .2s ease-out backwards}
+[role=status]{animation:lm-toast .3s cubic-bezier(.2,.8,.2,1) backwards}
+nav[aria-label=Menu]{animation:lm-side .26s cubic-bezier(.2,.8,.2,1) backwards}
+[role=img]>div,[role=progressbar]>div>div{animation:lm-grow .7s .15s cubic-bezier(.2,.8,.2,1) backwards}
+details[open]>p{animation:lm-in .2s ease-out backwards}
+button,a{transition:transform .12s ease-out,filter .12s ease-out,background-color .2s ease-out}
+button:active,a:active{transform:scale(.97)}
+@media (hover:hover){button:hover,a:hover{filter:brightness(.95)}}
+@supports (animation-timeline:view()){#livros>*,#como>*,footer>*{animation:lm-in linear backwards;animation-timeline:view();animation-range:entry 0% entry 60%}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="box-sizing:border-box;background:#FFFFFF;color:#2E0F33;font-family:'Instrument Sans',sans-serif;font-size:16px;line-height:1.5">
+<div style="width:1280px;min-height:880px;box-sizing:border-box;padding:40px;display:flex;flex-direction:column;gap:24px"><h1 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.01em;font-size:36px">Mais cor: três caminhos</h1><p style="margin:0;max-width:60em">O símbolo é uma página com o canto dobrado e o monograma LM. A dobra mostra a segunda cor. Títulos em Bricolage Grotesque, interface em Instrument Sans.</p><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px"><section style="display:flex;flex-direction:column;gap:18px;border:2px solid #C2185B;border-radius:28px;padding:24px;color:#2E0F33"><h2 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.01em;font-size:24px">Framboesa</h2><span style="font-size:14px">Recomendada: aplicada em todos os ecrãs</span><div style="display:flex;gap:8px"><div style="flex:1;font-size:13px"><div style="height:64px;border-radius:12px;background:#C2185B;border:1px solid #ddd"></div>Framboesa<br>#C2185B</div><div style="flex:1;font-size:13px"><div style="height:64px;border-radius:12px;background:#FF9A62;border:1px solid #ddd"></div>Pêssego<br>#FF9A62</div><div style="flex:1;font-size:13px"><div style="height:64px;border-radius:12px;background:#2E0F33;border:1px solid #ddd"></div>Ameixa<br>#2E0F33</div><div style="flex:1;font-size:13px"><div style="height:64px;border-radius:12px;background:#FFE4EC;border:1px solid #ddd"></div>Rubor<br>#FFE4EC</div></div><div style="background:#FFE4EC;border-radius:20px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:14px"><svg width="96" height="96" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 0h20l12 12v20a8 8 0 01-8 8H8a8 8 0 01-8-8V8a8 8 0 018-8z" fill="#C2185B"></path><path d="M28 0l12 12H32a4 4 0 01-4-4z" fill="#FF9A62"></path><path d="M9 12v17h8M20 29V14l5.500 8 5.500-8v15" fill="none" stroke="#FFFFFF" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"></path></svg><span style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.01em;font-size:28px">Laudi Maison</span></div><div style="background:#2E0F33;color:#fff;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px"><strong>Beleza que se lê, página a página.</strong><div role="img" aria-label="Exemplo de progresso" style="height:18px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.3) 0 4px,transparent 4px 7px)"><div style="width:40%;height:18px;background:repeating-linear-gradient(90deg,#FF9A62 0 4px,transparent 4px 7px)"></div></div><span style="background:#C2185B;border-radius:999px;padding:12px;text-align:center;font-weight:700">Explorar biblioteca</span></div></section><section style="display:flex;flex-direction:column;gap:18px;border:2px solid #DCF4F1;border-radius:28px;padding:24px;color:#073B45"><h2 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.01em;font-size:24px">Coral e petróleo</h2><span style="font-size:14px">Alternativa</span><div style="display:flex;gap:8px"><div style="flex:1;font-size:13px"><div style="height:64px;border-radius:12px;background:#C73E2C;border:1px solid #ddd"></div>Coral<br>#C73E2C</div><div style="flex:1;font-size:13px"><div style="height:64px;border-radius:12px;background:#FFC145;border:1px solid #ddd"></div>Sol<br>#FFC145</div><div style="flex:1;font-size:13px"><div style="height:64px;border-radius:12px;background:#073B45;border:1px solid #ddd"></div>Petróleo<br>#073B45</div><div style="flex:1;font-size:13px"><div style="height:64px;border-radius:12px;background:#DCF4F1;border:1px solid #ddd"></div>Água<br>#DCF4F1</div></div><div style="background:#DCF4F1;border-radius:20px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:14px"><svg width="96" height="96" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 0h20l12 12v20a8 8 0 01-8 8H8a8 8 0 01-8-8V8a8 8 0 018-8z" fill="#C73E2C"></path><path d="M28 0l12 12H32a4 4 0 01-4-4z" fill="#FFC145"></path><path d="M9 12v17h8M20 29V14l5.500 8 5.500-8v15" fill="none" stroke="#FFFFFF" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"></path></svg><span style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.01em;font-size:28px">Laudi Maison</span></div><div style="background:#073B45;color:#fff;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px"><strong>Beleza que se lê, página a página.</strong><div role="img" aria-label="Exemplo de progresso" style="height:18px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.3) 0 4px,transparent 4px 7px)"><div style="width:40%;height:18px;background:repeating-linear-gradient(90deg,#FFC145 0 4px,transparent 4px 7px)"></div></div><span style="background:#C73E2C;border-radius:999px;padding:12px;text-align:center;font-weight:700">Explorar biblioteca</span></div></section><section style="display:flex;flex-direction:column;gap:18px;border:2px solid #EDE5FF;border-radius:28px;padding:24px;color:#1C1040"><h2 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.01em;font-size:24px">Violeta e lima</h2><span style="font-size:14px">Alternativa</span><div style="display:flex;gap:8px"><div style="flex:1;font-size:13px"><div style="height:64px;border-radius:12px;background:#6A2BD9;border:1px solid #ddd"></div>Violeta<br>#6A2BD9</div><div style="flex:1;font-size:13px"><div style="height:64px;border-radius:12px;background:#C9F25A;border:1px solid #ddd"></div>Lima<br>#C9F25A</div><div style="flex:1;font-size:13px"><div style="height:64px;border-radius:12px;background:#1C1040;border:1px solid #ddd"></div>Noite<br>#1C1040</div><div style="flex:1;font-size:13px"><div style="height:64px;border-radius:12px;background:#EDE5FF;border:1px solid #ddd"></div>Lilás<br>#EDE5FF</div></div><div style="background:#EDE5FF;border-radius:20px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:14px"><svg width="96" height="96" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 0h20l12 12v20a8 8 0 01-8 8H8a8 8 0 01-8-8V8a8 8 0 018-8z" fill="#6A2BD9"></path><path d="M28 0l12 12H32a4 4 0 01-4-4z" fill="#C9F25A"></path><path d="M9 12v17h8M20 29V14l5.500 8 5.500-8v15" fill="none" stroke="#FFFFFF" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"></path></svg><span style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.01em;font-size:28px">Laudi Maison</span></div><div style="background:#1C1040;color:#fff;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px"><strong>Beleza que se lê, página a página.</strong><div role="img" aria-label="Exemplo de progresso" style="height:18px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.3) 0 4px,transparent 4px 7px)"><div style="width:40%;height:18px;background:repeating-linear-gradient(90deg,#C9F25A 0 4px,transparent 4px 7px)"></div></div><span style="background:#6A2BD9;border-radius:999px;padding:12px;text-align:center;font-weight:700">Explorar biblioteca</span></div></section></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":880}}'>
+class Component extends DCLogic {
+renderVals() {
+const m = (this.props.device ?? 'desktop') === 'mobile';
+return {};
+}
+}
+</script>
+</body>
+</html>

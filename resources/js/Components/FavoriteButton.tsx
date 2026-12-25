@@ -5,7 +5,6 @@ interface FavoriteButtonProps {
     isFavorite: boolean;
     storeUrl: string;
     removeUrl: string;
-    size?: 'sm' | 'md';
     onChange?: (isFavorite: boolean) => void;
 }
 
@@ -30,7 +29,6 @@ export default function FavoriteButton({
     isFavorite,
     storeUrl,
     removeUrl,
-    size = 'md',
     onChange,
 }: FavoriteButtonProps) {
     const [favorite, setFavorite] = useState(isFavorite);
@@ -70,8 +68,6 @@ export default function FavoriteButton({
         router.delete(removeUrl, options);
     };
 
-    const sizeClass = size === 'sm' ? 'h-9 w-9' : 'h-11 w-11';
-
     return (
         <button
             type="button"
@@ -85,10 +81,10 @@ export default function FavoriteButton({
             title={
                 favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'
             }
-            className={`inline-flex shrink-0 items-center justify-center rounded-full border transition focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2E0F33] disabled:cursor-wait disabled:opacity-60 motion-reduce:transition-none ${sizeClass} ${
+            className={`lm-press focus-visible:outline-ameixa inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 transition focus-visible:outline-3 focus-visible:outline-offset-2 disabled:cursor-wait disabled:opacity-60 motion-reduce:transition-none ${
                 favorite
-                    ? 'border-[#C2185B] bg-[#C2185B] text-white'
-                    : 'border-[#E7E0E6] bg-white text-[#C2185B] hover:bg-[#FFE4EC]'
+                    ? 'border-framboesa bg-framboesa text-white'
+                    : 'border-linha text-framboesa hover:bg-rubor bg-white'
             }`}
         >
             <HeartIcon filled={favorite} />

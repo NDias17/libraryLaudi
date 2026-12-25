@@ -8,7 +8,7 @@ export default function Checkbox({
         <input
             {...props}
             type="checkbox"
-            className={'lm-checkbox ' + className}
+            className={'lm-checkbox text-framboesa ' + className}
         />
     );
 }

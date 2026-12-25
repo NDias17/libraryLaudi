@@ -19,14 +19,14 @@ export default function Stars({
             aria-label={label ?? `${clamped} de 5 estrelas`}
             data-rating={clamped}
             data-fill={Math.round(percent)}
-            className={`relative inline-block leading-none whitespace-nowrap text-[#513B2D] ${className}`}
+            className={`relative inline-block leading-none whitespace-nowrap ${className}`}
         >
-            <span aria-hidden="true" className="text-[#513B2D]/25">
+            <span aria-hidden="true" className="text-linha">
                 {'★'.repeat(5)}
             </span>
             <span
                 aria-hidden="true"
-                className="absolute inset-y-0 left-0 overflow-hidden text-[#513B2D]"
+                className="text-framboesa absolute inset-y-0 left-0 overflow-hidden"
                 style={{ width: `${percent}%` }}
             >
                 {'★'.repeat(5)}

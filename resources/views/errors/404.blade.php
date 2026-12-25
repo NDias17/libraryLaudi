@@ -1,7 +1,20 @@
 @include('errors.partials.state', [
     'code' => '404',
-    'title' => 'Página não encontrada',
-    'message' => 'Não encontrámos o que procurava. Regresse à biblioteca para continuar.',
-    'actionUrl' => route('biblioteca.index'),
-    'actionLabel' => 'Voltar à biblioteca',
+    'icon' => 'search',
+    'title' => 'Não encontrámos esta página',
+    'message' => 'A ligação pode estar errada ou a página já não existe.',
+    'actions' => [
+        [
+            'url' => route('biblioteca.index'),
+            'label' => 'Explorar biblioteca',
+            'variant' => 'primary',
+            'icon' => 'book',
+        ],
+        [
+            'url' => route('home'),
+            'label' => 'Ir para o início',
+            'variant' => 'secondary',
+            'icon' => 'home',
+        ],
+    ],
 ])

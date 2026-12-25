@@ -65,7 +65,7 @@ export default function FlashToast() {
 
     return (
         <div
-            className="pointer-events-none fixed right-4 bottom-4 left-4 z-[70] flex flex-col items-end gap-2 sm:left-auto sm:max-w-sm"
+            className="pointer-events-none fixed right-4 bottom-[calc(1rem+var(--lm-bottom-nav,0px))] left-4 z-[70] flex flex-col items-end gap-2 sm:left-auto sm:max-w-sm"
             aria-label="Avisos"
         >
             {items.map((item) => (

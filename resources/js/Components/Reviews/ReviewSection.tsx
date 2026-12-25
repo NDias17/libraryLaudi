@@ -43,25 +43,25 @@ export default function ReviewSection({ reviews }: { reviews: ReviewState }) {
 
     return (
         <section
-            className="mt-12 border-t border-[#513B2D]/15 pt-10"
+            className="border-rubor mt-12 border-t-2 pt-10"
             aria-labelledby="reviews-title"
         >
             <h2
                 id="reviews-title"
-                className="font-landing-display text-2xl font-semibold text-[#513B2D]"
+                className="font-display text-ameixa text-2xl font-bold tracking-[-0.01em] sm:text-3xl"
             >
                 Avaliações das leitoras
             </h2>
 
             {reviews.summary.count > 0 && (
-                <p className="font-landing-ui mt-2 text-sm text-[#2A1C13]/70">
+                <p className="text-secundario mt-2 text-[15px]">
                     {reviews.summary.average} · {reviews.summary.count}{' '}
                     {reviews.summary.count === 1 ? 'avaliação' : 'avaliações'}
                 </p>
             )}
 
             {reviews.items.length === 0 ? (
-                <p className="font-landing-ui mt-4 text-sm text-[#2A1C13]/70">
+                <p className="text-secundario mt-4 text-[15px]">
                     Ainda não há avaliações para este Ebook.
                 </p>
             ) : (
@@ -69,21 +69,24 @@ export default function ReviewSection({ reviews }: { reviews: ReviewState }) {
                     {reviews.items.map((review) => (
                         <li
                             key={review.id}
-                            className="font-landing-ui rounded-xl border border-[#513B2D]/15 bg-[#F9F5E9] p-4"
+                            className="border-rubor rounded-[20px] border-2 bg-white p-4 sm:p-5"
                         >
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                <Stars rating={review.rating} />
-                                <span className="text-xs text-[#2A1C13]/60">
+                                <Stars
+                                    rating={review.rating}
+                                    className="text-[15px]"
+                                />
+                                <span className="text-secundario text-xs">
                                     {review.public_name} · {review.created_at}
                                 </span>
                             </div>
                             {review.verified && (
-                                <p className="mt-2 text-[11px] font-semibold text-[#513B2D]">
+                                <p className="bg-pessego text-ameixa mt-2 inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold">
                                     Compra verificada
                                 </p>
                             )}
                             {review.comment !== null && (
-                                <p className="mt-3 text-sm leading-6 whitespace-pre-line text-[#2A1C13]/80">
+                                <p className="text-ameixa mt-3 text-[15px] leading-6 whitespace-pre-line">
                                     {review.comment}
                                 </p>
                             )}
@@ -96,7 +99,7 @@ export default function ReviewSection({ reviews }: { reviews: ReviewState }) {
                 <Link
                     href={reviews.next_url}
                     preserveScroll
-                    className="font-landing-ui mt-4 inline-flex min-h-11 items-center rounded-full border border-[#513B2D]/30 px-5 text-sm font-semibold text-[#513B2D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
+                    className="lm-btn lm-btn-secondary lm-btn-sm mt-4"
                 >
                     Carregar mais avaliações
                 </Link>
@@ -105,27 +108,27 @@ export default function ReviewSection({ reviews }: { reviews: ReviewState }) {
             {own?.hidden === true && (
                 <div
                     role="status"
-                    className="font-landing-ui mt-6 rounded-xl border border-[#513B2D]/20 bg-[#EFDFC6] p-4 text-sm"
+                    className="bg-rubor text-ameixa mt-6 rounded-[20px] p-4 text-sm"
                 >
-                    <p className="font-semibold">Oculta pelo painel</p>
-                    <p className="mt-1 text-[#2A1C13]/70">
+                    <p className="font-bold">Oculta pelo painel</p>
+                    <p className="text-secundario mt-1">
                         {own.hidden_reason ?? 'Motivo não disponível.'}
                     </p>
                 </div>
             )}
 
             {reviews.public_name === null ? (
-                <p className="font-landing-ui mt-6 text-sm">
+                <p className="mt-6 text-[15px]">
                     <a
                         href={reviews.login_url}
-                        className="font-semibold text-[#513B2D] underline underline-offset-2"
+                        className="text-framboesa font-semibold underline underline-offset-4"
                     >
                         Inicia sessão
                     </a>{' '}
                     para avaliares este Ebook.
                 </p>
             ) : !reviews.can_review && own === null ? (
-                <p className="font-landing-ui mt-6 text-sm text-[#2A1C13]/70">
+                <p className="text-secundario mt-6 text-[15px]">
                     Lê uma amostra ou compra este Ebook para poderes avaliar.
                 </p>
             ) : (
@@ -134,7 +137,7 @@ export default function ReviewSection({ reviews }: { reviews: ReviewState }) {
                         <button
                             type="button"
                             onClick={() => setShowForm(true)}
-                            className="font-landing-ui inline-flex min-h-11 items-center rounded-full bg-[#513B2D] px-5 text-sm font-semibold text-[#F9F5E9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
+                            className="lm-btn lm-btn-primary"
                         >
                             {own === null
                                 ? 'Avaliar este Ebook'
@@ -145,25 +148,25 @@ export default function ReviewSection({ reviews }: { reviews: ReviewState }) {
                     {showForm && (
                         <form
                             onSubmit={submit}
-                            className="font-landing-ui rounded-xl border border-[#513B2D]/15 bg-[#F9F5E9] p-4"
+                            className="border-rubor bg-rubor/45 rounded-[20px] border-2 p-4 sm:p-5"
                         >
-                            <h3 className="font-landing-display text-lg font-semibold text-[#513B2D]">
+                            <h3 className="font-display text-ameixa text-lg font-bold">
                                 Avaliar este Ebook
                             </h3>
-                            <p className="mt-1 text-xs text-[#2A1C13]/60">
+                            <p className="text-secundario mt-1 text-xs">
                                 Aparecerá como {reviews.public_name}.
                                 {reviews.verified ? ' Compra verificada.' : ''}
                             </p>
 
                             <fieldset className="mt-4">
-                                <legend className="text-xs font-semibold">
+                                <legend className="text-ameixa text-sm font-semibold">
                                     Estrelas
                                 </legend>
                                 <div className="mt-2 flex gap-2">
                                     {[1, 2, 3, 4, 5].map((value) => (
                                         <label
                                             key={value}
-                                            className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border border-[#513B2D]/30 focus-within:ring-2 focus-within:ring-[#513B2D] focus-within:ring-offset-2 focus-within:ring-offset-[#F9F5E9] has-checked:bg-[#513B2D] has-checked:text-[#F9F5E9]"
+                                            className="border-ameixa has-[:checked]:border-framboesa has-[:checked]:bg-framboesa focus-within:outline-ameixa flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border-2 text-sm font-bold focus-within:outline-3 focus-within:outline-offset-2 has-[:checked]:text-white"
                                         >
                                             <input
                                                 type="radio"
@@ -193,14 +196,14 @@ export default function ReviewSection({ reviews }: { reviews: ReviewState }) {
                             {form.errors.rating !== undefined && (
                                 <p
                                     role="alert"
-                                    className="mt-2 text-xs text-[#7f1d1d]"
+                                    className="lm-error mt-2 text-xs"
                                 >
                                     {form.errors.rating}
                                 </p>
                             )}
 
                             <label className="mt-4 block">
-                                <span className="text-xs font-semibold">
+                                <span className="text-ameixa text-sm font-semibold">
                                     O que achaste deste Ebook?
                                 </span>
                                 <textarea
@@ -213,16 +216,16 @@ export default function ReviewSection({ reviews }: { reviews: ReviewState }) {
                                             event.target.value,
                                         )
                                     }
-                                    className="mt-2 w-full rounded-lg border border-[#513B2D]/25 bg-white p-3 text-sm"
+                                    className="lm-textarea mt-2"
                                 />
-                                <span className="mt-1 block text-right text-[11px] text-[#2A1C13]/60">
+                                <span className="text-secundario mt-1 block text-right text-[11px]">
                                     {form.data.comment.length}/1000
                                 </span>
                             </label>
                             {form.errors.comment !== undefined && (
                                 <p
                                     role="alert"
-                                    className="mt-2 text-xs text-[#7f1d1d]"
+                                    className="lm-error mt-2 text-xs"
                                 >
                                     {form.errors.comment}
                                 </p>
@@ -230,7 +233,7 @@ export default function ReviewSection({ reviews }: { reviews: ReviewState }) {
                             {form.errors.review !== undefined && (
                                 <p
                                     role="alert"
-                                    className="mt-2 text-xs text-[#7f1d1d]"
+                                    className="lm-error mt-2 text-xs"
                                 >
                                     {form.errors.review}
                                 </p>
@@ -240,7 +243,7 @@ export default function ReviewSection({ reviews }: { reviews: ReviewState }) {
                                 <button
                                     type="submit"
                                     disabled={form.processing}
-                                    className="inline-flex min-h-11 items-center rounded-full bg-[#513B2D] px-5 text-sm font-semibold text-[#F9F5E9] disabled:opacity-50"
+                                    className="lm-btn lm-btn-primary"
                                 >
                                     {form.processing
                                         ? 'A guardar…'
@@ -252,7 +255,7 @@ export default function ReviewSection({ reviews }: { reviews: ReviewState }) {
                                     <button
                                         type="button"
                                         onClick={remove}
-                                        className="inline-flex min-h-11 items-center rounded-full border border-[#513B2D]/30 px-5 text-sm font-semibold"
+                                        className="lm-btn lm-btn-secondary"
                                     >
                                         Remover avaliação
                                     </button>
@@ -260,7 +263,7 @@ export default function ReviewSection({ reviews }: { reviews: ReviewState }) {
                                 <button
                                     type="button"
                                     onClick={() => setShowForm(false)}
-                                    className="inline-flex min-h-11 items-center px-4 text-sm"
+                                    className="lm-btn lm-btn-ghost"
                                 >
                                     Cancelar
                                 </button>

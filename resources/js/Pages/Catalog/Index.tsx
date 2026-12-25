@@ -1,3 +1,4 @@
+import BookCover from '@/Components/Public/BookCover';
 import PublicLayout from '@/Components/Public/PublicLayout';
 import RatingSummary from '@/Components/Reviews/RatingSummary';
 import Seo from '@/Components/Seo';
@@ -61,37 +62,28 @@ function BookIcon({ className = '' }: { className?: string }) {
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+            strokeWidth="1.9"
             aria-hidden="true"
         >
-            <path d="M12 6.5C10.5 4.8 8.4 4 6 4H3v14h3c2.4 0 4.5.8 6 2.5 1.5-1.7 3.6-2.5 6-2.5h3V4h-3c-2.4 0-4.5.8-6 2.5Z" />
-            <path d="M12 6.5V20" />
+            <path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v13" />
         </svg>
     );
 }
 
-function EbookCover({ ebook }: { ebook: EbookCard }) {
-    if (ebook.cover_url === null) {
-        return (
-            <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#EFDFC6] via-[#F9F5E9] to-[#EFDFC6] p-3 text-center text-[#513B2D] sm:gap-3 sm:p-6">
-                <BookIcon className="h-8 w-8 opacity-70 sm:h-12 sm:w-12" />
-                <span className="font-landing-ui text-[10px] font-semibold tracking-[0.16em] uppercase sm:text-xs sm:tracking-[0.18em]">
-                    Laudi Maison
-                </span>
-            </div>
-        );
-    }
-
+function EyeIcon() {
     return (
-        <img
-            src={ebook.cover_url}
-            alt={`Capa de ${ebook.title}`}
-            loading="lazy"
-            decoding="async"
-            className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-        />
+        <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            aria-hidden="true"
+            className="flex-none"
+        >
+            <path d="M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6zM12 10a2 2 0 100 4 2 2 0 000-4z" />
+        </svg>
     );
 }
 
@@ -113,112 +105,78 @@ export default function Index({
             content={content}
             isAuthenticated={auth.user !== null}
             provisional={provisional}
+            footerVariant="compact"
         >
             <Seo seo={seo} />
 
-            <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-                <div className="max-w-2xl">
-                    <p className="font-landing-ui text-[11px] font-bold tracking-[0.18em] text-[#513B2D] uppercase">
-                        Catálogo
-                    </p>
-                    <h1 className="font-landing-display mt-3 text-3xl font-semibold tracking-tight text-[#513B2D] sm:text-5xl">
+            <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-5 pt-8 pb-10 md:px-10 md:pt-10 md:pb-12">
+                <div className="flex flex-wrap items-baseline justify-between gap-3">
+                    <h1 className="font-display text-ameixa m-0 text-[30px] leading-[1.1] font-bold tracking-[-0.01em] md:text-[40px]">
                         Biblioteca
                     </h1>
-                    <p className="font-landing-editorial mt-4 text-lg leading-8 text-[#2A1C13]/75">
-                        Ebooks de maquilhagem da Laudi Maison para ler no
-                        telemóvel, ao teu ritmo.
-                    </p>
-                </div>
-
-                <div className="font-landing-ui mt-8 flex items-center justify-between gap-4 border-b border-[#513B2D]/15 pb-3 text-sm text-[#2A1C13]/60 sm:mt-10">
-                    <span>
-                        {ebooks.total} {ebooks.total === 1 ? 'livro' : 'livros'}
-                    </span>
-                    {ebooks.last_page > 1 && (
-                        <span>
-                            Página {ebooks.current_page} de {ebooks.last_page}
+                    {ebooks.data.length > 0 && (
+                        <span className="text-secundario text-sm">
+                            {ebooks.total}{' '}
+                            {ebooks.total === 1 ? 'livro' : 'livros'}
                         </span>
                     )}
                 </div>
 
                 {ebooks.data.length === 0 ? (
-                    <div className="mt-10 flex flex-col items-center rounded-3xl border border-dashed border-[#513B2D]/25 bg-[#EFDFC6]/50 px-6 py-16 text-center">
-                        <BookIcon className="h-14 w-14 text-[#513B2D]/60" />
-                        <h2 className="font-landing-display mt-5 text-xl font-semibold text-[#513B2D]">
+                    <div className="bg-rubor text-ameixa flex flex-col items-center gap-3 rounded-[28px] px-6 py-12 text-center">
+                        <BookIcon className="h-10 w-10" />
+                        <strong className="font-display text-2xl font-bold tracking-[-0.01em]">
                             Ainda não há livros publicados
-                        </h2>
-                        <p className="font-landing-ui mt-2 max-w-md text-sm leading-6 text-[#2A1C13]/70">
-                            Assim que um Ebook for publicado, aparece aqui para
-                            ser descoberto.
-                        </p>
-                        <Link
-                            href={navigation.home}
-                            className="font-landing-ui mt-6 rounded-lg border border-[#513B2D]/25 px-5 py-3 text-sm font-semibold text-[#513B2D] transition hover:border-[#513B2D]/60"
-                        >
-                            Voltar ao início
-                        </Link>
+                        </strong>
+                        <span>Volta em breve.</span>
                     </div>
                 ) : (
-                    <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                        {ebooks.data.map((ebook) => (
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-3 lg:grid-cols-4">
+                        {ebooks.data.map((ebook, index) => (
                             <article
                                 key={ebook.slug}
-                                className="group flex overflow-hidden rounded-2xl border border-[#513B2D]/15 bg-[#F9F5E9] shadow-sm transition hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:flex-col"
+                                className="flex min-w-0 flex-col items-start gap-2"
                             >
                                 <Link
                                     href={ebook.url}
-                                    className="relative block aspect-[3/4] w-28 shrink-0 self-start overflow-hidden bg-[#EFDFC6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D] sm:w-full sm:self-auto"
                                     tabIndex={-1}
                                     aria-label={`Ver ${ebook.title}`}
+                                    className="bg-rubor focus-visible:outline-ameixa flex w-full justify-center rounded-[20px] px-0 py-[18px] focus-visible:outline-3 focus-visible:outline-offset-2"
                                 >
-                                    <EbookCover ebook={ebook} />
+                                    <BookCover
+                                        title={ebook.title}
+                                        coverUrl={ebook.cover_url}
+                                        colorIndex={index % 4}
+                                        size="sm"
+                                        decorative
+                                        priority={index < 4}
+                                        lazy={index >= 4}
+                                    />
                                 </Link>
 
-                                <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
-                                    <h2 className="font-landing-display text-base leading-snug font-semibold text-[#513B2D] sm:text-lg">
-                                        <Link
-                                            href={ebook.url}
-                                            className="transition hover:text-[#2A1C13] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
-                                        >
-                                            {ebook.title}
-                                        </Link>
-                                    </h2>
-
-                                    <RatingSummary
-                                        summary={ebook.rating}
-                                        className="mt-2"
-                                    />
-
-                                    <p className="font-landing-ui mt-2 line-clamp-2 text-sm leading-6 text-[#2A1C13]/70 sm:line-clamp-3">
-                                        {ebook.summary ??
-                                            'Sem descrição disponível.'}
-                                    </p>
-
-                                    <div className="mt-auto flex items-end justify-between gap-3 border-t border-[#513B2D]/10 pt-4">
-                                        <div>
-                                            <p className="font-landing-ui text-base font-semibold text-[#2A1C13]">
-                                                {pricesValidated
-                                                    ? formatPrice(
-                                                          ebook.price_kz,
-                                                      )
-                                                    : content[
-                                                          'landing.books.price_note'
-                                                      ]}
-                                            </p>
-                                            <p className="font-landing-ui mt-0.5 text-xs text-[#2A1C13]/60">
-                                                {formatPages(ebook.page_count)}
-                                            </p>
-                                        </div>
-
-                                        <Link
-                                            href={ebook.url}
-                                            className="font-landing-ui rounded-md px-2 py-1 text-sm font-semibold text-[#513B2D] transition hover:bg-[#EFDFC6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
-                                        >
-                                            Ver livro
-                                            <span aria-hidden="true"> →</span>
-                                        </Link>
-                                    </div>
-                                </div>
+                                <span className="text-secundario text-[13px]">
+                                    Ebook · {formatPages(ebook.page_count)}
+                                </span>
+                                <strong className="text-ameixa text-[17px] leading-snug font-semibold">
+                                    {ebook.title}
+                                </strong>
+                                <span className="text-secundario line-clamp-2 text-sm leading-5">
+                                    {ebook.summary ??
+                                        'Sem descrição disponível.'}
+                                </span>
+                                <RatingSummary summary={ebook.rating} />
+                                <strong className="text-ameixa">
+                                    {pricesValidated
+                                        ? formatPrice(ebook.price_kz)
+                                        : content['landing.books.price_note']}
+                                </strong>
+                                <Link
+                                    href={ebook.url}
+                                    className="text-framboesa hover:text-ameixa lm-press inline-flex min-h-11 items-center gap-2 font-bold"
+                                >
+                                    <EyeIcon />
+                                    Ver livro
+                                </Link>
                             </article>
                         ))}
                     </div>
@@ -227,39 +185,41 @@ export default function Index({
                 {ebooks.last_page > 1 && (
                     <nav
                         aria-label="Paginação da biblioteca"
-                        className="font-landing-ui mt-10 flex items-center justify-between gap-4 border-t border-[#513B2D]/15 pt-6"
+                        className="border-rubor mt-2 flex items-center justify-between gap-4 border-t-2 pt-6"
                     >
                         {ebooks.prev_page_url ? (
                             <Link
                                 href={ebooks.prev_page_url}
-                                className="rounded-md border border-[#513B2D]/25 px-4 py-2 text-sm font-semibold text-[#513B2D] transition hover:border-[#513B2D]/60"
+                                preserveScroll
+                                className="lm-btn lm-btn-secondary lm-btn-sm"
                             >
                                 Anterior
                             </Link>
                         ) : (
                             <span
                                 aria-disabled="true"
-                                className="rounded-md border border-[#513B2D]/10 px-4 py-2 text-sm font-medium text-[#2A1C13]/35"
+                                className="lm-btn lm-btn-secondary lm-btn-sm opacity-45"
                             >
                                 Anterior
                             </span>
                         )}
 
-                        <span className="text-sm text-[#2A1C13]/60">
+                        <span className="text-secundario text-center text-sm">
                             Página {ebooks.current_page} de {ebooks.last_page}
                         </span>
 
                         {ebooks.next_page_url ? (
                             <Link
                                 href={ebooks.next_page_url}
-                                className="rounded-md border border-[#513B2D]/25 px-4 py-2 text-sm font-semibold text-[#513B2D] transition hover:border-[#513B2D]/60"
+                                preserveScroll
+                                className="lm-btn lm-btn-secondary lm-btn-sm"
                             >
                                 Seguinte
                             </Link>
                         ) : (
                             <span
                                 aria-disabled="true"
-                                className="rounded-md border border-[#513B2D]/10 px-4 py-2 text-sm font-medium text-[#2A1C13]/35"
+                                className="lm-btn lm-btn-secondary lm-btn-sm opacity-45"
                             >
                                 Seguinte
                             </span>

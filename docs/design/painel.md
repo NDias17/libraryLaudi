@@ -56,24 +56,25 @@ recurso não existe.
 
 ## 5. Cores e tema
 
-O painel usa o mesmo vocabulário visual do site:
+Actualizado com a entrega final do designer (#188): a cor primária do painel
+passa de cacau (`#513B2D`) para **Framboesa** (`#C2185B`), com texto branco. O
+item activo da navegação usa fundo **Rubor** (`#FFE4EC`) e o texto principal é
+**Ameixa** (`#2E0F33`). Superfícies brancas, texto secundário `#6B4A6E` e
+linhas `#E7E0E6`.
 
-- marfim `#F9F5E9`, areia `#EFDFC6`, cacau `#513B2D`, escuro `#2A1C13`;
-- primária do painel em cacau (`Color::hex('#513B2D')`);
-- o tema próprio (`resources/css/filament/admin/theme.css`) importa o tema do
-  Filament e declara os quatro tokens como `@theme`. É necessário porque o CSS
-  pré-compilado do Filament só traz as classes `fi-*` dos componentes, não os
-  utilitários usados nas views dos widgets.
+O tema próprio (`resources/css/filament/admin/theme.css`) importa o tema do
+Filament e declara os tokens `laudi-*`; os nomes antigos ficam como aliases até
+à reestruturação da #193.
 
 Aplicação directa dos tokens:
 
-- **Atalhos:** cartões em marfim, contorno em areia, ícone em cacau e texto em
-  escuro (com variantes mais claras para descrição e estados).
-- **Notificações:** separadores em areia, título em escuro e texto secundário
-  em escuro translúcido.
+- **Atalhos:** cartões brancos, contorno em linha, ícone em framboesa e texto
+  em ameixa (com variantes mais claras para descrição e estados).
+- **Notificações:** separadores em linha, título em ameixa e texto secundário
+  em `#6B4A6E`.
 - **Tabelas e restantes componentes Filament:** mantêm as superfícies neutras
   do Filament, para não perder contraste em linhas, badges e estados de foco.
-  A identidade vem dos cartões, ícones e da primária em cacau.
+  A identidade vem dos cartões, ícones e da primária em framboesa.
 
 ## 6. Estados e layout
 

@@ -4,7 +4,11 @@
 > Este documento é a fonte de verdade para tokens, componentes, movimento e
 > acessibilidade. O contrato de produto e de permissões continua em
 > [`docs/product/ui-ux-map.md`](../product/ui-ux-map.md).
-> Handoff original: [`redesign-ronda-1-handoff.md`](redesign-ronda-1-handoff.md).
+> Handoff: [`redesign-ronda-1-handoff.md`](redesign-ronda-1-handoff.md).
+> Artefactos finais do designer (ronda 1, corrigidos): [`redesign-ronda-1/`](redesign-ronda-1/)
+> — artboards HTML, `canvas.json` e README; é material de pré-visualização e não
+> deve ser copiado para produção. O runtime de pré-visualização não é versionado
+> (licença/proveniência por esclarecer; ver README do arquivo).
 
 ## Paleta
 
@@ -109,13 +113,17 @@ Componentes Breeze existentes foram alinhados com o sistema:
 ## Marca e ícones
 
 - Símbolo/wordmark: SVG da página com canto dobrado e monograma `LM`
-  (`BrandMark` e `public/favicon.svg`).
-- Favicon/app icons: `public/favicon.svg`, `public/favicon.ico`,
-  `public/favicon-32x32.png`, `public/apple-touch-icon.png`,
-  `public/icon-192.png`, `public/icon-512.png`,
-  `public/icon-maskable-512.png` (fundo framboesa, margem segura) e
-  `public/site.webmanifest`.
-- Linkados em `resources/views/app.blade.php`.
+  (`BrandMark` e `public/favicon.svg`, que usa o `icon.svg` do lote de ícones do
+  designer).
+- Favicon/app icons finais (`laudi-maison-icones.zip`): `public/favicon.ico`
+  (16/32/48 px), `public/favicon-16.png`, `public/favicon-32x32.png`,
+  `public/apple-touch-icon.png` (180 px), `public/icon-192.png`,
+  `public/icon-512.png`, `public/icon-maskable-512.png` (fundo framboesa,
+  margem segura), `public/icon-maskable.svg` e `public/site.webmanifest`. O
+  `icon-maskable.svg` é o master vetorial do ícone maskable; o manifest usa o
+  PNG maskable por compatibilidade.
+- Linkados em `resources/views/app.blade.php` e `public/site.webmanifest`;
+  cobertos por `tests/Feature/BrandAssetsTest.php`.
 
 ## Painel Filament
 
@@ -148,6 +156,23 @@ Componentes Breeze existentes foram alinhados com o sistema:
 - `resources/css/streak.css`: animações usam os tokens de movimento.
 - `resources/css/filament/admin/theme.css`: tokens e aliases do painel.
 
+## Páginas públicas (#190)
+
+- Landing, catálogo, detalhe do Ebook, termos/privacidade e erros 403/404
+  usam os tokens, botões, capas, progresso e movimento da ronda 1.
+- A landing segue os ecrãs da ronda 1 (paleta de funcionalidades, estante,
+  fita contínua, talão, FAQ e concierge) e mantém, por agora, as secções
+  existentes de avaliações e CTA final e a imagem do hero configurável. A
+  proposta final do designer (#188/#213) para retirar essas secções e imagem
+  continua por validar em produto (#193); não foram criadas chaves novas de
+  `SiteContent`.
+- Preços, WhatsApp, FAQ, imagens e estados provisórios continuam a depender
+  do conteúdo configurado; sem imagem, a landing usa a capa ou o placeholder
+  da paleta. Os erros 403/404 são Blade autónomos e contextuais (neutro,
+  livro sem acesso e página não encontrada).
+- Evidência visual e de acessibilidade em
+  [`docs/qa/public-pages/`](../qa/public-pages/README.md).
+
 ## Estado das pendências de produto (do handoff)
 
 Resolvido na #192: cores e nomes das notas apresentados na interface são Rosa,
@@ -156,14 +181,21 @@ O título do Ebook também ocupa o centro do HUD do leitor. O cancelamento usa o
 alertdialog desenhado na issue: mantém os textos exactos do aviso e esclarece
 que um cupão libertado não se aplica à nova compra.
 
+Entregue na #188 (correcções finais do designer): sete ecrãs de email
+(incluindo «Compra criada» e «Comprovativo para revisão»), estados vazios da
+estante da landing, ícones/favicon finais, proposta de conteúdo editável da
+landing e especificação do painel actualizada em [`painel.md`](painel.md).
+
 Continuam por validar antes de implementar:
 
 - Textos auxiliares de recuperar/verificar email, textos de erros e outros
   diálogos/emails, e textos legais/FAQ da Laura.
 - Nova secção «Os meus livros» na biblioteca e cancelamento de compra antes
   da aprovação (alterações de servidor/produto; ver handoff, issues 1 e 2).
-- Estrutura da nova página inicial e quais os campos do módulo de conteúdo
-  que passam a ser editáveis (#190 / painel #193).
+- Aprovação da proposta de conteúdo editável e estrutura da nova página
+  inicial (#193): a #190 mantém avaliações, CTA final e imagem do hero
+  configurável até decisão de produto; a proposta final (#188/#213) retira
+  essas secções e imagem.
 - A frase sobre cupões para quem conquista medalhas face às regras reais.
 
 ## Checklist de QA visual
