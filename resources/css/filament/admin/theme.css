@@ -4,8 +4,17 @@
 @source '../../../../resources/views/filament/**/*';
 
 @theme {
-    --color-laudi-ivory: #f9f5e9;
-    --color-laudi-sand: #efdfc6;
-    --color-laudi-cocoa: #513b2d;
-    --color-laudi-dark: #2a1c13;
+    /* Paleta da ronda 1 do redesign. Os nomes antigos ficam como aliases
+       para os widgets existentes até à issue #193. */
+    --color-laudi-framboesa: #c2185b;
+    --color-laudi-ameixa: #2e0f33;
+    --color-laudi-pessego: #ff9a62;
+    --color-laudi-rubor: #ffe4ec;
+    --color-laudi-secundario: #6b4a6e;
+    --color-laudi-linha: #e7e0e6;
+
+    --color-laudi-ivory: #ffffff;
+    --color-laudi-sand: #ffe4ec;
+    --color-laudi-cocoa: #c2185b;
+    --color-laudi-dark: #2e0f33;
 }

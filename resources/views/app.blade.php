@@ -13,52 +13,39 @@
             <title inertia>{{ config('app.name', 'Laravel') }}</title>
         @endunless
 
+        {{-- Identidade da ronda 1 do redesign: Bricolage Grotesque (títulos) e
+             Instrument Sans (interface). --}}
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+        <link rel="manifest" href="/site.webmanifest">
+
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link
             rel="preload"
+            as="font"
+            type="font/woff2"
+            crossorigin="anonymous"
+            href="https://fonts.bunny.net/instrument-sans/files/instrument-sans-latin-400-normal.woff2"
+        />
+        <link
+            rel="preload"
             as="style"
-            href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap"
+            href="https://fonts.bunny.net/css?family=bricolage-grotesque:600,700|instrument-sans:400,500,600,700&display=swap"
         />
         <link
             rel="stylesheet"
-            href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap"
+            href="https://fonts.bunny.net/css?family=bricolage-grotesque:600,700|instrument-sans:400,500,600,700&display=swap"
             media="print"
             onload="this.media='all'"
         />
         <noscript>
             <link
                 rel="stylesheet"
-                href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap"
+                href="https://fonts.bunny.net/css?family=bricolage-grotesque:600,700|instrument-sans:400,500,600,700&display=swap"
             />
         </noscript>
-        @if (in_array($page['component'] ?? null, ['Welcome', 'Catalog/Index', 'Catalog/Show', 'Legal/Show'], true))
-            {{-- Fontes editoriais da landing sem bloquear o primeiro render. --}}
-            <link
-                rel="preload"
-                as="font"
-                type="font/woff2"
-                crossorigin="anonymous"
-                href="https://fonts.bunny.net/playfair-display/files/playfair-display-latin-600-normal.woff2"
-            />
-            <link
-                rel="preload"
-                as="style"
-                href="https://fonts.bunny.net/css?family=eb-garamond:400,500|playfair-display:500,600|plus-jakarta-sans:400,500,600,700&display=swap"
-            />
-            <link
-                rel="stylesheet"
-                href="https://fonts.bunny.net/css?family=eb-garamond:400,500|playfair-display:500,600|plus-jakarta-sans:400,500,600,700&display=swap"
-                media="print"
-                onload="this.media='all'"
-            />
-            <noscript>
-                <link
-                    rel="stylesheet"
-                    href="https://fonts.bunny.net/css?family=eb-garamond:400,500|playfair-display:500,600|plus-jakarta-sans:400,500,600,700&display=swap"
-                />
-            </noscript>
-        @endif
 
         <!-- Scripts -->
         @routes
