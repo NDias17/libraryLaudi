@@ -1,6 +1,6 @@
 {
     "issue": 191,
-    "total": 76,
+    "total": 78,
     "falhas": 0,
     "resultados": [
         {
@@ -85,6 +85,10 @@
         },
         {
             "name": "desktop: admin vê só a navegação de staff",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: breadcrumbs com ligação à conta e página actual",
             "status": "PASS"
         },
         {
@@ -225,6 +229,10 @@
         },
         {
             "name": "mobile: admin vê só a navegação de staff",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: breadcrumbs com ligação à conta e página actual",
             "status": "PASS"
         },
         {

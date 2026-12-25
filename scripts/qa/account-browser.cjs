@@ -227,6 +227,14 @@ async function reader(page, view) {
         await page.fill('#nota-texto', `Nota editada em ${view}.`);
         await page.getByRole('button', { name: 'Guardar' }).click();
         await page.getByText(`Nota editada em ${view}.`).waitFor();
+
+        const toast = await page.getByLabel('Avisos').boundingBox();
+        assert(toast !== null, 'sem aviso depois de guardar');
+
+        if (view === 'mobile') {
+            const nav = await visibleNav(page).boundingBox();
+            assert(toast.y + toast.height <= nav.y, 'o aviso tapa a barra inferior');
+        }
     });
 
     await check(`${view}: diálogo de eliminar conta fecha com Escape`, async () => {
@@ -273,6 +281,19 @@ async function reader(page, view) {
 
 async function empty(page, view) {
     await login(page, 'vazia');
+
+    await check(`${view}: breadcrumbs com ligação à conta e página actual`, async () => {
+        for (const [url, , current] of READER_PAGES.slice(1)) {
+            await open(page, url);
+            const trail = page.getByRole('navigation', { name: 'Navegação estrutural' });
+            assert((await trail.count()) === 1, `/${url}: ${await trail.count()} trilhos`);
+            await trail.getByRole('link', { name: 'A minha conta' }).waitFor();
+            assert(
+                (await trail.locator('[aria-current="page"]').count()) === 1,
+                `/${url} (${current}) sem página actual`,
+            );
+        }
+    });
 
     for (const [url, name, current] of READER_PAGES.slice(0, 5)) {
         await check(`${view}: estado vazio de /${url}`, async () => {

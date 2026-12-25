@@ -28,7 +28,11 @@ Cada ecrã existe em `-mobile` (390×844) e `-desktop` (1280×900).
 - **Acessibilidade:** axe-core (WCAG 2.0/2.1 A e AA) em todos os ecrãs capturados, excepto o painel; skip link nas seis páginas de autenticação e na conta; Escape fecha o diálogo de eliminação.
 - **Layout:** sem overflow horizontal a 390 e 1280 px, e a 320 px nas páginas da leitora.
 - **Movimento:** nenhuma animação activa no `/dashboard` com `prefers-reduced-motion`.
+- **Breadcrumbs:** um só trilho por página, com ligação à conta e página actual.
+- **Avisos:** o aviso depois de guardar uma nota não tapa a barra inferior.
 - **Fluxos:** erro de login em português, edição de nota e fim de sessão.
+
+As capturas das notas (`notas`, `nota-editar`) ainda mostram a paleta anterior à #192 e têm de ser refeitas depois de a #209 entrar em `dev`.
 
 O axe não substitui uma revisão com leitor de ecrã nem testes com utilizadoras; ambos ficam para a #196.
 
