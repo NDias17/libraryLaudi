@@ -40,7 +40,9 @@ final class PendingPurchases extends TableWidget
     {
         return $table
             ->query(
-                Purchase::query()->where('status', PurchaseStatus::EmValidacao),
+                Purchase::query()
+                    ->where('status', PurchaseStatus::EmValidacao)
+                    ->with('ebook'),
             )
             ->columns([
                 TextColumn::make('reference_code')

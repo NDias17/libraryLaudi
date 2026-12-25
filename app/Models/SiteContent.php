@@ -21,10 +21,12 @@ class SiteContent extends Model
 {
     public const CACHE_KEY = 'site-content.values';
 
+    private const REQUEST_ATTRIBUTE = 'laudi.site-content.values';
+
     protected static function booted(): void
     {
-        static::saved(fn (): bool => Cache::forget(self::CACHE_KEY));
-        static::deleted(fn (): bool => Cache::forget(self::CACHE_KEY));
+        static::saved(fn () => self::flushCache());
+        static::deleted(fn () => self::flushCache());
     }
 
     /**
@@ -38,6 +40,10 @@ class SiteContent extends Model
     public static function flushCache(): void
     {
         Cache::forget(self::CACHE_KEY);
+
+        if (app()->bound('request')) {
+            request()->attributes->remove(self::REQUEST_ATTRIBUTE);
+        }
     }
 
     /**
@@ -55,28 +61,39 @@ class SiteContent extends Model
      */
     public static function values(): array
     {
+        $request = app()->bound('request') ? request() : null;
+
+        if ($request?->attributes->has(self::REQUEST_ATTRIBUTE)) {
+            /** @var array<string, mixed> $memo */
+            $memo = $request->attributes->get(self::REQUEST_ATTRIBUTE);
+
+            return $memo;
+        }
+
         $fingerprint = hash('xxh128', serialize(SiteContentSchema::definitions()));
         $cached = Cache::get(self::CACHE_KEY);
 
         if (is_array($cached) && ($cached['fingerprint'] ?? null) === $fingerprint) {
-            return $cached['values'];
+            $values = $cached['values'];
+        } else {
+            $stored = self::query()->pluck('value', 'key')->all();
+            $values = [];
+
+            foreach (SiteContentSchema::definitions() as $key => $definition) {
+                $values[$key] = self::resolveValue(
+                    $definition,
+                    $stored[$key] ?? null,
+                    array_key_exists($key, $stored),
+                );
+            }
+
+            Cache::forever(self::CACHE_KEY, [
+                'fingerprint' => $fingerprint,
+                'values' => $values,
+            ]);
         }
 
-        $stored = self::query()->pluck('value', 'key')->all();
-        $values = [];
-
-        foreach (SiteContentSchema::definitions() as $key => $definition) {
-            $values[$key] = self::resolveValue(
-                $definition,
-                $stored[$key] ?? null,
-                array_key_exists($key, $stored),
-            );
-        }
-
-        Cache::forever(self::CACHE_KEY, [
-            'fingerprint' => $fingerprint,
-            'values' => $values,
-        ]);
+        $request?->attributes->set(self::REQUEST_ATTRIBUTE, $values);
 
         return $values;
     }

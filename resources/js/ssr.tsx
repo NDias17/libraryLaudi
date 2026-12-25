@@ -25,5 +25,11 @@ createServer(
                 return <App {...props} />;
             },
         }),
-    { host: process.env.INERTIA_SSR_HOST ?? '127.0.0.1', port: 13714 },
+    {
+        host: process.env.INERTIA_SSR_HOST ?? '127.0.0.1',
+        port: 13714,
+        // Em produção há 2 vCPUs; um único processo Node serializa todos os
+        // renders SSR. O cluster usa os workers disponíveis no contentor.
+        cluster: process.env.INERTIA_SSR_CLUSTER === 'true',
+    },
 );

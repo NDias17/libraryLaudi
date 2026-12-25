@@ -33,7 +33,13 @@ return [
 
         'timeout' => env('INERTIA_SSR_TIMEOUT', 2),
 
-        'ensure_bundle_exists' => (bool) env('INERTIA_SSR_ENSURE_BUNDLE_EXISTS', true),
+        // O bundle é construído na imagem de produção; evitar verificar o
+        // filesystem em cada pedido SSR. Fora de produção mantém-se a
+        // verificação (em testes não há servidor SSR a correr).
+        'ensure_bundle_exists' => (bool) env(
+            'INERTIA_SSR_ENSURE_BUNDLE_EXISTS',
+            env('APP_ENV') !== 'production',
+        ),
 
         // 'bundle' => base_path('bootstrap/ssr/ssr.mjs'),
 
