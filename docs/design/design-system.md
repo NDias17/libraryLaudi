@@ -151,6 +151,23 @@ Componentes Breeze existentes foram alinhados com o sistema:
 - `resources/css/streak.css`: animações usam os tokens de movimento.
 - `resources/css/filament/admin/theme.css`: tokens e aliases do painel.
 
+## Páginas públicas (#190)
+
+- Landing, catálogo, detalhe do Ebook, termos/privacidade e erros 403/404
+  usam os tokens, botões, capas, progresso e movimento da ronda 1.
+- A landing segue os ecrãs da ronda 1 (paleta de funcionalidades, estante,
+  fita contínua, talão, FAQ e concierge) e mantém, por agora, as secções
+  existentes de avaliações e CTA final e a imagem do hero configurável. A
+  proposta final do designer (#188/#213) para retirar essas secções e imagem
+  continua por validar em produto (#193); não foram criadas chaves novas de
+  `SiteContent`.
+- Preços, WhatsApp, FAQ, imagens e estados provisórios continuam a depender
+  do conteúdo configurado; sem imagem, a landing usa a capa ou o placeholder
+  da paleta. Os erros 403/404 são Blade autónomos e contextuais (neutro,
+  livro sem acesso e página não encontrada).
+- Evidência visual e de acessibilidade em
+  [`docs/qa/public-pages/`](../qa/public-pages/README.md).
+
 ## Estado das pendências de produto (do handoff)
 
 Resolvido na #192: cores e nomes das notas apresentados na interface são Rosa,
@@ -171,8 +188,9 @@ Continuam por validar antes de implementar:
 - Nova secção «Os meus livros» na biblioteca e cancelamento de compra antes
   da aprovação (alterações de servidor/produto; ver handoff, issues 1 e 2).
 - Aprovação da proposta de conteúdo editável e estrutura da nova página
-  inicial (#190 / painel #193); a landing nova não inclui avaliações nem CTA
-  final e deixa de usar a imagem do hero.
+  inicial (#193): a #190 mantém avaliações, CTA final e imagem do hero
+  configurável até decisão de produto; a proposta final (#188/#213) retira
+  essas secções e imagem.
 - A frase sobre cupões para quem conquista medalhas face às regras reais.
 
 ## Checklist de QA visual
