@@ -30,22 +30,22 @@
 }
 
 .reader-note-highlight[data-color='ivory'] {
-    background: rgba(249, 245, 233, 0.9);
-    box-shadow: inset 0 -2px 0 var(--reader-cocoa);
+    background: color-mix(in srgb, var(--color-rosa) 90%, transparent);
+    box-shadow: inset 0 -2px 0 var(--color-framboesa);
 }
 
 .reader-note-highlight[data-color='sand'] {
-    background: rgba(239, 223, 198, 0.92);
-    box-shadow: inset 0 -2px 0 var(--reader-cocoa);
+    background: color-mix(in srgb, var(--color-pessego) 36%, transparent);
+    box-shadow: inset 0 -2px 0 var(--color-ameixa);
 }
 
 .reader-note-highlight[data-color='cocoa'] {
-    background: rgba(81, 59, 45, 0.18);
-    box-shadow: inset 0 -2px 0 var(--reader-cocoa);
+    background: color-mix(in srgb, var(--color-framboesa) 18%, transparent);
+    box-shadow: inset 0 -2px 0 var(--color-framboesa);
 }
 
 .reader-note-highlight[data-color='espresso'] {
-    background: rgba(42, 28, 19, 0.14);
+    background: color-mix(in srgb, var(--color-ameixa) 14%, transparent);
     box-shadow: inset 0 -2px 0 var(--reader-ink);
 }
 
@@ -140,19 +140,19 @@
 }
 
 .reader-note-swatch[data-color='ivory'] {
-    background: var(--reader-ivory);
+    background: var(--color-rosa);
 }
 
 .reader-note-swatch[data-color='sand'] {
-    background: var(--reader-sand);
+    background: var(--color-pessego);
 }
 
 .reader-note-swatch[data-color='cocoa'] {
-    background: var(--reader-cocoa);
+    background: var(--color-framboesa);
 }
 
 .reader-note-swatch[data-color='espresso'] {
-    background: var(--reader-ink);
+    background: var(--color-ameixa);
 }
 
 .reader-note-swatch.is-selected {

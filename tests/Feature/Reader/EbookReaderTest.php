@@ -35,11 +35,13 @@ class EbookReaderTest extends TestCase
     public function test_guest_can_open_the_first_preview_page(): void
     {
         $ebook = $this->ebookWithPages();
+        $ebook->forceFill(['title' => 'O guia da leitora'])->save();
 
         $this->get(route('leitor.show', [$ebook, 1]))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Reader/Show')
+                ->where('ebook.title', 'O guia da leitora')
                 ->where('initialPage', 1)
                 ->where('canRead', true)
                 ->where('maxAccessiblePage', 1)

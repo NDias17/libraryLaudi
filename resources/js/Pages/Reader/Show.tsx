@@ -843,36 +843,42 @@ export default function Show({
                     <span className="hidden sm:inline">Biblioteca</span>
                 </Link>
 
-                {rhythm !== null && rhythm.current_streak > 0 ? (
-                    <span
-                        className="inline-flex min-h-9 items-center gap-1 rounded-full border border-[var(--reader-sand)] bg-[var(--reader-sand)]/70 px-2.5 text-[10px] font-bold whitespace-nowrap text-[var(--reader-cocoa)]"
-                        aria-label={`Sequência de ${rhythm.current_streak} dias. Hoje: ${cappedPagesToday(rhythm)} páginas.`}
-                    >
-                        <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.6"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            className="h-3 w-3"
-                            aria-hidden="true"
-                        >
-                            <path d="M12.2 3.2c.4 3.3-2.4 4.3-2.4 6.6 0 1.1.7 1.8 1.5 1.8 1.2 0 1.7-1.2 1.4-2.6 2.1 1.3 3.5 3.5 3.5 5.8A5.2 5.2 0 0 1 11 20a5.7 5.7 0 0 1-5.7-5.7c0-4 3.3-6.2 6.9-11.1Z" />
-                        </svg>
-                        {rhythm.current_streak} dias
-                    </span>
-                ) : (
-                    <p className="shrink-0 text-[10px] font-bold tracking-[0.18em] uppercase">
-                        Leitor Ativo
-                    </p>
-                )}
-
-                <div
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--reader-sand)] bg-[var(--reader-sand)] text-[11px] font-bold text-[var(--reader-cocoa)]"
-                    aria-label={userName ? `Sessão de ${userName}` : 'Leitor'}
+                <p
+                    className="font-reader-display min-w-0 flex-1 truncate px-2 text-center text-sm font-semibold sm:text-base"
+                    title={ebook.title}
                 >
-                    {initials}
+                    {ebook.title}
+                </p>
+
+                <div className="flex shrink-0 items-center gap-2">
+                    {rhythm !== null && rhythm.current_streak > 0 && (
+                        <span
+                            className="inline-flex min-h-9 items-center gap-1 rounded-full border border-[var(--reader-sand)] bg-[var(--reader-sand)]/70 px-2 text-[10px] font-bold whitespace-nowrap text-[var(--reader-cocoa)] sm:px-2.5"
+                            aria-label={`Sequência de ${rhythm.current_streak} dias. Hoje: ${cappedPagesToday(rhythm)} páginas.`}
+                        >
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.6"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                className="h-3 w-3"
+                                aria-hidden="true"
+                            >
+                                <path d="M12.2 3.2c.4 3.3-2.4 4.3-2.4 6.6 0 1.1.7 1.8 1.5 1.8 1.2 0 1.7-1.2 1.4-2.6 2.1 1.3 3.5 3.5 3.5 5.8A5.2 5.2 0 0 1 11 20a5.7 5.7 0 0 1-5.7-5.7c0-4 3.3-6.2 6.9-11.1Z" />
+                            </svg>
+                            {rhythm.current_streak} dias
+                        </span>
+                    )}
+                    <div
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--reader-sand)] bg-[var(--reader-sand)] text-[11px] font-bold text-[var(--reader-cocoa)]"
+                        aria-label={
+                            userName ? `Sessão de ${userName}` : 'Leitor'
+                        }
+                    >
+                        {initials}
+                    </div>
                 </div>
             </header>
 

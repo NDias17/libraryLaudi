@@ -34,10 +34,10 @@ export const NOTE_COLORS: readonly {
     label: string;
     hex: string;
 }[] = [
-    { value: 'ivory', label: 'Marfim', hex: '#F9F5E9' },
-    { value: 'sand', label: 'Areia', hex: '#EFDFC6' },
-    { value: 'cocoa', label: 'Cacau', hex: '#513B2D' },
-    { value: 'espresso', label: 'Escuro', hex: '#2A1C13' },
+    { value: 'ivory', label: 'Rosa', hex: '#FFC2D4' },
+    { value: 'sand', label: 'Pêssego', hex: '#FF9A62' },
+    { value: 'cocoa', label: 'Framboesa', hex: '#C2185B' },
+    { value: 'espresso', label: 'Ameixa', hex: '#2E0F33' },
 ];
 
 export const MIN_ZOOM = 1;

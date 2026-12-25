@@ -5,8 +5,8 @@ namespace App\Enums;
 /**
  * Cores de nota da M4.
  *
- * As quatro cores são as da Laudi Maison: marfim, areia, cacau e escuro.
- * O desenho da #76 pode ajustar os valores sem mudar os nomes persistidos.
+ * Os valores persistidos continuam estáveis; a apresentação segue a paleta
+ * editorial aprovada para a interface da leitora.
  */
 enum NoteColor: string
 {
@@ -18,10 +18,10 @@ enum NoteColor: string
     public function label(): string
     {
         return match ($this) {
-            self::Ivory => 'Marfim',
-            self::Sand => 'Areia',
-            self::Cocoa => 'Cacau',
-            self::Espresso => 'Escuro',
+            self::Ivory => 'Rosa',
+            self::Sand => 'Pêssego',
+            self::Cocoa => 'Framboesa',
+            self::Espresso => 'Ameixa',
         };
     }
 
@@ -31,10 +31,10 @@ enum NoteColor: string
     public function hex(): string
     {
         return match ($this) {
-            self::Ivory => '#F9F5E9',
-            self::Sand => '#EFDFC6',
-            self::Cocoa => '#513B2D',
-            self::Espresso => '#2A1C13',
+            self::Ivory => '#FFC2D4',
+            self::Sand => '#FF9A62',
+            self::Cocoa => '#C2185B',
+            self::Espresso => '#2E0F33',
         };
     }
 

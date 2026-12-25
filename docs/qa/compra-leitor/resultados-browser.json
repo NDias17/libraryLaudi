@@ -1,0 +1,151 @@
+{
+    "issue": 192,
+    "total": 36,
+    "falhas": 0,
+    "resultados": [
+        {
+            "name": "desktop: aviso de cancelamento foca «Manter compra» e fecha com Escape",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: cancelar com cupão avisa e cancela a compra",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: celebração da medalha e fecho com Escape",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: compra «Aguarda comprovativo» com as acções certas",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: compra «Aprovada» com as acções certas",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: compra «Cancelada» com as acções certas",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: compra «Em validação» com as acções certas",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: compra «Rejeitada» com as acções certas",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: controlos do leitor",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: falha ao carregar a página",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: fim da pré-visualização sem compra",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: fim do livro",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: HUD do leitor com título e sequência",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: página fora da amostra não é servida",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: quatro cores de nota na página e na lista",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: seleccionar texto e escrever uma nota",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: upload inválido mostra o erro junto do campo",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: upload válido passa a compra para validação",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: aviso de cancelamento foca «Manter compra» e fecha com Escape",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: cancelar com cupão avisa e cancela a compra",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: celebração da medalha e fecho com Escape",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: compra «Aguarda comprovativo» com as acções certas",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: compra «Aprovada» com as acções certas",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: compra «Cancelada» com as acções certas",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: compra «Em validação» com as acções certas",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: compra «Rejeitada» com as acções certas",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: controlos do leitor",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: falha ao carregar a página",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: fim da pré-visualização sem compra",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: fim do livro",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: HUD do leitor com título e sequência",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: página fora da amostra não é servida",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: quatro cores de nota na página e na lista",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: seleccionar texto e escrever uma nota",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: upload inválido mostra o erro junto do campo",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: upload válido passa a compra para validação",
+            "status": "PASS"
+        }
+    ]
+}
