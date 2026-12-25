@@ -13,6 +13,7 @@ declare(strict_types=1);
  * stdin: `docker compose exec -T -e LOADTEST_ACTION=seed app php < dataset.php`.
  *
  * Nunca toca em dados fora dos prefixos sintéticos:
+ *
  *   - emails `loadtest-*@example.test`
  *   - slugs `loadtest-ebook-*`
  *   - códigos de compra/cupão `LT-*`
