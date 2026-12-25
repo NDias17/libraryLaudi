@@ -15,14 +15,22 @@ export default function ResponsiveNavLink({
 
     if (native) {
         return (
-            <a href={String(props.href)} className={classes}>
+            <a
+                href={String(props.href)}
+                className={classes}
+                aria-current={active ? 'page' : undefined}
+            >
                 {children}
             </a>
         );
     }
 
     return (
-        <Link {...props} className={classes}>
+        <Link
+            {...props}
+            className={classes}
+            aria-current={active ? 'page' : undefined}
+        >
             {children}
         </Link>
     );

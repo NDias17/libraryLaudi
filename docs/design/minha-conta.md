@@ -1,5 +1,8 @@
 # A minha conta — desenho da página
 
+> **Actualizado pela #191:** a paleta, a tipografia e a navegação seguem agora [`design-system.md`](design-system.md).
+> A navegação é única (barra lateral no desktop, menu lateral no telemóvel). Evidência em [`../qa/conta-redesign/`](../qa/conta-redesign/README.md).
+
 Extensão do ecrã 10 de [`streak-medalhas.md`](streak-medalhas.md): esse ecrã cobre apenas o cartão «O meu ritmo». Esta página define a hierarquia completa do `/dashboard`.
 
 ## Princípios

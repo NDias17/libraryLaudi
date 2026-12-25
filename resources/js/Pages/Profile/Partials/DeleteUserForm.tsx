@@ -1,17 +1,13 @@
 import DangerButton from '@/Components/DangerButton';
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
 import Modal from '@/Components/Modal';
 import SecondaryButton from '@/Components/SecondaryButton';
-import TextInput from '@/Components/TextInput';
+import FormField from '@/Components/ui/FormField';
+import { DialogTitle } from '@headlessui/react';
 import { useForm } from '@inertiajs/react';
 import { FormEventHandler, useRef, useState } from 'react';
+import { ProfileSection } from './ProfileSection';
 
-export default function DeleteUserForm({
-    className = '',
-}: {
-    className?: string;
-}) {
+export default function DeleteUserForm() {
     const [confirmingUserDeletion, setConfirmingUserDeletion] = useState(false);
     const passwordInput = useRef<HTMLInputElement>(null);
 
@@ -26,10 +22,6 @@ export default function DeleteUserForm({
     } = useForm({
         password: '',
     });
-
-    const confirmUserDeletion = () => {
-        setConfirmingUserDeletion(true);
-    };
 
     const deleteUser: FormEventHandler = (e) => {
         e.preventDefault();
@@ -50,73 +42,55 @@ export default function DeleteUserForm({
     };
 
     return (
-        <section className={`space-y-6 ${className}`}>
-            <header>
-                <h2 className="text-lg font-medium text-gray-900 dark:text-gray-100">
-                    Eliminar conta
-                </h2>
-
-                <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                    Ao eliminar a conta, todos os seus dados serão apagados
-                    permanentemente. Antes de continuares, guarda qualquer
-                    informação que queiras manter.
-                </p>
-            </header>
-
-            <DangerButton onClick={confirmUserDeletion}>
+        <ProfileSection
+            title="Eliminar conta"
+            description="Ao eliminar a conta, todos os teus dados serão apagados permanentemente. Antes de continuares, guarda qualquer informação que queiras manter."
+        >
+            <DangerButton
+                type="button"
+                onClick={() => setConfirmingUserDeletion(true)}
+            >
                 Eliminar conta
             </DangerButton>
 
-            <Modal show={confirmingUserDeletion} onClose={closeModal}>
-                <form onSubmit={deleteUser} className="p-6">
-                    <h2 className="text-lg font-medium text-gray-900 dark:text-gray-100">
+            <Modal
+                show={confirmingUserDeletion}
+                maxWidth="lg"
+                onClose={closeModal}
+            >
+                <form onSubmit={deleteUser} className="p-6 sm:p-8">
+                    <DialogTitle className="lm-title-section">
                         Tens a certeza de que queres eliminar a conta?
-                    </h2>
+                    </DialogTitle>
 
-                    <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                        Ao eliminar a conta, todos os seus dados serão apagados
-                        permanentemente. Introduz a palavra-passe para
-                        confirmar.
+                    <p className="lm-muted mt-3 mb-6 text-sm leading-6">
+                        Todos os teus dados serão apagados permanentemente.
+                        Introduz a palavra-passe para confirmar.
                     </p>
 
-                    <div className="mt-6">
-                        <InputLabel
-                            htmlFor="password"
-                            value="Palavra-passe"
-                            className="sr-only"
-                        />
+                    <FormField
+                        id="delete_password"
+                        label="Palavra-passe"
+                        type="password"
+                        name="password"
+                        ref={passwordInput}
+                        value={data.password}
+                        error={errors.password}
+                        onChange={(e) => setData('password', e.target.value)}
+                        autoComplete="current-password"
+                        isFocused
+                    />
 
-                        <TextInput
-                            id="password"
-                            type="password"
-                            name="password"
-                            ref={passwordInput}
-                            value={data.password}
-                            onChange={(e) =>
-                                setData('password', e.target.value)
-                            }
-                            className="mt-1 block w-3/4"
-                            isFocused
-                            placeholder="Palavra-passe"
-                        />
-
-                        <InputError
-                            message={errors.password}
-                            className="mt-2"
-                        />
-                    </div>
-
-                    <div className="mt-6 flex justify-end">
+                    <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                         <SecondaryButton onClick={closeModal}>
                             Cancelar
                         </SecondaryButton>
-
-                        <DangerButton className="ms-3" disabled={processing}>
+                        <DangerButton disabled={processing}>
                             Eliminar conta
                         </DangerButton>
                     </div>
                 </form>
             </Modal>
-        </section>
+        </ProfileSection>
     );
 }

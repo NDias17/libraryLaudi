@@ -32,6 +32,7 @@ class HandleInertiaRequests extends Middleware
         'dashboard',
         'minha-biblioteca',
         'biblioteca/medalhas',
+        'cupoes',
         'profile',
         'profile/*',
         'notas',
