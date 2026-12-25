@@ -6,7 +6,8 @@
 > [`docs/product/ui-ux-map.md`](../product/ui-ux-map.md).
 > Handoff: [`redesign-ronda-1-handoff.md`](redesign-ronda-1-handoff.md).
 > Artefactos finais do designer (ronda 1, corrigidos): [`redesign-ronda-1/`](redesign-ronda-1/)
-> — export completo com os artboards HTML, `canvas.json` e README.
+> — export completo com os artboards HTML, `canvas.json` e README; é material
+> de pré-visualização e não deve ser copiado para produção (ver avisos no README).
 
 ## Paleta
 

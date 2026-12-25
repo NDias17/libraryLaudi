@@ -5,6 +5,34 @@ Anything left out is listed below.
 
 ## Contents
 
+### Aviso de pré-visualização
+
+> **Não é código da aplicação e não deve ser copiado para produção.** Os
+> ficheiros `.dc.html` são artefactos de pré-visualização do designer. Abrir um
+> artboard num navegador executa JavaScript local e pode carregar dependências
+> externas (Google Fonts e, através do runtime, `cdn.jsdelivr.net`). Não abrir os
+> artboards com dados reais nem copiar `_runtime/`, HTML ou `canvas.json` para
+> `resources/`, `public/` ou para o build da aplicação.
+
+O runtime em `_runtime/` serve apenas para pré-visualizar os artboards:
+
+- `react.js` e `react-dom.js` — builds de produção de **React 18.3.1**
+  (`react.production.min.js` e `react-dom.production.min.js`), Copyright (c)
+  Facebook, Inc. and its affiliates, licença **MIT**; os cabeçalhos originais
+  mantêm-se nos ficheiros e o texto da licença está em
+  [`_runtime/LICENSE-React.txt`](_runtime/LICENSE-React.txt). `react-dom.js`
+  inclui ainda código **Modernizr 3.0.0pre (Custom Build)**, também indicado
+  como MIT no respectivo cabeçalho.
+- `support.js` — runtime de design `dc-runtime`, gerado a partir de
+  `dc-runtime/src/*.ts` (cabeçalho: `bun build.ts`, ver README do pacote de
+  origem). O export não declara versão nem licença do `dc-runtime`; fica
+  registado apenas como runtime de pré-visualização do arquivo de design, sem
+  uso em produção. Qualquer reutilização fora deste arquivo exige confirmar a
+  versão e a licença com o fornecedor. Usa `eval`/`new Function` para avaliar
+  as templates e pode carregar via `cdn.jsdelivr.net` React 18.3.1 UMD,
+  ReactDOM 18.3.1 UMD e `@babel/standalone` 7.29.0. Os `.dc.html` carregam
+  Google Fonts (`fonts.googleapis.com`).
+
 ### Landing
 
 - `Landing.dc.html` — PC: a paleta (toca nos tons)
@@ -157,7 +185,7 @@ Anything left out is listed below.
 ### Other files
 
 - `canvas.json` — the canvas: its pages, where each artboard sits, its notes and shapes
-- `_runtime/` — what runs the pages in a browser; not part of the design
+- `_runtime/` — runtime de pré-visualização dos artboards (ver «Aviso de pré-visualização»); não faz parte da aplicação
 
 ## Viewing
 
