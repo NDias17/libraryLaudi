@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Ebooks\Pages;
 
+use App\Filament\Resources\Ebooks\Actions\EbookActions;
 use App\Filament\Resources\Ebooks\EbookResource;
 use App\Filament\Resources\Ebooks\Pages\Concerns\HandlesEbookUploads;
 use Filament\Actions\ViewAction;
@@ -17,6 +18,7 @@ class EditEbook extends EditRecord
     {
         return [
             ViewAction::make(),
+            ...EbookActions::all(),
         ];
     }
 }

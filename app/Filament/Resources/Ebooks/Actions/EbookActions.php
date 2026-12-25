@@ -22,7 +22,8 @@ final class EbookActions
             ->modalHeading('Reprocessar o PDF?')
             ->modalDescription('As páginas antigas só são substituídas depois de o novo conjunto estar pronto.')
             ->visible(fn (Ebook $record): bool => filled($record->original_path)
-                && in_array($record->status, [EbookStatus::Rascunho, EbookStatus::Falhou], true))
+                && (in_array($record->status, [EbookStatus::Rascunho, EbookStatus::Falhou], true)
+                    || ($record->isPublished() && filled($record->processing_error))))
             ->action(function (Ebook $record): void {
                 ProcessEbookPdf::dispatch($record);
 
@@ -82,11 +83,8 @@ final class EbookActions
             ->modalHeading('Publicar este Ebook?')
             ->visible(fn (Ebook $record): bool => ! $record->isPublished())
             ->disabled(fn (Ebook $record): bool => ! $record->canBePublished())
-            ->tooltip(fn (Ebook $record): ?string => match (true) {
-                $record->legacy_publication_status === LegacyPublicationStatus::Unclassified => 'Classifica este Ebook para cupões antes de publicar.',
-                ! $record->canBePublished() => 'É necessário ter páginas processadas e páginas de degustação válidas.',
-                default => null,
-            })
+            ->tooltip(fn (Ebook $record): ?string => implode(' ', $record->publicationBlockers()) ?: null)
+            ->modalDescription(fn (Ebook $record): string => 'Confirma a publicação deste Ebook no catálogo.')
             ->action(function (Ebook $record): void {
                 if (! $record->canBePublished()) {
                     Notification::make()

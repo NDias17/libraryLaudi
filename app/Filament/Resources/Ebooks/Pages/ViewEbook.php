@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Ebooks\Pages;
 
+use App\Filament\Resources\Ebooks\Actions\EbookActions;
 use App\Filament\Resources\Ebooks\EbookResource;
 use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
@@ -14,6 +15,7 @@ class ViewEbook extends ViewRecord
     {
         return [
             EditAction::make(),
+            ...EbookActions::all(),
         ];
     }
 }
