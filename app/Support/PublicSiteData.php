@@ -48,6 +48,7 @@ final class PublicSiteData
             'account_label' => $isReader
                 ? 'A minha biblioteca'
                 : ($user instanceof User ? 'Painel' : 'Entrar'),
+            'account_native' => $user instanceof User && $user->role->canAccessPanel(),
         ];
     }
 

@@ -8,14 +8,14 @@ use App\Models\ReadingProgress;
 use App\Models\User;
 use App\Services\Reading\RhythmPresenter;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 final class DashboardController extends Controller
 {
-    public function __invoke(Request $request, RhythmPresenter $rhythm): Response|RedirectResponse
+    public function __invoke(Request $request, RhythmPresenter $rhythm): Response|SymfonyResponse
     {
         $user = $request->user();
 
@@ -24,7 +24,7 @@ final class DashboardController extends Controller
         }
 
         if ($user->role->canAccessPanel()) {
-            return redirect()->route('filament.admin.pages.dashboard');
+            return Inertia::location(route('filament.admin.pages.dashboard'));
         }
 
         $state = $rhythm->present($user);

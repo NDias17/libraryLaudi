@@ -1,6 +1,6 @@
 {
-    "gerado_em": "2026-12-25T19:36:07.100Z",
-    "resultado": "39/39 PASS",
+    "gerado_em": "2026-12-25T21:21:21.326Z",
+    "resultado": "40/40 PASS",
     "resultados": [
         {
             "name": "login split-screen segue o artboard (ameixa, marca e formulário à direita)",
@@ -16,6 +16,11 @@
             "name": "login mobile mostra marca no topo, sem hero e sem scroll horizontal",
             "status": "PASS",
             "detail": "scroll 390/390"
+        },
+        {
+            "name": "login do site encaminha staff directamente para /painel sem iframe",
+            "status": "PASS",
+            "detail": "login e link Painel em navegação completa"
         },
         {
             "name": "dashboard admin usa KPIs, sidebar rubor e rodapé com conta",

@@ -242,6 +242,7 @@ class LandingPageTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->where('navigation.account', route('library.index'))
                 ->where('navigation.account_label', 'A minha biblioteca')
+                ->where('navigation.account_native', false)
             );
     }
 
@@ -255,6 +256,7 @@ class LandingPageTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->where('navigation.account', route('filament.admin.pages.dashboard'))
                 ->where('navigation.account_label', 'Painel')
+                ->where('navigation.account_native', true)
             );
     }
 

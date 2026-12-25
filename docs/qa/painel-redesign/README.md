@@ -66,6 +66,7 @@ o seu dashboard é técnico.
 | Cenário | Resultado |
 | --- | --- |
 | Login split-screen desktop/mobile, modo escuro e sem scroll | PASS — hero ameixa, formulário 400 px, CTA framboesa 48 px |
+| Login do site de staff → `/painel`, link «Painel» nativo | PASS — navegação completa, sem iframe Inertia |
 | Dashboard admin: KPIs, sidebar, topbar, rodapé e modo escuro | PASS — 4 KPIs, sidebar 240 px, rodapé com conta, sem scroll em 1024/1440 |
 | Dashboard developer: KPIs técnicos e Atalhos | PASS — Fila/Falhas/Armazenamento/Versões sem dados de leitoras |
 | Ebooks: abas, capa, acções circulares, paginação e filtragem | PASS — linha 76 px, capa 34×48, acções 44 px em rubor |
@@ -80,7 +81,7 @@ o seu dashboard é técnico.
 | Perfil dentro do `/painel` (dados da conta e palavra-passe) | PASS — formulário 760 px, link «Perfil» no rodapé da sidebar |
 | Gestão de Utilizadores (admin) e bloqueio ao developer | PASS — 4 contas, abas por papel, criar/editar; developer recebe 403 e não vê o atalho |
 
-Resultado completo: **39/39 PASS** — [`resultados-browser.json`](resultados-browser.json).
+Resultado completo: **40/40 PASS** — [`resultados-browser.json`](resultados-browser.json).
 Os dados fictícios e as contas de QA estão em [`cenario.json`](cenario.json).
 
 ## Como foi gerado

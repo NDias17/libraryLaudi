@@ -345,6 +345,34 @@ async function assertModalChrome(modal, { submitLabel, cancelLabel, submitBg }) 
 
         await guestMobileContext.close();
 
+        await check('login do site encaminha staff directamente para /painel sem iframe', async () => {
+            const context = await browser.newContext(DESKTOP);
+            const page = await context.newPage();
+            await page.goto(`${BASE}/login`, { waitUntil: 'load' });
+            await page.waitForSelector('input[type="email"]', { timeout: 20000 });
+            await page.fill('input[type="email"]', SCENARIO.contas.admin);
+            await page.fill('input[type="password"]', PASSWORD);
+            await page.locator('button').filter({ hasText: 'Entrar' }).last().click();
+            await page.waitForURL('**/painel', { timeout: 30000 });
+            await page.waitForSelector('.fi-layout', { timeout: 20000 });
+            const path = new URL(page.url()).pathname;
+            const iframes = await page.locator('iframe').count();
+            await page.goto(`${BASE}/`, { waitUntil: 'load' });
+            await page.waitForSelector('header a', { timeout: 20000 });
+            const linkTag = await page
+                .locator('header a')
+                .filter({ hasText: 'Painel' })
+                .first()
+                .evaluate((element) => element.tagName);
+            await context.close();
+
+            assert(path === '/painel', `redireccionou para ${path}`);
+            assert(iframes === 0, `iframe inesperado: ${iframes}`);
+            assert(linkTag === 'A', `link Painel não é âncora nativa (${linkTag})`);
+
+            return 'login e link Painel em navegação completa';
+        });
+
         /* Dashboard admin -------------------------------------------------------- */
         const adminContext = await browser.newContext(DESKTOP);
         const admin = await login(adminContext, SCENARIO.contas.admin);

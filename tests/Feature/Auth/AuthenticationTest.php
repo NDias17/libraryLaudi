@@ -48,6 +48,20 @@ class AuthenticationTest extends TestCase
         ])->assertRedirect(route('filament.admin.pages.dashboard'));
     }
 
+    public function test_staff_login_from_inertia_forces_a_full_page_navigation_to_the_panel(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->post('/login', [
+            'email' => $admin->email,
+            'password' => 'password',
+        ], [
+            'X-Inertia' => 'true',
+        ])
+            ->assertStatus(409)
+            ->assertHeader('X-Inertia-Location', route('filament.admin.pages.dashboard'));
+    }
+
     public function test_users_can_not_authenticate_with_invalid_password(): void
     {
         $user = User::factory()->create();
