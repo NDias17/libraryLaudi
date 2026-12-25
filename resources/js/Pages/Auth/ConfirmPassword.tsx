@@ -1,7 +1,5 @@
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
 import PrimaryButton from '@/Components/PrimaryButton';
-import TextInput from '@/Components/TextInput';
+import FormField from '@/Components/ui/FormField';
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
@@ -20,36 +18,28 @@ export default function ConfirmPassword() {
     };
 
     return (
-        <GuestLayout>
+        <GuestLayout
+            title="Confirmar palavra-passe"
+            description="Esta é uma área segura. Confirma a tua palavra-passe antes de continuar."
+        >
             <Head title="Confirmar palavra-passe" />
 
-            <div className="mb-4 text-sm text-gray-600 dark:text-gray-400">
-                Esta é uma área segura. Confirma a tua palavra-passe antes de
-                continuar.
-            </div>
+            <form onSubmit={submit} className="space-y-5">
+                <FormField
+                    id="password"
+                    label="Palavra-passe"
+                    type="password"
+                    name="password"
+                    value={data.password}
+                    error={errors.password}
+                    autoComplete="current-password"
+                    isFocused
+                    onChange={(e) => setData('password', e.target.value)}
+                />
 
-            <form onSubmit={submit}>
-                <div className="mt-4">
-                    <InputLabel htmlFor="password" value="Palavra-passe" />
-
-                    <TextInput
-                        id="password"
-                        type="password"
-                        name="password"
-                        value={data.password}
-                        className="mt-1 block w-full"
-                        isFocused={true}
-                        onChange={(e) => setData('password', e.target.value)}
-                    />
-
-                    <InputError message={errors.password} className="mt-2" />
-                </div>
-
-                <div className="mt-4 flex items-center justify-end">
-                    <PrimaryButton className="ms-4" disabled={processing}>
-                        Confirmar
-                    </PrimaryButton>
-                </div>
+                <PrimaryButton className="w-full" disabled={processing}>
+                    Confirmar
+                </PrimaryButton>
             </form>
         </GuestLayout>
     );
