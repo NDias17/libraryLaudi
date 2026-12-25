@@ -98,11 +98,21 @@ final class PurchaseActions
     /**
      * @return array<int, Action>
      */
-    public static function all(): array
+    public static function all(bool $iconOnly = false): array
     {
-        return [
+        $actions = [
             self::approve(),
             self::reject(),
         ];
+
+        if (! $iconOnly) {
+            return $actions;
+        }
+
+        return array_map(static function (Action $action): Action {
+            return $action
+                ->iconButton()
+                ->tooltip($action->getLabel());
+        }, $actions);
     }
 }

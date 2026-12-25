@@ -24,6 +24,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\HtmlString;
 use Illuminate\Validation\ValidationException;
 use UnitEnum;
 
@@ -130,7 +131,10 @@ class ReadingRulesSettings extends Page
                     ->tabs([
                         Tab::make('Contagem diária')->schema([
                             Placeholder::make('agendamento')
-                                ->content(fn (): string => 'Páginas por dia e folga estão agendadas para '.$this->pendingApplyFrom().'. Guardar outras regras mantém este agendamento.')
+                                ->hiddenLabel()
+                                ->content(fn (): HtmlString => new HtmlString(
+                                    '<div class="laudi-info-callout laudi-info-callout-warning"><span class="laudi-info-dot" aria-hidden="true"></span><p>Páginas por dia e folga estão agendadas para '.e((string) $this->pendingApplyFrom()).'. Guardar outras regras mantém este agendamento.</p></div>',
+                                ))
                                 ->visible(fn (): bool => $this->pendingApplyFrom() !== null),
                             TextInput::make('pages_per_day')
                                 ->label('Páginas por dia')

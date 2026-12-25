@@ -72,10 +72,19 @@ final class ReviewsTable
                         default => $query,
                     }),
             ])
+            ->extraAttributes(['class' => 'laudi-stacked-table'])
+            ->defaultSort('created_at', 'desc')
+            ->stackedOnMobile()
+            ->searchPlaceholder('Pesquisar avaliações')
+            ->emptyStateHeading('Ainda sem avaliações')
+            ->emptyStateDescription('As avaliações deixadas pelas leitoras aparecem aqui para moderação.')
+            ->emptyStateIcon('heroicon-o-star')
             ->recordActions([
                 Action::make('hide')
                     ->label('Ocultar')
                     ->icon('heroicon-o-eye-slash')
+                    ->iconButton()
+                    ->tooltip('Ocultar avaliação')
                     ->color('danger')
                     ->visible(fn (Review $record): bool => Gate::allows('hide', $record))
                     ->form([
@@ -97,6 +106,8 @@ final class ReviewsTable
                 Action::make('restore')
                     ->label('Repor')
                     ->icon('heroicon-o-eye')
+                    ->iconButton()
+                    ->tooltip('Repor avaliação')
                     ->visible(fn (Review $record): bool => Gate::allows('restore', $record))
                     ->action(function (Review $record): void {
                         Gate::authorize('restore', $record);

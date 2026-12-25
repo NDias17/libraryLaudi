@@ -23,6 +23,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\HtmlString;
 use Illuminate\Validation\ValidationException;
 use UnitEnum;
 
@@ -126,10 +127,16 @@ class CouponRulesSettings extends Page
         return $schema
             ->components([
                 Placeholder::make('aviso')
-                    ->content('Alterações só afectam novas emissões. Cupões já emitidos conservam a percentagem e a validade originais.')
+                    ->hiddenLabel()
+                    ->content(fn (): HtmlString => new HtmlString(
+                        '<div class="laudi-info-callout"><span class="laudi-info-dot" aria-hidden="true"></span><p>Alterações só afectam novas emissões. Cupões já emitidos conservam a percentagem e a validade originais.</p></div>',
+                    ))
                     ->columnSpanFull(),
                 Placeholder::make('sem_regras')
-                    ->content('Ainda não existem regras activas. Os valores dependem da confirmação da Laura.')
+                    ->hiddenLabel()
+                    ->content(fn (): HtmlString => new HtmlString(
+                        '<div class="laudi-empty-inline"><p class="laudi-empty-inline-title">Ainda não existem regras activas</p><p>Os valores dependem da confirmação da Laura.</p></div>',
+                    ))
                     ->visible(fn (): bool => CouponRule::query()->where('active', true)->doesntExist())
                     ->columnSpanFull(),
                 ...$sections,

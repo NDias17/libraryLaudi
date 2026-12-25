@@ -31,7 +31,7 @@ class EbooksTable
                 TextColumn::make('slug')
                     ->label('Slug')
                     ->searchable()
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('status')
                     ->label('Estado')
                     ->badge()
@@ -46,7 +46,7 @@ class EbooksTable
                         LegacyPublicationStatus::PreviouslyPublished => 'gray',
                         LegacyPublicationStatus::NeverPublished => 'success',
                     })
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('price_kz')
                     ->label('Preço')
                     ->formatStateUsing(fn (int $state): string => number_format($state, 0, ',', '.').' Kz')
@@ -70,10 +70,21 @@ class EbooksTable
                     ->options(EbookStatus::options()),
             ])
             ->recordActions([
-                ViewAction::make(),
-                EditAction::make(),
-                ...EbookActions::all(),
+                ViewAction::make()
+                    ->iconButton()
+                    ->tooltip('Ver Ebook'),
+                EditAction::make()
+                    ->iconButton()
+                    ->tooltip('Editar Ebook'),
+                ...EbookActions::all(iconOnly: true),
             ])
+            ->extraAttributes(['class' => 'laudi-stacked-table'])
+            ->defaultSort('updated_at', 'desc')
+            ->stackedOnMobile()
+            ->searchPlaceholder('Pesquisar Ebooks')
+            ->emptyStateHeading('Ainda sem Ebooks')
+            ->emptyStateDescription('Cria o primeiro Ebook e envia o PDF para começar o catálogo.')
+            ->emptyStateIcon('heroicon-o-book-open')
             ->poll('10s');
     }
 }

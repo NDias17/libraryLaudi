@@ -1,0 +1,283 @@
+{
+    "gerado_em": "2026-12-25T11:29:20.205Z",
+    "resultado": "27/27 PASS",
+    "resultados": [
+        {
+            "name": "login usa identidade da marca e cartão arredondado",
+            "status": "PASS",
+            "detail": "cartão 28px"
+        },
+        {
+            "name": "login em modo escuro mantém legibilidade da marca",
+            "status": "PASS",
+            "detail": "html.dark ativo"
+        },
+        {
+            "name": "login mobile sem scroll horizontal",
+            "status": "PASS",
+            "detail": "scroll 390/390"
+        },
+        {
+            "name": "dashboard admin usa sidebar rubor e nome no fundo",
+            "status": "PASS",
+            "detail": "ativo rgb(255, 228, 236)"
+        },
+        {
+            "name": "dashboard admin em modo escuro é coerente",
+            "status": "PASS",
+            "detail": "fundo rgb(18, 9, 22)"
+        },
+        {
+            "name": "dashboard admin em tablet sem scroll horizontal",
+            "status": "PASS",
+            "detail": "scroll 1024/1024"
+        },
+        {
+            "name": "dashboard admin mantém layout sem scroll horizontal",
+            "status": "PASS",
+            "detail": "scroll 1440/1440"
+        },
+        {
+            "name": "lista de Ebooks cabe no ecrã e usa acções em ícone",
+            "status": "PASS",
+            "detail": "tabela 1103/1102"
+        },
+        {
+            "name": "lista de Ebooks em tablet usa cartões sem scroll horizontal",
+            "status": "PASS",
+            "detail": "display block; scroll 1024/1024"
+        },
+        {
+            "name": "editar Ebook mostra fluxo editorial e estado do processamento",
+            "status": "PASS",
+            "detail": "publicação e processamento visíveis"
+        },
+        {
+            "name": "ver Ebook mostra estado publicado e acções editoriais",
+            "status": "PASS",
+            "detail": "infolist em secções"
+        },
+        {
+            "name": "modal de confirmação de publicação é coerente com o tema",
+            "status": "PASS",
+            "detail": "modal aberto e fechado"
+        },
+        {
+            "name": "lista de Compras cabe no ecrã e mostra acções de revisão",
+            "status": "PASS",
+            "detail": "tabela 1102/1102"
+        },
+        {
+            "name": "detalhe de compra usa secções, breadcrumbs e comprovativo",
+            "status": "PASS",
+            "detail": "secções e comprovativo visíveis"
+        },
+        {
+            "name": "Avaliações admin vê ocultas, acções e sem breadcrumbs de lista",
+            "status": "PASS",
+            "detail": "admin com moderação"
+        },
+        {
+            "name": "Regras de leitura admin mostram abas, campos e guardar",
+            "status": "PASS",
+            "detail": "abas e guardar visíveis"
+        },
+        {
+            "name": "guardar regras mostra toast de sucesso",
+            "status": "PASS",
+            "detail": "toast visível"
+        },
+        {
+            "name": "Regras de cupões admin mostram aviso e estado vazio",
+            "status": "PASS",
+            "detail": "aviso e vazio visíveis"
+        },
+        {
+            "name": "Conteúdo do site mantém abas e campos do editor",
+            "status": "PASS",
+            "detail": "editor em abas"
+        },
+        {
+            "name": "detalhe de compra mobile sem scroll horizontal",
+            "status": "PASS",
+            "detail": "scroll 390/390"
+        },
+        {
+            "name": "dashboard mobile empilha widgets sem scroll horizontal",
+            "status": "PASS",
+            "detail": "scroll 390/390"
+        },
+        {
+            "name": "menu mobile abre com nome e saída no fundo",
+            "status": "PASS",
+            "detail": "sidebar aberta"
+        },
+        {
+            "name": "tabela de Ebooks transforma linhas em cartões no mobile",
+            "status": "PASS",
+            "detail": "display block; scroll 390/390"
+        },
+        {
+            "name": "dashboard developer mostra estado técnico sem compras",
+            "status": "PASS",
+            "detail": "dashboard técnico isolado"
+        },
+        {
+            "name": "Avaliações developer só mostra visíveis e sem acções",
+            "status": "PASS",
+            "detail": "apenas visíveis"
+        },
+        {
+            "name": "Regras de leitura developer são só leitura",
+            "status": "PASS",
+            "detail": "campos desactivados, sem guardar"
+        },
+        {
+            "name": "Regras de cupões developer são só leitura",
+            "status": "PASS",
+            "detail": "campos desactivados, sem guardar"
+        }
+    ],
+    "capturas": [
+        "01-login-desktop.png",
+        "02-login-dark.png",
+        "03-login-mobile.png",
+        "04-dashboard-admin-desktop.png",
+        "05-dashboard-admin-dark.png",
+        "06-dashboard-admin-tablet.png",
+        "07-ebooks-list-desktop.png",
+        "08-ebooks-list-tablet.png",
+        "09-ebook-edit-desktop.png",
+        "10-ebook-view-desktop.png",
+        "11-ebook-publish-modal.png",
+        "12-purchases-list-desktop.png",
+        "13-purchase-detail-desktop.png",
+        "14-reviews-admin-desktop.png",
+        "15-reading-rules-admin-desktop.png",
+        "16-toast-regras.png",
+        "17-coupon-rules-admin-desktop.png",
+        "18-site-content-admin-desktop.png",
+        "19-purchase-detail-mobile.png",
+        "20-dashboard-admin-mobile.png",
+        "21-dashboard-admin-mobile-menu.png",
+        "22-ebooks-list-mobile.png",
+        "23-dashboard-developer-desktop.png",
+        "24-reviews-developer-desktop.png",
+        "25-reading-rules-developer-desktop.png",
+        "26-coupon-rules-developer-desktop.png"
+    ],
+    "medicoes": {
+        "login-desktop": {
+            "viewport": 1440,
+            "pageScrollWidth": 1440,
+            "bodyScrollWidth": 1440,
+            "table": null,
+            "activeSidebarBg": null,
+            "simpleMainRadius": "28px"
+        },
+        "login-mobile": {
+            "viewport": 390,
+            "pageScrollWidth": 390,
+            "bodyScrollWidth": 390,
+            "table": null,
+            "activeSidebarBg": null,
+            "simpleMainRadius": "24px"
+        },
+        "dashboard-admin-desktop": {
+            "viewport": 1440,
+            "pageScrollWidth": 1440,
+            "bodyScrollWidth": 1440,
+            "table": {
+                "scrollWidth": 538,
+                "clientWidth": 538
+            },
+            "activeSidebarBg": "rgb(255, 228, 236)",
+            "simpleMainRadius": null
+        },
+        "dashboard-admin-tablet": {
+            "viewport": 1024,
+            "pageScrollWidth": 1024,
+            "bodyScrollWidth": 1024,
+            "table": {
+                "scrollWidth": 686,
+                "clientWidth": 686
+            },
+            "activeSidebarBg": "rgb(255, 228, 236)",
+            "simpleMainRadius": null
+        },
+        "dashboard-admin-desktop-2": {
+            "viewport": 1440,
+            "pageScrollWidth": 1440,
+            "bodyScrollWidth": 1440,
+            "table": {
+                "scrollWidth": 538,
+                "clientWidth": 538
+            },
+            "activeSidebarBg": "rgb(255, 228, 236)",
+            "simpleMainRadius": null
+        },
+        "ebooks-desktop": {
+            "viewport": 1440,
+            "pageScrollWidth": 1440,
+            "bodyScrollWidth": 1440,
+            "table": {
+                "scrollWidth": 1103,
+                "clientWidth": 1102
+            },
+            "activeSidebarBg": "rgb(255, 228, 236)",
+            "simpleMainRadius": null
+        },
+        "ebooks-tablet": {
+            "viewport": 1024,
+            "pageScrollWidth": 1024,
+            "bodyScrollWidth": 1024,
+            "table": {
+                "scrollWidth": 686,
+                "clientWidth": 686
+            },
+            "activeSidebarBg": "rgb(255, 228, 236)",
+            "simpleMainRadius": null
+        },
+        "purchases-desktop": {
+            "viewport": 1440,
+            "pageScrollWidth": 1440,
+            "bodyScrollWidth": 1440,
+            "table": {
+                "scrollWidth": 1102,
+                "clientWidth": 1102
+            },
+            "activeSidebarBg": "rgb(255, 228, 236)",
+            "simpleMainRadius": null
+        },
+        "purchase-mobile": {
+            "viewport": 390,
+            "pageScrollWidth": 390,
+            "bodyScrollWidth": 390,
+            "table": null,
+            "activeSidebarBg": "rgb(255, 228, 236)",
+            "simpleMainRadius": null
+        },
+        "dashboard-admin-mobile": {
+            "viewport": 390,
+            "pageScrollWidth": 390,
+            "bodyScrollWidth": 390,
+            "table": {
+                "scrollWidth": 356,
+                "clientWidth": 356
+            },
+            "activeSidebarBg": "rgb(255, 228, 236)",
+            "simpleMainRadius": null
+        },
+        "ebooks-mobile": {
+            "viewport": 390,
+            "pageScrollWidth": 390,
+            "bodyScrollWidth": 390,
+            "table": {
+                "scrollWidth": 356,
+                "clientWidth": 356
+            },
+            "activeSidebarBg": "rgb(255, 228, 236)",
+            "simpleMainRadius": null
+        }
+    }
+}

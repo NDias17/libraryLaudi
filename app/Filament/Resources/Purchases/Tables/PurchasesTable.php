@@ -34,7 +34,7 @@ class PurchasesTable
                 TextColumn::make('user.email')
                     ->label('Email')
                     ->searchable()
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('ebook.title')
                     ->label('Ebook')
                     ->searchable()
@@ -48,7 +48,7 @@ class PurchasesTable
                     ->formatStateUsing(fn (int $state): string => $state > 0
                         ? '−'.number_format($state, 0, ',', '.').' Kz'
                         : '—')
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('coupon.percentage')
                     ->label('Cupão')
                     ->formatStateUsing(fn (?int $state, Purchase $record): string => match (true) {
@@ -57,7 +57,7 @@ class PurchasesTable
                         $record->status === PurchaseStatus::Cancelada => $state.'% (libertado)',
                         default => $state.'%',
                     })
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('status')
                     ->label('Estado')
                     ->badge()
@@ -70,7 +70,7 @@ class PurchasesTable
                 TextColumn::make('reviewed_at')
                     ->label('Revista em')
                     ->dateTime('d/m/Y H:i')
-                    ->toggleable()
+                    ->toggleable(isToggledHiddenByDefault: true)
                     ->sortable(),
             ])
             ->filters([
@@ -79,8 +79,17 @@ class PurchasesTable
                     ->options(PurchaseStatus::options()),
             ])
             ->recordActions([
-                ViewAction::make(),
-                ...PurchaseActions::all(),
-            ]);
+                ViewAction::make()
+                    ->iconButton()
+                    ->tooltip('Ver compra'),
+                ...PurchaseActions::all(iconOnly: true),
+            ])
+            ->extraAttributes(['class' => 'laudi-stacked-table'])
+            ->defaultSort('created_at', 'desc')
+            ->stackedOnMobile()
+            ->searchPlaceholder('Pesquisar compras')
+            ->emptyStateHeading('Ainda sem compras')
+            ->emptyStateDescription('As compras criadas pelas leitoras aparecem aqui para validação.')
+            ->emptyStateIcon('heroicon-o-shopping-bag');
     }
 }

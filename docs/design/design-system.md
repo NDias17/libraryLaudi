@@ -127,9 +127,14 @@ Componentes Breeze existentes foram alinhados com o sistema:
   `laudi-secundario`, `laudi-linha`; os nomes antigos
   (`laudi-ivory`, `laudi-sand`, `laudi-cocoa`, `laudi-dark`) ficam como
   aliases para os widgets existentes até à #193.
-- A reestruturação visual do painel (sidebar branca, item activo em rubor,
-  tabelas em cartões no telemóvel, breadcrumbs, login, formulários) é feita
-  na **#193**; o tema suporta claro/escuro nativo do Filament.
+- A reestruturação visual do painel foi feita na **#193**:
+  `resources/css/filament/admin/theme.css` define os tokens claro/escuro,
+  sidebar branca com item activo em rubor e nome no fundo, topbar e pesquisa
+  arredondadas, login em cartão, tabelas em cartões no telemóvel, ações em
+  botão de ícone com tooltip, formulários/uploads, modais, toasts e estados
+  vazios. Os ecrãs principais usam secções (Ebooks/Compras) e mantêm os
+  breadcrumbs só em páginas aninhadas. Evidência visual mobile/tablet/desktop:
+  [`docs/qa/painel-redesign/`](../qa/painel-redesign/README.md).
 
 ## CSS alinhados
 

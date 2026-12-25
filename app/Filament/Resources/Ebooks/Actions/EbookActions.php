@@ -126,13 +126,27 @@ final class EbookActions
     /**
      * @return array<int, Action>
      */
-    public static function all(): array
+    public static function all(bool $iconOnly = false): array
     {
-        return [
+        $actions = [
             self::reprocess(),
             self::classifyLegacy(),
             self::publish(),
             self::unpublish(),
         ];
+
+        if (! $iconOnly) {
+            return $actions;
+        }
+
+        return array_map(static function (Action $action): Action {
+            $action->iconButton();
+
+            if (! $action->hasTooltip()) {
+                $action->tooltip($action->getLabel());
+            }
+
+            return $action;
+        }, $actions);
     }
 }

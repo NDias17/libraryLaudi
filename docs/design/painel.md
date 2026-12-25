@@ -1,5 +1,9 @@
 # Painel de administração — especificação de design
 
+> Nota: o tema visual do painel foi actualizado na [#193](https://github.com/NDias17/libraryLaudi/issues/193)
+> para a paleta da ronda 1 do redesign. Ver [`design-system.md`](design-system.md) e a
+> evidência em [`docs/qa/painel-redesign/`](../qa/painel-redesign/README.md).
+>
 > Issue: [#120](https://github.com/NDias17/libraryLaudi/issues/120) · Estado: pronto para revisão
 > Evidência visual: [`docs/qa/painel/`](../qa/painel/README.md)
 > Regras de produto: [`PLANO.md`](../../PLANO.md)
