@@ -78,11 +78,10 @@ Só mudam os nomes e as cores no ecrã. Os valores guardados na base de dados fi
 - Os textos auxiliares de «Recuperar» e «Verificar email», e «A eliminação é permanente».
 - Os textos escritos para erros, diálogos e emails.
 - Os textos legais e as duas respostas das perguntas frequentes que dependem da Laura.
-- A estante sem livros publicados, que não está desenhada.
 
 ## Ainda por desenhar
 
-- Confirmar no código que emails existem. Estão desenhados cinco: confirmar email, redefinir palavra-passe, compra aprovada, compra rejeitada e cupão.
+- Emails: estão desenhados os sete (confirmar email, redefinir palavra-passe, compra criada, comprovativo para revisão, compra aprovada, compra rejeitada e cupão), com os assuntos e botões da especificação. A frase de pagamento da «Compra criada» é a que a app usa hoje e trata por «você» («Liquide», «conserve»); falta decidir se passa a «tu».
 - No painel, a cor primária passa de cacau (#513B2D) para Framboesa (#C2185B). A especificação do painel (#120) tem de ser actualizada.
 
 ## Painel de administração
@@ -123,3 +122,40 @@ A confirmar antes de publicar: a frase sobre cupões para quem conquista medalha
 | Talão | Imprime-se linha a linha e o carimbo bate no fim | Ao rolar |
 
 Com `prefers-reduced-motion` todas as animações e transições ficam desligadas. A entrada das secções ao rolar a página inicial é um extra: onde o navegador não a suporta, o conteúdo aparece normalmente.
+
+## Conteúdo editável da landing (proposta por aprovar)
+
+Usa só campos que o painel já tem, por isso os ecrãs de «Conteúdo do site» não mudam.
+
+| Parte da landing nova | Campos do painel |
+| --- | --- |
+| Paleta, tom Início | Hero: eyebrow, título, texto, botões e linha de confiança |
+| Paleta, tom Amostra | Amostra do leitor |
+| Paleta, outros tons | Textos fixos no código |
+| Tira um da estante | Livros em destaque: título, introdução, livros, mensagem sem livros, botão e preços validados. Mostra até 3 |
+| Fita | Texto fixo no código |
+| Comprar é simples | Como funciona: título, passos e botão |
+| Perguntas frequentes e concierge | Os mesmos de hoje |
+| Rodapé | CTA final e footer: só os campos do rodapé |
+
+A decidir: a landing nova não tem a secção de avaliações das leitoras (que só aparece quando há avaliações) nem o CTA final, que existem hoje. A imagem do hero também deixa de ser usada.
+
+## Especificação do painel (#120): alteração a fazer
+
+Texto para colar na issue:
+
+> A cor primária do painel passa de cacau (#513B2D) para Framboesa (#C2185B), com texto branco. O item activo da navegação usa fundo Rubor (#FFE4EC) e o texto principal é Ameixa (#2E0F33).
+
+## Assets e verificação visual
+
+Os ícones vão no ficheiro laudi-maison-icones.zip, incluindo o favicon.ico (16, 32 e 48 px) que substitui o `public/favicon.ico` vazio.
+
+Lista a verificar em cada ecrã implementado:
+
+- [ ] Cores e tipografia iguais às deste documento.
+- [ ] Telemóvel (390 px) e computador (1280 px), sem deslocamento horizontal.
+- [ ] Alvos de toque com pelo menos 44 px e foco visível com o teclado.
+- [ ] Contraste AA; pêssego nunca com texto branco.
+- [ ] Estados vazio, a carregar, erro e sucesso, quando o ecrã os tem.
+- [ ] Animações conforme a tabela e desligadas com `prefers-reduced-motion`.
+- [ ] Preços por validar mostram «Preço a confirmar»; sem dados de pagamento inventados.
