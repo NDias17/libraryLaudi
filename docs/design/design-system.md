@@ -4,7 +4,9 @@
 > Este documento é a fonte de verdade para tokens, componentes, movimento e
 > acessibilidade. O contrato de produto e de permissões continua em
 > [`docs/product/ui-ux-map.md`](../product/ui-ux-map.md).
-> Handoff original: [`redesign-ronda-1-handoff.md`](redesign-ronda-1-handoff.md).
+> Handoff: [`redesign-ronda-1-handoff.md`](redesign-ronda-1-handoff.md).
+> Artefactos finais do designer (ronda 1, corrigidos): [`redesign-ronda-1/`](redesign-ronda-1/)
+> — export completo com os artboards HTML, `canvas.json` e README.
 
 ## Paleta
 
@@ -109,13 +111,15 @@ Componentes Breeze existentes foram alinhados com o sistema:
 ## Marca e ícones
 
 - Símbolo/wordmark: SVG da página com canto dobrado e monograma `LM`
-  (`BrandMark` e `public/favicon.svg`).
-- Favicon/app icons: `public/favicon.svg`, `public/favicon.ico`,
-  `public/favicon-32x32.png`, `public/apple-touch-icon.png`,
-  `public/icon-192.png`, `public/icon-512.png`,
-  `public/icon-maskable-512.png` (fundo framboesa, margem segura) e
-  `public/site.webmanifest`.
-- Linkados em `resources/views/app.blade.php`.
+  (`BrandMark` e `public/favicon.svg`, que usa o `icon.svg` do lote de ícones do
+  designer).
+- Favicon/app icons finais (`laudi-maison-icones.zip`): `public/favicon.ico`
+  (16/32/48 px), `public/favicon-16.png`, `public/favicon-32x32.png`,
+  `public/apple-touch-icon.png` (180 px), `public/icon-192.png`,
+  `public/icon-512.png`, `public/icon-maskable-512.png` (fundo framboesa,
+  margem segura), `public/icon-maskable.svg` e `public/site.webmanifest`.
+- Linkados em `resources/views/app.blade.php` e `public/site.webmanifest`;
+  cobertos por `tests/Feature/BrandAssetsTest.php`.
 
 ## Painel Filament
 
@@ -151,14 +155,20 @@ O título do Ebook também ocupa o centro do HUD do leitor. O cancelamento usa o
 alertdialog desenhado na issue: mantém os textos exactos do aviso e esclarece
 que um cupão libertado não se aplica à nova compra.
 
+Entregue na #188 (correcções finais do designer): sete ecrãs de email
+(incluindo «Compra criada» e «Comprovativo para revisão»), estados vazios da
+estante da landing, ícones/favicon finais, proposta de conteúdo editável da
+landing e especificação do painel actualizada em [`painel.md`](painel.md).
+
 Continuam por validar antes de implementar:
 
 - Textos auxiliares de recuperar/verificar email, textos de erros e outros
   diálogos/emails, e textos legais/FAQ da Laura.
 - Nova secção «Os meus livros» na biblioteca e cancelamento de compra antes
   da aprovação (alterações de servidor/produto; ver handoff, issues 1 e 2).
-- Estrutura da nova página inicial e quais os campos do módulo de conteúdo
-  que passam a ser editáveis (#190 / painel #193).
+- Aprovação da proposta de conteúdo editável e estrutura da nova página
+  inicial (#190 / painel #193); a landing nova não inclui avaliações nem CTA
+  final e deixa de usar a imagem do hero.
 - A frase sobre cupões para quem conquista medalhas face às regras reais.
 
 ## Checklist de QA visual
