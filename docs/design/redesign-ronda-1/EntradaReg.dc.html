@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Criar conta</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:#C2185B}a:hover{color:#2E0F33}a:focus-visible,button:focus-visible,label:focus-within{outline:3px solid #2E0F33;outline-offset:2px}
+/* lm-motion */
+@keyframes lm-in{from{opacity:0;transform:translateY(12px)}}
+@keyframes lm-fade{from{opacity:0}}
+@keyframes lm-dlg{from{opacity:0;transform:translateY(24px) scale(.96)}}
+@keyframes lm-side{from{transform:translateX(-100%)}}
+@keyframes lm-toast{from{opacity:0;transform:translateX(24px)}}
+@keyframes lm-grow{from{clip-path:inset(0 100% 0 0)}}
+main>*:not(:only-child),main>div:only-child>*{animation:lm-in .32s cubic-bezier(.2,.8,.2,1) backwards}
+main>*:nth-child(2),main>div:only-child>*:nth-child(2){animation-delay:.05s}
+main>*:nth-child(3),main>div:only-child>*:nth-child(3){animation-delay:.1s}
+main>*:nth-child(n+4),main>div:only-child>*:nth-child(n+4){animation-delay:.15s}
+[style*="rgba(46,15,51,.45)"]{animation:lm-fade .2s ease-out backwards}
+[role=dialog]{animation:lm-dlg .26s cubic-bezier(.2,.8,.2,1) backwards}
+[role=toolbar]{animation:lm-dlg .18s ease-out backwards}
+[style*="rgba(46,15,51,.55)"]{animation:lm-fade .2s ease-out backwards}
+[role=status]{animation:lm-toast .3s cubic-bezier(.2,.8,.2,1) backwards}
+nav[aria-label=Menu]{animation:lm-side .26s cubic-bezier(.2,.8,.2,1) backwards}
+[role=img]>div,[role=progressbar]>div>div{animation:lm-grow .7s .15s cubic-bezier(.2,.8,.2,1) backwards}
+details[open]>p{animation:lm-in .2s ease-out backwards}
+button,a{transition:transform .12s ease-out,filter .12s ease-out,background-color .2s ease-out}
+button:active,a:active{transform:scale(.97)}
+@media (hover:hover){button:hover,a:hover{filter:brightness(.95)}}
+@supports (animation-timeline:view()){#livros>*,#como>*,footer>*{animation:lm-in linear backwards;animation-timeline:view();animation-range:entry 0% entry 60%}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="box-sizing:border-box;background:#FFFFFF;color:#2E0F33;font-family:'Instrument Sans',sans-serif;font-size:16px;line-height:1.5">
+<div style="width:1280px"><dc-import name="Entrada" ecra="registo" hint-size="1280px,820px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+renderVals() {
+const m = (this.props.device ?? 'desktop') === 'mobile';
+return {};
+}
+}
+</script>
+</body>
+</html>

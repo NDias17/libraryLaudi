@@ -1,0 +1,1296 @@
+{
+  "artboards": [
+    {
+      "file": "Marca.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 880,
+      "title": "Marca: escolhe o caminho",
+      "page": "r2"
+    },
+    {
+      "file": "Landing.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 3272,
+      "title": "PC: a paleta (toca nos tons)",
+      "page": "r9",
+      "is_interactive": true
+    },
+    {
+      "file": "LandingTel.dc.html",
+      "x": 1360,
+      "y": 0,
+      "w": 390,
+      "h": 4138,
+      "title": "Telemóvel: a paleta",
+      "page": "r9",
+      "is_interactive": true
+    },
+    {
+      "file": "Inicio.dc.html",
+      "x": 0,
+      "y": 4910,
+      "w": 1280,
+      "h": 900,
+      "title": "Início (PC)",
+      "page": "r2"
+    },
+    {
+      "file": "InicioTel.dc.html",
+      "x": 1360,
+      "y": 4910,
+      "w": 390,
+      "h": 1190,
+      "title": "Início (telemóvel)",
+      "page": "r2"
+    },
+    {
+      "file": "Biblioteca.dc.html",
+      "x": 0,
+      "y": 6260,
+      "w": 1280,
+      "h": 1040,
+      "title": "Biblioteca: Os meus livros (PC)",
+      "page": "r2",
+      "is_interactive": true
+    },
+    {
+      "file": "BibliotecaTel.dc.html",
+      "x": 1360,
+      "y": 6260,
+      "w": 390,
+      "h": 1190,
+      "title": "Biblioteca: Os meus livros (telemóvel)",
+      "page": "r2",
+      "is_interactive": true
+    },
+    {
+      "file": "Livro2.dc.html",
+      "x": 0,
+      "y": 7610,
+      "w": 1280,
+      "h": 640,
+      "title": "Detalhe do Ebook (PC)",
+      "page": "r2"
+    },
+    {
+      "file": "LivroTel.dc.html",
+      "x": 1360,
+      "y": 7610,
+      "w": 390,
+      "h": 1060,
+      "title": "Detalhe do Ebook (telemóvel)",
+      "page": "r2"
+    },
+    {
+      "file": "Compra2.dc.html",
+      "x": 0,
+      "y": 8830,
+      "w": 1280,
+      "h": 940,
+      "title": "Compra (PC)",
+      "page": "r2",
+      "is_interactive": true
+    },
+    {
+      "file": "CompraTel.dc.html",
+      "x": 1360,
+      "y": 8830,
+      "w": 390,
+      "h": 1320,
+      "title": "Compra (telemóvel)",
+      "page": "r2",
+      "is_interactive": true
+    },
+    {
+      "file": "Leitor.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 800,
+      "title": "PC: Leitura, página a página",
+      "page": "r4",
+      "is_interactive": true
+    },
+    {
+      "file": "LeitorSel.dc.html",
+      "x": 1360,
+      "y": 0,
+      "w": 1280,
+      "h": 800,
+      "title": "PC: Selecção de texto",
+      "page": "r4",
+      "is_interactive": true
+    },
+    {
+      "file": "LeitorNota.dc.html",
+      "x": 2720,
+      "y": 0,
+      "w": 1280,
+      "h": 800,
+      "title": "PC: Editor de nota ao lado",
+      "page": "r4",
+      "is_interactive": true
+    },
+    {
+      "file": "LeitorCtrl.dc.html",
+      "x": 0,
+      "y": 920,
+      "w": 1280,
+      "h": 800,
+      "title": "PC: Controlos",
+      "page": "r4",
+      "is_interactive": true
+    },
+    {
+      "file": "LeitorFim.dc.html",
+      "x": 1360,
+      "y": 920,
+      "w": 1280,
+      "h": 800,
+      "title": "PC: Fim do livro",
+      "page": "r4",
+      "is_interactive": true
+    },
+    {
+      "file": "TelLer.dc.html",
+      "x": 0,
+      "y": 1960,
+      "w": 390,
+      "h": 800,
+      "title": "Telemóvel: Leitura",
+      "page": "r4",
+      "is_interactive": true
+    },
+    {
+      "file": "TelCont.dc.html",
+      "x": 470,
+      "y": 1960,
+      "w": 390,
+      "h": 800,
+      "title": "Telemóvel: Contínua",
+      "page": "r4",
+      "is_interactive": true
+    },
+    {
+      "file": "TelCtrl.dc.html",
+      "x": 940,
+      "y": 1960,
+      "w": 390,
+      "h": 800,
+      "title": "Telemóvel: Controlos",
+      "page": "r4",
+      "is_interactive": true
+    },
+    {
+      "file": "TelSel.dc.html",
+      "x": 1410,
+      "y": 1960,
+      "w": 390,
+      "h": 800,
+      "title": "Telemóvel: Selecção",
+      "page": "r4",
+      "is_interactive": true
+    },
+    {
+      "file": "TelNota.dc.html",
+      "x": 1880,
+      "y": 1960,
+      "w": 390,
+      "h": 800,
+      "title": "Telemóvel: Nova nota",
+      "page": "r4",
+      "is_interactive": true
+    },
+    {
+      "file": "TelNotas.dc.html",
+      "x": 2350,
+      "y": 1960,
+      "w": 390,
+      "h": 800,
+      "title": "Telemóvel: Notas do livro",
+      "page": "r4",
+      "is_interactive": true
+    },
+    {
+      "file": "TelLoad.dc.html",
+      "x": 0,
+      "y": 2880,
+      "w": 390,
+      "h": 800,
+      "title": "Telemóvel: A carregar",
+      "page": "r4",
+      "is_interactive": true
+    },
+    {
+      "file": "TelDegu.dc.html",
+      "x": 470,
+      "y": 2880,
+      "w": 390,
+      "h": 800,
+      "title": "Telemóvel: Fim da degustação",
+      "page": "r4",
+      "is_interactive": true
+    },
+    {
+      "file": "TelFim.dc.html",
+      "x": 940,
+      "y": 2880,
+      "w": 390,
+      "h": 800,
+      "title": "Telemóvel: Fim do livro",
+      "page": "r4",
+      "is_interactive": true
+    },
+    {
+      "file": "TelErro.dc.html",
+      "x": 1410,
+      "y": 2880,
+      "w": 390,
+      "h": 800,
+      "title": "Telemóvel: Erro de ligação",
+      "page": "r4",
+      "is_interactive": true
+    },
+    {
+      "file": "TelMedalha.dc.html",
+      "x": 1880,
+      "y": 2880,
+      "w": 390,
+      "h": 800,
+      "title": "Telemóvel: Medalha",
+      "page": "r4",
+      "is_interactive": true
+    },
+    {
+      "file": "LeitorVer.dc.html",
+      "x": 2720,
+      "y": 920,
+      "w": 1280,
+      "h": 800,
+      "title": "PC: Nota guardada",
+      "page": "r4",
+      "is_interactive": true
+    },
+    {
+      "file": "TelVer.dc.html",
+      "x": 2350,
+      "y": 2880,
+      "w": 390,
+      "h": 800,
+      "title": "Telemóvel: Nota guardada",
+      "page": "r4",
+      "is_interactive": true
+    },
+    {
+      "file": "Entrada.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 820,
+      "title": "PC: Entrar",
+      "page": "r5"
+    },
+    {
+      "file": "EntradaReg.dc.html",
+      "x": 1360,
+      "y": 0,
+      "w": 1280,
+      "h": 820,
+      "title": "PC: Criar conta",
+      "page": "r5"
+    },
+    {
+      "file": "Tel_login.dc.html",
+      "x": 0,
+      "y": 980,
+      "w": 390,
+      "h": 860,
+      "title": "Telemóvel: Entrar",
+      "page": "r5"
+    },
+    {
+      "file": "Tel_registo.dc.html",
+      "x": 470,
+      "y": 980,
+      "w": 390,
+      "h": 860,
+      "title": "Telemóvel: Criar conta",
+      "page": "r5"
+    },
+    {
+      "file": "Tel_recuperar.dc.html",
+      "x": 940,
+      "y": 980,
+      "w": 390,
+      "h": 860,
+      "title": "Telemóvel: Recuperar",
+      "page": "r5"
+    },
+    {
+      "file": "Tel_verificar.dc.html",
+      "x": 1410,
+      "y": 980,
+      "w": 390,
+      "h": 860,
+      "title": "Telemóvel: Verificar email",
+      "page": "r5"
+    },
+    {
+      "file": "Notas.dc.html",
+      "x": 0,
+      "y": 2000,
+      "w": 1280,
+      "h": 820,
+      "title": "PC: Notas",
+      "page": "r5"
+    },
+    {
+      "file": "NotasTel.dc.html",
+      "x": 1360,
+      "y": 2000,
+      "w": 390,
+      "h": 1050,
+      "title": "Telemóvel: Notas",
+      "page": "r5"
+    },
+    {
+      "file": "Cupoes.dc.html",
+      "x": 0,
+      "y": 3210,
+      "w": 1280,
+      "h": 820,
+      "title": "PC: Cupões",
+      "page": "r5"
+    },
+    {
+      "file": "CupoesTel.dc.html",
+      "x": 1360,
+      "y": 3210,
+      "w": 390,
+      "h": 900,
+      "title": "Telemóvel: Cupões",
+      "page": "r5"
+    },
+    {
+      "file": "Medalhas.dc.html",
+      "x": 0,
+      "y": 4270,
+      "w": 1280,
+      "h": 820,
+      "title": "PC: Medalhas",
+      "page": "r5"
+    },
+    {
+      "file": "MedalhasTel.dc.html",
+      "x": 1360,
+      "y": 4270,
+      "w": 390,
+      "h": 1200,
+      "title": "Telemóvel: Medalhas",
+      "page": "r5"
+    },
+    {
+      "file": "Perfil.dc.html",
+      "x": 0,
+      "y": 5630,
+      "w": 1280,
+      "h": 900,
+      "title": "PC: Perfil",
+      "page": "r5"
+    },
+    {
+      "file": "PerfilTel.dc.html",
+      "x": 1360,
+      "y": 5630,
+      "w": 390,
+      "h": 1400,
+      "title": "Telemóvel: Perfil",
+      "page": "r5"
+    },
+    {
+      "file": "Catalogo.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "PC: Catálogo",
+      "page": "r6"
+    },
+    {
+      "file": "CatalogoTel.dc.html",
+      "x": 1360,
+      "y": 0,
+      "w": 390,
+      "h": 1300,
+      "title": "Telemóvel: Catálogo",
+      "page": "r6"
+    },
+    {
+      "file": "CatalogoVazio.dc.html",
+      "x": 1830,
+      "y": 0,
+      "w": 390,
+      "h": 900,
+      "title": "Telemóvel: Catálogo vazio",
+      "page": "r6"
+    },
+    {
+      "file": "Legal.dc.html",
+      "x": 0,
+      "y": 1460,
+      "w": 1280,
+      "h": 820,
+      "title": "PC: Termos",
+      "page": "r6"
+    },
+    {
+      "file": "LegalTel.dc.html",
+      "x": 1360,
+      "y": 1460,
+      "w": 390,
+      "h": 820,
+      "title": "Telemóvel: Privacidade",
+      "page": "r6"
+    },
+    {
+      "file": "Erro.dc.html",
+      "x": 0,
+      "y": 2440,
+      "w": 1280,
+      "h": 820,
+      "title": "PC: 404",
+      "page": "r6"
+    },
+    {
+      "file": "ErronaoEncontrada.dc.html",
+      "x": 1360,
+      "y": 2440,
+      "w": 390,
+      "h": 820,
+      "title": "Telemóvel: 404",
+      "page": "r6"
+    },
+    {
+      "file": "ErrosemAcesso.dc.html",
+      "x": 1830,
+      "y": 2440,
+      "w": 390,
+      "h": 820,
+      "title": "Telemóvel: 403",
+      "page": "r6"
+    },
+    {
+      "file": "ErrosemLivro.dc.html",
+      "x": 2300,
+      "y": 2440,
+      "w": 390,
+      "h": 820,
+      "title": "Telemóvel: Sem o livro",
+      "page": "r6"
+    },
+    {
+      "file": "Dialogos.dc.html",
+      "x": 0,
+      "y": 3420,
+      "w": 1280,
+      "h": 760,
+      "title": "PC: Nova palavra-passe",
+      "page": "r6"
+    },
+    {
+      "file": "Dlgconfirmar.dc.html",
+      "x": 1360,
+      "y": 3420,
+      "w": 390,
+      "h": 760,
+      "title": "Telemóvel: Confirmar palavra-passe",
+      "page": "r6"
+    },
+    {
+      "file": "Dlgeliminar.dc.html",
+      "x": 1830,
+      "y": 3420,
+      "w": 390,
+      "h": 760,
+      "title": "Telemóvel: Eliminar conta",
+      "page": "r6"
+    },
+    {
+      "file": "DlgeditarNota.dc.html",
+      "x": 2300,
+      "y": 3420,
+      "w": 390,
+      "h": 760,
+      "title": "Telemóvel: Editar nota",
+      "page": "r6"
+    },
+    {
+      "file": "DlgapagarNota.dc.html",
+      "x": 2770,
+      "y": 3420,
+      "w": 390,
+      "h": 760,
+      "title": "Telemóvel: Apagar nota",
+      "page": "r6"
+    },
+    {
+      "file": "Email.dc.html",
+      "x": 0,
+      "y": 1660,
+      "w": 600,
+      "h": 720,
+      "title": "Email: Confirmar email",
+      "page": "r7"
+    },
+    {
+      "file": "Emailredefinir.dc.html",
+      "x": 680,
+      "y": 1660,
+      "w": 600,
+      "h": 720,
+      "title": "Email: Redefinir palavra-passe",
+      "page": "r7"
+    },
+    {
+      "file": "Emailaprovada.dc.html",
+      "x": 1360,
+      "y": 1660,
+      "w": 600,
+      "h": 720,
+      "title": "Email: Compra aprovada",
+      "page": "r7"
+    },
+    {
+      "file": "Emailrejeitada.dc.html",
+      "x": 2040,
+      "y": 1660,
+      "w": 600,
+      "h": 720,
+      "title": "Email: Compra rejeitada",
+      "page": "r7"
+    },
+    {
+      "file": "Emailcupao.dc.html",
+      "x": 2720,
+      "y": 1660,
+      "w": 600,
+      "h": 720,
+      "title": "Email: Cupão",
+      "page": "r7"
+    },
+    {
+      "file": "Icones.dc.html",
+      "x": 0,
+      "y": 2540,
+      "w": 1280,
+      "h": 420,
+      "title": "Ícones",
+      "page": "r7"
+    },
+    {
+      "file": "Adm_inicio.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "PC: Painel",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_inicioDev.dc.html",
+      "x": 1360,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "PC: Painel (developer)",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_notificacoes.dc.html",
+      "x": 2720,
+      "y": 0,
+      "w": 1280,
+      "h": 900,
+      "title": "PC: Notificações",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_entrar.dc.html",
+      "x": 4080,
+      "y": 0,
+      "w": 1280,
+      "h": 932,
+      "title": "PC: Entrar no painel",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_ebooks.dc.html",
+      "x": 0,
+      "y": 1112,
+      "w": 1280,
+      "h": 900,
+      "title": "PC: Ebooks",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_ebooksVazio.dc.html",
+      "x": 1360,
+      "y": 1112,
+      "w": 1280,
+      "h": 900,
+      "title": "PC: Ebooks vazio",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_publicar.dc.html",
+      "x": 2720,
+      "y": 1112,
+      "w": 1280,
+      "h": 900,
+      "title": "PC: Publicar (confirmação)",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_despublicar.dc.html",
+      "x": 4080,
+      "y": 1112,
+      "w": 1280,
+      "h": 900,
+      "title": "PC: Despublicar (confirmação)",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_ebookCriar.dc.html",
+      "x": 0,
+      "y": 2192,
+      "w": 1280,
+      "h": 900,
+      "title": "PC: Criar Ebook",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_ebookEditar.dc.html",
+      "x": 1360,
+      "y": 2192,
+      "w": 1280,
+      "h": 900,
+      "title": "PC: Editar Ebook",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_ebookProcessar.dc.html",
+      "x": 2720,
+      "y": 2192,
+      "w": 1280,
+      "h": 900,
+      "title": "PC: Ebook a processar",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_ebookErro.dc.html",
+      "x": 4080,
+      "y": 2192,
+      "w": 1280,
+      "h": 985,
+      "title": "PC: Ebook com falha",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_ebookVer.dc.html",
+      "x": 5440,
+      "y": 2192,
+      "w": 1280,
+      "h": 900,
+      "title": "PC: Visualizar Ebook",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_avaliacoes.dc.html",
+      "x": 0,
+      "y": 3357,
+      "w": 1280,
+      "h": 900,
+      "title": "PC: Avaliações",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_ocultar.dc.html",
+      "x": 1360,
+      "y": 3357,
+      "w": 1280,
+      "h": 900,
+      "title": "PC: Ocultar avaliação",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_compras.dc.html",
+      "x": 0,
+      "y": 4437,
+      "w": 1280,
+      "h": 900,
+      "title": "PC: Compras",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_comprasVazio.dc.html",
+      "x": 1360,
+      "y": 4437,
+      "w": 1280,
+      "h": 900,
+      "title": "PC: Compras vazio",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_compraValidar.dc.html",
+      "x": 2720,
+      "y": 4437,
+      "w": 1280,
+      "h": 900,
+      "title": "PC: Compra em validação",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_compraAguarda.dc.html",
+      "x": 4080,
+      "y": 4437,
+      "w": 1280,
+      "h": 900,
+      "title": "PC: Compra sem comprovativo",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_compraAprovada.dc.html",
+      "x": 0,
+      "y": 5517,
+      "w": 1280,
+      "h": 900,
+      "title": "PC: Compra aprovada",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_compraRejeitada.dc.html",
+      "x": 1360,
+      "y": 5517,
+      "w": 1280,
+      "h": 911,
+      "title": "PC: Compra rejeitada",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_aprovar.dc.html",
+      "x": 2720,
+      "y": 5517,
+      "w": 1280,
+      "h": 900,
+      "title": "PC: Aprovar (confirmação)",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_rejeitar.dc.html",
+      "x": 4080,
+      "y": 5517,
+      "w": 1280,
+      "h": 900,
+      "title": "PC: Rejeitar",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_regrasContagem.dc.html",
+      "x": 0,
+      "y": 6608,
+      "w": 1280,
+      "h": 900,
+      "title": "PC: Regras: contagem",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_regrasSeq.dc.html",
+      "x": 1360,
+      "y": 6608,
+      "w": 1280,
+      "h": 900,
+      "title": "PC: Regras: sequência",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_regrasVol.dc.html",
+      "x": 2720,
+      "y": 6608,
+      "w": 1280,
+      "h": 900,
+      "title": "PC: Regras: volume",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_cupoes.dc.html",
+      "x": 4080,
+      "y": 6608,
+      "w": 1280,
+      "h": 900,
+      "title": "PC: Regras de cupões",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_conteudo.dc.html",
+      "x": 0,
+      "y": 7688,
+      "w": 1280,
+      "h": 1022,
+      "title": "PC: Conteúdo: Marca e SEO",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_contHero.dc.html",
+      "x": 1360,
+      "y": 7688,
+      "w": 1280,
+      "h": 1305,
+      "title": "PC: Conteúdo: Hero",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_contPassos.dc.html",
+      "x": 2720,
+      "y": 7688,
+      "w": 1280,
+      "h": 1582,
+      "title": "PC: Conteúdo: Como funciona",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_contLivros.dc.html",
+      "x": 4080,
+      "y": 7688,
+      "w": 1280,
+      "h": 991,
+      "title": "PC: Conteúdo: Livros em destaque",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_contAmostra.dc.html",
+      "x": 0,
+      "y": 9450,
+      "w": 1280,
+      "h": 969,
+      "title": "PC: Conteúdo: Amostra do leitor",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_contFaq.dc.html",
+      "x": 1360,
+      "y": 9450,
+      "w": 1280,
+      "h": 1242,
+      "title": "PC: Conteúdo: Perguntas frequentes",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_contConcierge.dc.html",
+      "x": 2720,
+      "y": 9450,
+      "w": 1280,
+      "h": 1085,
+      "title": "PC: Conteúdo: Concierge",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_contFinal.dc.html",
+      "x": 4080,
+      "y": 9450,
+      "w": 1280,
+      "h": 1126,
+      "title": "PC: Conteúdo: CTA final e footer",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_guardado.dc.html",
+      "x": 0,
+      "y": 10872,
+      "w": 1280,
+      "h": 1022,
+      "title": "PC: Conteúdo guardado",
+      "page": "r8"
+    },
+    {
+      "file": "Adm_leitura.dc.html",
+      "x": 1360,
+      "y": 10872,
+      "w": 1280,
+      "h": 1028,
+      "title": "PC: Só leitura (developer)",
+      "page": "r8"
+    },
+    {
+      "file": "AdmTel_inicio.dc.html",
+      "x": 0,
+      "y": 12080,
+      "w": 390,
+      "h": 1631,
+      "title": "Telemóvel: Painel",
+      "page": "r8"
+    },
+    {
+      "file": "AdmTel_menu.dc.html",
+      "x": 470,
+      "y": 12080,
+      "w": 390,
+      "h": 844,
+      "title": "Telemóvel: Menu",
+      "page": "r8"
+    },
+    {
+      "file": "AdmTel_ebooks.dc.html",
+      "x": 940,
+      "y": 12080,
+      "w": 390,
+      "h": 1352,
+      "title": "Telemóvel: Ebooks",
+      "page": "r8"
+    },
+    {
+      "file": "AdmTel_ebookEditar.dc.html",
+      "x": 1410,
+      "y": 12080,
+      "w": 390,
+      "h": 1526,
+      "title": "Telemóvel: Editar Ebook",
+      "page": "r8"
+    },
+    {
+      "file": "AdmTel_compras.dc.html",
+      "x": 1880,
+      "y": 12080,
+      "w": 390,
+      "h": 1153,
+      "title": "Telemóvel: Compras",
+      "page": "r8"
+    },
+    {
+      "file": "AdmTel_compraValidar.dc.html",
+      "x": 2350,
+      "y": 12080,
+      "w": 390,
+      "h": 1226,
+      "title": "Telemóvel: Compra em validação",
+      "page": "r8"
+    },
+    {
+      "file": "AdmTel_rejeitar.dc.html",
+      "x": 2820,
+      "y": 12080,
+      "w": 390,
+      "h": 1226,
+      "title": "Telemóvel: Rejeitar",
+      "page": "r8"
+    },
+    {
+      "file": "AdmTel_regrasContagem.dc.html",
+      "x": 3290,
+      "y": 12080,
+      "w": 390,
+      "h": 844,
+      "title": "Telemóvel: Regras: contagem",
+      "page": "r8"
+    },
+    {
+      "file": "AdmTel_conteudo.dc.html",
+      "x": 3760,
+      "y": 12080,
+      "w": 390,
+      "h": 1081,
+      "title": "Telemóvel: Conteúdo: Marca e SEO",
+      "page": "r8"
+    },
+    {
+      "file": "AdmTel_avaliacoes.dc.html",
+      "x": 4230,
+      "y": 12080,
+      "w": 390,
+      "h": 844,
+      "title": "Telemóvel: Avaliações",
+      "page": "r8"
+    },
+    {
+      "file": "CupoesVazio.dc.html",
+      "x": 1830,
+      "y": 3210,
+      "w": 390,
+      "h": 844,
+      "title": "Telemóvel: Cupões vazio",
+      "page": "r5"
+    },
+    {
+      "file": "CupoesErro.dc.html",
+      "x": 2300,
+      "y": 3210,
+      "w": 390,
+      "h": 844,
+      "title": "Telemóvel: Cupões com erro",
+      "page": "r5"
+    },
+    {
+      "file": "CupoesEstados.dc.html",
+      "x": 2770,
+      "y": 3210,
+      "w": 1280,
+      "h": 900,
+      "title": "PC: Cupões, todos os estados",
+      "page": "r5"
+    },
+    {
+      "file": "AdmTel_entrar.dc.html",
+      "x": 4700,
+      "y": 12080,
+      "w": 390,
+      "h": 844,
+      "title": "Telemóvel: Entrar no painel",
+      "page": "r8",
+      "is_interactive": true
+    },
+    {
+      "file": "Lp_notas.dc.html",
+      "x": 1830,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Telemóvel: Notas",
+      "page": "r9",
+      "is_interactive": true
+    },
+    {
+      "file": "Lp_streak.dc.html",
+      "x": 2290,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Telemóvel: Streak",
+      "page": "r9",
+      "is_interactive": true
+    },
+    {
+      "file": "Lp_medalhas.dc.html",
+      "x": 2750,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Telemóvel: Medalhas",
+      "page": "r9",
+      "is_interactive": true
+    },
+    {
+      "file": "Lp_amostra.dc.html",
+      "x": 3210,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Telemóvel: Amostra",
+      "page": "r9",
+      "is_interactive": true
+    },
+    {
+      "file": "Lp_cupoes.dc.html",
+      "x": 3670,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Telemóvel: Cupões",
+      "page": "r9",
+      "is_interactive": true
+    },
+    {
+      "file": "LpPC_notas.dc.html",
+      "x": 1830,
+      "y": 1000,
+      "w": 1280,
+      "h": 860,
+      "title": "PC: Notas",
+      "page": "r9",
+      "is_interactive": true
+    },
+    {
+      "file": "LpPC_streak.dc.html",
+      "x": 3170,
+      "y": 1000,
+      "w": 1280,
+      "h": 860,
+      "title": "PC: Streak",
+      "page": "r9",
+      "is_interactive": true
+    },
+    {
+      "file": "LpPC_medalhas.dc.html",
+      "x": 1830,
+      "y": 1960,
+      "w": 1280,
+      "h": 860,
+      "title": "PC: Medalhas",
+      "page": "r9",
+      "is_interactive": true
+    },
+    {
+      "file": "LpPC_amostra.dc.html",
+      "x": 3170,
+      "y": 1960,
+      "w": 1280,
+      "h": 860,
+      "title": "PC: Amostra",
+      "page": "r9",
+      "is_interactive": true
+    },
+    {
+      "file": "Admin.dc.html",
+      "x": 6800,
+      "y": 0,
+      "w": 1280,
+      "h": 900
+    },
+    {
+      "file": "Emailcriada.dc.html",
+      "x": 3400,
+      "y": 1660,
+      "w": 600,
+      "h": 720,
+      "title": "Email: Compra criada",
+      "page": "r7"
+    },
+    {
+      "file": "Emailcomprovativo.dc.html",
+      "x": 4080,
+      "y": 1660,
+      "w": 600,
+      "h": 720,
+      "title": "Email: Comprovativo para revisão (equipa)",
+      "page": "r7"
+    },
+    {
+      "file": "LandingSemLivros.dc.html",
+      "x": 0,
+      "y": 4400,
+      "w": 1280,
+      "h": 3240,
+      "title": "PC: estante sem livros",
+      "page": "r9",
+      "is_interactive": true
+    },
+    {
+      "file": "LandingSemLivrosTel.dc.html",
+      "x": 1360,
+      "y": 4400,
+      "w": 390,
+      "h": 3660,
+      "title": "Telemóvel: estante sem livros",
+      "page": "r9",
+      "is_interactive": true
+    }
+  ],
+  "annotations": [
+    {
+      "id": "t2",
+      "x": 0,
+      "y": -260,
+      "w": 240,
+      "maxW": 1750,
+      "text": "Ronda 2: mais cor, PC e telemóvel lado a lado",
+      "kind": "title1",
+      "page": "r2"
+    },
+    {
+      "id": "t4",
+      "x": 0,
+      "y": -260,
+      "w": 240,
+      "maxW": 2800,
+      "text": "Leitor em Framboesa",
+      "kind": "title1",
+      "page": "r4"
+    },
+    {
+      "id": "t5",
+      "x": 0,
+      "y": -260,
+      "w": 240,
+      "maxW": 1750,
+      "text": "Entrada e conta",
+      "kind": "title1",
+      "page": "r5"
+    },
+    {
+      "id": "t6",
+      "x": 0,
+      "y": -260,
+      "w": 240,
+      "maxW": 1750,
+      "text": "Catálogo, erros e detalhes",
+      "kind": "title1",
+      "page": "r6"
+    },
+    {
+      "id": "t7",
+      "x": 0,
+      "y": -260,
+      "w": 240,
+      "maxW": 1750,
+      "text": "Emails e ícones",
+      "kind": "title1",
+      "page": "r7"
+    },
+    {
+      "id": "t8",
+      "x": 0,
+      "y": -260,
+      "w": 240,
+      "maxW": 2800,
+      "text": "Administração: todos os módulos e estados",
+      "kind": "title1",
+      "page": "r8"
+    },
+    {
+      "id": "t9",
+      "x": 0,
+      "y": -260,
+      "w": 240,
+      "maxW": 2400,
+      "text": "Landing: a paleta",
+      "kind": "title1",
+      "page": "r9"
+    }
+  ],
+  "launch": {
+    "view": "canvas",
+    "page": "r9"
+  },
+  "pages": [
+    {
+      "id": "r9",
+      "name": "Landing"
+    },
+    {
+      "id": "r8",
+      "name": "Administração"
+    },
+    {
+      "id": "r7",
+      "name": "Emails e ícones"
+    },
+    {
+      "id": "r6",
+      "name": "Catálogo, erros e detalhes"
+    },
+    {
+      "id": "r5",
+      "name": "Entrada e conta"
+    },
+    {
+      "id": "r4",
+      "name": "Leitor"
+    },
+    {
+      "id": "r2",
+      "name": "Ronda 2: cor, PC e telemóvel"
+    }
+  ]
+}

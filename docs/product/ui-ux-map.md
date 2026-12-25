@@ -46,7 +46,7 @@ Principais características:
 - **Legal:** `/termos` e `/privacidade` mostram texto provisório até aprovação da Laura; estão `noindex`.
 - **Imagens:** hero e amostra da landing têm fallback ilustrativo; quando não há imagem, aparece a referência «Imagem a confirmar — Laura». Logótipo textual «Laudi Maison» se não houver `site.logo_path`.
 - **Provisório:** a nota de rodapé «Conteúdo provisório…» aparece fora de produção (`APP_ENV != production`); em produção não aparece, mas os estados acima mantêm-se.
-- **Favicon:** `public/favicon.ico` está vazio actualmente; o designer deve entregar favicon/app icons.
+- **Favicon/app icons:** finais entregues pelo designer (`laudi-maison-icones.zip`) e aplicados em `public/` (ver `docs/design/design-system.md`).
 
 ### 1.3 Decisões fechadas para o redesign
 
@@ -657,7 +657,7 @@ Não existe onboarding actualmente. É bem-vindo, desde que ensine **funcionalid
 
 - **Código principal:** `routes/web.php`, `routes/auth.php`, `app/Http/Controllers/**`, `resources/js/Pages/**`, `resources/js/Layouts/**`, `resources/js/Components/**`, `resources/js/reader/**`, `app/Filament/**`, `resources/css/**`, `resources/views/**`.
 - **Especificações de design existentes:** `docs/design/landing.md`, `docs/design/leitor-mobile.md`, `docs/design/leitor-mobile-tokens.md`, `docs/design/notas-mobile.md`, `docs/design/streak-medalhas.md`, `docs/design/streak-medalhas-tokens.md`, `docs/design/minha-conta.md`, `docs/design/painel.md`, `docs/design/avaliacoes-cupoes.md`.
-- **Imagens de referência actuais:** `docs/design/landing/*.png`, `docs/design/leitor-mobile/*.png`, `docs/design/notas-mobile/*.png`, `docs/design/streak-medalhas/*.png`; QA: `docs/qa/m6/*.png`, `docs/qa/dashboard/*.png`, `docs/qa/painel/*.png`, `docs/qa/emails/README.md`, `docs/qa/landing/README.md`, `docs/qa/notas-selecao/README.md`.
+- **Imagens de referência actuais:** `docs/design/landing/*.png`, `docs/design/leitor-mobile/*.png`, `docs/design/notas-mobile/*.png`, `docs/design/streak-medalhas/*.png`; artefactos finais do designer em `docs/design/redesign-ronda-1/`; QA: `docs/qa/m6/*.png`, `docs/qa/dashboard/*.png`, `docs/qa/painel/*.png`, `docs/qa/emails/README.md`, `docs/qa/landing/README.md`, `docs/qa/notas-selecao/README.md`.
 - **Regras de produto:** `PLANO.md` (§3 papéis/funcionalidades, §3.5–3.10, §5.2).
 - **Conteúdo editável:** `app/Support/SiteContent/SiteContentSchema.php` e ecrã `/painel/site-content-settings`.
 - **Traduções/erros:** `lang/pt.json`, mensagens de validação nos controllers e `resources/views/errors/`.
