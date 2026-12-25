@@ -210,9 +210,11 @@ desceu a 287 MB, o que exige cuidado antes de aumentar `pm.max_children`.
   até esses valores, mas o SLO de latência já é violado em `public` (80 VUs) e
   `purchase` (40 VUs).
 - Capacidade sustentável estimada com os SLOs atuais: **inferior a 80 VUs no
-  público e a 40 VUs em compra/conta**; nos restantes cenários o máximo testado
-  passou. Ritmo agregado observado: **≈14–17 req/s** nas misturas pesadas e
-  **≈5,8 req/s** no painel, limitado por 6 workers/2 vCPU.
+  público e a 40 VUs em compra**; `account` e `reader` cumpriram os SLOs pelo
+  menos até 40 VUs, e `auth` e `admin` até 20 VUs — a capacidade sustentável
+  destes não fica delimitada acima desses valores testados. Ritmo agregado
+  observado: **≈14–17 req/s** nas misturas pesadas e **≈5,8 req/s** no painel,
+  limitado por 6 workers/2 vCPU.
 - Próxima iteração (#187): medir patamares fixos (ex.: 10/20/30/40/60 VUs) para
   isolar o ponto exacto de degradação, testar o cenário combinado de
   processamento de PDF + leitores, soak >10 min, cache/SSR e entrega de páginas.
