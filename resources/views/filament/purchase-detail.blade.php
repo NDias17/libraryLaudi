@@ -8,7 +8,7 @@
     };
     $fields = [
         ['label' => 'Leitora', 'value' => $purchase->user?->name ?? '—'],
-        ['label' => 'Email', 'value' => $purchase->user?->email ?? '—'],
+        ['label' => 'Email', 'value' => $purchase->user?->email ?? '—', 'class' => 'laudi-purchase-field-email'],
         ['label' => 'Ebook', 'value' => $purchase->ebook?->title ?? '—'],
         ['label' => 'Preço original', 'value' => number_format($purchase->original_price_kz, 0, ',', '.').' Kz'],
         ['label' => 'Cupão aplicado', 'value' => $couponValue],
@@ -19,7 +19,7 @@
 
 <div class="laudi-purchase-fields">
     @foreach ($fields as $field)
-        <div class="laudi-purchase-field">
+        <div class="laudi-purchase-field {{ $field['class'] ?? '' }}">
             <span class="laudi-purchase-field-label">{{ $field['label'] }}</span>
             <span class="laudi-purchase-field-value">{{ $field['value'] }}</span>
         </div>

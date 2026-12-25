@@ -48,7 +48,20 @@ class AuthenticatedSessionController extends Controller
         $user = $request->user();
 
         if ($user instanceof User && $user->role->canAccessPanel()) {
-            return Inertia::location(route('filament.admin.pages.dashboard'));
+            $intended = $request->session()->pull('url.intended');
+            $panelUrl = route('filament.admin.pages.dashboard');
+
+            if (is_string($intended) && $intended !== '') {
+                $path = parse_url($intended, PHP_URL_PATH) ?: '';
+
+                if ($path !== '/dashboard' && $path !== '') {
+                    return str_starts_with($path, '/painel')
+                        ? Inertia::location($intended)
+                        : redirect()->to($intended);
+                }
+            }
+
+            return Inertia::location($panelUrl);
         }
 
         return redirect()->intended(route('dashboard', absolute: false));

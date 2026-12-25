@@ -177,6 +177,27 @@ class PurchaseResourceTest extends TestCase
             ->assertDontSee('purchases/'.$purchase->id.'/segredo.pdf');
     }
 
+    public function test_the_review_page_lists_previous_proofs_below_the_latest(): void
+    {
+        $purchase = Purchase::factory()->emValidacao()->create();
+        $old = PaymentProof::factory()->for($purchase)->create([
+            'file_path' => 'purchases/'.$purchase->id.'/antigo.pdf',
+            'created_at' => now()->subDay(),
+        ]);
+        $latest = PaymentProof::factory()->for($purchase)->create([
+            'file_path' => 'purchases/'.$purchase->id.'/recente.pdf',
+            'created_at' => now(),
+        ]);
+
+        $this->actingAs(User::factory()->admin()->create());
+
+        Livewire::test(ViewPurchase::class, ['record' => $purchase->getRouteKey()])
+            ->assertSee('Abrir comprovativo')
+            ->assertSee('Comprovativos anteriores')
+            ->assertSee(route('purchases.proof', [$purchase->id, $latest->id]), false)
+            ->assertSee(route('purchases.proof', [$purchase->id, $old->id]), false);
+    }
+
     public function test_the_review_page_shows_the_coupon_and_discount_without_the_code(): void
     {
         $coupon = Coupon::factory()->available()->create(['percentage' => 25]);

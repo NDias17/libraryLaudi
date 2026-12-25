@@ -4128,3 +4128,70 @@ html.dark .fi-badge:not(.fi-color) {
 .laudi-settings-profile .fi-fo-field-wrp {
     min-width: 0;
 }
+
+/* Comprovativos anteriores e acabamento mobile do detalhe de compra ------ */
+
+.laudi-proof-history {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--laudi-border);
+}
+
+.laudi-proof-history-title {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--laudi-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.laudi-proof-history ul {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.laudi-proof-history li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--laudi-muted);
+    font-size: 0.8125rem;
+}
+
+.laudi-proof-history a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    color: var(--laudi-accent);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+    .laudi-purchase-field-email {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Acção desactivada claramente inactiva (ex.: Publicar em Ebook falhado) */
+
+.fi-btn.fi-color-framboesa:disabled,
+.fi-btn.fi-color-framboesa.fi-disabled,
+.fi-btn.fi-color-framboesa[aria-disabled='true'] {
+    background: var(--laudi-soft);
+    color: var(--laudi-muted);
+    box-shadow: none;
+}
+
+.fi-btn.fi-color-framboesa:disabled > .fi-icon,
+.fi-btn.fi-color-framboesa.fi-disabled > .fi-icon,
+.fi-btn.fi-color-framboesa[aria-disabled='true'] > .fi-icon {
+    color: var(--laudi-muted);
+}

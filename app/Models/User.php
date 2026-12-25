@@ -21,7 +21,7 @@ use Illuminate\Notifications\Notifiable;
  * @property UserRole $role
  * @property array<int, string>|null $onboarding_dismissed
  */
-#[Fillable(['name', 'email', 'password', 'role'])]
+#[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 {

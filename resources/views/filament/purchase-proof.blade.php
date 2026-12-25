@@ -1,6 +1,7 @@
 @php
     /** @var \App\Models\Purchase $purchase */
-    $proof = $purchase->proofs->sortByDesc('created_at')->first();
+    $proofs = $purchase->proofs->sortByDesc('created_at')->values();
+    $proof = $proofs->first();
 @endphp
 
 @if ($proof === null)
@@ -34,4 +35,27 @@
         <x-filament::icon icon="heroicon-o-eye" />
         <span>Abrir comprovativo</span>
     </a>
+
+    @if ($proofs->count() > 1)
+        <div class="laudi-proof-history">
+            <span class="laudi-proof-history-title">Comprovativos anteriores</span>
+            <ul>
+                @foreach ($proofs->slice(1) as $previous)
+                    <li>
+                        <span>
+                            {{ $previous->created_at?->format('d/m/Y H:i') }}
+                            · {{ number_format($previous->size_bytes / 1024, 0, ',', '.') }} KB
+                        </span>
+                        <a
+                            href="{{ route('purchases.proof', [$previous->purchase_id, $previous->id]) }}"
+                            target="_blank"
+                            rel="noopener"
+                        >
+                            Abrir
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 @endif

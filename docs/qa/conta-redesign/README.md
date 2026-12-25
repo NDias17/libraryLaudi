@@ -18,13 +18,13 @@ Cada ecrã existe em `-mobile` (390×844) e `-desktop` (1280×900).
 | `conta`, `biblioteca`, `medalhas`, `notas`, `cupoes`, `perfil` | Área da leitora com dados |
 | `conta-vazio`, `biblioteca-vazio`, `medalhas-vazio`, `notas-vazio`, `cupoes-vazio` | Estados vazios |
 | `nota-editar`, `perfil-eliminar` | Diálogos |
-| `conta-admin`, `conta-developer` | Conta de staff |
+| `conta-admin`, `conta-developer` | Capturas históricas da conta de staff antes da entrada directa no `/painel` (o script actual captura o login directo no painel) |
 | `painel-admin`, `painel-developer` | Painel aberto a partir da navegação (o redesign do painel é da #193) |
 
 ## O que o script verifica
 
 - **Navegação:** itens e ordem por papel, item actual, sem links repetidos, alvos de pelo menos 44 px e uma só navegação visível.
-- **Papéis:** admin e developer recebem 403 nas páginas de leitora e abrem `/painel` em navegação nativa.
+- **Papéis:** admin e developer entram directamente em `/painel` a partir do login, têm Perfil próprio em `/painel/profile`, recebem 403 nas páginas de leitora e abrem o painel por âncora nativa a partir da landing.
 - **Acessibilidade:** axe-core (WCAG 2.0/2.1 A e AA) em todos os ecrãs capturados, excepto o painel; skip link nas seis páginas de autenticação e na conta; Escape fecha o diálogo de eliminação.
 - **Layout:** sem overflow horizontal a 390 e 1280 px, e a 320 px nas páginas da leitora.
 - **Movimento:** nenhuma animação activa no `/dashboard` com `prefers-reduced-motion`.

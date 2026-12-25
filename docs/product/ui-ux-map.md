@@ -104,7 +104,7 @@ Papéis em `UserRole`: **Leitor** (`leitor`), **Administrador** (`admin`), **Dev
 - **Ebooks publicados:** só livros com `status = publicado` aparecem em landing, catálogo, sitemap e detalhe; rascunho/falhou/a processar dão 404 em rotas públicas.
 - **Preços:** a UI pública só mostra o número quando `landing.books.prices_validated` estiver activo; caso contrário «Preço a confirmar». A compra usa sempre `price_kz`.
 - **Elegibilidade para avaliação:** compra aprovada ou existência de `PageRead` aceite (ler páginas com o tempo mínimo). O link para login na secção de avaliações preserva o retorno ao livro (`?redirect=/biblioteca/{slug}`).
-- **Conta de staff na área de leitora:** biblioteca, notas e cupões exigem papel `leitor` (403 para admin/developer). O painel é a área de staff; o login e `/dashboard` de staff redireccionam para `/painel`; o perfil de staff vive em `/painel/profile`, além do `/profile` partilhado.
+- **Conta de staff na área de leitora:** biblioteca, notas e cupões exigem papel `leitor` (403 para admin/developer). O painel é a área de staff; o login, `/dashboard` e `/profile` de staff redireccionam para `/painel` (`/painel/profile` no caso do perfil). O `/profile` do frontend fica reservado à leitora.
 - **Verificação de email:** existe fluxo e emails; o registo autentica de imediato e não bloqueia a navegação global com middleware `verified`. O aviso de email não confirmado aparece no Perfil.
 - **Contas:** o formulário de perfil permite eliminar a conta (com password); é visível para qualquer autenticado.
 
@@ -144,7 +144,7 @@ Papéis em `UserRole`: **Leitor** (`leitor`), **Administrador** (`admin`), **Dev
 
 | URL | Método | Nome | Ecrã / notas |
 | --- | --- | --- | --- |
-| `/dashboard` | GET | `dashboard` | A minha conta (todos os papéis autenticados; conteúdo varia) |
+| `/dashboard` | GET | `dashboard` | A minha conta (só leitora; staff redirecciona para `/painel`) |
 | `/minha-biblioteca` | GET | `library.index` | Favoritos + leitura em curso + ritmo (só leitor) |
 | `/biblioteca/medalhas` | GET | `library.medals` | Estante de medalhas (só leitor) |
 | `/notas` | GET | `notes.index` | Lista de notas (filtros `?book=` e `?color=`) |
@@ -223,7 +223,7 @@ Existem **vários shells visuais diferentes** na mesma aplicação:
 - «Abrir painel» no `/dashboard` e links «Painel» da navbar usavam Inertia `<Link>` para `/painel` (Filament fora do Inertia), abrindo o HTML num `<iframe sandbox>` de erro com `Origin: null` e Livewire bloqueado. Devem ser `<a>` nativos (PR #184).
 - O link «Painel» aparece na navbar mesmo quando já se está no painel? O Inertia layout não é usado no painel; o problema é a barra de conta ter muitos links e o menu mobile duplicar perfil/sessão.
 - Não há breadcrumbs nas páginas Inertia; só o painel Filament tem breadcrumb nativo. O designer deve propor breadcrumbs onde façam sentido (ex.: conta → notas; catálogo → livro), sem os usar na landing/leitor.
-- A barra de navegação pública tem «Biblioteca / Como funciona / Contacto» e «Entrar / Criar conta»; quando autenticado mostra «A minha conta» (staff) ou «A minha biblioteca» (leitor). Não há menu de conta/avatar no header público; o utilizador tem de entrar em `/dashboard` para sair.
+- A barra de navegação pública tem «Biblioteca / Como funciona / Contacto» e «Entrar / Criar conta»; quando autenticado mostra «Painel» (staff, âncora nativa) ou «A minha biblioteca» (leitor). Não há menu de conta/avatar no header público; o utilizador tem de entrar em `/dashboard` (leitora) ou `/painel` (staff) para sair.
 - O `robots.txt` bloqueia `/dashboard`, `/painel`, `/minha-biblioteca`, `/biblioteca/medalhas`, `/notas`, `/compras`, `/leitor`, `/profile`, `/login`, `/register`, etc.; as páginas privadas são `noindex, nofollow`.
 
 ---
@@ -304,7 +304,7 @@ Existem **vários shells visuais diferentes** na mesma aplicação:
 
 Todas usam `GuestLayout` (actualmente cinza/indigo, sem marca além do wordmark), `Head` próprio, sem SSR (`withoutSsr` inclui login/register/forgot/reset/verify/confirm).
 
-- **Login `/login`:** email, palavra-passe, checkbox «Lembrar-me», link «Esqueceste-te da palavra-passe?», botão «Entrar», link «Criar conta» (preserva `redirect`), mensagem de estado (ex.: password redefinida) e erros por campo. Login bem-sucedido vai para `redirect` interno ou `/dashboard`. Admin/developer podem entrar por aqui (não pelo painel) e são encaminhados para `/dashboard`.
+- **Login `/login`:** email, palavra-passe, checkbox «Lembrar-me», link «Esqueceste-te da palavra-passe?», botão «Entrar», link «Criar conta» (preserva `redirect`), mensagem de estado (ex.: password redefinida) e erros por campo. Login bem-sucedido vai para `redirect` interno ou `/dashboard` (leitora); `admin`/`developer` entram directamente em `/painel` (preservando `url.intended` quando não é `/dashboard`).
 - **Criar conta `/register`:** nome, email, palavra-passe, confirmação; link «Já tens conta?»; botão «Criar conta»; validação de email único e password; após registo é autenticado, evento `Registered` envia email de verificação (fila) e segue para dashboard/redirect.
 - **Recuperar password `/forgot-password`:** email, botão «Enviar ligação de recuperação», mensagem de estado, erros.
 - **Redefinir password `/reset-password/{token}`:** email (pré-preenchido), nova password + confirmação, botão «Redefinir palavra-passe».
@@ -440,7 +440,7 @@ Todas usam `GuestLayout` (actualmente cinza/indigo, sem marca além do wordmark)
 
 ### 5.1 Estrutura global
 
-- Filament 5, login próprio em `/painel/login`; brand «Laudi Maison»; `databaseNotifications()` activa sino de notificações no topo; pesquisa global; rodapé de conta (nome, papel, Perfil, terminar sessão); sidebar com grupos (Administração → Utilizadores só para admin):
+- Filament 5, login próprio em `/painel/login`; brand «Laudi Maison»; `databaseNotifications()` activa sino de notificações no topo; pesquisa global; rodapé de conta (nome, papel, Perfil, terminar sessão); sidebar com grupos (Administração → Utilizadores só para admin, Perfil em `/painel/profile`):
   - **Painel** (`/painel`)
   - **Catálogo:** Ebooks, Avaliações
   - **Compras:** Compras

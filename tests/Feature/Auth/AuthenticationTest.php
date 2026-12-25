@@ -48,6 +48,50 @@ class AuthenticationTest extends TestCase
         ])->assertRedirect(route('filament.admin.pages.dashboard'));
     }
 
+    public function test_staff_login_preserves_a_non_dashboard_intended_url(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->get('/profile')->assertRedirect(route('login'));
+
+        $this->post('/login', [
+            'email' => $admin->email,
+            'password' => 'password',
+        ])->assertRedirect('/profile');
+    }
+
+    public function test_staff_login_ignores_the_dashboard_as_intended_url(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->get('/dashboard')->assertRedirect(route('login'));
+
+        $this->post('/login', [
+            'email' => $admin->email,
+            'password' => 'password',
+        ], [
+            'X-Inertia' => 'true',
+        ])
+            ->assertStatus(409)
+            ->assertHeader('X-Inertia-Location', route('filament.admin.pages.dashboard'));
+    }
+
+    public function test_staff_login_preserves_an_intended_panel_url_as_a_full_navigation(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $intended = route('filament.admin.pages.reading-rules-settings');
+
+        $this->withSession(['url.intended' => $intended])
+            ->post('/login', [
+                'email' => $admin->email,
+                'password' => 'password',
+            ], [
+                'X-Inertia' => 'true',
+            ])
+            ->assertStatus(409)
+            ->assertHeader('X-Inertia-Location', $intended);
+    }
+
     public function test_staff_login_from_inertia_forces_a_full_page_navigation_to_the_panel(): void
     {
         $admin = User::factory()->admin()->create();

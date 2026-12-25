@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users\Pages;
 
+use App\Enums\UserRole;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\User;
 use Filament\Actions\Action;
@@ -10,6 +11,8 @@ use Filament\Resources\Pages\EditRecord;
 final class EditUser extends EditRecord
 {
     protected static string $resource = UserResource::class;
+
+    private ?UserRole $newRole = null;
 
     public function getTitle(): string
     {
@@ -39,10 +42,17 @@ final class EditUser extends EditRecord
     protected function mutateFormDataBeforeSave(array $data): array
     {
         $record = $this->getRecord();
+        $this->newRole = null;
 
-        if ($record instanceof User && $record->is(auth()->user())) {
-            unset($data['role']);
+        if ($record instanceof User && ! $record->is(auth()->user())) {
+            $role = UserRole::tryFrom((string) ($data['role'] ?? ''));
+
+            if ($role !== null) {
+                $this->newRole = $role;
+            }
         }
+
+        unset($data['role']);
 
         return $data;
     }
@@ -51,8 +61,22 @@ final class EditUser extends EditRecord
     {
         $record = $this->getRecord();
 
-        if ($record instanceof User && $record->wasChanged('email')) {
-            $record->forceFill(['email_verified_at' => null])->saveQuietly();
+        if (! $record instanceof User) {
+            return;
+        }
+
+        $attributes = [];
+
+        if ($this->newRole !== null && $record->role !== $this->newRole) {
+            $attributes['role'] = $this->newRole;
+        }
+
+        if ($record->wasChanged('email')) {
+            $attributes['email_verified_at'] = null;
+        }
+
+        if ($attributes !== []) {
+            $record->forceFill($attributes)->saveQuietly();
         }
     }
 
