@@ -69,7 +69,7 @@ final class SiteContentSchema
                 'landing.hero.body' => [
                     'type' => 'textarea',
                     'label' => 'Texto',
-                    'default' => 'Edições digitais de estética, cuidados de pele e automaquilhagem para uma leitura serena no telemóvel.',
+                    'default' => 'Edições digitais de estética, cuidados de pele e automaquilhagem. Antes de criares conta, experimenta o leitor.',
                     'help' => 'Copy provisória até à aprovação editorial.',
                 ],
                 'landing.hero.primary_label' => [
@@ -113,7 +113,7 @@ final class SiteContentSchema
                 'landing.how.title' => [
                     'type' => 'text',
                     'label' => 'Título',
-                    'default' => 'Como funciona',
+                    'default' => 'Comprar é simples, e passa por pessoas',
                 ],
                 'landing.how.steps' => [
                     'type' => 'json',
@@ -122,15 +122,15 @@ final class SiteContentSchema
                     'default' => [
                         [
                             'title' => 'Escolhe e degusta',
-                            'body' => 'Pré-visualiza uma edição antes de comprar.',
+                            'body' => 'Pré-visualiza antes da compra.',
                         ],
                         [
-                            'title' => 'Compra e envia comprovativo',
-                            'body' => 'Paga por Multicaixa Express ou transferência e envia o comprovativo para validação do concierge.',
+                            'title' => 'Paga e envia o comprovativo',
+                            'body' => 'Multicaixa Express ou transferência.',
                         ],
                         [
                             'title' => 'Lê no telemóvel',
-                            'body' => 'Acede ao Ebook completo no leitor web, sem instalar aplicações.',
+                            'body' => 'No leitor web, sem instalar aplicações.',
                         ],
                     ],
                     'help' => 'Máximo de seis passos.',
@@ -138,19 +138,19 @@ final class SiteContentSchema
                 'landing.how.cta_label' => [
                     'type' => 'text',
                     'label' => 'Rótulo do CTA',
-                    'default' => 'Ver o catálogo',
+                    'default' => 'Criar conta',
                 ],
                 'landing.how.cta_url' => [
                     'type' => 'url',
                     'label' => 'Ligação do CTA',
-                    'default' => '/biblioteca',
+                    'default' => '/register',
                 ],
             ],
             'Livros em destaque' => [
                 'landing.books.title' => [
                     'type' => 'text',
                     'label' => 'Título',
-                    'default' => 'Livros em destaque',
+                    'default' => 'Tira um da estante',
                 ],
                 'landing.books.intro' => [
                     'type' => 'textarea',
@@ -195,7 +195,7 @@ final class SiteContentSchema
                 'landing.sample.title' => [
                     'type' => 'text',
                     'label' => 'Título',
-                    'default' => 'Lê uma amostra antes de comprar',
+                    'default' => 'Lê uma amostra antes de comprar.',
                 ],
                 'landing.sample.body' => [
                     'type' => 'textarea',
@@ -252,7 +252,7 @@ final class SiteContentSchema
                 'landing.contact.title' => [
                     'type' => 'text',
                     'label' => 'Título',
-                    'default' => 'Falar com o concierge',
+                    'default' => 'Concierge Laudi Maison',
                 ],
                 'landing.contact.body' => [
                     'type' => 'textarea',
@@ -274,7 +274,7 @@ final class SiteContentSchema
                 'landing.contact.hours' => [
                     'type' => 'text',
                     'label' => 'Horário',
-                    'default' => 'Atendimento em Luanda · WAT',
+                    'default' => 'WAT',
                     'help' => 'Horário a confirmar com a Laura.',
                 ],
                 'landing.contact.location' => [

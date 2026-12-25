@@ -136,12 +136,27 @@ Componentes Breeze existentes foram alinhados com o sistema:
 - `resources/css/app.css`: tokens `@theme` (cores, fontes, raios, sombras) e
   importação do sistema.
 - `resources/css/design-system.css`: base, movimento e componentes.
-- `resources/css/landing.css`: fontes Bricolage/Instrument, sombras e padrão
-  do hero na paleta nova; reveal a 12 px.
+- `resources/css/landing.css`: animações da paleta, estante, fita, talão,
+  FAQ, barra de degustação e `scroll-margin` das âncoras públicas.
 - `resources/css/reader.css`: variáveis do leitor apontam para a paleta nova
   (alias antigos preservados até #191/#192).
 - `resources/css/streak.css`: animações usam os tokens de movimento.
 - `resources/css/filament/admin/theme.css`: tokens e aliases do painel.
+
+## Páginas públicas (#190)
+
+- Landing, catálogo, detalhe do Ebook, termos/privacidade e erros 403/404
+  usam os tokens, botões, capas, progresso e movimento da ronda 1.
+- A landing preserva o conteúdo existente de `SiteContent` (hero, passos,
+  livros, amostra, FAQ, concierge, CTA final e footer) e mapeia-o para os
+  novos blocos: paleta de funcionalidades, estante, fita contínua, talão,
+  avaliações, FAQ, concierge e CTA final. Não foram criadas chaves novas.
+- Preços, WhatsApp, FAQ, imagens e estados provisórios continuam a depender
+  do conteúdo configurado; sem imagem, a landing usa a capa ou o placeholder
+  da paleta. Os erros 403/404 são Blade autónomos e contextuais (neutro,
+  livro sem acesso e página não encontrada).
+- Evidência visual e de acessibilidade em
+  [`docs/qa/public-pages/`](../qa/public-pages/README.md).
 
 ## Estado das pendências de produto (do handoff)
 
@@ -153,13 +168,15 @@ que um cupão libertado não se aplica à nova compra.
 
 Continuam por validar antes de implementar:
 
-- Textos auxiliares de recuperar/verificar email, textos de erros e outros
-  diálogos/emails, e textos legais/FAQ da Laura.
+- Textos auxiliares de recuperar/verificar email, restantes textos de erros,
+  diálogos e emails, e textos legais/FAQ da Laura.
 - Nova secção «Os meus livros» na biblioteca e cancelamento de compra antes
   da aprovação (alterações de servidor/produto; ver handoff, issues 1 e 2).
-- Estrutura da nova página inicial e quais os campos do módulo de conteúdo
-  que passam a ser editáveis (#190 / painel #193).
-- A frase sobre cupões para quem conquista medalhas face às regras reais.
+- Quais os campos do módulo de conteúdo que passam a ser editáveis para os
+  novos blocos da landing (#193); a #190 mantém as chaves existentes.
+- A frase sobre cupões para quem conquista medalhas: a landing usa copy
+  alinhada com a regra real de medalhas de sequência, a confirmar antes de
+  publicar.
 
 ## Checklist de QA visual
 
