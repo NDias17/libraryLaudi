@@ -9,7 +9,7 @@ out="${3:-/tmp/laudi-loadtest-monitor.csv}"
 app_dir="/opt/laudi/app"
 compose=(docker compose --env-file "$app_dir/.env.production" -f "$app_dir/compose.prod.yaml")
 
-echo "timestamp,load1,mem_used_mb,mem_avail_mb,swap_used_mb,phpfpm_workers,phpfpm_rss_kb,app_cpu_pct,app_mem_mb,web_mem_mb,queue_cpu_pct,queue_mem_mb,ssr_mem_mb,mysql_threads_connected,mysql_threads_running,mysql_questions,jobs,failed_jobs,disk_used_pct" > "$out"
+echo "timestamp,load1,mem_used_mb,mem_avail_mb,swap_used_mb,phpfpm_workers,phpfpm_rss_kb,app_cpu_pct,app_mem_mb,web_mem_mb,queue_cpu_pct,queue_mem_mb,ssr_cpu_pct,ssr_mem_mb,mysql_threads_connected,mysql_threads_running,mysql_questions,jobs,failed_jobs,disk_used_pct" > "$out"
 
 end=$((SECONDS + duration))
 
@@ -35,6 +35,7 @@ while [ "$SECONDS" -lt "$end" ]; do
     web_mem=$(parse_stat web mem | awk '{print $1}'); web_mem=${web_mem:-}
     queue_cpu=$(parse_stat queue cpu); queue_cpu=${queue_cpu:-}
     queue_mem=$(parse_stat queue mem | awk '{print $1}'); queue_mem=${queue_mem:-}
+    ssr_cpu=$(parse_stat ssr cpu); ssr_cpu=${ssr_cpu:-}
     ssr_mem=$(parse_stat ssr mem | awk '{print $1}'); ssr_mem=${ssr_mem:-}
 
     read -r mysql_conn mysql_run mysql_questions <<< "$(/usr/local/bin/laudi-db -N -e "SHOW GLOBAL STATUS WHERE Variable_name IN ('Threads_connected','Threads_running','Questions');" 2>/dev/null | awk '
@@ -46,6 +47,6 @@ while [ "$SECONDS" -lt "$end" ]; do
     read -r jobs_count failed_count <<< "$jobs"
     disk_pct=$(df --output=pcent / | tail -1 | tr -dc '0-9')
 
-    echo "$ts,$load1,$mem_used,$mem_avail,$swap_used,${fpm_workers:-0},${fpm_rss:-0},$app_cpu,$app_mem,$web_mem,$queue_cpu,$queue_mem,$ssr_mem,${mysql_conn:-},${mysql_run:-},${mysql_questions:-},${jobs_count:-},${failed_count:-},$disk_pct" >> "$out"
+    echo "$ts,$load1,$mem_used,$mem_avail,$swap_used,${fpm_workers:-0},${fpm_rss:-0},$app_cpu,$app_mem,$web_mem,$queue_cpu,$queue_mem,$ssr_cpu,$ssr_mem,${mysql_conn:-},${mysql_run:-},${mysql_questions:-},${jobs_count:-},${failed_count:-},$disk_pct" >> "$out"
     sleep "$interval"
 done

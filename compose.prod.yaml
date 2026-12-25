@@ -83,7 +83,7 @@ services:
       NODE_ENV: production
       HOME: /tmp
       INERTIA_SSR_HOST: 0.0.0.0
-      INERTIA_SSR_CLUSTER: ${INERTIA_SSR_CLUSTER:-true}
+      INERTIA_SSR_CLUSTER: ${INERTIA_SSR_CLUSTER:-false}
     entrypoint: ["node", "bootstrap/ssr/ssr.js"]
     restart: unless-stopped
 
