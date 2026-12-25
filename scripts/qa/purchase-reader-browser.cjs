@@ -112,7 +112,10 @@ async function audit(page) {
             runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'],
         });
 
-        return report.violations.map((item) => `${item.id} (${item.nodes[0].target})`);
+        return report.violations.map((item) => {
+            const node = item.nodes[0];
+            return `${item.id} (${node.target}): ${node.html} — ${node.failureSummary?.split('\n').slice(-1)[0] ?? ''}`;
+        });
     });
     assert(violations.length === 0, `axe: ${violations.join(', ')}`);
 }
@@ -193,6 +196,21 @@ async function purchases(page, view) {
         await page.waitForTimeout(400);
         const focused = await page.evaluate(() => document.activeElement?.textContent.trim());
         assert(focused === 'Manter compra', `foco em «${focused}»`);
+        const keepButton = dialog.getByRole('button', { name: 'Manter compra' });
+        const cancelButton = dialog.getByRole('button', { name: 'Sim, cancelar' });
+        assert(
+            (await keepButton.getAttribute('class')).includes('lm-btn-primary'),
+            '«Manter compra» não é a acção primária',
+        );
+        assert(
+            (await cancelButton.getAttribute('class')).includes('lm-btn-secondary'),
+            '«Sim, cancelar» não é a acção secundária',
+        );
+        const buttonOrder = await dialog.locator('button').allTextContents();
+        assert(
+            buttonOrder.map((text) => text.trim()).join('|') === 'Manter compra|Sim, cancelar',
+            `ordem das acções inesperada: ${buttonOrder.join('|')}`,
+        );
         await auditAndShoot(page, `compra-cancelar-${view}`, false);
         await page.keyboard.press('Escape');
         await dialog.waitFor({ state: 'detached' });

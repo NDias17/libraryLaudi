@@ -222,7 +222,7 @@ export function PdfPageCanvas({
                     type="button"
                     onClick={onOpenPageNotes}
                     className="absolute top-2 right-2 z-10 inline-flex min-h-9 items-center gap-1 rounded-full border border-[var(--reader-cocoa)] bg-[var(--reader-ivory)]/95 px-2.5 text-[10px] font-semibold text-[var(--reader-cocoa)] shadow-sm"
-                    aria-label={`Abrir ${pageNoteCount} ${pageNoteCount === 1 ? 'nota' : 'notas'} desta página`}
+                    aria-label={`Nota${pageNoteCount > 1 ? ` (${pageNoteCount})` : ''}: abrir as notas desta página`}
                 >
                     <NoteIcon className="h-3.5 w-3.5" />
                     Nota{pageNoteCount > 1 ? ` (${pageNoteCount})` : ''}

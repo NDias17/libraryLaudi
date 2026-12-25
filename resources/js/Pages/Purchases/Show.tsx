@@ -301,7 +301,6 @@ export default function Show({
     book_url,
     cancel_url,
     ebook,
-    flash,
     library_url,
     payment,
     proof,
@@ -436,24 +435,6 @@ export default function Show({
                     <p className="mt-3 max-w-2xl text-base leading-relaxed text-[var(--color-secundario)]">
                         Acompanha o pagamento do teu Ebook e vê o próximo passo.
                     </p>
-
-                    {flash.success !== null && (
-                        <div
-                            role="status"
-                            className="lm-toast mt-6 rounded-2xl border border-[var(--color-sucesso)] bg-[var(--color-sucesso-suave)] px-4 py-3 text-sm text-[var(--color-sucesso)]"
-                        >
-                            {flash.success}
-                        </div>
-                    )}
-
-                    {flash.error !== null && (
-                        <div
-                            role="alert"
-                            className="lm-toast mt-6 rounded-2xl border border-[var(--color-framboesa)] bg-[var(--color-rubor)] px-4 py-3 text-sm text-[var(--color-ameixa)]"
-                        >
-                            {flash.error}
-                        </div>
-                    )}
 
                     <section
                         aria-labelledby="purchase-next-step"
@@ -837,22 +818,42 @@ export default function Show({
                                 não será aplicado a uma nova compra.
                             </p>
                         )}
-                        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                        <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-end">
                             <button
                                 ref={keepPurchaseRef}
                                 type="button"
                                 onClick={() => setCancelDialogOpen(false)}
                                 disabled={cancelSubmitting}
-                                className="lm-btn lm-btn-secondary"
+                                className="lm-btn lm-btn-primary"
                             >
+                                <svg
+                                    aria-hidden="true"
+                                    viewBox="0 0 20 20"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="1.7"
+                                    className="h-4 w-4"
+                                >
+                                    <path d="M15.8 10H4.2m0 0 5-5m-5 5 5 5" />
+                                </svg>
                                 Manter compra
                             </button>
                             <button
                                 type="button"
                                 onClick={confirmCancelPurchase}
                                 disabled={cancelSubmitting}
-                                className="lm-btn lm-btn-primary"
+                                className="lm-btn lm-btn-secondary"
                             >
+                                <svg
+                                    aria-hidden="true"
+                                    viewBox="0 0 20 20"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="1.7"
+                                    className="h-4 w-4"
+                                >
+                                    <path d="m5.5 5.5 9 9m0-9-9 9" />
+                                </svg>
                                 {cancelSubmitting
                                     ? 'A cancelar…'
                                     : 'Sim, cancelar'}
