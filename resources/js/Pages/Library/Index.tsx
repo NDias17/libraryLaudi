@@ -1,4 +1,6 @@
+import Breadcrumbs from '@/Components/Breadcrumbs';
 import FavoriteButton from '@/Components/FavoriteButton';
+import FlashToast from '@/Components/FlashToast';
 import RhythmCard from '@/Components/Reading/RhythmCard';
 import type { PageProps } from '@/types';
 import type { RhythmState } from '@/types/reading';
@@ -110,13 +112,14 @@ export default function Index({
     catalog_url,
     rhythm,
     medals_url,
-    flash,
 }: LibraryProps) {
     return (
         <>
             <Head title="A minha biblioteca" />
 
             <div className="min-h-screen bg-[#F9F5E9] text-[#2A1C13]">
+                <FlashToast />
+
                 <header className="border-b border-[#EFDFC6] bg-[#F9F5E9]/90 backdrop-blur">
                     <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
                         <Link
@@ -143,7 +146,18 @@ export default function Index({
                     </div>
                 </header>
 
-                <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+                <main className="lm-enter-stagger mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+                    <Breadcrumbs
+                        className="mb-6"
+                        items={[
+                            {
+                                label: 'A minha conta',
+                                href: route('dashboard'),
+                            },
+                            { label: 'A minha biblioteca' },
+                        ]}
+                    />
+
                     <div className="flex flex-wrap items-end justify-between gap-4">
                         <div className="max-w-2xl">
                             <p className="text-xs font-semibold tracking-[0.2em] text-[#8A6A3A] uppercase">
@@ -165,24 +179,6 @@ export default function Index({
                     </div>
 
                     <RhythmCard rhythm={rhythm} medalsUrl={medals_url} />
-
-                    {flash.success !== null && (
-                        <div
-                            role="status"
-                            className="mt-6 rounded-xl border border-[#D8C2A4] bg-[#EFDFC6] px-4 py-3 text-sm text-[#2A1C13]"
-                        >
-                            {flash.success}
-                        </div>
-                    )}
-
-                    {flash.error !== null && (
-                        <div
-                            role="alert"
-                            className="mt-6 rounded-xl border border-[#D8C2A4] bg-[#EFDFC6] px-4 py-3 text-sm text-[#2A1C13]"
-                        >
-                            {flash.error}
-                        </div>
-                    )}
 
                     {continue_reading !== null && (
                         <section className="mt-8 rounded-2xl border border-[#EFDFC6] bg-[#FDF9ED] p-4 shadow-sm sm:p-5">
@@ -211,7 +207,7 @@ export default function Index({
                                     <div className="mt-3">
                                         <div className="h-[3px] w-full rounded-full bg-[#EFDFC6]">
                                             <div
-                                                className="h-full rounded-full bg-[#513B2D]"
+                                                className="lm-progress-fill h-full rounded-full bg-[#513B2D]"
                                                 style={{
                                                     width: `${continue_reading.progress.percentage}%`,
                                                 }}
@@ -228,7 +224,7 @@ export default function Index({
                                         href={
                                             continue_reading.progress.reader_url
                                         }
-                                        className="mt-4 inline-flex min-h-11 items-center rounded-full bg-[#513B2D] px-4 text-sm font-semibold text-[#F9F5E9] transition hover:bg-[#3E2D23] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
+                                        className="lm-press mt-4 inline-flex min-h-11 items-center rounded-full bg-[#513B2D] px-4 text-sm font-semibold text-[#F9F5E9] transition hover:bg-[#3E2D23] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
                                     >
                                         {continue_reading.progress.completed
                                             ? 'Reler'
@@ -254,7 +250,7 @@ export default function Index({
                             </p>
                             <Link
                                 href={catalog_url}
-                                className="mt-6 rounded-full bg-[#513B2D] px-5 py-3 text-sm font-semibold text-[#F9F5E9] transition hover:bg-[#3E2D23] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
+                                className="lm-press mt-6 rounded-full bg-[#513B2D] px-5 py-3 text-sm font-semibold text-[#F9F5E9] transition hover:bg-[#3E2D23] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
                             >
                                 Explorar catálogo
                                 <span aria-hidden="true"> →</span>
@@ -305,7 +301,7 @@ export default function Index({
                                             <div className="mt-3">
                                                 <div className="h-[3px] w-full rounded-full bg-[#EFDFC6]">
                                                     <div
-                                                        className="h-full rounded-full bg-[#513B2D]"
+                                                        className="lm-progress-fill h-full rounded-full bg-[#513B2D]"
                                                         style={{
                                                             width: `${book.progress.percentage}%`,
                                                         }}

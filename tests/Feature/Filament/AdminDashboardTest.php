@@ -8,6 +8,7 @@ use App\Filament\Widgets\DeveloperShortcuts;
 use App\Filament\Widgets\EbooksNeedingAttention;
 use App\Filament\Widgets\PendingPurchases;
 use App\Filament\Widgets\RecentNotifications;
+use App\Filament\Widgets\StaffOnboarding;
 use App\Filament\Widgets\SystemStatus;
 use App\Models\Ebook;
 use App\Models\Purchase;
@@ -41,6 +42,7 @@ class AdminDashboardTest extends TestCase
             ->assertSee('As compras por validar')
             ->assertDontSee('Estado do sistema');
 
+        $this->assertTrue(StaffOnboarding::canView());
         $this->assertTrue(PendingPurchases::canView());
         $this->assertTrue(EbooksNeedingAttention::canView());
         $this->assertTrue(AdminShortcuts::canView());
@@ -55,6 +57,7 @@ class AdminDashboardTest extends TestCase
             PendingPurchases::class,
             EbooksNeedingAttention::class,
             RecentNotifications::class,
+            StaffOnboarding::class,
             AdminShortcuts::class,
             SystemStatus::class,
             DeveloperShortcuts::class,
@@ -79,6 +82,7 @@ class AdminDashboardTest extends TestCase
             ->assertSee('sem dados de leitoras')
             ->assertDontSee('As compras por validar');
 
+        $this->assertTrue(StaffOnboarding::canView());
         $this->assertTrue(SystemStatus::canView());
         $this->assertTrue(DeveloperShortcuts::canView());
         $this->assertTrue(EbooksNeedingAttention::canView());
@@ -91,6 +95,7 @@ class AdminDashboardTest extends TestCase
     {
         $this->actingAs(User::factory()->create());
 
+        $this->assertFalse(StaffOnboarding::canView());
         $this->assertFalse(PendingPurchases::canView());
         $this->assertFalse(EbooksNeedingAttention::canView());
         $this->assertFalse(AdminShortcuts::canView());
@@ -176,6 +181,62 @@ class AdminDashboardTest extends TestCase
             ->assertSee('Ebooks e PDFs')
             ->assertSee('Atalhos técnicos')
             ->assertDontSee('Compras');
+    }
+
+    public function test_admin_onboarding_mentions_upload_publish_and_purchase_validation(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->get('/painel')
+            ->assertOk()
+            ->assertSee('Primeiros passos no painel')
+            ->assertSee('Carregar um Ebook')
+            ->assertSee('Publicar')
+            ->assertSee('Validar compras');
+
+        Livewire::test(StaffOnboarding::class)
+            ->assertSee('Primeiros passos no painel')
+            ->assertSee('Validar compras');
+    }
+
+    public function test_developer_onboarding_omits_purchases(): void
+    {
+        $developer = User::factory()->developer()->create();
+
+        $this->actingAs($developer)
+            ->get('/painel')
+            ->assertOk()
+            ->assertSee('Primeiros passos técnicos')
+            ->assertSee('Carregar um PDF')
+            ->assertSee('Publicar')
+            ->assertDontSee('Validar compras')
+            ->assertDontSee('As compras por validar');
+
+        Livewire::test(StaffOnboarding::class)
+            ->assertSee('Primeiros passos técnicos')
+            ->assertDontSee('Compras');
+    }
+
+    public function test_staff_can_dismiss_panel_onboarding_and_it_stays_hidden(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin);
+
+        Livewire::test(StaffOnboarding::class)
+            ->assertSee('Primeiros passos no painel')
+            ->call('dismiss')
+            ->assertDontSee('Primeiros passos no painel');
+
+        $admin->refresh();
+
+        $this->assertTrue($admin->hasDismissedOnboarding(User::ONBOARDING_STAFF_PANEL));
+        $this->assertFalse(StaffOnboarding::canView());
+
+        $this->get('/painel')
+            ->assertOk()
+            ->assertDontSee('Primeiros passos no painel');
     }
 
     public function test_notifications_widget_has_an_empty_state(): void

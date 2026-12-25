@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use App\Support\SeoData;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -65,6 +66,11 @@ class HandleInertiaRequests extends Middleware
             'flash' => [
                 'success' => fn (): ?string => $request->session()->get('success'),
                 'error' => fn (): ?string => $request->session()->get('error'),
+            ],
+            'onboarding' => fn (): array => [
+                'dismissed' => $request->user() instanceof User
+                    ? $request->user()->dismissedOnboarding()
+                    : [],
             ],
             'seo' => fn (): array => SeoData::forRequest($request),
         ];

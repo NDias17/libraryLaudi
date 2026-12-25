@@ -1,4 +1,5 @@
 import Dropdown from '@/Components/Dropdown';
+import FlashToast from '@/Components/FlashToast';
 import NavLink from '@/Components/NavLink';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink';
 import { Link, usePage } from '@inertiajs/react';
@@ -8,7 +9,8 @@ export default function Authenticated({
     header,
     children,
 }: PropsWithChildren<{ header?: ReactNode }>) {
-    const user = usePage().props.auth.user;
+    const page = usePage();
+    const user = page.props.auth.user;
     const canAccessPanel = user.role === 'admin' || user.role === 'developer';
     const isReader = user.role === 'leitor';
 
@@ -17,7 +19,19 @@ export default function Authenticated({
 
     return (
         <div className="min-h-screen bg-gray-100">
-            <nav className="border-b border-gray-100 bg-white">
+            <a
+                href="#conteudo"
+                className="sr-only rounded-md bg-[#2E0F33] px-4 py-3 text-sm font-semibold text-white focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50"
+            >
+                Saltar para o conteúdo
+            </a>
+
+            <FlashToast />
+
+            <nav
+                aria-label="Navegação principal"
+                className="border-b border-gray-100 bg-white"
+            >
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div className="flex h-16 justify-between">
                         <div className="flex">
@@ -47,6 +61,14 @@ export default function Authenticated({
                                             )}
                                         >
                                             A minha biblioteca
+                                        </NavLink>
+                                        <NavLink
+                                            href={route('library.medals')}
+                                            active={route().current(
+                                                'library.medals',
+                                            )}
+                                        >
+                                            Medalhas
                                         </NavLink>
                                         <NavLink
                                             href={route('notes.index')}
@@ -124,11 +146,15 @@ export default function Authenticated({
 
                         <div className="-me-2 flex items-center sm:hidden">
                             <button
+                                type="button"
                                 onClick={() =>
                                     setShowingNavigationDropdown(
                                         (previousState) => !previousState,
                                     )
                                 }
+                                aria-label="Abrir menu de navegação"
+                                aria-expanded={showingNavigationDropdown}
+                                aria-controls="menu-mobile"
                                 className="inline-flex items-center justify-center rounded-md p-2 text-gray-400 transition duration-150 ease-in-out hover:bg-gray-100 hover:text-gray-500 focus:bg-gray-100 focus:text-gray-500 focus:outline-none"
                             >
                                 <svg
@@ -166,6 +192,7 @@ export default function Authenticated({
                 </div>
 
                 <div
+                    id="menu-mobile"
                     className={
                         (showingNavigationDropdown ? 'block' : 'hidden') +
                         ' sm:hidden'
@@ -186,6 +213,12 @@ export default function Authenticated({
                                     active={route().current('library.index')}
                                 >
                                     A minha biblioteca
+                                </ResponsiveNavLink>
+                                <ResponsiveNavLink
+                                    href={route('library.medals')}
+                                    active={route().current('library.medals')}
+                                >
+                                    Medalhas
                                 </ResponsiveNavLink>
                                 <ResponsiveNavLink
                                     href={route('notes.index')}
@@ -247,7 +280,9 @@ export default function Authenticated({
                 </header>
             )}
 
-            <main>{children}</main>
+            <main id="conteudo" key={page.component} className="lm-enter">
+                {children}
+            </main>
         </div>
     );
 }

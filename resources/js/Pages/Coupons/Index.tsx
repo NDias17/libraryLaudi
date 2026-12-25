@@ -1,3 +1,4 @@
+import Breadcrumbs from '@/Components/Breadcrumbs';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import type { PageProps } from '@/types';
 import type { CouponInbox, CouponWallet, WalletCoupon } from '@/types/coupon';
@@ -47,7 +48,7 @@ function CopyCode({ code }: { code: string }) {
             <button
                 type="button"
                 onClick={copy}
-                className="inline-flex min-h-11 items-center rounded-full border border-[#513B2D]/30 px-4 text-xs font-semibold text-[#513B2D] transition hover:bg-[#EFDFC6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
+                className="lm-press inline-flex min-h-11 items-center rounded-full border border-[#513B2D]/30 px-4 text-xs font-semibold text-[#513B2D] transition hover:bg-[#EFDFC6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
                 aria-label={`Copiar código ${code}`}
             >
                 {status === 'copied'
@@ -151,7 +152,7 @@ function CouponCard({ coupon }: { coupon: WalletCoupon }) {
                         coupon.purchase_url !== null && (
                             <Link
                                 href={coupon.purchase_url}
-                                className="inline-flex min-h-11 items-center rounded-full border border-[#513B2D]/30 px-4 text-sm font-semibold text-[#513B2D] transition hover:bg-[#EFDFC6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
+                                className="lm-press inline-flex min-h-11 items-center rounded-full border border-[#513B2D]/30 px-4 text-sm font-semibold text-[#513B2D] transition hover:bg-[#EFDFC6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
                             >
                                 Ver compra
                             </Link>
@@ -219,7 +220,14 @@ export default function Coupons({ wallet, inbox, urls }: CouponsProps) {
             <Head title="Os meus cupões" />
 
             <div className="py-6 sm:py-8">
-                <div className="mx-auto max-w-5xl space-y-8 px-4 sm:px-6 lg:px-8">
+                <div className="lm-enter-stagger mx-auto max-w-5xl space-y-8 px-4 sm:px-6 lg:px-8">
+                    <Breadcrumbs
+                        items={[
+                            { label: 'A minha conta', href: urls.dashboard },
+                            { label: 'Os meus cupões' },
+                        ]}
+                    />
+
                     <header>
                         <h1 className="font-serif text-3xl leading-tight font-semibold text-[#2A1C13] sm:text-4xl">
                             Os meus cupões
@@ -254,7 +262,7 @@ export default function Coupons({ wallet, inbox, urls }: CouponsProps) {
                                         </div>
                                         <Link
                                             href={item.url}
-                                            className="inline-flex min-h-11 items-center rounded-full border border-[#513B2D]/30 px-4 text-sm font-semibold text-[#513B2D] transition hover:bg-[#F9F5E9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
+                                            className="lm-press inline-flex min-h-11 items-center rounded-full border border-[#513B2D]/30 px-4 text-sm font-semibold text-[#513B2D] transition hover:bg-[#F9F5E9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
                                         >
                                             Ver cupão
                                         </Link>
@@ -275,7 +283,7 @@ export default function Coupons({ wallet, inbox, urls }: CouponsProps) {
                             </p>
                             <Link
                                 href={urls.catalog}
-                                className="mt-5 inline-flex min-h-11 items-center rounded-full bg-[#513B2D] px-5 text-sm font-semibold text-[#F9F5E9] transition hover:bg-[#2A1C13] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
+                                className="lm-press mt-5 inline-flex min-h-11 items-center rounded-full bg-[#513B2D] px-5 text-sm font-semibold text-[#F9F5E9] transition hover:bg-[#2A1C13] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
                             >
                                 Explorar o catálogo
                             </Link>
@@ -306,13 +314,13 @@ export default function Coupons({ wallet, inbox, urls }: CouponsProps) {
                     <div className="flex flex-wrap gap-3 border-t border-[#EFDFC6] pt-6">
                         <Link
                             href={urls.dashboard}
-                            className="inline-flex min-h-11 items-center rounded-full border border-[#513B2D]/30 px-4 text-sm font-semibold text-[#513B2D] transition hover:bg-[#EFDFC6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
+                            className="lm-press inline-flex min-h-11 items-center rounded-full border border-[#513B2D]/30 px-4 text-sm font-semibold text-[#513B2D] transition hover:bg-[#EFDFC6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
                         >
                             Voltar à conta
                         </Link>
                         <Link
                             href={urls.library}
-                            className="inline-flex min-h-11 items-center rounded-full border border-[#513B2D]/30 px-4 text-sm font-semibold text-[#513B2D] transition hover:bg-[#EFDFC6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
+                            className="lm-press inline-flex min-h-11 items-center rounded-full border border-[#513B2D]/30 px-4 text-sm font-semibold text-[#513B2D] transition hover:bg-[#EFDFC6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
                         >
                             A minha biblioteca
                         </Link>

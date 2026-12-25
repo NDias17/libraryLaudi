@@ -280,6 +280,35 @@ class EbookResourceTest extends TestCase
             ->assertDontSee('ebooks/privado/segredo.pdf');
     }
 
+    public function test_nested_ebook_pages_show_portuguese_breadcrumbs(): void
+    {
+        $ebook = Ebook::factory()->create([
+            'title' => 'Manual de Campo',
+            'slug' => 'manual-de-campo',
+        ]);
+
+        $this->actingAs($this->admin());
+
+        $this->get('/painel/ebooks/create')
+            ->assertOk()
+            ->assertSeeInOrder(['Painel', 'Ebooks', 'Novo Ebook']);
+
+        $this->get('/painel/ebooks/'.$ebook->slug)
+            ->assertOk()
+            ->assertSeeInOrder(['Painel', 'Ebooks', 'Manual de Campo']);
+
+        $this->get('/painel/ebooks/'.$ebook->slug.'/edit')
+            ->assertOk()
+            ->assertSeeInOrder(['Painel', 'Ebooks', 'Manual de Campo', 'Editar Ebook']);
+    }
+
+    public function test_the_ebook_list_has_no_breadcrumbs(): void
+    {
+        $this->actingAs($this->admin());
+
+        $this->assertSame([], (new ListEbooks)->getBreadcrumbs());
+    }
+
     public function test_admin_and_developer_can_access_the_resource(): void
     {
         $this->actingAs($this->admin())
