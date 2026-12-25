@@ -157,11 +157,7 @@ class EbookForm
                             return 'Depois de criar o Ebook e processar o PDF, esta área mostra o estado de publicação.';
                         }
 
-                        $blockers = $record->publicationBlockers();
-
-                        return $blockers === []
-                            ? 'Pronto para publicar. Usa a acção «Publicar» no topo desta página.'
-                            : implode(' ', $blockers);
+                        return $record->refresh()->publicationStatusMessage();
                     })
                     ->columnSpanFull(),
 

@@ -73,6 +73,97 @@ class EbookPublicationTest extends TestCase
             ->assertActionDisabled('publish');
     }
 
+    public function test_published_ebooks_show_unpublish_as_the_next_step(): void
+    {
+        $ebook = $this->ebookWithPages(status: EbookStatus::Publicado, publishedAt: now());
+
+        $this->actingAs($this->admin());
+
+        Livewire::test(EditEbook::class, ['record' => $ebook->getRouteKey()])
+            ->assertSee('Publicado. Próximo passo: usa «Despublicar» se precisares de o retirar do catálogo.')
+            ->assertDontSee('Pronto para publicar.')
+            ->assertActionHidden('publish')
+            ->assertActionVisible('unpublish');
+
+        Livewire::test(ViewEbook::class, ['record' => $ebook->getRouteKey()])
+            ->assertSee('Publicado. Próximo passo: usa «Despublicar» se precisares de o retirar do catálogo.')
+            ->assertDontSee('Pronto para publicar.')
+            ->assertActionHidden('publish')
+            ->assertActionVisible('unpublish');
+    }
+
+    public function test_failed_reprocessing_with_old_pages_is_not_presented_as_ready_to_publish(): void
+    {
+        $ebook = $this->ebookWithPages(status: EbookStatus::Falhou);
+        $ebook->forceFill(['processing_error' => 'PDF corrompido.'])->save();
+
+        $this->actingAs($this->admin());
+
+        Livewire::test(EditEbook::class, ['record' => $ebook->getRouteKey()])
+            ->assertSee('O último processamento falhou. As páginas anteriores continuam guardadas, mas este Ebook não pode ser publicado até o PDF ser reprocessado com sucesso.')
+            ->assertDontSee('Pronto para publicar.')
+            ->assertActionDisabled('publish')
+            ->assertActionVisible('reprocess');
+
+        Livewire::test(ViewEbook::class, ['record' => $ebook->getRouteKey()])
+            ->assertSee('O último processamento falhou. As páginas anteriores continuam guardadas, mas este Ebook não pode ser publicado até o PDF ser reprocessado com sucesso.')
+            ->assertDontSee('Pronto para publicar.')
+            ->assertActionDisabled('publish')
+            ->assertActionVisible('reprocess');
+    }
+
+    public function test_failed_reprocessing_of_a_published_ebook_keeps_its_previous_pages_and_allows_retry(): void
+    {
+        $ebook = $this->ebookWithPages(status: EbookStatus::Publicado, publishedAt: now());
+        $ebook->forceFill(['processing_error' => 'PDF corrompido.'])->save();
+
+        $this->actingAs($this->admin());
+
+        Livewire::test(EditEbook::class, ['record' => $ebook->getRouteKey()])
+            ->assertSee('Publicado. O último reprocessamento falhou; as páginas anteriores continuam disponíveis. Reprocessa o PDF para tentar novamente.')
+            ->assertDontSee('Pronto para publicar.')
+            ->assertActionVisible('unpublish')
+            ->assertActionVisible('reprocess');
+
+        Livewire::test(ViewEbook::class, ['record' => $ebook->getRouteKey()])
+            ->assertSee('Publicado. O último reprocessamento falhou; as páginas anteriores continuam disponíveis. Reprocessa o PDF para tentar novamente.')
+            ->assertDontSee('Pronto para publicar.')
+            ->assertActionVisible('unpublish')
+            ->assertActionVisible('reprocess');
+    }
+
+    public function test_publishing_from_the_edit_page_refreshes_the_status_message(): void
+    {
+        $ebook = $this->ebookWithPages();
+
+        $this->actingAs($this->admin());
+
+        Livewire::test(EditEbook::class, ['record' => $ebook->getRouteKey()])
+            ->callAction('publish')
+            ->assertHasNoActionErrors()
+            ->assertSee('Publicado. Próximo passo: usa «Despublicar» se precisares de o retirar do catálogo.')
+            ->assertActionHidden('publish')
+            ->assertActionVisible('unpublish');
+
+        $this->assertSame(EbookStatus::Publicado, $ebook->fresh()->status);
+    }
+
+    public function test_publishing_from_the_view_page_refreshes_the_status_message(): void
+    {
+        $ebook = $this->ebookWithPages();
+
+        $this->actingAs($this->admin());
+
+        Livewire::test(ViewEbook::class, ['record' => $ebook->getRouteKey()])
+            ->callAction('publish')
+            ->assertHasNoActionErrors()
+            ->assertSee('Publicado. Próximo passo: usa «Despublicar» se precisares de o retirar do catálogo.')
+            ->assertActionHidden('publish')
+            ->assertActionVisible('unpublish');
+
+        $this->assertSame(EbookStatus::Publicado, $ebook->fresh()->status);
+    }
+
     public function test_editorial_actions_are_available_on_edit_and_view_pages(): void
     {
         $ebook = $this->ebookWithPages();

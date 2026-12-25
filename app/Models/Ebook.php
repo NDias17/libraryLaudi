@@ -234,6 +234,29 @@ class Ebook extends Model
         return $this->publicationBlockers() === [];
     }
 
+    public function publicationStatusMessage(): string
+    {
+        if ($this->isPublished()) {
+            return filled($this->processing_error)
+                ? 'Publicado. O último reprocessamento falhou; as páginas anteriores continuam disponíveis. Reprocessa o PDF para tentar novamente.'
+                : 'Publicado. Próximo passo: usa «Despublicar» se precisares de o retirar do catálogo.';
+        }
+
+        if ($this->status === EbookStatus::Falhou) {
+            $hasPages = $this->pages()->exists();
+
+            return $hasPages
+                ? 'O último processamento falhou. As páginas anteriores continuam guardadas, mas este Ebook não pode ser publicado até o PDF ser reprocessado com sucesso.'
+                : 'O processamento do PDF falhou. Corrige o erro indicado e reprocessa o ficheiro antes de publicar.';
+        }
+
+        $blockers = $this->publicationBlockers();
+
+        return $blockers === []
+            ? 'Pronto para publicar. Usa a acção «Publicar» no topo desta página.'
+            : implode(' ', $blockers);
+    }
+
     /** @return list<string> */
     public function publicationBlockers(): array
     {
@@ -245,10 +268,10 @@ class Ebook extends Model
 
         if ($this->status === EbookStatus::AProcessar) {
             $blockers[] = 'O PDF ainda está a ser processado.';
+        } elseif ($this->status === EbookStatus::Falhou) {
+            $blockers[] = 'O processamento do PDF falhou; reprocessa o ficheiro antes de publicar.';
         } elseif ($this->page_count < 1) {
-            $blockers[] = $this->status === EbookStatus::Falhou
-                ? 'O processamento do PDF falhou; corrige o erro ou reprocessa o ficheiro.'
-                : 'Carrega e processa um PDF com pelo menos uma página.';
+            $blockers[] = 'Carrega e processa um PDF com pelo menos uma página.';
         } else {
             $processedPages = $this->pages()->count();
             if ($processedPages !== $this->page_count) {

@@ -22,7 +22,8 @@ final class EbookActions
             ->modalHeading('Reprocessar o PDF?')
             ->modalDescription('As páginas antigas só são substituídas depois de o novo conjunto estar pronto.')
             ->visible(fn (Ebook $record): bool => filled($record->original_path)
-                && in_array($record->status, [EbookStatus::Rascunho, EbookStatus::Falhou], true))
+                && (in_array($record->status, [EbookStatus::Rascunho, EbookStatus::Falhou], true)
+                    || ($record->isPublished() && filled($record->processing_error))))
             ->action(function (Ebook $record): void {
                 ProcessEbookPdf::dispatch($record);
 
