@@ -10,7 +10,7 @@ export default function RatingSummary({
 }) {
     if (summary.count === 0 || summary.average === null) {
         return (
-            <p className={`text-xs text-[#2A1C13]/55 ${className}`}>
+            <p className={`text-secundario text-sm ${className}`}>
                 Ainda sem avaliações
             </p>
         );
@@ -20,12 +20,12 @@ export default function RatingSummary({
 
     return (
         <p
-            className={`flex flex-wrap items-center gap-1.5 text-xs text-[#2A1C13]/60 ${className}`}
+            className={`text-secundario flex flex-wrap items-center gap-1.5 text-sm ${className}`}
         >
             <Stars
                 rating={numeric}
                 label={`${summary.average} de 5 estrelas`}
-                className="text-[11px]"
+                className="text-[13px]"
             />
             <span>
                 {summary.average} · {summary.count}{' '}

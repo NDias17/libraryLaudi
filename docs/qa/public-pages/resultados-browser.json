@@ -1,0 +1,619 @@
+{
+  "generated_at": "2026-12-25T11:47:03.897Z",
+  "base_url": "http://127.0.0.1:8193",
+  "checks": [
+    {
+      "name": "landing mobile: título",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "landing mobile: preço por validar",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "landing mobile: sem preço numérico",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "landing mobile: avaliações visíveis",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "landing mobile: menu presente",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "axe landing mobile: sem violações WCAG A/AA",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "paleta: tom Notas",
+      "status": "PASS",
+      "detail": "Sublinha. Anota."
+    },
+    {
+      "name": "paleta: tom Streak",
+      "status": "PASS",
+      "detail": "Cinco páginas. Todos os dias."
+    },
+    {
+      "name": "paleta: tom Medalhas",
+      "status": "PASS",
+      "detail": "Colecciona medalhas."
+    },
+    {
+      "name": "paleta: tom Amostra",
+      "status": "PASS",
+      "detail": "Lê uma amostra antes de comprar."
+    },
+    {
+      "name": "paleta: tom Cupões",
+      "status": "PASS",
+      "detail": "Quem lê, ganha."
+    },
+    {
+      "name": "paleta: tom Início",
+      "status": "PASS",
+      "detail": "Beleza que se lê, página a página."
+    },
+    {
+      "name": "paleta: nota muda para Framboesa",
+      "status": "PASS",
+      "detail": "rgb(194, 24, 91)"
+    },
+    {
+      "name": "paleta: streak cumpre o dia",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "paleta: medalha vira",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "paleta: fim da degustação bloqueia e recomeça",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "paleta: amostra recomeça na página 1",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "paleta: cupão revela exemplo",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "estante: escolher lombada muda o livro",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "fita: botão pausa e retoma",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "FAQ: abre com resposta provisória",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "menu móvel: abre e fecha com Escape",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "menu móvel: fecha com Escape",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "catálogo mobile: total",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "catálogo mobile: 12 cartões na página 1",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "catálogo mobile: paginação",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "axe catálogo mobile: sem violações WCAG A/AA",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "livro mobile: título",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "livro mobile: preço por validar",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "livro mobile: avaliações verificadas",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "livro mobile: CTA de visitante",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "livro mobile: barra fixa visível",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "axe livro mobile: sem violações WCAG A/AA",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "livro sem capa mobile: placeholder",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "termos mobile: conteúdo provisório",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "axe termos mobile: sem violações WCAG A/AA",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "privacidade mobile: título e aviso",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "404 mobile: status",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "404 mobile: copy e acções",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "axe 404 mobile: sem violações WCAG A/AA",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "403 sem livro mobile: status",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "403 sem livro mobile: copy contextual",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "403 painel mobile: status",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "403 painel mobile: copy neutra",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "axe 403 mobile: sem violações WCAG A/AA",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "livro leitor: compra aprovada",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "livro leitor: favorito activo",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "livro leitor: progresso",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "livro leitor: formulário de avaliação abre",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "livro leitor: cupão disponível",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "livro leitor: cupão pode ser retirado",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "livro leitor: compra rejeitada",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "livro leitor: avaliação própria oculta",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "landing desktop: título",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "landing desktop: preço por validar",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "landing desktop: sem preço numérico",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "landing desktop: avaliações visíveis",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "landing desktop: navegação completa",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "axe landing desktop: sem violações WCAG A/AA",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "catálogo desktop: total",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "catálogo desktop: 12 cartões na página 1",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "catálogo desktop: paginação",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "axe catálogo desktop: sem violações WCAG A/AA",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "catálogo desktop: página 2 tem 1 cartão",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "livro desktop: título",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "livro desktop: preço por validar",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "livro desktop: avaliações verificadas",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "livro desktop: CTA de visitante",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "livro desktop: barra fixa escondida",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "axe livro desktop: sem violações WCAG A/AA",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "livro sem capa desktop: placeholder",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "termos desktop: conteúdo provisório",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "axe termos desktop: sem violações WCAG A/AA",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "privacidade desktop: título e aviso",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "404 desktop: status",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "404 desktop: copy e acções",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "axe 404 desktop: sem violações WCAG A/AA",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "403 sem livro desktop: status",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "403 sem livro desktop: copy contextual",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "403 painel desktop: status",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "403 painel desktop: copy neutra",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "axe 403 desktop: sem violações WCAG A/AA",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "motion: prefers-reduced-motion desliga animações",
+      "status": "PASS",
+      "detail": "{\"ribbon\":\"none\",\"smear\":\"none\"}"
+    },
+    {
+      "name": "motion: animações da landing activas por omissão",
+      "status": "PASS",
+      "detail": "{\"ribbon\":\"lm-tape\",\"smear\":\"lm-smear\"}"
+    },
+    {
+      "name": "foco: primeiro Tab mostra skip link com contorno visível",
+      "status": "PASS",
+      "detail": "{\"text\":\"Saltar para o conteúdo\",\"outlineStyle\":\"solid\",\"outlineWidth\":\"3px\"}"
+    },
+    {
+      "name": "alvos: landing mobile ≥44 px",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "name": "alvos: catálogo mobile ≥44 px",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "name": "landing configurada mobile: preços validados",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "landing configurada mobile: WhatsApp visível",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "landing configurada mobile: resposta da FAQ",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "landing configurada desktop: preços validados",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "landing configurada desktop: WhatsApp visível",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "landing configurada desktop: resposta da FAQ",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "livro configurado desktop: preço numérico",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "landing vazia mobile: estado vazio",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "landing vazia mobile: sem livros",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "landing vazia mobile: placeholder neutro",
+      "status": "PASS",
+      "detail": "BIBLIOTECA DIGITAL DE BELEZA\n\nBeleza que se lê, página a página.\n\nEdições digitais de estética, cuidados de pele e autom"
+    },
+    {
+      "name": "catálogo vazio mobile: estado vazio",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "catálogo vazio mobile: sem cartões",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "landing vazia desktop: estado vazio",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "landing vazia desktop: sem livros",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "landing vazia desktop: placeholder neutro",
+      "status": "PASS",
+      "detail": "BIBLIOTECA DIGITAL DE BELEZA\n\nBeleza que se lê, página a página.\n\nEdições digitais de estética, cuidados de pele e autom"
+    },
+    {
+      "name": "catálogo vazio desktop: estado vazio",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "catálogo vazio desktop: sem cartões",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "SSR sem JavaScript: landing",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "SSR sem JavaScript: catálogo",
+      "status": "PASS",
+      "detail": ""
+    }
+  ],
+  "screenshots": [
+    "landing-mobile.png",
+    "landing-paleta-notas-mobile.png",
+    "landing-paleta-amostra-mobile.png",
+    "landing-paleta-cupoes-mobile.png",
+    "landing-menu-mobile.png",
+    "catalogo-mobile.png",
+    "livro-mobile.png",
+    "termos-mobile.png",
+    "privacidade-mobile.png",
+    "404-mobile.png",
+    "403-sem-livro-mobile.png",
+    "403-mobile.png",
+    "livro-leitor-mobile.png",
+    "livro-cupao-mobile.png",
+    "livro-rejeitada-mobile.png",
+    "landing-desktop.png",
+    "catalogo-desktop.png",
+    "catalogo-pagina-2-desktop.png",
+    "livro-desktop.png",
+    "termos-desktop.png",
+    "privacidade-desktop.png",
+    "404-desktop.png",
+    "403-sem-livro-desktop.png",
+    "403-desktop.png",
+    "landing-configurado-mobile.png",
+    "landing-configurado-desktop.png",
+    "livro-preco-validado-desktop.png",
+    "landing-vazio-mobile.png",
+    "catalogo-vazio-mobile.png",
+    "landing-vazio-desktop.png",
+    "catalogo-vazio-desktop.png"
+  ],
+  "axe": [
+    {
+      "page": "landing mobile",
+      "violations": []
+    },
+    {
+      "page": "catálogo mobile",
+      "violations": []
+    },
+    {
+      "page": "livro mobile",
+      "violations": []
+    },
+    {
+      "page": "termos mobile",
+      "violations": []
+    },
+    {
+      "page": "404 mobile",
+      "violations": []
+    },
+    {
+      "page": "403 mobile",
+      "violations": []
+    },
+    {
+      "page": "landing desktop",
+      "violations": []
+    },
+    {
+      "page": "catálogo desktop",
+      "violations": []
+    },
+    {
+      "page": "livro desktop",
+      "violations": []
+    },
+    {
+      "page": "termos desktop",
+      "violations": []
+    },
+    {
+      "page": "404 desktop",
+      "violations": []
+    },
+    {
+      "page": "403 desktop",
+      "violations": []
+    }
+  ]
+}
