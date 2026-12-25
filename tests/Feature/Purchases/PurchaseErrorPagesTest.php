@@ -87,6 +87,24 @@ class PurchaseErrorPagesTest extends TestCase
         $response->assertSee(route('leitor.show', [$ebook, 1]), false);
     }
 
+    public function test_a_book_without_preview_does_not_offer_the_sample_action(): void
+    {
+        $ebook = Ebook::factory()->published()->create([
+            'slug' => 'livro-sem-degustacao',
+            'preview_pages' => 0,
+        ]);
+        EbookPage::factory()->for($ebook)->number(1)->create();
+
+        $response = $this->get(route('leitor.pagina', [$ebook, 1]));
+
+        $response->assertForbidden();
+        $response->assertSee('Ainda não tens este livro');
+        $response->assertSee('Podes comprar o livro.');
+        $response->assertSee('Comprar');
+        $response->assertDontSee('Ler degustação');
+        $response->assertDontSee(route('leitor.show', [$ebook, 1]), false);
+    }
+
     public function test_a_missing_purchase_shows_a_branded_portuguese_404(): void
     {
         $response = $this->actingAs(User::factory()->create())

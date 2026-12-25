@@ -256,7 +256,10 @@ function PaletteShowcase({
 
     const tone = TONES.find((item) => item.key === activeTone) ?? TONES[0];
     const firstBook = featuredBooks[0] ?? null;
-    const sampleTitle = firstBook?.title ?? 'Título de Teste';
+    const emptyStageTitle =
+        content['landing.books.empty_message'].replace(/[.\s]+$/u, '').trim() ||
+        'Laudi Maison';
+    const sampleTitle = firstBook?.title ?? emptyStageTitle;
     const sampleOpen = samplePage < 3;
     const sampleProgress = Math.min(100, samplePage * 33.4);
     const streakMessage =

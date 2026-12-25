@@ -5,7 +5,6 @@ interface FavoriteButtonProps {
     isFavorite: boolean;
     storeUrl: string;
     removeUrl: string;
-    size?: 'sm' | 'md';
     onChange?: (isFavorite: boolean) => void;
 }
 

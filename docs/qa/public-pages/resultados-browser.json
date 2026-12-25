@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T11:00:58.678Z",
+  "generated_at": "2026-12-25T11:47:03.897Z",
   "base_url": "http://127.0.0.1:8193",
   "checks": [
     {
@@ -483,6 +483,11 @@
       "detail": ""
     },
     {
+      "name": "landing vazia mobile: placeholder neutro",
+      "status": "PASS",
+      "detail": "BIBLIOTECA DIGITAL DE BELEZA\n\nBeleza que se lê, página a página.\n\nEdições digitais de estética, cuidados de pele e autom"
+    },
+    {
       "name": "catálogo vazio mobile: estado vazio",
       "status": "PASS",
       "detail": ""
@@ -501,6 +506,11 @@
       "name": "landing vazia desktop: sem livros",
       "status": "PASS",
       "detail": ""
+    },
+    {
+      "name": "landing vazia desktop: placeholder neutro",
+      "status": "PASS",
+      "detail": "BIBLIOTECA DIGITAL DE BELEZA\n\nBeleza que se lê, página a página.\n\nEdições digitais de estética, cuidados de pele e autom"
     },
     {
       "name": "catálogo vazio desktop: estado vazio",

@@ -732,6 +732,13 @@ async function runEmptyState(browser) {
             `landing vazia ${device}: sem livros`,
             (await page.locator('#livros article').count()) === 0,
         );
+        const heroText = await page.locator('main section').first().innerText();
+        check(
+            `landing vazia ${device}: placeholder neutro`,
+            !text.includes('Título de Teste') &&
+                heroText.includes('A biblioteca está a ser preparada'),
+            heroText.slice(0, 120),
+        );
         await capture(page, `landing-vazio-${device}.png`);
 
         await go(page, '/biblioteca');

@@ -5,7 +5,7 @@ Livros, contas, avaliações, compras, cupões e textos são fictícios de QA.
 
 O resultado de cada verificação está em [`resultados-browser.json`](resultados-browser.json),
 escrito por [`scripts/qa/public-pages-browser.cjs`](../../../scripts/qa/public-pages-browser.cjs):
-**104/104 verificações passaram**, **31 capturas** e **12 páginas analisadas com axe-core**
+**106/106 verificações passaram**, **31 capturas** e **12 páginas analisadas com axe-core**
 sem violações WCAG 2.0/2.1 A/AA.
 
 ## Capturas

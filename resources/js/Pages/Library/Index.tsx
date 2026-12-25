@@ -277,7 +277,6 @@ export default function Index({
                                                 isFavorite={true}
                                                 storeUrl={book.store_url}
                                                 removeUrl={book.remove_url}
-                                                size="sm"
                                             />
                                         </div>
                                     </div>
