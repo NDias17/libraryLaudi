@@ -197,7 +197,7 @@ $failed = qaEbook(
     'Não foi possível extrair as páginas do PDF.',
 );
 
-qaEbook(
+$processing = qaEbook(
     'qa-painel-processar',
     'Manual de QA — Em processamento',
     0,
@@ -297,6 +297,7 @@ $summary = [
         'publicado' => ['id' => $published->id, 'slug' => $published->slug],
         'pronto' => ['id' => $ready->id, 'slug' => $ready->slug],
         'falhou' => ['id' => $failed->id, 'slug' => $failed->slug],
+        'processar' => ['id' => $processing->id, 'slug' => $processing->slug],
     ],
     'compra_detalhe' => [
         'id' => $purchase->id,

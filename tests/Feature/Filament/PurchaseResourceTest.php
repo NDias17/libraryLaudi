@@ -30,7 +30,7 @@ class PurchaseResourceTest extends TestCase
 
     public function test_admin_and_developer_can_list_purchases(): void
     {
-        $purchase = Purchase::factory()->create(['reference_code' => 'LM-ABC12345']);
+        $purchase = Purchase::factory()->emValidacao()->create(['reference_code' => 'LM-ABC12345']);
 
         $this->actingAs(User::factory()->admin()->create())
             ->get('/painel/purchases')
@@ -39,7 +39,8 @@ class PurchaseResourceTest extends TestCase
 
         $this->actingAs(User::factory()->developer()->create())
             ->get('/painel/purchases')
-            ->assertOk();
+            ->assertOk()
+            ->assertSee('LM-ABC12345');
     }
 
     public function test_the_purchase_detail_shows_breadcrumbs(): void
@@ -49,7 +50,7 @@ class PurchaseResourceTest extends TestCase
         $this->actingAs(User::factory()->admin()->create())
             ->get('/painel/purchases/'.$purchase->id)
             ->assertOk()
-            ->assertSeeInOrder(['Painel', 'Compras', 'LM-DETALHE']);
+            ->assertSeeInOrder(['Compras', 'LM-DETALHE']);
     }
 
     public function test_the_purchases_list_has_no_breadcrumbs(): void
@@ -66,7 +67,7 @@ class PurchaseResourceTest extends TestCase
 
     public function test_purchases_can_be_searched_and_filtered(): void
     {
-        $needle = Purchase::factory()->create(['reference_code' => 'LM-PROCURADA']);
+        $needle = Purchase::factory()->emValidacao()->create(['reference_code' => 'LM-PROCURADA']);
         $other = Purchase::factory()->create([
             'reference_code' => 'LM-OUTRA',
             'status' => PurchaseStatus::Aprovada,
@@ -75,12 +76,23 @@ class PurchaseResourceTest extends TestCase
         $this->actingAs(User::factory()->admin()->create());
 
         Livewire::test(ListPurchases::class)
+            ->set('activeTab', 'todas')
             ->searchTable('LM-PROCURADA')
             ->assertCanSeeTableRecords([$needle])
             ->assertCanNotSeeTableRecords([$other]);
 
         Livewire::test(ListPurchases::class)
+            ->set('activeTab', 'todas')
             ->filterTable('status', PurchaseStatus::Aprovada->value)
+            ->assertCanSeeTableRecords([$other])
+            ->assertCanNotSeeTableRecords([$needle]);
+
+        Livewire::test(ListPurchases::class)
+            ->assertCanSeeTableRecords([$needle])
+            ->assertCanNotSeeTableRecords([$other]);
+
+        Livewire::test(ListPurchases::class)
+            ->set('activeTab', 'aprovadas')
             ->assertCanSeeTableRecords([$other])
             ->assertCanNotSeeTableRecords([$needle]);
     }

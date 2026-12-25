@@ -603,7 +603,14 @@ html.dark .fi-breadcrumbs ol li a {
 .fi-header-actions-ctn .fi-btn,
 .fi-simple-main .fi-btn,
 .fi-modal-footer .fi-btn {
-    min-height: 48px;
+    min-height: 44px;
+}
+
+.fi-header-actions-ctn .fi-btn,
+.fi-modal-footer .fi-btn {
+    gap: 8px;
+    padding-inline: 18px;
+    font-size: 0.875rem;
 }
 
 .fi-btn.fi-color-primary:not(.fi-outlined) {
@@ -1065,7 +1072,7 @@ input[type='checkbox'].fi-checkbox-input:checked {
 /* Em desktop, aperta o espaçamento horizontal para quatro acções de 44 px
    caberem sem scroll na lista de Ebooks. */
 .laudi-stacked-table .fi-ta-table > thead > tr > .fi-ta-header-cell {
-    padding-inline: 0.5rem;
+    padding-inline: 16px;
 }
 
 .laudi-stacked-table
@@ -1073,11 +1080,11 @@ input[type='checkbox'].fi-checkbox-input:checked {
     > thead
     > tr
     > .fi-ta-header-cell:first-child {
-    padding-inline-start: 0.75rem;
+    padding-inline-start: 16px;
 }
 
 .laudi-stacked-table .fi-ta-table > thead > tr > .fi-ta-header-cell:last-child {
-    padding-inline-end: 0.75rem;
+    padding-inline-end: 16px;
 }
 
 .laudi-stacked-table
@@ -1085,7 +1092,7 @@ input[type='checkbox'].fi-checkbox-input:checked {
     > tbody
     > tr
     > .fi-ta-cell:has(.fi-ta-actions) {
-    padding-inline: 0.5rem;
+    padding-inline: 16px;
 }
 
 .laudi-stacked-table
@@ -1093,7 +1100,7 @@ input[type='checkbox'].fi-checkbox-input:checked {
     > tbody
     > tr
     > .fi-ta-cell:has(.fi-ta-actions):first-of-type {
-    padding-inline-start: 0.75rem;
+    padding-inline-start: 16px;
 }
 
 .laudi-stacked-table
@@ -1101,7 +1108,7 @@ input[type='checkbox'].fi-checkbox-input:checked {
     > tbody
     > tr
     > .fi-ta-cell:has(.fi-ta-actions):last-of-type {
-    padding-inline-end: 0.75rem;
+    padding-inline-end: 16px;
 }
 
 .fi-pagination-item-btn {
@@ -1204,10 +1211,8 @@ html.dark .fi-badge.fi-color-primary {
     .fi-ta-table.fi-ta-table-stacked-on-mobile .fi-ta-cell > .fi-ta-cell-label {
         padding-top: 0.35rem;
         color: var(--laudi-muted);
-        font-size: 0.6875rem;
-        font-weight: 700;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
+        font-size: 0.875rem;
+        font-weight: 400;
     }
 
     .fi-ta-table.fi-ta-table-stacked-on-mobile
@@ -1293,10 +1298,8 @@ html.dark .fi-badge.fi-color-primary {
         display: block;
         padding-top: 0.35rem;
         color: var(--laudi-muted);
-        font-size: 0.6875rem;
-        font-weight: 700;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
+        font-size: 0.875rem;
+        font-weight: 400;
     }
 
     .laudi-stacked-table
@@ -1743,4 +1746,2350 @@ html.dark .fi-badge.fi-color-primary {
     .fi-btn:active:not(.fi-disabled):not([disabled]) {
         transform: none;
     }
+}
+
+/* ==========================================================================
+   Alinhamento com os artboards da ronda 1 (ZIP do designer)
+   ========================================================================== */
+
+:root {
+    --laudi-line: #e7e0e6;
+    --laudi-soft-border: #ffe4ec;
+    --laudi-status-green-bg: #ddf3e4;
+    --laudi-status-green-text: #14532d;
+    --laudi-status-orange-bg: #ff9a62;
+    --laudi-status-rose-bg: #ffc2d4;
+    --laudi-status-neutral-bg: #f1eef2;
+}
+
+html.dark {
+    --laudi-status-green-bg: rgba(34, 197, 94, 0.18);
+    --laudi-status-green-text: #86efac;
+    --laudi-status-orange-bg: #ff9a62;
+    --laudi-status-rose-bg: #ffc2d4;
+    --laudi-status-neutral-bg: rgba(255, 255, 255, 0.12);
+}
+
+/* Marca e navegação ------------------------------------------------------- */
+
+.laudi-brand {
+    gap: 0.625rem;
+    font-size: 1.1875rem;
+}
+
+.laudi-brand-mark {
+    width: 2rem;
+    height: 2rem;
+    filter: none;
+}
+
+.fi-body {
+    background: var(--laudi-bg);
+    color: var(--laudi-text);
+}
+
+.fi-main-ctn {
+    background: var(--laudi-bg);
+}
+
+.fi-main {
+    padding-top: 0;
+}
+
+.fi-page-header-main-ctn {
+    gap: 1.25rem;
+    padding-block: 1.75rem 1.25rem;
+}
+
+.fi-header-heading {
+    font-size: 2rem;
+    line-height: 1.15;
+    font-weight: 700;
+}
+
+.fi-header-subheading {
+    display: none;
+}
+
+.fi-header .fi-breadcrumbs {
+    margin-bottom: 0.55rem;
+}
+
+.fi-breadcrumbs ol li {
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.fi-breadcrumbs ol li a {
+    min-height: 44px;
+    color: var(--laudi-accent);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.fi-breadcrumbs ol li:last-child {
+    color: var(--laudi-muted);
+    font-weight: 500;
+}
+
+.fi-sidebar {
+    background: var(--laudi-surface);
+    border-inline-end: 1px solid var(--laudi-soft);
+}
+
+.fi-sidebar-header {
+    min-height: 4.25rem;
+    padding: 1.35rem 1.35rem 0.75rem;
+}
+
+.fi-sidebar-header-logo-ctn {
+    padding-inline: 0;
+}
+
+.fi-sidebar-nav {
+    gap: 0.5rem;
+    padding: 0.5rem 0.875rem 0.75rem;
+}
+
+.fi-sidebar-nav-groups {
+    gap: 0.4rem;
+}
+
+.fi-sidebar-group {
+    gap: 0.15rem;
+}
+
+.fi-sidebar-group-btn {
+    min-height: 0;
+    padding: 1.1rem 0.875rem 0.35rem;
+    pointer-events: none;
+}
+
+.fi-sidebar-group-label {
+    color: var(--laudi-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.fi-sidebar-group-collapse-btn {
+    display: none;
+}
+
+.fi-sidebar-item-btn {
+    min-height: 44px;
+    gap: 0.75rem;
+    padding: 0 0.875rem;
+    border-radius: 999px;
+    color: var(--laudi-text);
+}
+
+.fi-sidebar-item-btn > .fi-icon {
+    width: 20px;
+    height: 20px;
+    color: var(--laudi-text);
+}
+
+.fi-sidebar-item-label {
+    color: var(--laudi-text);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background: var(--laudi-soft);
+    box-shadow: none;
+    color: var(--laudi-text);
+    font-weight: 700;
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon {
+    color: var(--laudi-text);
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label {
+    font-weight: 700;
+}
+
+.fi-sidebar-footer {
+    display: none;
+}
+
+.laudi-sidebar-account {
+    margin-top: auto;
+    padding: 0.85rem 1.1rem 1.15rem;
+}
+
+.laudi-sidebar-account-name {
+    color: var(--laudi-text);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.laudi-sidebar-account-role {
+    color: var(--laudi-muted);
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+
+.laudi-sidebar-logout-form {
+    margin-top: 0.55rem;
+}
+
+.laudi-sidebar-logout {
+    display: flex;
+    width: 100%;
+    min-height: 52px;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0 0.875rem 0 0.5rem;
+    border: 1.5px solid var(--laudi-accent);
+    border-radius: 18px 4px 18px 18px;
+    background: var(--laudi-soft);
+    color: var(--laudi-text);
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+}
+
+.laudi-sidebar-logout:hover,
+.laudi-sidebar-logout:focus-visible {
+    background: var(--laudi-soft-strong);
+}
+
+.laudi-sidebar-logout-icon {
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--laudi-accent);
+    color: #fff;
+}
+
+.laudi-sidebar-logout-icon .fi-icon {
+    width: 18px;
+    height: 18px;
+    color: #fff;
+}
+
+.fi-topbar {
+    min-height: 4.35rem;
+    padding-inline: 1.75rem;
+    border-bottom: 1px solid var(--laudi-border);
+    background: var(--laudi-surface);
+    backdrop-filter: none;
+}
+
+.fi-topbar .fi-global-search-field {
+    width: 15rem;
+}
+
+.fi-topbar .fi-input-wrp {
+    min-height: 44px;
+    border-radius: 999px;
+    background: var(--laudi-surface);
+    box-shadow: inset 0 0 0 1.5px var(--laudi-border);
+}
+
+.fi-topbar .fi-topbar-database-notifications-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 999px;
+    background: var(--laudi-soft);
+    color: var(--laudi-text);
+}
+
+.fi-topbar .fi-topbar-database-notifications-btn:hover,
+.fi-topbar .fi-topbar-database-notifications-btn:focus-visible {
+    background: var(--laudi-soft-strong);
+}
+
+.fi-topbar .fi-topbar-database-notifications-btn > .fi-icon {
+    color: var(--laudi-text);
+}
+
+.laudi-topbar-brand {
+    display: none;
+}
+
+/* Login ------------------------------------------------------------------- */
+
+.laudi-login {
+    display: flex;
+    min-height: 100dvh;
+    background: var(--laudi-surface);
+}
+
+.laudi-login-hero {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    box-sizing: border-box;
+    padding: 3rem;
+    background: #2e0f33;
+    color: #fff;
+}
+
+.laudi-login-hero-brand .laudi-brand {
+    color: #fff;
+    font-size: 1.375rem;
+}
+
+.laudi-login-hero-brand .laudi-brand-mark {
+    width: 2.25rem;
+    height: 2.25rem;
+}
+
+.laudi-login-hero-tagline {
+    margin: 0;
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 4vw, 3.25rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+}
+
+.laudi-login-progress {
+    height: 28px;
+    background: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.25) 0 4px,
+        transparent 4px 7px
+    );
+}
+
+.laudi-login-progress span {
+    display: block;
+    width: 40%;
+    height: 28px;
+    background: repeating-linear-gradient(
+        90deg,
+        #ff9a62 0 4px,
+        transparent 4px 7px
+    );
+}
+
+.laudi-login-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    gap: 2rem;
+    padding: 2.5rem;
+    background: var(--laudi-surface);
+}
+
+.laudi-login-mobile-brand {
+    display: none;
+}
+
+.laudi-login-box {
+    display: flex;
+    width: 100%;
+    max-width: 400px;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.laudi-login-icon {
+    display: inline-flex;
+    width: 56px;
+    height: 56px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20px 20px 20px 6px;
+    background: #ff9a62;
+    color: var(--laudi-text);
+}
+
+.laudi-login-icon .fi-icon {
+    width: 22px;
+    height: 22px;
+}
+
+.laudi-login-heading {
+    margin: 0;
+    color: var(--laudi-text);
+    font-family: var(--font-display);
+    font-size: 1.875rem;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+}
+
+.laudi-login-box .fi-sc-form,
+.laudi-login-box form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.laudi-login-box .fi-fo-field-wrp {
+    gap: 0.35rem;
+}
+
+.laudi-login-box .fi-fo-field-label-content {
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.laudi-login-box .fi-input-wrp {
+    min-height: 48px;
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 2px var(--laudi-soft);
+}
+
+.laudi-login-box .fi-input-wrp:focus-within {
+    box-shadow:
+        inset 0 0 0 2px var(--laudi-accent),
+        0 0 0 3px rgba(194, 24, 91, 0.14);
+}
+
+.laudi-login-box .fi-checkbox-input {
+    width: 20px;
+    height: 20px;
+}
+
+.laudi-login-box
+    .fi-fo-field-wrp:has(.fi-checkbox-input)
+    .fi-fo-field-label-content,
+.laudi-login-box .fi-checkbox-label {
+    font-size: 1rem;
+    font-weight: 400;
+}
+
+.laudi-login-box .fi-btn {
+    width: 100%;
+    min-height: 48px;
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    font-weight: 700;
+}
+
+.laudi-login-box .fi-ac {
+    width: 100%;
+}
+
+/* Dashboard --------------------------------------------------------------- */
+
+.laudi-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.laudi-kpi {
+    display: flex;
+    min-height: 116px;
+    flex-direction: column;
+    gap: 6px;
+    box-sizing: border-box;
+    padding: 16px;
+    border: 1px solid transparent;
+    border-radius: 20px;
+    color: var(--laudi-text);
+    text-decoration: none;
+}
+
+.laudi-kpi-peach {
+    background: var(--laudi-status-orange-bg);
+}
+
+.laudi-kpi-rubor {
+    background: var(--laudi-soft);
+}
+
+.laudi-kpi-rosa {
+    background: var(--laudi-status-rose-bg);
+}
+
+.laudi-kpi-white,
+.laudi-kpi-status {
+    border-color: var(--laudi-border);
+    background: var(--laudi-surface);
+}
+
+.laudi-kpi-icon {
+    display: inline-flex;
+    color: var(--laudi-text);
+}
+
+.laudi-kpi-icon .fi-icon {
+    width: 24px;
+    height: 24px;
+}
+
+.laudi-kpi-value {
+    color: var(--laudi-text);
+    font-family: var(--font-display);
+    font-size: 2.25rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.01em;
+}
+
+.laudi-kpi-label {
+    color: var(--laudi-text);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.laudi-kpi-status {
+    gap: 8px;
+    min-height: 118px;
+    padding: 16px;
+    border-radius: 16px;
+}
+
+.laudi-kpi-status .laudi-kpi-label {
+    color: var(--laudi-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.laudi-kpi-status .laudi-kpi-value {
+    font-size: 1.5rem;
+}
+
+.laudi-kpi-description {
+    color: var(--laudi-muted);
+    font-size: 0.8125rem;
+}
+
+/* Secções e widgets ------------------------------------------------------- */
+
+.fi-section:not(.fi-section-not-contained):not(.fi-aside),
+.fi-section.fi-aside > .fi-section-content-ctn {
+    border: 1px solid var(--laudi-border);
+    border-radius: 16px;
+    background: var(--laudi-surface);
+    box-shadow: none;
+}
+
+.fi-section:not(.fi-section-not-contained) > .fi-section-header {
+    padding: 1.1rem 1.25rem 0.65rem;
+}
+
+.fi-section:not(.fi-section-not-contained).fi-section-has-header:not(
+        .fi-collapsed
+    )
+    > .fi-section-content-ctn {
+    border-top: 0;
+}
+
+.fi-section:not(.fi-section-not-contained):not(.fi-divided)
+    > .fi-section-content-ctn
+    > .fi-section-content {
+    padding: 0.35rem 1.25rem 1.25rem;
+}
+
+.fi-section-header-heading {
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.fi-section-header-description {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+}
+
+.laudi-section-title-row {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.laudi-kpi-grid + .fi-wi,
+.fi-wi-table .fi-ta-ctn {
+    box-shadow: none;
+}
+
+.fi-widget .fi-ta-ctn,
+.fi-wi-table .fi-ta-ctn {
+    border: 0;
+    border-radius: 0;
+}
+
+.fi-wi-table .fi-ta-header-ctn {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+}
+
+.fi-wi-table .fi-ta-header-toolbar {
+    padding: 0;
+}
+
+.fi-wi-table .fi-ta-header-toolbar .fi-btn {
+    min-height: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--laudi-accent);
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    box-shadow: none;
+}
+
+.fi-wi-table .fi-ta-header-toolbar .fi-btn:hover,
+.fi-wi-table .fi-ta-header-toolbar .fi-btn:focus-visible {
+    background: transparent;
+    color: var(--laudi-text);
+}
+
+.fi-wi-table .fi-ta-table > thead > tr {
+    background: transparent;
+}
+
+.fi-wi-table .fi-ta-header-cell {
+    padding-block: 0.6rem;
+}
+
+.fi-wi-table .fi-ta-cell {
+    padding-block: 0.85rem;
+}
+
+.fi-wi-table .fi-ta-cell.laudi-code-link-cell a.fi-ta-col {
+    color: var(--laudi-accent);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.fi-wi-table .fi-ta-cell a.fi-ta-col {
+    color: var(--laudi-text);
+    text-decoration: none;
+}
+
+.fi-wi-table .fi-ta-table .fi-ta-actions {
+    display: none;
+}
+
+.laudi-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.laudi-shortcut {
+    display: flex;
+    min-height: 56px;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    border-radius: 14px;
+    background: var(--laudi-soft);
+    color: var(--laudi-text);
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.laudi-shortcut:hover,
+.laudi-shortcut:focus-visible {
+    background: var(--laudi-soft-strong);
+}
+
+.laudi-shortcut-icon {
+    display: inline-flex;
+    color: var(--laudi-text);
+}
+
+.laudi-shortcut-icon .fi-icon {
+    width: 20px;
+    height: 20px;
+}
+
+.laudi-notifications {
+    display: flex;
+    flex-direction: column;
+}
+
+.laudi-notification {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 11px 0;
+    border-top: 1px solid var(--laudi-border);
+    font-size: 0.875rem;
+}
+
+.laudi-notification:first-child {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.laudi-notification:last-child {
+    padding-bottom: 0;
+}
+
+.laudi-notification-icon {
+    display: inline-flex;
+    flex: none;
+    color: var(--laudi-text);
+}
+
+.laudi-notification-icon .fi-icon {
+    width: 18px;
+    height: 18px;
+}
+
+.laudi-notification-copy {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.laudi-notification-title {
+    color: var(--laudi-text);
+    font-weight: 600;
+}
+
+.laudi-notification-body {
+    color: var(--laudi-muted);
+    font-size: 0.8125rem;
+}
+
+.laudi-widget-empty {
+    margin: 0;
+    color: var(--laudi-muted);
+    font-size: 0.875rem;
+}
+
+/* Tabelas ----------------------------------------------------------------- */
+
+.fi-ta-ctn {
+    border: 1px solid var(--laudi-border);
+    border-radius: 16px;
+    background: var(--laudi-surface);
+    box-shadow: none;
+}
+
+.fi-ta-header-ctn {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--laudi-border);
+}
+
+.fi-ta-header {
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+.fi-ta-header-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+.fi-ta-header-toolbar > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.fi-ta-header-toolbar .fi-input-wrp {
+    width: 220px;
+    min-height: 44px;
+    border-radius: 999px;
+    background: var(--laudi-surface);
+    box-shadow: inset 0 0 0 1.5px var(--laudi-border);
+}
+
+.fi-ta-header-toolbar .fi-fo-field-wrp {
+    width: auto;
+}
+
+.fi-ta-header-toolbar .fi-ta-filters-trigger-action-ctn .fi-btn,
+.fi-ta-header-toolbar .fi-icon-btn {
+    min-width: 44px;
+    min-height: 44px;
+    margin: 0;
+    border-radius: 999px;
+    background: var(--laudi-surface);
+    color: var(--laudi-text);
+    box-shadow: inset 0 0 0 1.5px var(--laudi-border);
+}
+
+.fi-ta-header-toolbar .fi-btn {
+    gap: 6px;
+    padding-inline: 1rem;
+    font-size: 0.875rem;
+}
+
+.fi-ta-content-ctn {
+    padding: 0;
+    border: 0;
+}
+
+.fi-ta-table > thead,
+.fi-ta-table > tbody,
+.fi-ta-table > thead > tr,
+.fi-ta-table > tbody > tr {
+    border-color: var(--laudi-border);
+    background-color: transparent;
+}
+
+.fi-ta-header-cell {
+    padding: 10px 16px;
+    color: var(--laudi-muted);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.fi-ta-cell {
+    padding: 10px 16px;
+}
+
+.fi-ta-table > tbody > tr > .fi-ta-cell {
+    height: 56px;
+}
+
+.fi-ta-table .fi-ta-text:not(.fi-inline) {
+    padding: 0;
+}
+
+.fi-ta-cell .fi-ta-cell-content {
+    color: var(--laudi-text);
+    font-size: 0.875rem;
+}
+
+.fi-ta-cell .fi-ta-text {
+    color: var(--laudi-text);
+    font-size: 0.875rem;
+}
+
+.fi-ta-row:not(.fi-clickable):hover {
+    background: color-mix(in srgb, var(--laudi-soft) 30%, transparent);
+}
+
+.laudi-table-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+}
+
+.laudi-table-tab {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    padding: 0 0.875rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--laudi-text);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.laudi-table-tab:hover,
+.laudi-table-tab:focus-visible {
+    background: color-mix(in srgb, var(--laudi-soft) 50%, transparent);
+}
+
+.laudi-table-tab.is-active {
+    background: var(--laudi-soft);
+    font-weight: 700;
+}
+
+.fi-ta-actions {
+    gap: 8px;
+    justify-content: flex-end;
+}
+
+.fi-ta-actions .fi-icon-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    margin: 0;
+    border-radius: 999px;
+    background: var(--laudi-soft);
+    color: var(--laudi-text);
+}
+
+.fi-ta-actions .fi-icon-btn:hover,
+.fi-ta-actions .fi-icon-btn:focus-visible {
+    background: var(--laudi-soft-strong);
+    color: var(--laudi-text);
+}
+
+.fi-ta-actions .fi-icon-btn.fi-color-framboesa,
+.fi-ta-actions .fi-icon-btn.fi-color-ameixa,
+.fi-ta-actions .fi-icon-btn.fi-color-warning,
+.fi-ta-actions .fi-icon-btn.fi-color-danger {
+    color: var(--laudi-text);
+}
+
+.fi-ta-actions .fi-btn {
+    min-height: 44px;
+    gap: 6px;
+    padding-inline: 1rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.laudi-ebook-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.laudi-ebook-cell-cover {
+    width: 34px;
+    height: 48px;
+    flex: none;
+    border-radius: 4px 12px 12px 4px;
+    object-fit: cover;
+    background: var(--laudi-accent);
+}
+
+.laudi-ebook-cell-cover-placeholder {
+    display: inline-block;
+    box-shadow: inset 5px 0 0 color-mix(in srgb, #000 14%, transparent);
+}
+
+.laudi-ebook-cell-title {
+    color: var(--laudi-text);
+    font-weight: 700;
+}
+
+.laudi-stars {
+    display: inline-flex;
+    gap: 1px;
+    font-size: 0.875rem;
+    letter-spacing: 0;
+}
+
+.laudi-star-filled {
+    color: var(--laudi-accent);
+}
+
+.laudi-star-empty {
+    color: var(--laudi-soft-strong);
+}
+
+.fi-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+}
+
+.fi-pagination .fi-pagination-item-btn {
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 12px;
+}
+
+/* Badges ------------------------------------------------------------------ */
+
+.fi-badge,
+.laudi-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    box-shadow: none;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+}
+
+.fi-badge.fi-color-success,
+.laudi-badge-publicado,
+.laudi-badge-aprovada {
+    background: var(--laudi-status-green-bg);
+    color: var(--laudi-status-green-text);
+}
+
+.fi-badge.fi-color-warning,
+.laudi-badge-a_processar,
+.laudi-badge-em_validacao {
+    background: var(--laudi-status-orange-bg);
+    color: var(--laudi-text);
+}
+
+.fi-badge.fi-color-danger,
+.laudi-badge-falhou,
+.laudi-badge-rejeitada {
+    background: var(--laudi-status-rose-bg);
+    color: var(--laudi-text);
+}
+
+.fi-badge.fi-color-gray,
+.laudi-badge-rascunho,
+.laudi-badge-aguarda_comprovativo,
+.laudi-badge-cancelada {
+    background: var(--laudi-status-neutral-bg);
+    color: var(--laudi-muted);
+}
+
+.fi-badge.fi-color-primary {
+    background: var(--laudi-soft);
+    color: var(--laudi-text);
+}
+
+/* Formulários ------------------------------------------------------------- */
+
+.fi-fo-field-label-content {
+    color: var(--laudi-text);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.fi-fo-field-label-required-mark {
+    display: none;
+}
+
+.fi-fo-field-wrp-helper-text,
+.fi-fo-field-wrp-helper-text p {
+    color: var(--laudi-muted);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+}
+
+.fi-input-wrp {
+    min-height: 44px;
+    border-radius: 12px;
+    background: var(--laudi-surface);
+    box-shadow: inset 0 0 0 1.5px var(--laudi-border);
+}
+
+.fi-input-wrp.fi-disabled {
+    background: var(--laudi-bg);
+    box-shadow: inset 0 0 0 1.5px var(--laudi-border);
+    opacity: 1;
+}
+
+.fi-input-wrp.fi-disabled .fi-input,
+.fi-input-wrp.fi-disabled select,
+.fi-input-wrp.fi-disabled .fi-select-input-btn {
+    color: var(--laudi-text);
+    -webkit-text-fill-color: var(--laudi-text);
+}
+
+.fi-fo-textarea-wrp .fi-input-wrp,
+.fi-fo-textarea {
+    border-radius: 12px;
+}
+
+.fi-fo-textarea textarea {
+    min-height: 5.5rem;
+    padding: 0.7rem 0.85rem;
+}
+
+.fi-fo-file-upload .filepond--root {
+    border: 1.5px dashed var(--laudi-accent);
+    border-radius: 12px;
+    background: var(--laudi-soft);
+    box-shadow: none;
+}
+
+.fi-fo-file-upload .filepond--drop-label,
+.fi-fo-file-upload .filepond--drop-label label {
+    min-height: 72px;
+    color: var(--laudi-text);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.fi-fo-file-upload .filepond--label-action {
+    color: var(--laudi-text);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.fi-fo-file-upload .filepond--panel-root {
+    background: transparent;
+}
+
+.fi-fo-file-upload .filepond--item-panel {
+    background: var(--laudi-surface);
+}
+
+.fi-btn.fi-color-gray:not(.fi-outlined),
+.fi-btn:not(.fi-color):not(.fi-outlined) {
+    background: var(--laudi-surface);
+    color: var(--laudi-text);
+    box-shadow: inset 0 0 0 1.5px var(--laudi-border);
+}
+
+.fi-btn.fi-color-gray:not(.fi-outlined):hover,
+.fi-btn:not(.fi-color):not(.fi-outlined):hover {
+    background: var(--laudi-bg);
+    color: var(--laudi-text);
+    box-shadow: inset 0 0 0 1.5px var(--laudi-border-strong);
+}
+
+/* Ebooks: formulário e vista ---------------------------------------------- */
+
+.fi-section .laudi-info-callout,
+.fi-section .laudi-processing,
+.fi-section .laudi-publication-message {
+    margin-top: 0.25rem;
+}
+
+.laudi-info-callout {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: var(--laudi-muted);
+    font-size: 0.8125rem;
+}
+
+.laudi-processing {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.laudi-processing-bar {
+    height: 12px;
+    background: repeating-linear-gradient(
+        90deg,
+        var(--laudi-soft) 0 4px,
+        transparent 4px 7px
+    );
+}
+
+.laudi-processing-bar span {
+    display: block;
+    width: 52%;
+    height: 12px;
+    background: repeating-linear-gradient(
+        90deg,
+        var(--laudi-accent) 0 4px,
+        transparent 4px 7px
+    );
+}
+
+.laudi-processing p,
+.laudi-publication-message {
+    margin: 0;
+    color: var(--laudi-muted);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+}
+
+.laudi-publication-message-success {
+    color: var(--laudi-status-green-text);
+}
+
+.laudi-ebook-view-cover {
+    display: flex;
+    min-height: 250px;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.laudi-ebook-view-cover img,
+.laudi-ebook-view-cover-placeholder {
+    display: block;
+    width: 160px;
+    height: 230px;
+    border-radius: 4px 12px 12px 4px;
+    object-fit: cover;
+    background: var(--laudi-accent);
+    box-shadow: 0 10px 24px rgba(46, 15, 51, 0.14);
+}
+
+.laudi-data-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.laudi-data-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 46px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--laudi-border);
+    font-size: 0.875rem;
+}
+
+.laudi-data-label {
+    color: var(--laudi-muted);
+}
+
+.laudi-data-value {
+    color: var(--laudi-text);
+    font-weight: 700;
+    text-align: right;
+}
+
+.laudi-data-list .laudi-publication-message {
+    margin-top: 12px;
+}
+
+.laudi-data-error {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--laudi-bg);
+    color: var(--laudi-muted);
+    font-size: 0.8125rem;
+}
+
+.laudi-data-error strong {
+    color: var(--laudi-text);
+    font-size: 0.75rem;
+}
+
+/* Compras: detalhe -------------------------------------------------------- */
+
+.laudi-purchase-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 18px;
+}
+
+.laudi-purchase-field {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.laudi-purchase-field-label {
+    color: var(--laudi-muted);
+    font-size: 0.75rem;
+}
+
+.laudi-purchase-field-value {
+    overflow-wrap: anywhere;
+    color: var(--laudi-text);
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.laudi-rejection-note {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 14px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--laudi-status-rose-bg);
+    color: var(--laudi-text);
+    font-size: 0.875rem;
+}
+
+.laudi-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.laudi-timeline-step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.laudi-timeline-marker {
+    display: inline-flex;
+    width: 28px;
+    height: 28px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--laudi-status-neutral-bg);
+    color: var(--laudi-muted);
+}
+
+.laudi-timeline-marker .fi-icon {
+    width: 14px;
+    height: 14px;
+}
+
+.laudi-timeline-step-done .laudi-timeline-marker {
+    background: var(--laudi-accent);
+    color: #fff;
+}
+
+.laudi-timeline-step-done .laudi-timeline-marker .fi-icon {
+    color: #fff;
+}
+
+.laudi-timeline-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    color: var(--laudi-muted);
+    font-size: 0.8125rem;
+}
+
+.laudi-timeline-copy strong {
+    color: var(--laudi-text);
+    font-size: 0.875rem;
+}
+
+.laudi-proof-preview {
+    display: flex;
+    height: 160px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: var(--laudi-soft);
+    color: var(--laudi-text);
+}
+
+.laudi-proof-preview .fi-icon {
+    width: 42px;
+    height: 42px;
+}
+
+.laudi-proof-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 14px 0;
+}
+
+.laudi-proof-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 0.875rem;
+}
+
+.laudi-proof-meta-item:last-child {
+    grid-column: 1 / -1;
+}
+
+.laudi-proof-meta-label {
+    color: var(--laudi-muted);
+    font-size: 0.75rem;
+}
+
+.laudi-proof-button {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 8px;
+    padding: 0 1rem;
+    border: 1.5px solid var(--laudi-border);
+    border-radius: 999px;
+    background: var(--laudi-surface);
+    color: var(--laudi-text);
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.laudi-proof-button .fi-icon {
+    width: 18px;
+    height: 18px;
+}
+
+.laudi-proof-empty {
+    color: var(--laudi-muted);
+    font-size: 0.875rem;
+}
+
+/* Configurações: abas e cartões ------------------------------------------ */
+
+.fi-sc-tabs:not(.fi-contained) {
+    gap: 16px;
+}
+
+.fi-sc-tabs:not(.fi-contained) > .fi-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    width: fit-content;
+    max-width: 100%;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--laudi-border);
+    border-radius: 24px;
+    background: var(--laudi-surface);
+    box-shadow: none;
+}
+
+.fi-sc-tabs:not(.fi-contained) .fi-tabs-item {
+    min-height: 44px;
+    padding: 0 0.875rem;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--laudi-text);
+    font-size: 0.875rem;
+    font-weight: 500;
+    box-shadow: none;
+}
+
+.fi-sc-tabs:not(.fi-contained) .fi-tabs-item .fi-tabs-item-label {
+    color: inherit;
+    font-weight: inherit;
+}
+
+.fi-sc-tabs:not(.fi-contained) .fi-tabs-item.fi-active {
+    background: var(--laudi-soft);
+    font-weight: 700;
+}
+
+.fi-sc-tabs:not(.fi-contained) .fi-sc-tabs-tab.fi-active {
+    margin-top: 0;
+    padding: 20px;
+    border: 1px solid var(--laudi-border);
+    border-radius: 16px;
+    background: var(--laudi-surface);
+}
+
+.laudi-settings-reading .fi-sc-form,
+.laudi-settings-content .fi-sc-form {
+    max-width: 760px;
+}
+
+.laudi-settings-content .fi-sc-tabs:not(.fi-contained) > .fi-tabs {
+    width: 100%;
+}
+
+.laudi-settings .fi-sc-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.laudi-settings .fi-sc-form .fi-sc-tabs-tab.fi-active {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.laudi-settings .fi-fo-field-wrp {
+    gap: 5px;
+}
+
+.laudi-settings .fi-sc-form > .fi-ac,
+.laudi-settings .fi-sc-form .fi-ac {
+    margin-top: 2px;
+}
+
+.laudi-settings-coupons .fi-sc-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.laudi-warning-bar {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    padding: 10px 16px;
+    border-radius: 12px;
+    background: var(--laudi-status-orange-bg);
+    color: var(--laudi-text);
+    font-size: 0.875rem;
+    line-height: 1.45;
+}
+
+.laudi-settings-coupons .fi-sc > .fi-grid {
+    gap: 16px;
+}
+
+.laudi-settings-coupons
+    .fi-section:not(.fi-section-not-contained)
+    > .fi-section-header {
+    padding: 1.1rem 1.25rem 0.25rem;
+}
+
+.laudi-settings-coupons
+    .fi-section:not(.fi-section-not-contained):not(.fi-divided)
+    > .fi-section-content-ctn
+    > .fi-section-content {
+    padding: 0.5rem 1.25rem 1.2rem;
+}
+
+.laudi-settings-coupons .fi-section-header-description {
+    font-size: 0.75rem;
+}
+
+/* Modais ------------------------------------------------------------------ */
+
+.fi-modal > .fi-modal-window-ctn > .fi-modal-window {
+    border-radius: 24px;
+}
+
+/* Telemóvel --------------------------------------------------------------- */
+
+@media (max-width: 1023px) {
+    .laudi-login-hero {
+        display: none;
+    }
+
+    .laudi-login-mobile-brand {
+        display: flex;
+        justify-content: center;
+    }
+
+    .laudi-login-main {
+        padding: 1.25rem;
+    }
+
+    .fi-topbar {
+        gap: 8px;
+        padding: 10px 16px;
+    }
+
+    .fi-topbar .fi-global-search-field {
+        display: none;
+    }
+
+    .fi-topbar-open-sidebar-btn {
+        order: 1;
+    }
+
+    .laudi-topbar-brand {
+        display: inline-flex;
+        order: 2;
+        margin-inline-end: auto;
+        align-items: center;
+    }
+
+    .fi-topbar-end {
+        order: 3;
+        margin-inline-start: 0;
+    }
+
+    .fi-topbar .fi-topbar-database-notifications-btn {
+        width: 44px;
+        height: 44px;
+    }
+}
+
+@media (max-width: 767px) {
+    .fi-main {
+        padding-inline: 1rem;
+    }
+
+    .fi-page-header-main-ctn {
+        padding-block: 1.25rem 1rem;
+    }
+
+    .fi-header-heading {
+        font-size: 1.625rem;
+    }
+
+    .fi-header-actions-ctn {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .laudi-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .laudi-kpi {
+        min-height: 104px;
+        padding: 14px;
+    }
+
+    .laudi-kpi-status {
+        min-height: 104px;
+    }
+
+    .fi-ta-header-ctn {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding: 14px 16px 12px;
+    }
+
+    .fi-ta-header-toolbar {
+        justify-content: flex-start;
+    }
+
+    .fi-ta-header-toolbar > div {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+    }
+
+    .fi-ta-header-toolbar .fi-input-wrp {
+        width: 220px;
+        max-width: 100%;
+    }
+
+    .fi-ta-content-ctn {
+        padding: 0;
+    }
+
+    .laudi-stacked-table .fi-ta-table.fi-ta-table-stacked-on-mobile > tbody {
+        gap: 0;
+    }
+
+    .laudi-stacked-table
+        .fi-ta-table.fi-ta-table-stacked-on-mobile
+        > tbody
+        > tr {
+        display: block;
+        padding: 14px 16px;
+        border: 0;
+        border-bottom: 1px solid var(--laudi-border);
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .laudi-stacked-table
+        .fi-ta-table.fi-ta-table-stacked-on-mobile
+        > tbody
+        > tr:last-child {
+        border-bottom: 0;
+    }
+
+    .laudi-stacked-table
+        .fi-ta-table.fi-ta-table-stacked-on-mobile
+        > tbody
+        > tr
+        > .fi-ta-cell {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 5px 0;
+    }
+
+    .laudi-stacked-table
+        .fi-ta-table.fi-ta-table-stacked-on-mobile
+        .fi-ta-cell
+        > .fi-ta-cell-label {
+        padding: 0;
+        color: var(--laudi-muted);
+        font-size: 0.875rem;
+        font-weight: 400;
+        letter-spacing: 0;
+        text-transform: none;
+        text-align: left;
+    }
+
+    .laudi-stacked-table
+        .fi-ta-table.fi-ta-table-stacked-on-mobile
+        .fi-ta-cell
+        > .fi-ta-cell-content {
+        color: var(--laudi-text);
+        font-size: 0.875rem;
+        font-weight: 400;
+        text-align: right;
+    }
+
+    .laudi-stacked-table
+        .fi-ta-table.fi-ta-table-stacked-on-mobile
+        > tbody
+        > tr
+        > .fi-ta-cell:has(.fi-ta-actions) {
+        padding-top: 8px;
+    }
+
+    .laudi-stacked-table
+        .fi-ta-table.fi-ta-table-stacked-on-mobile
+        > tbody
+        > tr
+        > .fi-ta-cell:has(.fi-ta-actions)::before {
+        content: 'Acções';
+        color: var(--laudi-muted);
+        font-size: 0.875rem;
+        font-weight: 400;
+    }
+
+    .laudi-stacked-table
+        .fi-ta-table.fi-ta-table-stacked-on-mobile
+        > tbody
+        > tr
+        > .fi-ta-cell:has(.fi-ta-actions)
+        > .fi-ta-actions {
+        margin-left: auto;
+        justify-content: flex-end;
+    }
+
+    .laudi-stacked-table
+        .fi-ta-table.fi-ta-table-stacked-on-mobile
+        .fi-ta-cell-content
+        .laudi-ebook-cell {
+        justify-content: flex-end;
+    }
+
+    .fi-pagination {
+        padding: 12px 16px;
+    }
+
+    .fi-ebook-cell-cover {
+        width: 28px;
+        height: 40px;
+    }
+
+    .fi-sc-tabs:not(.fi-contained) > .fi-tabs {
+        width: 100%;
+        border-radius: 20px;
+    }
+
+    .laudi-settings-reading .fi-sc-form,
+    .laudi-settings-content .fi-sc-form {
+        max-width: none;
+    }
+
+    .fi-header-actions-ctn .fi-btn {
+        min-height: 44px;
+    }
+
+    .laudi-login-main {
+        justify-content: center;
+    }
+}
+
+/* Correcções de alinhamento com os artboards ------------------------------ */
+
+.laudi-login-page {
+    min-height: 100dvh;
+}
+
+.fi-header-actions-ctn .fi-btn.laudi-action-soft:not(.fi-outlined) {
+    background: var(--laudi-soft);
+    color: var(--laudi-text);
+    box-shadow: none;
+}
+
+.fi-header-actions-ctn .fi-btn.laudi-action-soft:not(.fi-outlined):hover,
+.fi-header-actions-ctn
+    .fi-btn.laudi-action-soft:not(.fi-outlined):focus-visible {
+    background: var(--laudi-soft-strong);
+    color: var(--laudi-text);
+}
+
+.fi-header-actions-ctn .fi-btn.laudi-action-soft:not(.fi-outlined) > .fi-icon {
+    color: var(--laudi-text);
+}
+
+/* Cabeçalho dos widgets com tabela */
+.fi-wi-table .fi-ta-ctn,
+.fi-wi-table .fi-ta-main {
+    border: 1px solid var(--laudi-border);
+    border-radius: 16px;
+    background: var(--laudi-surface);
+    box-shadow: none;
+}
+
+.fi-wi-table .fi-ta-header-ctn {
+    padding: 18px 18px 10px;
+    border-bottom: 0;
+}
+
+.fi-wi-table .fi-ta-header {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0;
+    border: 0;
+}
+
+.fi-wi-table .fi-ta-header .fi-ta-actions {
+    display: flex;
+    margin-left: auto;
+}
+
+.fi-wi-table .fi-ta-header-heading {
+    margin: 0;
+    color: var(--laudi-text);
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.fi-wi-table .fi-ta-header .fi-link {
+    color: var(--laudi-accent);
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.fi-wi-table .fi-ta-header-cell:first-child,
+.fi-wi-table .fi-ta-cell:first-child {
+    padding-inline-start: 18px;
+}
+
+.fi-wi-table .fi-ta-header-cell:last-child,
+.fi-wi-table .fi-ta-cell:last-child {
+    padding-inline-end: 18px;
+}
+
+/* Paginação como nos artboards */
+.fi-pagination {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+}
+
+.fi-pagination .fi-pagination-overview {
+    display: inline !important;
+    color: var(--laudi-text);
+    font-size: 0.8125rem;
+    font-weight: 400;
+}
+
+.fi-pagination .fi-pagination-records-per-page-select-ctn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+    grid-column: auto;
+    justify-self: auto;
+}
+
+.fi-pagination .fi-pagination-records-per-page-select.fi-compact {
+    display: none !important;
+}
+
+.fi-pagination .fi-pagination-records-per-page-select:not(.fi-compact) {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 4px;
+}
+
+.fi-pagination .fi-pagination-records-per-page-select .fi-input-wrp {
+    min-height: 32px;
+    padding: 0;
+    border-radius: 8px;
+    box-shadow: none;
+    background: transparent;
+}
+
+.fi-pagination .fi-pagination-records-per-page-select .fi-input-wrp-label {
+    display: none;
+}
+
+.fi-pagination .fi-pagination-records-per-page-select .fi-select-input {
+    padding-inline: 0.25rem;
+    color: var(--laudi-text);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.fi-pagination .fi-pagination-records-per-page-select:not(.fi-compact)::after {
+    content: ' por página';
+    color: var(--laudi-muted);
+    font-size: 0.8125rem;
+}
+
+.fi-ta-header-toolbar .fi-badge {
+    display: none !important;
+}
+
+.fi-badge:not(.fi-color) {
+    background: var(--laudi-status-neutral-bg);
+    color: var(--laudi-muted);
+}
+
+/* Badges de estado também no modo escuro */
+html.dark .fi-badge.fi-color-warning,
+html.dark .laudi-badge-a_processar,
+html.dark .laudi-badge-em_validacao,
+html.dark .fi-badge.fi-color-danger,
+html.dark .laudi-badge-falhou,
+html.dark .laudi-badge-rejeitada {
+    color: var(--laudi-text);
+}
+
+html.dark .fi-badge.fi-color-success,
+html.dark .laudi-badge-publicado,
+html.dark .laudi-badge-aprovada {
+    background: var(--laudi-status-green-bg);
+    color: var(--laudi-status-green-text);
+}
+
+html.dark .laudi-badge-rascunho,
+html.dark .laudi-badge-aguarda_comprovativo,
+html.dark .fi-badge:not(.fi-color) {
+    background: var(--laudi-status-neutral-bg);
+    color: var(--laudi-muted);
+}
+
+/* Abas das configurações alinhadas à esquerda */
+.laudi-settings .fi-sc-tabs {
+    align-self: flex-start;
+    align-items: flex-start;
+    max-width: 100%;
+}
+
+.laudi-settings-content .fi-sc-tabs {
+    align-self: stretch;
+    width: 100%;
+}
+
+.laudi-settings .fi-sc-tabs > .fi-tabs {
+    margin-inline: 0;
+}
+
+/* Cabeçalho em mobile */
+@media (max-width: 767px) {
+    .fi-header {
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .fi-header-actions-ctn {
+        width: auto;
+        max-width: 100%;
+        justify-content: flex-start;
+    }
+
+    .fi-ta-header-toolbar > .fi-ta-actions:empty {
+        display: none;
+    }
+
+    .fi-ta-header-toolbar > div > .fi-ta-actions:empty {
+        display: none;
+    }
+
+    .fi-ta-table.fi-ta-table-stacked-on-mobile > tbody {
+        display: grid;
+        gap: 0;
+        border: 0;
+        white-space: normal;
+    }
+
+    .fi-ta-table.fi-ta-table-stacked-on-mobile > tbody > tr {
+        display: block;
+        padding: 14px 16px;
+        border: 0;
+        border-bottom: 1px solid var(--laudi-border);
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .fi-ta-table.fi-ta-table-stacked-on-mobile > tbody > tr:last-child {
+        border-bottom: 0;
+    }
+
+    .fi-ta-table.fi-ta-table-stacked-on-mobile > tbody > tr > .fi-ta-cell {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-width: 0;
+        padding: 5px 0;
+    }
+
+    .fi-ta-table.fi-ta-table-stacked-on-mobile .fi-ta-cell > .fi-ta-cell-label {
+        padding: 0;
+        color: var(--laudi-muted);
+        font-size: 0.875rem;
+        font-weight: 400;
+        letter-spacing: 0;
+        text-transform: none;
+        text-align: left;
+    }
+
+    .fi-ta-table.fi-ta-table-stacked-on-mobile
+        .fi-ta-cell
+        > .fi-ta-cell-content {
+        min-width: 0;
+        color: var(--laudi-text);
+        font-size: 0.875rem;
+        font-weight: 400;
+        text-align: right;
+    }
+
+    .fi-ta-table.fi-ta-table-stacked-on-mobile
+        > tbody
+        > tr
+        > .fi-ta-cell:has(.fi-ta-actions) {
+        padding-top: 8px;
+    }
+
+    .fi-ta-table.fi-ta-table-stacked-on-mobile
+        > tbody
+        > tr
+        > .fi-ta-cell:has(.fi-ta-actions)::before {
+        content: 'Acções';
+        color: var(--laudi-muted);
+        font-size: 0.875rem;
+        font-weight: 400;
+    }
+
+    .fi-ta-table.fi-ta-table-stacked-on-mobile
+        > tbody
+        > tr
+        > .fi-ta-cell:has(.fi-ta-actions)
+        > .fi-ta-actions {
+        max-width: 70%;
+        margin-left: auto;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .laudi-stacked-table
+        .fi-ta-table.fi-ta-table-stacked-on-mobile
+        > tbody
+        > tr:first-child {
+        border-top: 0;
+    }
+
+    .fi-wi-table .fi-ta-ctn,
+    .fi-wi-table .fi-ta-main {
+        border: 1px solid var(--laudi-border);
+        border-radius: 16px;
+    }
+
+    .fi-wi-table .fi-ta-header-ctn {
+        padding: 16px 16px 8px;
+    }
+
+    .fi-wi-table .fi-ta-table-stacked-on-mobile > tbody > tr {
+        padding: 12px 16px;
+    }
+
+    .fi-wi-table .fi-ta-cell {
+        padding: 4px 0;
+    }
+
+    .fi-wi-table
+        .fi-ta-table-stacked-on-mobile
+        > tbody
+        > tr
+        > .fi-ta-cell:has(.fi-ta-actions)::before {
+        content: none;
+    }
+
+    .fi-wi-table .fi-ta-actions {
+        display: none;
+    }
+
+    .fi-pagination {
+        padding: 12px 16px;
+    }
+
+    .fi-pagination .fi-pagination-records-per-page-select-ctn {
+        margin-left: auto;
+    }
+}
+
+/* Ajustes finais de composição ------------------------------------------- */
+
+.fi-body :where(input, select, textarea):focus-visible {
+    outline: none;
+}
+
+.fi-ta-header-toolbar > .fi-ta-actions {
+    display: none;
+}
+
+.laudi-settings .fi-sc-form {
+    width: 100%;
+}
+
+.laudi-settings .fi-sc-tabs {
+    width: 100%;
+    max-width: 760px;
+}
+
+.laudi-settings-content .fi-sc-tabs {
+    max-width: 760px;
+}
+
+.laudi-settings .fi-sc-tabs-tab.fi-active {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.laudi-settings .fi-sc-tabs > .fi-tabs {
+    width: fit-content;
+}
+
+.laudi-settings-content .fi-sc-tabs > .fi-tabs {
+    width: 100%;
+}
+
+.fi-resource-purchases .fi-ta-cell a.fi-ta-col-has-column-url {
+    color: var(--laudi-accent);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.fi-resource-purchases .fi-ta-cell a.fi-ta-col:not(.fi-ta-col-has-column-url) {
+    color: var(--laudi-text);
+    font-weight: 400;
+    text-decoration: none;
+}
+
+.fi-section .fi-grid {
+    gap: 1rem;
+}
+
+@media (max-width: 767px) {
+    .fi-header {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .fi-wi-table .fi-ta-header {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        text-align: left;
+    }
+
+    .fi-wi-table .fi-ta-header > div:first-child {
+        min-width: 0;
+        text-align: left;
+    }
+
+    .fi-wi-table .fi-ta-header-heading {
+        font-size: 1rem;
+        text-align: left;
+    }
+
+    .fi-wi-table .fi-ta-header .fi-ta-actions {
+        width: auto;
+    }
+
+    .fi-wi-table .fi-ta-header .fi-link {
+        font-size: 0.8125rem;
+    }
+
+    .fi-resource-reviews
+        .fi-ta-table.fi-ta-table-stacked-on-mobile
+        > tbody
+        > tr
+        > .fi-ta-cell:has(.fi-ta-actions)::before {
+        content: 'Acção';
+    }
+}
+
+/* Modais iguais aos artboards --------------------------------------------- */
+
+.fi-modal-window .fi-modal-icon-ctn {
+    display: none;
+}
+
+.fi-modal-window .fi-modal-close-btn {
+    display: none;
+}
+
+.fi-modal-window .fi-modal-header {
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0;
+    padding: 0;
+    text-align: left;
+}
+
+.fi-modal-window .fi-modal-header > div {
+    width: 100%;
+    text-align: left;
+}
+
+.fi-modal-window .fi-modal-heading {
+    text-align: left;
+    font-size: 1.375rem;
+    line-height: 1.25;
+}
+
+.fi-modal-window .fi-modal-description {
+    margin-top: 4px;
+    color: var(--laudi-text);
+    font-size: 1rem;
+    line-height: 1.45;
+    text-align: left;
+}
+
+.fi-modal-window .fi-modal-footer {
+    justify-content: flex-end;
+    padding: 0;
+}
+
+.fi-modal-window .fi-modal-footer-actions {
+    display: flex;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.fi-modal-window.fi-width-md {
+    max-width: 440px;
+}
+
+.fi-modal-window .fi-modal-content {
+    padding: 0;
+}
+
+.laudi-settings-reading .fi-sc-form,
+.laudi-settings-content .fi-sc-form {
+    width: min(760px, 100%);
+}
+
+@media (max-width: 767px) {
+    .fi-wi-table .fi-ta-header .fi-ta-actions {
+        margin-left: 0;
+    }
+}
+
+/* Modais: estrutura dos artboards (cabeçalho, conteúdo e rodapé) ---------- */
+
+.fi-modal .fi-modal-window .fi-modal-header {
+    padding: 24px 24px 0 !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    gap: 0 !important;
+    text-align: left !important;
+}
+
+.fi-modal .fi-modal-window .fi-modal-content {
+    padding: 14px 24px 0 !important;
+}
+
+.fi-modal .fi-modal-window .fi-modal-footer,
+.fi-modal .fi-modal-window .fi-modal-footer.fi-align-center {
+    display: flex !important;
+    width: 100% !important;
+    justify-content: flex-end !important;
+    margin-top: 0 !important;
+    padding: 14px 24px 24px !important;
+    border: 0 !important;
+    background: transparent !important;
+    container-type: normal !important;
+}
+
+.fi-modal .fi-modal-window .fi-modal-footer .fi-modal-footer-actions {
+    display: flex !important;
+    width: auto !important;
+    flex: 0 0 auto !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 10px !important;
+    margin-left: auto !important;
+    grid-template-columns: none !important;
+}
+
+.fi-modal .fi-modal-window .fi-modal-footer .fi-modal-footer-actions > * {
+    width: auto !important;
+    flex: 0 0 auto !important;
+}
+
+.fi-wi-table .laudi-code-link-cell {
+    color: var(--laudi-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.fi-modal .fi-modal-window:not(.fi-width-screen):not(.fi-modal-slide-over) {
+    max-width: 488px;
+}
+
+/* Ajustes finais de fidelidade aos artboards ------------------------------- */
+
+.fi-modal .fi-modal-window .fi-modal-footer .fi-btn {
+    min-height: 44px !important;
+    gap: 8px;
+    padding-inline: 18px;
+    font-size: 0.875rem;
+}
+
+.fi-fo-file-upload .filepond--drop-label label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.fi-fo-file-upload .filepond--drop-label label::before {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    background: currentColor;
+    content: '';
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4M7 9l5-5 5 5M5 20h14'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4M7 9l5-5 5 5M5 20h14'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+}
+
+.laudi-readonly-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: var(--laudi-action-ameixa-bg, #2e0f33);
+    color: #ffffff;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.laudi-readonly-banner .fi-icon {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    color: #ffffff;
+}
+
+.fi-fo-field:has(.fi-fo-toggle) .fi-fo-field-content-col {
+    margin-inline-start: 52px;
 }

@@ -3,10 +3,11 @@
 namespace App\Filament\Resources\Purchases\Tables;
 
 use App\Enums\PurchaseStatus;
-use App\Filament\Resources\Purchases\Actions\PurchaseActions;
+use App\Filament\Resources\Purchases\PurchaseResource;
 use App\Models\Purchase;
-use Filament\Actions\ViewAction;
+use Filament\Actions\Action;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -25,10 +26,10 @@ class PurchasesTable
                 TextColumn::make('reference_code')
                     ->label('Código')
                     ->searchable()
-                    ->copyable()
-                    ->weight('bold'),
+                    ->weight('bold')
+                    ->url(fn (Purchase $record): string => PurchaseResource::getUrl('view', ['record' => $record])),
                 TextColumn::make('user.name')
-                    ->label('Leitor')
+                    ->label('Leitora')
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('user.email')
@@ -40,7 +41,7 @@ class PurchasesTable
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('final_price_kz')
-                    ->label('Preço')
+                    ->label('Preço final')
                     ->formatStateUsing(fn (int $state): string => number_format($state, 0, ',', '.').' Kz')
                     ->sortable(),
                 TextColumn::make('discount_kz')
@@ -77,17 +78,20 @@ class PurchasesTable
                 SelectFilter::make('status')
                     ->label('Estado')
                     ->options(PurchaseStatus::options()),
-            ])
-            ->recordActions([
-                ViewAction::make()
-                    ->iconButton()
-                    ->tooltip('Ver compra'),
-                ...PurchaseActions::all(iconOnly: true),
-            ])
+            ], layout: FiltersLayout::Modal)
+            ->filtersTriggerAction(fn (Action $action): Action => $action
+                ->button()
+                ->label('Filtros')
+                ->icon('heroicon-o-funnel'))
+            ->columnManager(false)
+            ->header(fn (object $livewire) => view('filament.tables.tabs', [
+                'tabs' => $livewire->getCachedTabs(),
+                'activeTab' => $livewire->activeTab,
+            ]))
             ->extraAttributes(['class' => 'laudi-stacked-table'])
             ->defaultSort('created_at', 'desc')
             ->stackedOnMobile()
-            ->searchPlaceholder('Pesquisar compras')
+            ->searchPlaceholder('Pesquisar')
             ->emptyStateHeading('Ainda sem compras')
             ->emptyStateDescription('As compras criadas pelas leitoras aparecem aqui para validação.')
             ->emptyStateIcon('heroicon-o-shopping-bag');

@@ -39,8 +39,10 @@ class AdminDashboardTest extends TestCase
             ->get('/painel')
             ->assertOk()
             ->assertSee('Olá, Laura')
-            ->assertSee('As compras por validar')
-            ->assertDontSee('Estado do sistema');
+            ->assertSee('Compras por validar')
+            ->assertSee('Ebooks publicados')
+            ->assertDontSee('Estado do sistema')
+            ->assertDontSee('Primeiros passos no painel');
 
         $this->assertTrue(StaffOnboarding::canView());
         $this->assertTrue(PendingPurchases::canView());
@@ -79,8 +81,8 @@ class AdminDashboardTest extends TestCase
             ->get('/painel')
             ->assertOk()
             ->assertSee('Estado do sistema')
-            ->assertSee('sem dados de leitoras')
-            ->assertDontSee('As compras por validar');
+            ->assertSee('Ebooks a processar ou com falha')
+            ->assertDontSee('Compras por validar');
 
         $this->assertTrue(StaffOnboarding::canView());
         $this->assertTrue(SystemStatus::canView());
@@ -178,40 +180,25 @@ class AdminDashboardTest extends TestCase
         $this->actingAs(User::factory()->developer()->create());
 
         Livewire::test(DeveloperShortcuts::class)
+            ->assertSee('Atalhos')
             ->assertSee('Ebooks e PDFs')
-            ->assertSee('Atalhos técnicos')
             ->assertDontSee('Compras');
     }
 
     public function test_admin_onboarding_mentions_upload_publish_and_purchase_validation(): void
     {
-        $admin = User::factory()->admin()->create();
-
-        $this->actingAs($admin)
-            ->get('/painel')
-            ->assertOk()
-            ->assertSee('Primeiros passos no painel')
-            ->assertSee('Carregar um Ebook')
-            ->assertSee('Publicar')
-            ->assertSee('Validar compras');
+        $this->actingAs(User::factory()->admin()->create());
 
         Livewire::test(StaffOnboarding::class)
             ->assertSee('Primeiros passos no painel')
+            ->assertSee('Carregar um Ebook')
+            ->assertSee('Publicar')
             ->assertSee('Validar compras');
     }
 
     public function test_developer_onboarding_omits_purchases(): void
     {
-        $developer = User::factory()->developer()->create();
-
-        $this->actingAs($developer)
-            ->get('/painel')
-            ->assertOk()
-            ->assertSee('Primeiros passos técnicos')
-            ->assertSee('Carregar um PDF')
-            ->assertSee('Publicar')
-            ->assertDontSee('Validar compras')
-            ->assertDontSee('As compras por validar');
+        $this->actingAs(User::factory()->developer()->create());
 
         Livewire::test(StaffOnboarding::class)
             ->assertSee('Primeiros passos técnicos')

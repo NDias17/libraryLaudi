@@ -1,26 +1,26 @@
 {
-    "gerado_em": "2026-12-25T16:55:20.936Z",
-    "resultado": "31/31 PASS",
+    "gerado_em": "2026-12-25T18:33:31.661Z",
+    "resultado": "35/35 PASS",
     "resultados": [
         {
-            "name": "login usa identidade da marca e cartão arredondado",
+            "name": "login split-screen segue o artboard (ameixa, marca e formulário à direita)",
             "status": "PASS",
-            "detail": "cartão 28px"
+            "detail": "hero 728/1440, formulário 400px"
         },
         {
-            "name": "login em modo escuro mantém legibilidade da marca",
+            "name": "login em modo escuro mantém a composição legível",
             "status": "PASS",
             "detail": "html.dark ativo"
         },
         {
-            "name": "login mobile sem scroll horizontal",
+            "name": "login mobile mostra marca no topo, sem hero e sem scroll horizontal",
             "status": "PASS",
             "detail": "scroll 390/390"
         },
         {
-            "name": "dashboard admin usa sidebar rubor e nome no fundo",
+            "name": "dashboard admin usa KPIs, sidebar rubor e rodapé com conta",
             "status": "PASS",
-            "detail": "ativo rgb(255, 228, 236)"
+            "detail": "4 KPIs, sidebar 240px"
         },
         {
             "name": "dashboard admin em modo escuro é coerente",
@@ -33,49 +33,59 @@
             "detail": "scroll 1024/1024"
         },
         {
-            "name": "dashboard admin mantém layout sem scroll horizontal",
+            "name": "lista de Ebooks usa abas, capa, acções circulares e paginação do artboard",
             "status": "PASS",
-            "detail": "scroll 1440/1440"
+            "detail": "tabela 1134/1134, linha 76px"
         },
         {
-            "name": "lista de Ebooks cabe no ecrã e usa acções em ícone",
+            "name": "abas de estado filtram a lista de Ebooks",
             "status": "PASS",
-            "detail": "tabela 1102/1102"
+            "detail": "Rascunhos isola o rascunho"
         },
         {
-            "name": "lista de Ebooks em tablet usa cartões sem scroll horizontal",
+            "name": "lista de Ebooks em tablet sem scroll horizontal",
             "status": "PASS",
-            "detail": "display block; scroll 1024/1024"
+            "detail": "scroll 1024/1024"
         },
         {
-            "name": "editar Ebook mostra fluxo editorial, ficheiros e estado do processamento",
+            "name": "editar Ebook usa duas colunas, uploads e estado de publicação",
             "status": "PASS",
-            "detail": "uploads 2, capa 1, PDF original 200"
+            "detail": "2 colunas, uploads 2, PDF 200"
         },
         {
-            "name": "ver Ebook mostra estado publicado e acções editoriais",
+            "name": "editar Ebook em falha e em processamento mostra os estados editoriais",
             "status": "PASS",
-            "detail": "infolist em secções"
+            "detail": "falha e processamento visíveis"
         },
         {
-            "name": "modal de confirmação de publicação usa framboesa e rubor",
+            "name": "criar Ebook segue o formulário em duas colunas e botões do artboard",
             "status": "PASS",
-            "detail": "framboesa + rubor e cópia do artboard"
+            "detail": "2 colunas, 2 dropzones"
         },
         {
-            "name": "modal de despublicação usa ameixa e rubor",
+            "name": "ver Ebook mostra dados e acções editoriais",
+            "status": "PASS",
+            "detail": "detalhe em cartão"
+        },
+        {
+            "name": "modal de publicação usa copy, ícone e cores do artboard",
+            "status": "PASS",
+            "detail": "488px, framboesa + rubor, ícone no CTA"
+        },
+        {
+            "name": "modal de despublicação usa ameixa e rubor como no artboard",
             "status": "PASS",
             "detail": "ameixa + rubor"
         },
         {
-            "name": "lista de Compras cabe no ecrã e mostra acções de revisão",
+            "name": "lista de Compras abre em Em validação, sem acções de linha e com código em link",
             "status": "PASS",
-            "detail": "tabela 1102/1102"
+            "detail": "tabela 1134/1134"
         },
         {
-            "name": "detalhe de compra usa secções, breadcrumbs e comprovativo",
+            "name": "detalhe de Compra segue o artboard com Compra, Percurso e Comprovativo",
             "status": "PASS",
-            "detail": "secções e comprovativo visíveis"
+            "detail": "secções, percurso e comprovativo"
         },
         {
             "name": "modal de aprovação de compra usa framboesa e rubor",
@@ -88,9 +98,9 @@
             "detail": "motivo + ameixa + rubor"
         },
         {
-            "name": "Avaliações admin vê ocultas, acções e sem breadcrumbs de lista",
+            "name": "Avaliações admin usa abas, estrelas, botões rubor e breadcrumb Ebooks › Avaliações",
             "status": "PASS",
-            "detail": "admin com moderação"
+            "detail": "abas, estrelas e botões rubor"
         },
         {
             "name": "modal de ocultar avaliação usa ameixa, rubor e copy do artboard",
@@ -98,9 +108,9 @@
             "detail": "motivo + ameixa + rubor"
         },
         {
-            "name": "Regras de leitura admin mostram abas, campos e guardar",
+            "name": "Regras de leitura admin segue abas em pílula, cartão de 760px e toggles do artboard",
             "status": "PASS",
-            "detail": "abas e guardar visíveis"
+            "detail": "abas 508px, cartão 760px"
         },
         {
             "name": "guardar regras mostra toast de sucesso",
@@ -108,29 +118,24 @@
             "detail": "toast visível"
         },
         {
-            "name": "Regras de cupões admin mostram aviso e estado vazio",
+            "name": "Regras de cupões admin usa aviso pêssego, grelha de 3 colunas e 6 cartões",
             "status": "PASS",
-            "detail": "aviso e vazio visíveis"
+            "detail": "6 cartões em 3 colunas"
         },
         {
-            "name": "Conteúdo do site mantém abas e campos do editor",
+            "name": "Conteúdo do site admin usa abas em cartão de 760px e campos do artboard",
             "status": "PASS",
-            "detail": "editor em abas"
+            "detail": "abas/cartão 760px"
         },
         {
-            "name": "detalhe de compra mobile sem scroll horizontal",
+            "name": "dashboard mobile empilha KPIs em 2 colunas e widgets sem scroll horizontal",
             "status": "PASS",
-            "detail": "scroll 390/390"
+            "detail": "scroll 390/390, KPIs 2 colunas"
         },
         {
-            "name": "dashboard mobile empilha widgets sem scroll horizontal",
+            "name": "menu mobile abre com conta e saída no fundo",
             "status": "PASS",
-            "detail": "scroll 390/390"
-        },
-        {
-            "name": "menu mobile abre com nome e saída no fundo",
-            "status": "PASS",
-            "detail": "sidebar aberta"
+            "detail": "sidebar aberta com conta"
         },
         {
             "name": "tabela de Ebooks transforma linhas em cartões no mobile",
@@ -138,9 +143,19 @@
             "detail": "display block; scroll 390/390"
         },
         {
-            "name": "dashboard developer mostra estado técnico sem compras",
+            "name": "editar Ebook mobile empilha colunas sem scroll horizontal",
             "status": "PASS",
-            "detail": "dashboard técnico isolado"
+            "detail": "scroll 390/390, colunas empilhadas"
+        },
+        {
+            "name": "detalhe, lista, avaliações e regras mobile sem scroll horizontal",
+            "status": "PASS",
+            "detail": "5 ecrãs sem overflow"
+        },
+        {
+            "name": "dashboard developer mostra KPIs técnicos e atalhos sem compras",
+            "status": "PASS",
+            "detail": "4 KPIs técnicos"
         },
         {
             "name": "Avaliações developer só mostra visíveis e sem acções",
@@ -148,14 +163,19 @@
             "detail": "apenas visíveis"
         },
         {
-            "name": "Regras de leitura developer são só leitura",
+            "name": "Regras de leitura developer são só leitura com aviso do artboard",
             "status": "PASS",
             "detail": "campos desactivados, sem guardar"
         },
         {
-            "name": "Regras de cupões developer são só leitura",
+            "name": "Regras de cupões developer são só leitura com aviso do artboard",
             "status": "PASS",
             "detail": "campos desactivados, sem guardar"
+        },
+        {
+            "name": "Conteúdo do site developer mostra aviso de só leitura e não revela campo extra",
+            "status": "PASS",
+            "detail": "aviso ameixa a largura total, campos bloqueados"
         }
     ],
     "capturas": [
@@ -168,6 +188,9 @@
         "07-ebooks-list-desktop.png",
         "08-ebooks-list-tablet.png",
         "09-ebook-edit-desktop.png",
+        "09b-ebook-edit-error-desktop.png",
+        "09c-ebook-edit-processing-desktop.png",
+        "09d-ebook-create-desktop.png",
         "10-ebook-view-desktop.png",
         "11-ebook-publish-modal.png",
         "11b-ebook-unpublish-modal.png",
@@ -181,14 +204,20 @@
         "16-toast-regras.png",
         "17-coupon-rules-admin-desktop.png",
         "18-site-content-admin-desktop.png",
-        "19-purchase-detail-mobile.png",
         "20-dashboard-admin-mobile.png",
         "21-dashboard-admin-mobile-menu.png",
         "22-ebooks-list-mobile.png",
+        "28-ebook-edit-mobile.png",
+        "19-purchase-detail-mobile.png",
+        "19b-purchases-list-mobile.png",
+        "29-reviews-mobile.png",
+        "30-reading-rules-mobile.png",
+        "27-site-content-mobile.png",
         "23-dashboard-developer-desktop.png",
         "24-reviews-developer-desktop.png",
         "25-reading-rules-developer-desktop.png",
-        "26-coupon-rules-developer-desktop.png"
+        "26-coupon-rules-developer-desktop.png",
+        "18b-site-content-developer-desktop.png"
     ],
     "medicoes": {
         "login-desktop": {
@@ -197,7 +226,9 @@
             "bodyScrollWidth": 1440,
             "table": null,
             "activeSidebarBg": null,
-            "simpleMainRadius": "28px"
+            "heroDisplay": "flex",
+            "heroBackground": "rgb(46, 15, 51)",
+            "loginBoxWidth": 400
         },
         "login-mobile": {
             "viewport": 390,
@@ -205,92 +236,110 @@
             "bodyScrollWidth": 390,
             "table": null,
             "activeSidebarBg": null,
-            "simpleMainRadius": "24px"
+            "heroDisplay": "none",
+            "heroBackground": "rgb(46, 15, 51)",
+            "loginBoxWidth": 350
+        },
+        "login-mobile-scroll": {
+            "viewport": 390,
+            "pageScrollWidth": 390,
+            "bodyScrollWidth": 390,
+            "table": null,
+            "activeSidebarBg": null,
+            "heroDisplay": "none",
+            "heroBackground": "rgb(46, 15, 51)",
+            "loginBoxWidth": 350
         },
         "dashboard-admin-desktop": {
             "viewport": 1440,
             "pageScrollWidth": 1440,
             "bodyScrollWidth": 1440,
             "table": {
-                "scrollWidth": 538,
-                "clientWidth": 538
+                "scrollWidth": 552,
+                "clientWidth": 552
             },
             "activeSidebarBg": "rgb(255, 228, 236)",
-            "simpleMainRadius": null
+            "heroDisplay": null,
+            "heroBackground": null,
+            "loginBoxWidth": null
+        },
+        "dashboard-admin-active": {
+            "viewport": 1440,
+            "pageScrollWidth": 1440,
+            "bodyScrollWidth": 1440,
+            "table": {
+                "scrollWidth": 552,
+                "clientWidth": 552
+            },
+            "activeSidebarBg": "rgb(255, 228, 236)",
+            "heroDisplay": null,
+            "heroBackground": null,
+            "loginBoxWidth": null
         },
         "dashboard-admin-tablet": {
             "viewport": 1024,
             "pageScrollWidth": 1024,
             "bodyScrollWidth": 1024,
             "table": {
-                "scrollWidth": 686,
-                "clientWidth": 686
+                "scrollWidth": 716,
+                "clientWidth": 716
             },
             "activeSidebarBg": "rgb(255, 228, 236)",
-            "simpleMainRadius": null
-        },
-        "dashboard-admin-desktop-2": {
-            "viewport": 1440,
-            "pageScrollWidth": 1440,
-            "bodyScrollWidth": 1440,
-            "table": {
-                "scrollWidth": 538,
-                "clientWidth": 538
-            },
-            "activeSidebarBg": "rgb(255, 228, 236)",
-            "simpleMainRadius": null
+            "heroDisplay": null,
+            "heroBackground": null,
+            "loginBoxWidth": null
         },
         "ebooks-desktop": {
             "viewport": 1440,
             "pageScrollWidth": 1440,
             "bodyScrollWidth": 1440,
             "table": {
-                "scrollWidth": 1102,
-                "clientWidth": 1102
+                "scrollWidth": 1134,
+                "clientWidth": 1134
             },
             "activeSidebarBg": "rgb(255, 228, 236)",
-            "simpleMainRadius": null
+            "heroDisplay": null,
+            "heroBackground": null,
+            "loginBoxWidth": null
         },
         "ebooks-tablet": {
             "viewport": 1024,
             "pageScrollWidth": 1024,
             "bodyScrollWidth": 1024,
             "table": {
-                "scrollWidth": 686,
-                "clientWidth": 686
+                "scrollWidth": 718,
+                "clientWidth": 718
             },
             "activeSidebarBg": "rgb(255, 228, 236)",
-            "simpleMainRadius": null
+            "heroDisplay": null,
+            "heroBackground": null,
+            "loginBoxWidth": null
         },
         "purchases-desktop": {
             "viewport": 1440,
             "pageScrollWidth": 1440,
             "bodyScrollWidth": 1440,
             "table": {
-                "scrollWidth": 1102,
-                "clientWidth": 1102
+                "scrollWidth": 1134,
+                "clientWidth": 1134
             },
             "activeSidebarBg": "rgb(255, 228, 236)",
-            "simpleMainRadius": null
-        },
-        "purchase-mobile": {
-            "viewport": 390,
-            "pageScrollWidth": 390,
-            "bodyScrollWidth": 390,
-            "table": null,
-            "activeSidebarBg": "rgb(255, 228, 236)",
-            "simpleMainRadius": null
+            "heroDisplay": null,
+            "heroBackground": null,
+            "loginBoxWidth": null
         },
         "dashboard-admin-mobile": {
             "viewport": 390,
             "pageScrollWidth": 390,
             "bodyScrollWidth": 390,
             "table": {
-                "scrollWidth": 356,
-                "clientWidth": 356
+                "scrollWidth": 354,
+                "clientWidth": 354
             },
             "activeSidebarBg": "rgb(255, 228, 236)",
-            "simpleMainRadius": null
+            "heroDisplay": null,
+            "heroBackground": null,
+            "loginBoxWidth": null
         },
         "ebooks-mobile": {
             "viewport": 390,
@@ -301,7 +350,75 @@
                 "clientWidth": 356
             },
             "activeSidebarBg": "rgb(255, 228, 236)",
-            "simpleMainRadius": null
+            "heroDisplay": null,
+            "heroBackground": null,
+            "loginBoxWidth": null
+        },
+        "ebook-edit-mobile": {
+            "viewport": 390,
+            "pageScrollWidth": 390,
+            "bodyScrollWidth": 390,
+            "table": null,
+            "activeSidebarBg": "rgb(255, 228, 236)",
+            "heroDisplay": null,
+            "heroBackground": null,
+            "loginBoxWidth": null
+        },
+        "purchase-mobile": {
+            "viewport": 390,
+            "pageScrollWidth": 390,
+            "bodyScrollWidth": 390,
+            "table": null,
+            "activeSidebarBg": "rgb(255, 228, 236)",
+            "heroDisplay": null,
+            "heroBackground": null,
+            "loginBoxWidth": null
+        },
+        "purchases-mobile": {
+            "viewport": 390,
+            "pageScrollWidth": 390,
+            "bodyScrollWidth": 390,
+            "table": {
+                "scrollWidth": 356,
+                "clientWidth": 356
+            },
+            "activeSidebarBg": "rgb(255, 228, 236)",
+            "heroDisplay": null,
+            "heroBackground": null,
+            "loginBoxWidth": null
+        },
+        "reviews-mobile": {
+            "viewport": 390,
+            "pageScrollWidth": 390,
+            "bodyScrollWidth": 390,
+            "table": {
+                "scrollWidth": 356,
+                "clientWidth": 356
+            },
+            "activeSidebarBg": "rgb(255, 228, 236)",
+            "heroDisplay": null,
+            "heroBackground": null,
+            "loginBoxWidth": null
+        },
+        "reading-rules-mobile": {
+            "viewport": 390,
+            "pageScrollWidth": 390,
+            "bodyScrollWidth": 390,
+            "table": null,
+            "activeSidebarBg": "rgb(255, 228, 236)",
+            "heroDisplay": null,
+            "heroBackground": null,
+            "loginBoxWidth": null
+        },
+        "site-content-mobile": {
+            "viewport": 390,
+            "pageScrollWidth": 390,
+            "bodyScrollWidth": 390,
+            "table": null,
+            "activeSidebarBg": "rgb(255, 228, 236)",
+            "heroDisplay": null,
+            "heroBackground": null,
+            "loginBoxWidth": null
         }
     }
 }

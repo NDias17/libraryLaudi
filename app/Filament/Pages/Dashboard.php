@@ -3,8 +3,11 @@
 namespace App\Filament\Pages;
 
 use App\Enums\UserRole;
+use App\Filament\Widgets\StaffOnboarding;
 use App\Models\User;
 use Filament\Pages\Dashboard as BaseDashboard;
+use Filament\Widgets\Widget;
+use Filament\Widgets\WidgetConfiguration;
 
 /**
  * Ponto de entrada do painel. O conteúdo muda com o papel: a administração vê
@@ -28,11 +31,21 @@ final class Dashboard extends BaseDashboard
 
     public function getSubheading(): ?string
     {
-        return match ($this->role()) {
-            UserRole::Admin => 'As compras por validar e o que precisa da tua atenção, num só lugar.',
-            UserRole::Developer => 'Fila, processamento de PDFs e armazenamento, sem dados de leitoras.',
-            default => null,
-        };
+        return null;
+    }
+
+    /**
+     * O painel segue os artboards da ronda 1; o bloco de primeiros passos
+     * mantém-se como widget autónomo, mas não ocupa o topo do dashboard.
+     *
+     * @return array<class-string<Widget>|WidgetConfiguration>
+     */
+    public function getWidgets(): array
+    {
+        return array_values(array_filter(
+            parent::getWidgets(),
+            static fn (mixed $widget): bool => $widget !== StaffOnboarding::class,
+        ));
     }
 
     /**

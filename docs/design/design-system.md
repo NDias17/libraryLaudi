@@ -135,17 +135,22 @@ Componentes Breeze existentes foram alinhados com o sistema:
   `laudi-secundario`, `laudi-linha`; os nomes antigos
   (`laudi-ivory`, `laudi-sand`, `laudi-cocoa`, `laudi-dark`) mantêm-se como
   aliases para os widgets existentes.
-- A reestruturação visual do painel foi feita na **#193**:
-  `resources/css/filament/admin/theme.css` define os tokens claro/escuro,
-  sidebar branca com item activo em rubor e nome no fundo, topbar e pesquisa
-  arredondadas, login em cartão, tabelas em cartões no telemóvel, ações em
-  botão de ícone com tooltip, formulários/uploads, modais, toasts e estados
-  vazios. Acções principais usam framboesa com texto branco; despublicar e
-  rejeitar usam ameixa com texto branco; cancelar usa rubor com texto ameixa.
-  Os ecrãs principais usam secções (Ebooks/Compras) e mantêm os breadcrumbs só
-  em páginas aninhadas. O PDF original carregado fica disponível por rota
-  autenticada do painel. Evidência visual mobile/tablet/desktop:
-  [`docs/qa/painel-redesign/`](../qa/painel-redesign/README.md).
+- A reestruturação visual do painel foi feita na **#193** e segue os artboards
+  da ronda 1: `resources/css/filament/admin/theme.css` define os tokens
+  claro/escuro, login split-screen (hero ameixa + formulário branco), sidebar
+  branca de 240 px com item activo em rubor e conta/«Terminar sessão» no fundo,
+  topbar com pesquisa de 240 px e sino em círculo rubor, KPIs arredondados no
+  dashboard, abas de estado nas listas, linhas compactas, acções circulares de
+  44 px em rubor na lista de Ebooks, botões rubor nas Avaliações, formulário
+  editorial de Ebooks em duas colunas, configurações em abas/cartões de 760 px
+  com aviso ameixa de só leitura para developer, tabelas em cartões no
+  telemóvel, uploads com área tracejada/ícone, modais de 488 px sem fechar e
+  toasts/estados vazios. Acções principais usam framboesa com texto branco;
+  despublicar e rejeitar usam ameixa com texto branco; cancelar usa rubor com
+  texto ameixa. Os ecrãs principais usam secções/cartões (Ebooks/Compras) e
+  mantêm os breadcrumbs só em páginas aninhadas. O PDF original carregado fica
+  disponível por rota autenticada do painel. Evidência visual
+  mobile/tablet/desktop: [`docs/qa/painel-redesign/`](../qa/painel-redesign/README.md).
 
 ## CSS alinhados
 

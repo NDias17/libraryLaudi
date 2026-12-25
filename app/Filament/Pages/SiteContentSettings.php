@@ -21,6 +21,7 @@ use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Form;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use UnitEnum;
@@ -57,6 +58,14 @@ class SiteContentSettings extends Page
         return $user instanceof User && $user->role->canAccessPanel();
     }
 
+    /**
+     * @return array<string>
+     */
+    public function getPageClasses(): array
+    {
+        return ['laudi-settings', 'laudi-settings-content'];
+    }
+
     public function mount(): void
     {
         $this->form->fill(SiteContent::formValues());
@@ -70,6 +79,10 @@ class SiteContentSettings extends Page
             $components = [];
 
             foreach ($fields as $key => $definition) {
+                if (($definition['hidden_in_panel'] ?? false) === true) {
+                    continue;
+                }
+
                 $components[] = $this->field($key, $definition);
             }
 
@@ -79,6 +92,7 @@ class SiteContentSettings extends Page
         return $schema
             ->components([
                 Tabs::make('conteudo')
+                    ->contained(false)
                     ->tabs($tabs)
                     ->persistTabInQueryString(),
             ])
@@ -88,6 +102,8 @@ class SiteContentSettings extends Page
     public function content(Schema $schema): Schema
     {
         return $schema->components([
+            View::make('filament.partials.read-only-banner')
+                ->visible(fn (): bool => $this->isReadOnly()),
             Form::make([EmbeddedSchema::make('form')])
                 ->id('site-content-form')
                 ->livewireSubmitHandler('save')
@@ -110,6 +126,7 @@ class SiteContentSettings extends Page
         return [
             Action::make('save')
                 ->label('Guardar conteúdo')
+                ->icon('heroicon-m-check')
                 ->submit('save')
                 ->keyBindings(['mod+s']),
         ];
@@ -183,6 +200,7 @@ class SiteContentSettings extends Page
             'image' => FileUpload::make($field)
                 ->label($label)
                 ->helperText($help)
+                ->placeholder('Arrasta um ficheiro ou selecciona')
                 ->image()
                 ->maxSize(5120)
                 ->disk('public')

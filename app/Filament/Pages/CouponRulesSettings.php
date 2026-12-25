@@ -19,6 +19,7 @@ use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Form;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Collection;
@@ -71,6 +72,14 @@ class CouponRulesSettings extends Page
         return $user instanceof User && $user->role->canAccessPanel();
     }
 
+    /**
+     * @return array<string>
+     */
+    public function getPageClasses(): array
+    {
+        return ['laudi-settings', 'laudi-settings-coupons'];
+    }
+
     public function mount(): void
     {
         $medals = $this->medals();
@@ -107,19 +116,18 @@ class CouponRulesSettings extends Page
                             ->integer()
                             ->minValue(1)
                             ->maxValue(100)
-                            ->suffix('%')
                             ->disabled($this->isReadOnly()),
                         TextInput::make("valid_days_{$code}")
                             ->label('Dias de validade')
                             ->integer()
                             ->minValue(1)
                             ->maxValue(3650)
-                            ->suffix('dias')
                             ->disabled($this->isReadOnly()),
                         Toggle::make("active_{$code}")
                             ->label('Activa')
-                            ->helperText('Uma regra activa exige percentagem e dias preenchidos.')
-                            ->disabled($this->isReadOnly()),
+                            ->helperText('Exige percentagem e dias preenchidos.')
+                            ->disabled($this->isReadOnly())
+                            ->columnSpanFull(),
                     ]),
                 ]);
         }
@@ -129,17 +137,12 @@ class CouponRulesSettings extends Page
                 Placeholder::make('aviso')
                     ->hiddenLabel()
                     ->content(fn (): HtmlString => new HtmlString(
-                        '<div class="laudi-info-callout"><span class="laudi-info-dot" aria-hidden="true"></span><p>Alterações só afectam novas emissões. Cupões já emitidos conservam a percentagem e a validade originais.</p></div>',
+                        '<div class="laudi-warning-bar" role="note">Alterações só afectam novas emissões. Cupões já emitidos conservam percentagem e validade.</div>',
                     ))
                     ->columnSpanFull(),
-                Placeholder::make('sem_regras')
-                    ->hiddenLabel()
-                    ->content(fn (): HtmlString => new HtmlString(
-                        '<div class="laudi-empty-inline"><p class="laudi-empty-inline-title">Ainda não existem regras activas</p><p>Os valores dependem da confirmação da Laura.</p></div>',
-                    ))
-                    ->visible(fn (): bool => CouponRule::query()->where('active', true)->doesntExist())
+                Grid::make(['default' => 1, 'md' => 2, 'xl' => 3])
+                    ->schema($sections)
                     ->columnSpanFull(),
-                ...$sections,
             ])
             ->statePath('data');
     }
@@ -147,6 +150,8 @@ class CouponRulesSettings extends Page
     public function content(Schema $schema): Schema
     {
         return $schema->components([
+            View::make('filament.partials.read-only-banner')
+                ->visible(fn (): bool => $this->isReadOnly()),
             Form::make([EmbeddedSchema::make('form')])
                 ->id('coupon-rules-form')
                 ->livewireSubmitHandler('save')
@@ -169,6 +174,7 @@ class CouponRulesSettings extends Page
         return [
             Action::make('save')
                 ->label('Guardar regras')
+                ->icon('heroicon-m-check')
                 ->submit('save')
                 ->keyBindings(['mod+s']),
         ];

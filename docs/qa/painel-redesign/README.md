@@ -3,71 +3,77 @@
 > Issue: [#193](https://github.com/NDias17/libraryLaudi/issues/193) · Dependência: #189
 > Aplicação real com build de produção, SQLite dedicado de QA e Chromium headless.
 
-Evidência do tema claro/escuro, login, sidebar, topbar, notificações, breadcrumbs,
-tabelas/filtros/badges/acções, formulários, modais, toasts e estados vazios do
-painel Filament em `/painel`. O acesso admin/developer e as restrições de
-permissão existentes mantêm-se: developer é somente leitura nas configurações,
-não vê avaliações ocultas nem acções de moderação, e o seu dashboard é técnico.
+Evidência do painel Filament em `/painel`, alinhado com os artboards da ronda 1
+(`Adm_*`/`Admin.dc.html`): login split-screen, chrome da sidebar/topbar, KPIs do
+dashboard, abas de estado nas listas, acções circulares, formulário editorial de
+Ebooks em duas colunas, detalhe de Compra com Percurso/Comprovativo,
+configurações em abas/cartões, modais e estados de leitura. O acesso
+admin/developer e as restrições existentes mantêm-se: o developer é somente
+leitura nas configurações, não vê avaliações ocultas nem acções de moderação, e
+o seu dashboard é técnico.
 
 ## Capturas
 
 | Ficheiro | Ecrã / estado |
 | --- | --- |
-| `01-login-desktop.png` | Login do painel com marca, cartão de 28 px e ação principal em framboesa |
-| `02-login-dark.png` | Login em modo escuro com a mesma hierarquia visual |
-| `03-login-mobile.png` | Login a 390 px, sem scroll horizontal |
-| `04-dashboard-admin-desktop.png` | Dashboard admin com onboarding, compras por validar, ebooks com falha, notificações e atalhos |
+| `01-login-desktop.png` | Login split-screen: painel ameixa com a frase da marca e formulário branco à direita |
+| `02-login-dark.png` | Login em modo escuro com a mesma composição |
+| `03-login-mobile.png` | Login a 390 px: marca no topo, sem hero nem scroll horizontal |
+| `04-dashboard-admin-desktop.png` | Dashboard admin com 4 KPIs, Compras por validar, Ebooks, Notificações e Atalhos; conta no rodapé da sidebar |
 | `05-dashboard-admin-dark.png` | Dashboard admin em modo escuro |
-| `06-dashboard-admin-tablet.png` | Dashboard admin a 1024 px, uma coluna de widgets |
-| `07-ebooks-list-desktop.png` | Lista de Ebooks com ações em ícone, badges e colunas essenciais |
-| `08-ebooks-list-tablet.png` | Lista de Ebooks em tablet, sem scroll horizontal da página |
-| `09-ebook-edit-desktop.png` | Editar Ebook em secções: identidade, ficheiros/processamento (capa actual e PDF original) e publicação/preço |
-| `10-ebook-view-desktop.png` | Ver Ebook com infolist em secções e acções editoriais |
-| `11-ebook-publish-modal.png` | Modal de publicação em framboesa e rubor, com a copy do artboard |
-| `11b-ebook-unpublish-modal.png` | Modal de despublicação em ameixa e rubor, com a copy do artboard |
-| `12-purchases-list-desktop.png` | Lista de compras com estados, filtros e acções de revisão em ícone |
-| `13-purchase-detail-desktop.png` | Detalhe de compra com breadcrumbs, secções e comprovativo privado |
-| `13b-purchase-approve-modal.png` | Modal de aprovação em framboesa e rubor, com a copy do artboard |
-| `13c-purchase-reject-modal.png` | Modal de rejeição com motivo da rejeição, botões em ameixa e rubor |
-| `14-reviews-admin-desktop.png` | Avaliações no admin: vê ocultas, estados e acções de ocultar/repor; lista sem breadcrumbs |
-| `14b-review-hide-modal.png` | Modal de ocultar avaliação com motivo, botões em ameixa e rubor |
-| `15-reading-rules-admin-desktop.png` | Regras de leitura com abas e acção Guardar (admin) |
+| `06-dashboard-admin-tablet.png` | Dashboard admin a 1024 px, sem scroll horizontal |
+| `07-ebooks-list-desktop.png` | Lista de Ebooks com abas de estado, capa, acções circulares e paginação do artboard |
+| `08-ebooks-list-tablet.png` | Lista de Ebooks a 1024 px, sem scroll horizontal |
+| `09-ebook-edit-desktop.png` | Editar Ebook em duas colunas (Informação / Ficheiros + Publicação), uploads e PDF original |
+| `09b-ebook-edit-error-desktop.png` | Editar Ebook em falha: estado Falhou, erro de processamento e Reprocessar |
+| `09c-ebook-edit-processing-desktop.png` | Editar Ebook em processamento: barra e mensagem «A processar o PDF.», sem acções de topo |
+| `09d-ebook-create-desktop.png` | Criar Ebook em duas colunas, dropzones com ícone, «Criar e criar novo» e Cancelar |
+| `10-ebook-view-desktop.png` | Ver Ebook com cartões Capa e Dados, breadcrumb Ebooks › título e Editar/Despublicar |
+| `11-ebook-publish-modal.png` | Modal de publicação (488 px): copy, ícone, framboesa e rubor |
+| `11b-ebook-unpublish-modal.png` | Modal de despublicação: copy, ícone, ameixa e rubor |
+| `12-purchases-list-desktop.png` | Lista de Compras com aba inicial «Em validação», código em link e sem acções de linha |
+| `13-purchase-detail-desktop.png` | Detalhe de compra com breadcrumb Compras › código, Compra/Percurso/Comprovativo e acções do artboard |
+| `13b-purchase-approve-modal.png` | Modal de aprovação em framboesa e rubor |
+| `13c-purchase-reject-modal.png` | Modal de rejeição com motivo, ícone e botões ameixa/rubor |
+| `14-reviews-admin-desktop.png` | Avaliações no admin: abas, estrelas, estados e botões rubor Ocultar/Restaurar |
+| `14b-review-hide-modal.png` | Modal de ocultar avaliação com motivo e botões ameixa/rubor |
+| `15-reading-rules-admin-desktop.png` | Regras de leitura: abas em pílula, cartão de 760 px, toggles e Guardar regras |
 | `16-toast-regras.png` | Toast de sucesso ao guardar regras |
-| `17-coupon-rules-admin-desktop.png` | Regras de cupões com aviso, estado vazio e secções por medalha |
-| `18-site-content-admin-desktop.png` | Conteúdo do site com abas e campos do editor |
+| `17-coupon-rules-admin-desktop.png` | Regras de cupões: aviso pêssego e seis cartões em grelha de 3 colunas |
+| `18-site-content-admin-desktop.png` | Conteúdo do site admin em abas/cartão de 760 px |
+| `18b-site-content-developer-desktop.png` | Conteúdo do site developer: aviso «Só leitura» a largura total e campos bloqueados |
 | `19-purchase-detail-mobile.png` | Detalhe de compra a 390 px |
-| `20-dashboard-admin-mobile.png` | Dashboard admin a 390 px, widgets empilhados |
-| `21-dashboard-admin-mobile-menu.png` | Menu lateral mobile aberto com nome no fundo |
+| `19b-purchases-list-mobile.png` | Lista de compras em cartões a 390 px |
+| `20-dashboard-admin-mobile.png` | Dashboard admin a 390 px: KPIs em 2 colunas e widgets empilhados |
+| `21-dashboard-admin-mobile-menu.png` | Menu lateral mobile aberto com conta e terminar sessão no fundo |
 | `22-ebooks-list-mobile.png` | Tabela de Ebooks transformada em cartões no telemóvel |
-| `23-dashboard-developer-desktop.png` | Dashboard developer com estado do sistema, sem compras por validar |
-| `24-reviews-developer-desktop.png` | Avaliações no developer: só visíveis, nome abreviado, sem acções |
-| `25-reading-rules-developer-desktop.png` | Regras de leitura em modo de leitura (campos desactivados, sem Guardar) |
-| `26-coupon-rules-developer-desktop.png` | Regras de cupões em modo de leitura |
+| `23-dashboard-developer-desktop.png` | Dashboard developer com 4 KPIs técnicos e Atalhos, sem compras |
+| `24-reviews-developer-desktop.png` | Avaliações no developer: só visíveis, sem acções |
+| `25-reading-rules-developer-desktop.png` | Regras de leitura em modo de leitura com aviso do artboard |
+| `26-coupon-rules-developer-desktop.png` | Regras de cupões em modo de leitura com aviso do artboard |
+| `27-site-content-mobile.png` | Conteúdo do site a 390 px, sem scroll horizontal |
+| `28-ebook-edit-mobile.png` | Editar Ebook a 390 px com secções empilhadas |
+| `29-reviews-mobile.png` | Avaliações em cartões a 390 px |
+| `30-reading-rules-mobile.png` | Regras de leitura a 390 px, abas a ocupar o cartão |
 
 ## Verificações no browser
 
 | Cenário | Resultado |
 | --- | --- |
-| Login com marca e cartão arredondado (28 px) | PASS |
-| Login em modo escuro | PASS — `html.dark` ativo |
-| Login mobile sem scroll horizontal (390 px) | PASS |
-| Sidebar com item ativo em rubor (`rgb(255, 228, 236)`) e nome no fundo | PASS |
-| Dashboard admin claro/escuro, desktop/tablet/mobile | PASS — sem scroll horizontal |
-| Lista de Ebooks em desktop/tablet/mobile | PASS — tabela cabe no ecrã em desktop; cartões em tablet e mobile |
-| Editar/ver Ebook com estado do processamento e próximo passo | PASS — uploads carregados, capa actual visível e PDF original disponível (200, `application/pdf`) |
-| Modal de publicação | PASS — fundo framboesa/branco e cancelar rubor/ameixa, copy do artboard |
-| Modal de despublicação | PASS — fundo ameixa/branco e cancelar rubor/ameixa, copy do artboard |
-| Lista e detalhe de compra desktop/mobile | PASS |
-| Modais de aprovação e rejeição de compra | PASS — cores do artboard, motivo da rejeição e copy exacta |
-| Avaliações: admin vs developer (visíveis/ocultas e acções) | PASS |
-| Modal de ocultar avaliação | PASS — motivo, copy do artboard e botões em ameixa/rubor |
-| Regras de leitura e cupões: admin guarda, developer só lê | PASS |
-| Toast de sucesso ao guardar regras | PASS |
-| Lista de Avaliações sem breadcrumbs; páginas aninhadas com trilho completo | PASS |
-| Ebooks: acções em botão de ícone com tooltip | PASS |
-| Páginas de configuração mantêm permissões existentes | PASS |
+| Login split-screen desktop/mobile, modo escuro e sem scroll | PASS — hero ameixa, formulário 400 px, CTA framboesa 48 px |
+| Dashboard admin: KPIs, sidebar, topbar, rodapé e modo escuro | PASS — 4 KPIs, sidebar 240 px, rodapé com conta, sem scroll em 1024/1440 |
+| Dashboard developer: KPIs técnicos e Atalhos | PASS — Fila/Falhas/Armazenamento/Versões sem dados de leitoras |
+| Ebooks: abas, capa, acções circulares, paginação e filtragem | PASS — linha 76 px, capa 34×48, acções 44 px em rubor |
+| Editar/criar/ver Ebook: 2 colunas, estados, uploads e PDF original | PASS — uploads carregados, PDF 200 `application/pdf`, datas formatadas |
+| Modais de publicar/despublicar | PASS — 488 px, título 22 px, sem fechar, ícone no CTA e copy do artboard |
+| Compras: lista, detalhe, modais de aprovar/rejeitar | PASS — aba inicial Em validação, só o código em link, motivo e cores do artboard |
+| Avaliações: admin vs developer, estrelas e modal de ocultar | PASS — botões rubor, modal ameixa/rubor, developer sem acções |
+| Regras de leitura, cupões e conteúdo do site (admin) | PASS — abas/cartões de 760 px, aviso pêssego, grelha 3×2 e toast |
+| Configurações em modo developer | PASS — aviso ameixa de só leitura, campos bloqueados e sem guardar |
+| Mobile 390 px e tablet 1024 px em todos os ecrãs principais | PASS — sem scroll horizontal nem tabela cortada |
+| Lista de Avaliações com breadcrumb `Ebooks › Avaliações`; listas sem breadcrumbs | PASS |
 
-Resultado completo: **31/31 PASS** — [`resultados-browser.json`](resultados-browser.json).
+Resultado completo: **35/35 PASS** — [`resultados-browser.json`](resultados-browser.json).
 Os dados fictícios e as contas de QA estão em [`cenario.json`](cenario.json).
 
 ## Como foi gerado
@@ -102,7 +108,8 @@ são entregues.
   físicos.
 - O ecrã de erro/loading global do Filament e os estados de indisponibilidade
   do developer continuam cobertos pelos testes de feature existentes; as
-  capturas focam os ecrãs principais e os estados vazios/toast.
+  capturas focam os ecrãs principais, erros de processamento e estados
+  vazios/toast.
 - A revisão de contraste automatizada (axe/Lighthouse) fica para a issue de QA
   #196; aqui verificou-se visualmente e por estilos computados os tokens dos
   dois modos.

@@ -40,10 +40,13 @@ final class EbooksNeedingAttention extends TableWidget
     {
         return $table
             ->query(
-                Ebook::query()->whereIn('status', [
-                    EbookStatus::AProcessar,
-                    EbookStatus::Falhou,
-                ]),
+                Ebook::query()
+                    ->whereIn('status', [
+                        EbookStatus::AProcessar,
+                        EbookStatus::Falhou,
+                    ])
+                    ->latest('updated_at')
+                    ->limit(5),
             )
             ->columns([
                 TextColumn::make('title')
@@ -58,22 +61,14 @@ final class EbooksNeedingAttention extends TableWidget
                     ->label('Actualizado')
                     ->since(),
             ])
-            ->defaultPaginationPageOption(5)
-            ->paginated([5])
+            ->paginated(false)
             ->stackedOnMobile()
-            ->recordActions([
-                Action::make('edit')
-                    ->label('Abrir')
-                    ->url(fn (Ebook $record): string => EbookResource::getUrl('edit', ['record' => $record]))
-                    ->icon('heroicon-m-arrow-top-right-on-square')
-                    ->iconButton()
-                    ->tooltip('Abrir Ebook'),
-            ])
             ->headerActions([
                 Action::make('all')
                     ->label('Ver Ebooks')
                     ->url(EbookResource::getUrl('index'))
-                    ->color('gray'),
+                    ->link()
+                    ->color('primary'),
             ])
             ->emptyStateHeading('Nada à espera')
             ->emptyStateDescription('Os Ebooks em processamento ou com falha aparecem aqui.')
