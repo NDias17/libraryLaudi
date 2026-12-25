@@ -1,3 +1,4 @@
+import LogoutButton from '@/Components/Account/LogoutButton';
 import Card from '@/Components/ui/Card';
 import PageHeader from '@/Components/ui/PageHeader';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
@@ -34,6 +35,9 @@ export default function Edit({
             <Card size="lg" flat className="sm:p-8">
                 <DeleteUserForm />
             </Card>
+
+            {/* No desktop, a saída está no fundo da barra lateral. */}
+            <LogoutButton className="w-full lg:hidden" />
         </AuthenticatedLayout>
     );
 }

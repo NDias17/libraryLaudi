@@ -1,5 +1,7 @@
+import LogoutButton from '@/Components/Account/LogoutButton';
 import MedalIcon from '@/Components/Reading/MedalIcon';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink';
+import BrandMark from '@/Components/ui/BrandMark';
 import type { User } from '@/types';
 import { Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
@@ -31,8 +33,8 @@ function Icon({ children }: { children: ReactNode }) {
 }
 
 function navigationItems(user: User): NavigationItem[] {
-    const account: NavigationItem = {
-        label: 'A minha conta',
+    const home: NavigationItem = {
+        label: 'Início',
         href: route('dashboard'),
         active: route().current('dashboard'),
         icon: (
@@ -56,7 +58,7 @@ function navigationItems(user: User): NavigationItem[] {
 
     if (user.role !== 'leitor') {
         return [
-            account,
+            home,
             profile,
             {
                 label: 'Painel',
@@ -74,27 +76,22 @@ function navigationItems(user: User): NavigationItem[] {
     }
 
     return [
-        account,
+        home,
         {
-            label: 'A minha biblioteca',
+            label: 'Biblioteca',
             href: route('library.index'),
-            active: route().current('library.index'),
+            // As medalhas (`library.medals`) fazem parte da biblioteca.
+            active: route().current('library.*'),
             icon: <MedalIcon icon="book" className="h-5 w-5" />,
         },
         {
-            label: 'As minhas notas',
+            label: 'Notas',
             href: route('notes.index'),
             active: route().current('notes.*'),
             icon: <MedalIcon icon="page" className="h-5 w-5" />,
         },
         {
-            label: 'As minhas medalhas',
-            href: route('library.medals'),
-            active: route().current('library.medals'),
-            icon: <MedalIcon icon="award" className="h-5 w-5" />,
-        },
-        {
-            label: 'Os meus cupões',
+            label: 'Cupões',
             href: route('coupons.index'),
             active: route().current('coupons.*'),
             icon: (
@@ -105,42 +102,25 @@ function navigationItems(user: User): NavigationItem[] {
             ),
         },
         profile,
-        {
-            label: 'Catálogo',
-            href: route('biblioteca.index'),
-            active: false,
-            icon: (
-                <Icon>
-                    <circle cx="11" cy="11" r="7" />
-                    <path d="m20 20-4-4" />
-                </Icon>
-            ),
-        },
     ];
 }
 
-/**
- * Navegação única da área de conta: a mesma lista serve a barra lateral
- * (desktop) e o menu lateral (telemóvel).
- */
-export default function AccountNavigation({
-    user,
-    onNavigate,
-}: {
-    user: User;
-    onNavigate?: () => void;
-}) {
+/** Barra lateral do desktop: navegação, nome e saída no fundo. */
+export function AccountSidebar({ user }: { user: User }) {
     return (
-        <>
+        <aside className="border-linha fixed inset-y-0 left-0 hidden w-72 flex-col overflow-y-auto border-r bg-white p-5 lg:flex">
+            <Link
+                href="/"
+                className="inline-flex min-h-11 items-center self-start rounded-lg px-2"
+            >
+                <BrandMark />
+            </Link>
+
             <nav aria-label="Área de conta" className="mt-6 flex-1">
                 <ul className="space-y-1">
                     {navigationItems(user).map(({ icon, label, ...item }) => (
                         <li key={label}>
-                            <ResponsiveNavLink
-                                {...item}
-                                onClick={onNavigate}
-                                className="gap-3"
-                            >
+                            <ResponsiveNavLink {...item} className="gap-3">
                                 {icon}
                                 {label}
                             </ResponsiveNavLink>
@@ -152,15 +132,50 @@ export default function AccountNavigation({
             <div className="border-linha mt-6 border-t pt-4">
                 <p className="truncate px-4 text-sm font-bold">{user.name}</p>
                 <p className="lm-muted truncate px-4 text-sm">{user.email}</p>
-                <Link
-                    href={route('logout')}
-                    method="post"
-                    as="button"
-                    className="lm-btn lm-btn-secondary lm-btn-sm mt-4 w-full"
-                >
-                    Terminar sessão
-                </Link>
+                <LogoutButton className="mt-4 w-full" />
             </div>
-        </>
+        </aside>
+    );
+}
+
+/** Barra inferior do telemóvel, com os mesmos itens da barra lateral. */
+export function AccountBottomNav({ user }: { user: User }) {
+    return (
+        <nav
+            aria-label="Área de conta"
+            className="border-linha fixed inset-x-0 bottom-0 z-30 border-t bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
+        >
+            <ul className="mx-auto flex max-w-lg px-1 py-1.5">
+                {navigationItems(user).map((item) => {
+                    const props = {
+                        href: item.href,
+                        'aria-current': item.active
+                            ? ('page' as const)
+                            : undefined,
+                        className: `rounded-control flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-semibold ${
+                            item.active
+                                ? 'bg-rubor text-ameixa'
+                                : 'text-secundario hover:text-ameixa'
+                        }`,
+                    };
+                    const content = (
+                        <>
+                            {item.icon}
+                            {item.label}
+                        </>
+                    );
+
+                    return (
+                        <li key={item.label} className="min-w-0 flex-1">
+                            {item.native ? (
+                                <a {...props}>{content}</a>
+                            ) : (
+                                <Link {...props}>{content}</Link>
+                            )}
+                        </li>
+                    );
+                })}
+            </ul>
+        </nav>
     );
 }

@@ -1,25 +1,56 @@
-# Autenticação e área de conta — evidência do redesign (#191)
+# Autenticação e área de conta — evidência da #191
 
-Capturas com build de produção e dados fictícios (SQLite local), em Chromium headless: 390×844 e 1280×900.
+Aplicação real com build de produção, SQLite dedicado de QA e Chromium headless.
+Todas as contas, livros, notas e cupões são fictícios.
+
+O resultado de cada verificação está em [`resultados-browser.json`](resultados-browser.json),
+escrito por [`scripts/qa/account-browser.cjs`](../../../scripts/qa/account-browser.cjs).
+
+## Capturas
+
+Cada ecrã existe em `-mobile` (390×844) e `-desktop` (1280×900).
 
 | Ficheiros | Ecrã |
 | --- | --- |
-| `01`, `02` | Entrar (com erro) e criar conta |
-| `03` | A minha conta (leitora) |
-| `04`, `05` | A minha biblioteca e medalhas |
-| `06`, `10` | As minhas notas e edição de nota |
-| `07` | Os meus cupões |
-| `08`, `09` | Perfil e confirmação de eliminação |
-| `11` | Menu lateral no telemóvel |
-| `12` | A minha conta (admin) |
-| `13`–`15` | Estados vazios |
+| `auth-entrar`, `auth-entrar-erro`, `auth-criar-conta` | Entrar (com e sem erro) e criar conta |
+| `auth-recuperar`, `auth-redefinir` | Recuperar e redefinir palavra-passe |
+| `auth-verificar-email`, `auth-confirmar-palavra-passe` | Verificar email e confirmar palavra-passe |
+| `conta`, `biblioteca`, `medalhas`, `notas`, `cupoes`, `perfil` | Área da leitora com dados |
+| `conta-vazio`, `biblioteca-vazio`, `medalhas-vazio`, `notas-vazio`, `cupoes-vazio` | Estados vazios |
+| `nota-editar`, `perfil-eliminar` | Diálogos |
+| `conta-admin`, `conta-developer` | Conta de staff |
+| `painel-admin`, `painel-developer` | Painel aberto a partir da navegação (o redesign do painel é da #193) |
 
-## Verificado
+## O que o script verifica
 
-- axe-core (WCAG 2.0/2.1 A e AA) sem violações em autenticação, conta, estados vazios, menu e diálogos.
-- Sem overflow horizontal a 320, 390 e 1280 px.
-- Com `prefers-reduced-motion`, nenhuma animação activa nas páginas da conta.
-- Teclado: a primeira paragem é «Saltar para o conteúdo»; o menu fecha com Escape e devolve o foco ao botão.
-- Editar, filtrar e apagar notas em telemóvel e desktop.
+- **Navegação:** itens e ordem por papel, item actual, sem links repetidos, alvos de pelo menos 44 px e uma só navegação visível.
+- **Papéis:** admin e developer recebem 403 nas páginas de leitora e abrem `/painel` em navegação nativa.
+- **Acessibilidade:** axe-core (WCAG 2.0/2.1 A e AA) em todos os ecrãs capturados, excepto o painel; skip link nas seis páginas de autenticação e na conta; Escape fecha o diálogo de eliminação.
+- **Layout:** sem overflow horizontal a 390 e 1280 px, e a 320 px nas páginas da leitora.
+- **Movimento:** nenhuma animação activa no `/dashboard` com `prefers-reduced-motion`.
+- **Fluxos:** erro de login em português, edição de nota e fim de sessão.
 
-As capturas de página inteira mostram a barra lateral fixa só na altura do ecrã.
+O axe não substitui uma revisão com leitor de ecrã nem testes com utilizadoras; ambos ficam para a #196.
+
+## Como repetir
+
+`playwright` e `axe-core` não são dependências do projecto; o segundo comando instala-os sem alterar o `package.json`.
+
+```bash
+npm run build
+npm install --no-save playwright axe-core
+
+export APP_ENV=local DB_CONNECTION=sqlite DB_DATABASE=database/qa-conta.sqlite
+export APP_URL=http://127.0.0.1:8191 SESSION_DRIVER=file CACHE_STORE=file
+touch database/qa-conta.sqlite
+php artisan migrate:fresh --force
+php scripts/qa/account-seed.php
+
+# Noutro terminal, com as mesmas variáveis e o caminho absoluto da base:
+DB_DATABASE="$PWD/database/qa-conta.sqlite" PHP_CLI_SERVER_WORKERS=6 \
+  php -S 127.0.0.1:8191 -t public scripts/evidence-router.php
+
+node scripts/qa/account-browser.cjs
+```
+
+O script edita uma nota; volta a correr `migrate:fresh` e o seed para partir do mesmo estado.

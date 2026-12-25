@@ -1,3 +1,4 @@
+import SkipLink from '@/Components/SkipLink';
 import BrandMark from '@/Components/ui/BrandMark';
 import { Link } from '@inertiajs/react';
 import type { PropsWithChildren, ReactNode } from 'react';
@@ -17,6 +18,8 @@ export default function Guest({
 }: PropsWithChildren<GuestLayoutProps>) {
     return (
         <div className="text-ameixa grid min-h-dvh bg-white lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+            <SkipLink />
+
             <aside className="bg-rubor hidden flex-col justify-between overflow-hidden p-12 lg:flex">
                 <Link
                     href="/"
@@ -43,7 +46,11 @@ export default function Guest({
                 >
                     <BrandMark />
                 </Link>
-                <main className="lm-enter m-auto w-full max-w-md py-10">
+                <main
+                    id="conteudo"
+                    tabIndex={-1}
+                    className="lm-enter m-auto w-full max-w-md py-10 outline-none"
+                >
                     <h1 className="lm-title-page">{title}</h1>
                     {description !== undefined && (
                         <p className="lm-muted mt-3 leading-7">{description}</p>

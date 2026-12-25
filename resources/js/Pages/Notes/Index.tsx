@@ -389,7 +389,6 @@ function NoteCard({
             <Link
                 href={note.reader_url}
                 className="text-ameixa hover:text-ameixa rounded-card min-w-0 flex-1 p-5 pr-0"
-                aria-label={`Abrir ${noteLabel(note)} na página ${note.page}`}
             >
                 <span className="block leading-7 font-medium break-words">
                     {noteLabel(note)}

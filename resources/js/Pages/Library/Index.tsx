@@ -84,6 +84,16 @@ export default function Index({
                 eyebrow="A minha leitura"
                 title="A minha biblioteca"
                 description="Os teus favoritos e as leituras em curso, prontos para voltar quando quiseres."
+                aside={
+                    favorites.length > 0 && (
+                        <Link
+                            href={catalog_url}
+                            className="lm-btn lm-btn-secondary lm-btn-sm"
+                        >
+                            Explorar catálogo
+                        </Link>
+                    )
+                }
             />
 
             {flash.success !== null && (
