@@ -94,7 +94,8 @@
         "audit": {
             "ignore": {
                 "PKSA-4hy6-m98j-dz9f": "Intervalo publicado inválido (>=12.45.0|<13.27.0): 13.46.0 está fora do intervalo corrigido.",
-                "PKSA-8qx3-n5y5-vvnd": "Intervalo publicado inválido (<11.44.1|>=12|<12.1.1): 13.46.0 está fora do intervalo corrigido."
+                "PKSA-8qx3-n5y5-vvnd": "Intervalo publicado inválido (<11.44.1|>=12|<12.1.1): 13.46.0 está fora do intervalo corrigido.",
+                "PKSA-fzw3-cjhk-3239": "Excepção temporária: Filament 5.12.x exige OpenSpout ^4.23, sem versão corrigida compatível no momento. A aplicação não lê ficheiros ODS/XLSX enviados por utilizadores (o código app/ não usa leitores OpenSpout). Remover quando Filament aceitar OpenSpout >=5.16.1."
             }
         },
         "allow-plugins": {
