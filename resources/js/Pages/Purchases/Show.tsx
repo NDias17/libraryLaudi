@@ -1,8 +1,14 @@
 import Breadcrumbs from '@/Components/Breadcrumbs';
 import FlashToast from '@/Components/FlashToast';
 import { PageProps } from '@/types';
-import { Head, Link, useForm } from '@inertiajs/react';
-import { FormEvent, useState } from 'react';
+import {
+    Description,
+    Dialog,
+    DialogPanel,
+    DialogTitle,
+} from '@headlessui/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import { FormEvent, useRef, useState } from 'react';
 
 interface PurchaseDetail {
     reference_code: string;
@@ -17,7 +23,6 @@ interface PurchaseDetail {
     expires_at: string | null;
     can_submit_proof: boolean;
     is_approved: boolean;
-    cancel_url: string | null;
 }
 
 interface EbookSummary {
@@ -50,6 +55,7 @@ type PurchaseProps = PageProps<{
     payment: PaymentConfig;
     proof_max_kb: number;
     store_proof_url: string;
+    cancel_url: string | null;
     book_url: string;
     library_url: string;
     reader_url: string | null;
@@ -98,8 +104,8 @@ function BookIcon({ className = '' }: { className?: string }) {
 function Cover({ ebook }: { ebook: EbookSummary }) {
     if (ebook.cover_url === null) {
         return (
-            <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#F8E3A8] via-[#FFF1EA] to-[#FEE3D4] p-2 text-center text-[#8A6A3A]">
-                <BookIcon className="h-8 w-8 text-[#B08D45]" />
+            <div className="bg-rubor text-ameixa flex h-full w-full flex-col items-center justify-center gap-2 p-2 text-center">
+                <BookIcon className="text-framboesa h-8 w-8" />
                 <span className="text-[8px] font-medium tracking-[0.14em] uppercase">
                     Laudi Maison
                 </span>
@@ -137,7 +143,8 @@ function CopyButton({ value }: { value: string }) {
         <button
             type="button"
             onClick={copy}
-            className="shrink-0 rounded-md border border-[#E8D8CE] bg-white px-3 py-2 text-xs font-medium text-[#392519] transition hover:border-[#B08D45]"
+            className="lm-btn lm-btn-secondary lm-btn-sm shrink-0"
+            aria-live="polite"
         >
             {copied ? 'Copiado' : 'Copiar'}
         </button>
@@ -156,15 +163,17 @@ function PaymentOption({
     detail?: string | null;
 }) {
     return (
-        <div className="rounded-xl border border-[#E8D8CE] bg-[#FFF8F5] p-4">
+        <div className="border-linha bg-suave rounded-2xl border p-4 sm:p-5">
             <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FEE3D4] text-xs font-semibold text-[#8A6A3A]">
+                    <span className="bg-rubor text-ameixa flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold">
                         {number}
                     </span>
-                    <h3 className="font-medium text-[#392519]">{title}</h3>
+                    <h3 className="font-medium text-[var(--color-ameixa)]">
+                        {title}
+                    </h3>
                 </div>
-                <span className="rounded-full bg-[#FEE3D4] px-2 py-1 text-[10px] font-semibold tracking-wide whitespace-nowrap text-[#8A6A3A] uppercase">
+                <span className="bg-branco text-secundario rounded-full px-2 py-1 text-[10px] font-semibold tracking-wide whitespace-nowrap uppercase">
                     {number === '1' ? 'Opção 1' : 'Opção 2'}
                 </span>
             </div>
@@ -174,9 +183,11 @@ function PaymentOption({
                     {detail !== null &&
                         detail !== undefined &&
                         detail !== '' && (
-                            <p className="text-xs text-[#685D49]">{detail}</p>
+                            <p className="text-xs text-[var(--color-secundario)]">
+                                {detail}
+                            </p>
                         )}
-                    <p className="mt-1 font-mono text-sm break-all text-[#392519]">
+                    <p className="mt-1 font-mono text-sm break-all text-[var(--color-ameixa)]">
                         {value}
                     </p>
                 </div>
@@ -193,34 +204,42 @@ const statusCopy: Record<
     aguarda_comprovativo: {
         title: 'Aguarda comprovativo',
         message:
-            'Falta submeter o comprovativo para a equipa validar o pagamento.',
-        tone: 'bg-[#FFF1EA] text-[#8A6A3A]',
+            'Falta submeter o comprovativo para a equipa validar o pagamento. Envia-o nesta página até à data indicada.',
+        tone: 'bg-rubor text-ameixa',
     },
     em_validacao: {
         title: 'Comprovativo em análise',
         message:
-            'A equipa está a confirmar o pagamento. O estado actualiza nesta página.',
-        tone: 'bg-[#FFF1EA] text-[#8A6A3A]',
+            'A equipa está a confirmar o pagamento. Não precisas de enviar outro comprovativo.',
+        tone: 'bg-rubor text-ameixa',
     },
     aprovada: {
         title: 'Compra aprovada',
         message: 'O pagamento foi confirmado. Já podes ler o Ebook completo.',
-        tone: 'bg-[#E7EFE1] text-[#3E5A37]',
+        tone: 'bg-sucesso-suave text-sucesso',
     },
     rejeitada: {
         title: 'Comprovativo rejeitado',
         message: 'Vê o motivo abaixo e submete um novo comprovativo.',
-        tone: 'bg-[#FBE3DF] text-[#8A3A32]',
+        tone: 'bg-rubor text-ameixa',
     },
     cancelada: {
         title: 'Compra cancelada',
         message:
             'Esta compra foi cancelada. Podes iniciar uma nova na página do livro.',
-        tone: 'bg-stone-100 text-stone-600',
+        tone: 'bg-suave text-secundario',
     },
 };
 
 function StatusFlow({ status }: { status: string }) {
+    if (status === 'cancelada') {
+        return (
+            <p className="mt-5 rounded-2xl border border-[var(--color-linha)] bg-[var(--color-suave)] px-4 py-3 text-sm font-semibold text-[var(--color-secundario)]">
+                Compra cancelada
+            </p>
+        );
+    }
+
     const steps = [
         { label: 'Submissão' },
         { label: 'Em análise' },
@@ -243,14 +262,14 @@ function StatusFlow({ status }: { status: string }) {
                 const isActive = index === activeIndex && !isDecision;
                 const isDone = index < activeIndex;
 
-                let className = 'border-[#E8D8CE] bg-[#FFF8F5] text-[#8B7A6D]';
+                let className = 'border-linha bg-suave text-secundario';
 
                 if (isApproved) {
-                    className = 'border-[#C9D8C2] bg-[#E7EFE1] text-[#3E5A37]';
+                    className = 'border-sucesso bg-sucesso-suave text-sucesso';
                 } else if (isRejected) {
-                    className = 'border-[#E7B8B1] bg-[#FBE3DF] text-[#8A3A32]';
+                    className = 'border-framboesa bg-rubor text-ameixa';
                 } else if (isActive || isDone) {
-                    className = 'border-[#D6BB6E] bg-[#FFF1EA] text-[#8A6A3A]';
+                    className = 'border-framboesa bg-rubor text-ameixa';
                 }
 
                 return (
@@ -280,6 +299,7 @@ function StatusFlow({ status }: { status: string }) {
 
 export default function Show({
     book_url,
+    cancel_url,
     ebook,
     library_url,
     payment,
@@ -294,6 +314,9 @@ export default function Show({
     }>({
         proof: null,
     });
+    const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
+    const [cancelSubmitting, setCancelSubmitting] = useState(false);
+    const keepPurchaseRef = useRef<HTMLButtonElement | null>(null);
 
     const phone = payment.phone?.trim() || null;
     const iban = payment.iban?.trim() || null;
@@ -308,10 +331,13 @@ export default function Show({
     const copy = statusCopy[purchase.status] ?? {
         title: purchase.status_label,
         message: '',
-        tone: 'bg-[#FFF1EA] text-[#8A6A3A]',
+        tone: 'bg-[var(--color-rubor)] text-[var(--color-ameixa)]',
     };
 
-    const proofLimitMb = Math.max(1, Math.round(proof_max_kb / 1024));
+    const proofLimit =
+        proof_max_kb % 1024 === 0
+            ? `${proof_max_kb / 1024} MB`
+            : `${proof_max_kb} KB`;
     const hasPaymentDetails = phone !== null || iban !== null;
 
     const submit = (event: FormEvent<HTMLFormElement>): void => {
@@ -324,32 +350,53 @@ export default function Show({
         });
     };
 
+    const cancelPurchase = (): void => {
+        if (cancel_url === null) {
+            return;
+        }
+
+        setCancelDialogOpen(true);
+    };
+
+    const confirmCancelPurchase = (): void => {
+        if (cancel_url === null || cancelSubmitting) {
+            return;
+        }
+
+        router.post(cancel_url, undefined, {
+            preserveScroll: true,
+            onStart: () => setCancelSubmitting(true),
+            onSuccess: () => setCancelDialogOpen(false),
+            onError: () => setCancelDialogOpen(false),
+            onFinish: () => setCancelSubmitting(false),
+        });
+    };
+
     return (
         <>
             <Head title={`Compra — ${ebook.title}`} />
 
-            <div className="min-h-screen bg-[#FFF8F5] text-[#392519]">
+            <div className="min-h-screen bg-[var(--color-suave)] text-[var(--color-ameixa)]">
                 <FlashToast />
-
-                <header className="border-b border-[#E8D8CE] bg-[#FFF8F5]/95 backdrop-blur">
+                <header className="border-b border-[var(--color-linha)] bg-[var(--color-branco)]/95 backdrop-blur">
                     <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
                         <Link
                             href={route('home')}
-                            className="font-serif text-lg font-semibold tracking-wide text-[#392519]"
+                            className="font-display text-lg font-bold tracking-tight text-[var(--color-ameixa)] no-underline"
                         >
                             Laudi Maison
                         </Link>
 
                         <Link
                             href={route('dashboard')}
-                            className="rounded-md px-3 py-2 text-sm font-medium text-[#685D49] transition hover:text-[#392519]"
+                            className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-[var(--color-secundario)] transition hover:text-[var(--color-ameixa)]"
                         >
                             A minha conta
                         </Link>
                     </div>
                 </header>
 
-                <main className="lm-enter-stagger mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+                <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
                     <Breadcrumbs
                         className="mb-6"
                         items={[
@@ -361,16 +408,13 @@ export default function Show({
                                 label: 'A minha biblioteca',
                                 href: route('library.index'),
                             },
-                            {
-                                label: `Compra ${purchase.reference_code}`,
-                            },
+                            { label: `Compra ${purchase.reference_code}` },
                         ]}
                     />
-
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <Link
                             href={book_url}
-                            className="inline-flex items-center gap-1 text-sm font-medium text-[#685D49] transition hover:text-[#392519]"
+                            className="inline-flex items-center gap-1 text-sm font-medium text-[var(--color-secundario)] transition hover:text-[var(--color-ameixa)]"
                         >
                             <span aria-hidden="true">←</span>
                             Voltar ao livro
@@ -378,56 +422,95 @@ export default function Show({
 
                         <Link
                             href={library_url}
-                            className="text-sm font-medium text-[#685D49] underline-offset-4 transition hover:text-[#392519] hover:underline"
+                            className="text-sm font-medium text-[var(--color-secundario)] underline-offset-4 transition hover:text-[var(--color-ameixa)] hover:underline"
                         >
                             Biblioteca
                         </Link>
                     </div>
 
-                    <p className="mt-8 text-xs font-semibold tracking-[0.2em] text-[#B08D45] uppercase">
-                        Laudi Maison • Atelier Digital
+                    <p className="lm-eyebrow mt-8">
+                        Compra segura · Laudi Maison
                     </p>
-                    <h1 className="mt-2 font-serif text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">
-                        Aquisição do Compêndio
-                    </h1>
-                    <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#685D49] sm:text-base">
-                        Finalize o seu investimento com rigor editorial e
-                        validação concierge dedicada.
+                    <h1 className="lm-title-page mt-2">Estado da compra</h1>
+                    <p className="mt-3 max-w-2xl text-base leading-relaxed text-[var(--color-secundario)]">
+                        Acompanha o pagamento do teu Ebook e vê o próximo passo.
                     </p>
 
-                    <section className="mt-8 rounded-2xl border border-[#E8D8CE] bg-[#FFF1EA] p-4 sm:p-6">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="rounded-full bg-[#F8E3A8] px-3 py-1 text-[10px] font-semibold tracking-[0.14em] text-[#6F5520] uppercase">
-                                Acesso vitalício
+                    <section
+                        aria-labelledby="purchase-next-step"
+                        className="lm-card mt-6 border-l-4 border-l-[var(--color-framboesa)] bg-white p-4 sm:p-6"
+                    >
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="min-w-0">
+                                <p className="lm-eyebrow">Próximo passo</p>
+                                <h2
+                                    id="purchase-next-step"
+                                    className="lm-title-section mt-1"
+                                >
+                                    {copy.title}
+                                </h2>
+                            </div>
+                            <span
+                                className={`rounded-full px-3 py-1 text-xs font-semibold ${copy.tone}`}
+                            >
+                                {purchase.status_label}
                             </span>
-                            <span className="rounded-full border border-[#E8D8CE] bg-[#FFF8F5] px-3 py-1 font-mono text-[11px] text-[#685D49]">
+                        </div>
+                        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--color-secundario)]">
+                            {copy.message}
+                        </p>
+                        {purchase.is_approved && reader_url !== null && (
+                            <Link
+                                href={reader_url}
+                                className="lm-btn lm-btn-primary mt-4"
+                            >
+                                Ler Ebook
+                            </Link>
+                        )}
+                        {purchase.can_submit_proof && (
+                            <a
+                                href="#comprovativo"
+                                className="lm-btn lm-btn-secondary mt-4"
+                            >
+                                {purchase.status === 'rejeitada'
+                                    ? 'Submeter novo comprovativo'
+                                    : 'Enviar comprovativo'}
+                            </a>
+                        )}
+                    </section>
+
+                    <section className="lm-card mt-8 bg-white p-4 sm:p-6">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="rounded-full bg-[var(--color-pessego)] px-3 py-1 text-[10px] font-semibold tracking-[0.14em] text-[var(--color-ameixa)] uppercase">
+                                {purchase.is_approved
+                                    ? 'Acesso vitalício'
+                                    : 'Acesso após aprovação'}
+                            </span>
+                            <span className="rounded-full border border-[var(--color-linha)] bg-[var(--color-suave)] px-3 py-1 font-mono text-xs text-[var(--color-ameixa)]">
                                 {purchase.reference_code}
                             </span>
                         </div>
 
                         <div className="mt-5 flex gap-4">
-                            <div className="h-28 w-20 shrink-0 overflow-hidden rounded-lg border border-[#E8D8CE] bg-white shadow-sm">
+                            <div className="lm-cover h-32 w-24 shrink-0 overflow-hidden border border-[var(--color-linha)] bg-white shadow-sm">
                                 <Cover ebook={ebook} />
                             </div>
                             <div className="min-w-0">
-                                <h2 className="font-serif text-xl leading-snug font-semibold">
+                                <h2 className="font-display text-xl leading-snug font-bold">
                                     {ebook.title}
                                 </h2>
-                                <p className="mt-1 text-sm text-[#685D49]">
+                                <p className="mt-1 text-sm text-[var(--color-secundario)]">
                                     Laudi Maison • {ebook.page_count} páginas
                                 </p>
-                                <p className="mt-1 text-xs text-[#8B7A6D]">
-                                    Edição digital
-                                </p>
                                 {purchase.created_at !== null && (
-                                    <p className="mt-3 text-xs text-[#8B7A6D]">
+                                    <p className="mt-3 text-xs text-[var(--color-secundario)]">
                                         Pedido de{' '}
                                         {formatDate(purchase.created_at)}
                                     </p>
                                 )}
                                 {purchase.status === 'aguarda_comprovativo' &&
                                     purchase.expires_at !== null && (
-                                        <p className="mt-1 text-xs text-[#8B7A6D]">
+                                        <p className="mt-1 text-xs text-[var(--color-secundario)]">
                                             Submete o comprovativo até{' '}
                                             {formatDate(purchase.expires_at)}.
                                         </p>
@@ -435,9 +518,9 @@ export default function Show({
                             </div>
                         </div>
 
-                        <dl className="mt-5 space-y-2 border-t border-[#E8D8CE] pt-4 text-sm">
+                        <dl className="mt-5 space-y-2 border-t border-[var(--color-linha)] pt-4 text-sm">
                             <div className="flex items-center justify-between gap-3">
-                                <dt className="text-[#685D49]">
+                                <dt className="text-[var(--color-secundario)]">
                                     Valor do catálogo
                                 </dt>
                                 <dd>
@@ -447,102 +530,102 @@ export default function Show({
 
                             {purchase.discount_kz > 0 && (
                                 <div className="flex items-center justify-between gap-3">
-                                    <dt className="text-[#685D49]">
+                                    <dt className="text-[var(--color-secundario)]">
                                         Desconto
                                         {purchase.coupon !== null
                                             ? ` (cupão ${purchase.coupon.percentage}%)`
                                             : ''}
                                     </dt>
-                                    <dd className="text-[#8A6A3A]">
+                                    <dd className="text-[var(--color-ameixa)]">
                                         −{formatPrice(purchase.discount_kz)}
                                     </dd>
                                 </div>
                             )}
 
-                            <div className="flex items-end justify-between gap-3 border-t border-[#E8D8CE] pt-3">
-                                <dt className="font-medium">
-                                    Total a liquidar
-                                </dt>
-                                <dd className="font-serif text-2xl font-semibold">
+                            <div className="flex items-end justify-between gap-3 border-t border-[var(--color-linha)] pt-3">
+                                <dt className="font-medium">Total</dt>
+                                <dd className="font-display text-2xl font-bold">
                                     {formatPrice(purchase.final_price_kz)}
                                 </dd>
                             </div>
                         </dl>
                     </section>
 
-                    <section className="mt-6 rounded-2xl border border-[#E8D8CE] bg-white p-4 sm:p-6">
-                        <div className="flex flex-wrap items-start justify-between gap-2">
-                            <h2 className="font-serif text-2xl font-semibold">
-                                Instruções de Pagamento
-                            </h2>
-                            <span className="rounded-full border border-[#E8D8CE] px-2 py-1 text-[10px] font-medium text-[#8B7A6D]">
-                                Fuso Luanda (WAT)
-                            </span>
-                        </div>
+                    {purchase.can_submit_proof && (
+                        <section className="lm-card mt-6 bg-white p-4 sm:p-6">
+                            <div className="flex flex-wrap items-start justify-between gap-2">
+                                <h2 className="lm-title-section">Como pagar</h2>
+                                <span className="rounded-full border border-[var(--color-linha)] px-3 py-1 text-xs font-medium text-[var(--color-secundario)]">
+                                    Fuso Luanda (WAT)
+                                </span>
+                            </div>
 
-                        <p className="mt-3 text-sm leading-relaxed whitespace-pre-line text-[#685D49]">
-                            {instructions}
-                        </p>
-
-                        <div className="mt-4 space-y-3">
-                            {phone !== null && (
-                                <PaymentOption
-                                    number="1"
-                                    title="Multicaixa Express"
-                                    detail="Número de telefone vinculado"
-                                    value={phone}
-                                />
-                            )}
-
-                            {iban !== null && (
-                                <PaymentOption
-                                    number="2"
-                                    title="Transferência Bancária (IBAN)"
-                                    detail={[bankName, accountName]
-                                        .filter(Boolean)
-                                        .join(' • ')}
-                                    value={iban}
-                                />
-                            )}
-
-                            {!hasPaymentDetails && (
-                                <div className="rounded-xl border border-dashed border-[#E8D8CE] bg-[#FFF8F5] p-4 text-sm text-[#685D49]">
-                                    Os dados de pagamento são confirmados pelo
-                                    concierge antes da transferência.
-                                </div>
-                            )}
-                        </div>
-
-                        {whatsappUrl !== null && (
-                            <a
-                                href={whatsappUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="mt-4 inline-flex rounded-md border border-[#3E5A37] px-4 py-2 text-sm font-medium text-[#3E5A37] transition hover:bg-[#EEF5EA]"
-                            >
-                                Falar com o concierge
-                            </a>
-                        )}
-
-                        {supportHours !== null && (
-                            <p className="mt-3 text-xs text-[#8B7A6D]">
-                                Atendimento: {supportHours}
+                            <p className="mt-3 text-sm leading-relaxed whitespace-pre-line text-[var(--color-secundario)]">
+                                {instructions}
                             </p>
-                        )}
-                    </section>
 
-                    <section className="mt-6 rounded-2xl border border-[#E8D8CE] bg-white p-4 sm:p-6">
-                        <h2 className="font-serif text-2xl font-semibold">
-                            Submissão do Comprovativo
+                            <div className="mt-4 space-y-3">
+                                {phone !== null && (
+                                    <PaymentOption
+                                        number="1"
+                                        title="Multicaixa Express"
+                                        detail="Número de telefone vinculado"
+                                        value={phone}
+                                    />
+                                )}
+
+                                {iban !== null && (
+                                    <PaymentOption
+                                        number="2"
+                                        title="Transferência Bancária (IBAN)"
+                                        detail={[bankName, accountName]
+                                            .filter(Boolean)
+                                            .join(' • ')}
+                                        value={iban}
+                                    />
+                                )}
+
+                                {!hasPaymentDetails && (
+                                    <div className="rounded-xl border border-dashed border-[var(--color-linha)] bg-[var(--color-branco)] p-4 text-sm text-[var(--color-secundario)]">
+                                        Os dados de pagamento são confirmados
+                                        pelo concierge antes da transferência.
+                                    </div>
+                                )}
+                            </div>
+
+                            {whatsappUrl !== null && (
+                                <a
+                                    href={whatsappUrl}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="lm-btn lm-btn-secondary lm-btn-sm mt-4"
+                                >
+                                    Falar com o concierge
+                                </a>
+                            )}
+
+                            {supportHours !== null && (
+                                <p className="mt-3 text-xs text-[var(--color-secundario)]">
+                                    Atendimento: {supportHours}
+                                </p>
+                            )}
+                        </section>
+                    )}
+
+                    <section
+                        id="comprovativo"
+                        className="lm-card mt-6 bg-white p-4 sm:p-6"
+                    >
+                        <h2 className="lm-title-section">
+                            Comprovativo de pagamento
                         </h2>
-                        <p className="mt-2 text-sm leading-relaxed text-[#685D49]">
-                            Carregue o talão Multicaixa ou o PDF da
-                            transferência bancária.
+                        <p className="mt-2 text-sm leading-relaxed text-[var(--color-secundario)]">
+                            Envia uma imagem ou PDF legível do pagamento.
                         </p>
 
                         {proof !== null && (
-                            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E8D8CE] bg-[#FFF8F5] px-4 py-3 text-sm">
-                                <span className="text-[#685D49]">
+                            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--color-linha)] bg-[var(--color-branco)] px-4 py-3 text-sm">
+                                <span className="text-[var(--color-secundario)]">
                                     Comprovativo enviado
                                     {proof.created_at !== null
                                         ? ` em ${formatDate(proof.created_at)}`
@@ -550,7 +633,7 @@ export default function Show({
                                 </span>
                                 <a
                                     href={proof.url}
-                                    className="font-medium text-[#8A6A3A] underline underline-offset-4"
+                                    className="font-medium text-[var(--color-ameixa)] underline underline-offset-4"
                                 >
                                     Ver comprovativo
                                 </a>
@@ -561,10 +644,10 @@ export default function Show({
                             <form onSubmit={submit} className="mt-4">
                                 <label
                                     htmlFor="proof"
-                                    className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-[#D9B8A8] bg-[#FFF1EA] px-4 py-8 text-center transition hover:border-[#B08D45]"
+                                    className="mt-4 flex min-h-40 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[var(--color-linha)] bg-[var(--color-suave)] px-4 py-8 text-center transition focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-[var(--color-ameixa)] hover:border-[var(--color-framboesa)]"
                                 >
                                     <span
-                                        className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FEE3D4] text-[#8A6A3A]"
+                                        className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--color-rubor)] text-[var(--color-ameixa)]"
                                         aria-hidden="true"
                                     >
                                         <svg
@@ -580,14 +663,17 @@ export default function Show({
                                             <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
                                         </svg>
                                     </span>
-                                    <span className="mt-3 font-medium text-[#392519]">
+                                    <span className="mt-3 font-medium text-[var(--color-ameixa)]">
                                         {data.proof !== null
                                             ? data.proof.name
                                             : 'Carregar comprovativo'}
                                     </span>
-                                    <span className="mt-1 text-xs text-[#685D49]">
+                                    <span
+                                        id="proof-help"
+                                        className="mt-1 text-xs text-[var(--color-secundario)]"
+                                    >
                                         Formatos JPG, PNG ou PDF • Até{' '}
-                                        {proofLimitMb} MB
+                                        {proofLimit}
                                     </span>
                                 </label>
                                 <input
@@ -596,6 +682,11 @@ export default function Show({
                                     name="proof"
                                     accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
                                     className="sr-only"
+                                    aria-describedby={
+                                        errors.proof !== undefined
+                                            ? 'proof-error'
+                                            : 'proof-help'
+                                    }
                                     onChange={(event) =>
                                         setData(
                                             'proof',
@@ -607,7 +698,8 @@ export default function Show({
                                 {errors.proof !== undefined && (
                                     <p
                                         role="alert"
-                                        className="mt-2 text-sm text-[#8A3A32]"
+                                        id="proof-error"
+                                        className="mt-2 text-sm font-medium text-[var(--color-framboesa)]"
                                     >
                                         {errors.proof}
                                     </p>
@@ -616,7 +708,7 @@ export default function Show({
                                 <button
                                     type="submit"
                                     disabled={processing || data.proof === null}
-                                    className="lm-press mt-4 w-full rounded-md bg-[#392519] px-4 py-3 text-sm font-semibold text-[#FFF8F5] transition hover:bg-[#523E33] disabled:cursor-not-allowed disabled:bg-[#392519] disabled:opacity-50"
+                                    className="lm-btn lm-btn-primary mt-4 w-full"
                                 >
                                     {processing
                                         ? 'A submeter…'
@@ -624,7 +716,7 @@ export default function Show({
                                 </button>
                             </form>
                         ) : (
-                            <div className="mt-4 rounded-xl border border-[#E8D8CE] bg-[#FFF8F5] p-4 text-sm text-[#685D49]">
+                            <div className="mt-4 rounded-2xl border border-[var(--color-linha)] bg-[var(--color-suave)] p-4 text-sm text-[var(--color-secundario)]">
                                 {purchase.is_approved
                                     ? 'O comprovativo já foi aprovado.'
                                     : purchase.status === 'em_validacao'
@@ -634,10 +726,10 @@ export default function Show({
                         )}
                     </section>
 
-                    <section className="mt-6 rounded-2xl border border-[#E8D8CE] bg-white p-4 sm:p-6">
+                    <section className="lm-card mt-6 bg-white p-4 sm:p-6">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                            <h2 className="font-serif text-2xl font-semibold">
-                                Acompanhamento do Pedido
+                            <h2 className="lm-title-section">
+                                Histórico da compra
                             </h2>
                             <span
                                 className={`rounded-full px-3 py-1 text-xs font-medium ${copy.tone}`}
@@ -648,46 +740,33 @@ export default function Show({
 
                         <StatusFlow status={purchase.status} />
 
-                        <div className="mt-4 rounded-xl bg-[#FFF8F5] p-4">
+                        <div className="mt-4 rounded-2xl bg-[var(--color-suave)] p-4">
                             <p className="font-medium">{copy.title}</p>
-                            <p className="mt-1 text-sm leading-relaxed text-[#685D49]">
+                            <p className="mt-1 text-sm leading-relaxed text-[var(--color-secundario)]">
                                 {copy.message}
                             </p>
 
                             {purchase.rejection_reason !== null && (
-                                <p className="mt-3 rounded-lg bg-[#FBE3DF] px-3 py-2 text-sm text-[#8A3A32]">
+                                <p className="mt-3 rounded-lg bg-[var(--color-rubor)] px-3 py-2 text-sm text-[var(--color-ameixa)]">
                                     Motivo: {purchase.rejection_reason}
                                 </p>
                             )}
 
-                            {purchase.is_approved && reader_url !== null && (
-                                <Link
-                                    href={reader_url}
-                                    className="lm-press mt-4 inline-flex rounded-md bg-[#392519] px-4 py-2 text-sm font-semibold text-[#FFF8F5] transition hover:bg-[#523E33]"
+                            {cancel_url !== null && (
+                                <button
+                                    type="button"
+                                    onClick={cancelPurchase}
+                                    className="lm-btn lm-btn-secondary lm-btn-sm mt-4 mr-4"
                                 >
-                                    Ler Ebook
-                                </Link>
+                                    Cancelar compra
+                                </button>
                             )}
-
-                            {purchase.status === 'rejeitada' &&
-                                purchase.cancel_url !== null && (
-                                    <Link
-                                        href={purchase.cancel_url}
-                                        method="post"
-                                        as="button"
-                                        className="mt-4 inline-flex rounded-md border border-[#8A3A32] px-4 py-2 text-sm font-semibold text-[#8A3A32] transition hover:bg-[#FBE3DF]"
-                                    >
-                                        {purchase.coupon !== null
-                                            ? 'Cancelar compra e comprar sem cupão'
-                                            : 'Cancelar compra'}
-                                    </Link>
-                                )}
 
                             {(purchase.status === 'cancelada' ||
                                 purchase.status === 'rejeitada') && (
                                 <Link
                                     href={book_url}
-                                    className="mt-4 inline-flex text-sm font-medium text-[#8A6A3A] underline underline-offset-4"
+                                    className="mt-4 inline-flex text-sm font-medium text-[var(--color-ameixa)] underline underline-offset-4"
                                 >
                                     Voltar ao livro
                                 </Link>
@@ -695,11 +774,94 @@ export default function Show({
                         </div>
                     </section>
 
-                    <p className="mt-8 text-center font-serif text-sm text-[#8B7A6D]">
-                        Laudi Maison • Edições Raras &amp; Compêndios Estéticos
+                    <p className="mt-8 text-center text-sm text-[var(--color-secundario)]">
+                        Laudi Maison · Ebooks de beleza e cuidados
                     </p>
                 </main>
             </div>
+
+            <Dialog
+                open={cancelDialogOpen}
+                onClose={() => {
+                    if (!cancelSubmitting) {
+                        setCancelDialogOpen(false);
+                    }
+                }}
+                initialFocus={keepPurchaseRef}
+                role="alertdialog"
+                aria-labelledby="cancel-purchase-title"
+                aria-describedby="cancel-purchase-description"
+                className="relative z-[70]"
+            >
+                <div
+                    className="fixed inset-0 bg-[var(--color-ameixa)]/50"
+                    aria-hidden="true"
+                />
+                <div className="fixed inset-0 flex items-end justify-center overflow-y-auto sm:items-center sm:p-4">
+                    <DialogPanel className="relative w-full rounded-t-[28px] bg-white p-5 text-[var(--color-ameixa)] shadow-[0_24px_50px_rgba(46,15,51,0.18)] sm:max-w-md sm:rounded-[28px] sm:p-6">
+                        <DialogTitle
+                            id="cancel-purchase-title"
+                            className="font-display text-xl font-bold"
+                        >
+                            Cancelar esta compra?
+                        </DialogTitle>
+                        <Description
+                            id="cancel-purchase-description"
+                            className="mt-3 text-sm leading-relaxed text-[var(--color-secundario)]"
+                        >
+                            Se já pagaste, fala com o concierge antes de
+                            cancelar.
+                        </Description>
+                        {purchase.coupon !== null && (
+                            <p className="mt-3 rounded-2xl bg-[var(--color-rubor)] p-3 text-sm leading-relaxed text-[var(--color-ameixa)]">
+                                Ao cancelar, o cupão deixa de ficar reservado e
+                                não será aplicado a uma nova compra.
+                            </p>
+                        )}
+                        <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-end">
+                            <button
+                                ref={keepPurchaseRef}
+                                type="button"
+                                onClick={() => setCancelDialogOpen(false)}
+                                disabled={cancelSubmitting}
+                                className="lm-btn lm-btn-primary"
+                            >
+                                <svg
+                                    aria-hidden="true"
+                                    viewBox="0 0 20 20"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="1.7"
+                                    className="h-4 w-4"
+                                >
+                                    <path d="M15.8 10H4.2m0 0 5-5m-5 5 5 5" />
+                                </svg>
+                                Manter compra
+                            </button>
+                            <button
+                                type="button"
+                                onClick={confirmCancelPurchase}
+                                disabled={cancelSubmitting}
+                                className="lm-btn lm-btn-secondary"
+                            >
+                                <svg
+                                    aria-hidden="true"
+                                    viewBox="0 0 20 20"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="1.7"
+                                    className="h-4 w-4"
+                                >
+                                    <path d="m5.5 5.5 9 9m0-9-9 9" />
+                                </svg>
+                                {cancelSubmitting
+                                    ? 'A cancelar…'
+                                    : 'Sim, cancelar'}
+                            </button>
+                        </div>
+                    </DialogPanel>
+                </div>
+            </Dialog>
         </>
     );
 }

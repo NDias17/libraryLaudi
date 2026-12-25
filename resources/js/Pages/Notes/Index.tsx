@@ -65,7 +65,7 @@ function formatDate(value: string | null): string {
 }
 
 function colorHex(color: NoteColorValue): string {
-    return NOTE_COLORS.find((item) => item.value === color)?.hex ?? '#EFDFC6';
+    return NOTE_COLORS.find((item) => item.value === color)?.hex ?? '#FF9A62';
 }
 
 function groupNotes(notes: ReaderNote[]): {
@@ -575,7 +575,7 @@ function EditNoteDialog({
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#2A1C13]/30 p-0 sm:items-center sm:p-4">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--color-ameixa)]/30 p-0 sm:items-center sm:p-4">
             <div
                 role="dialog"
                 aria-modal="true"
@@ -734,7 +734,7 @@ function DeleteNoteDialog({
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#2A1C13]/30 p-0 sm:items-center sm:p-4">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--color-ameixa)]/30 p-0 sm:items-center sm:p-4">
             <div
                 role="alertdialog"
                 aria-modal="true"

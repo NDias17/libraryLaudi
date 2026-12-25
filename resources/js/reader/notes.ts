@@ -17,7 +17,7 @@ export interface ReaderSelection {
 }
 
 export const noteColorLabel = (color: NoteColor): string =>
-    NOTE_COLORS.find((item) => item.value === color)?.label ?? 'Areia';
+    NOTE_COLORS.find((item) => item.value === color)?.label ?? 'Pêssego';
 
 /**
  * Fundo da selecção nativa enquanto se escolhe a cor da nota. A selecção é
@@ -25,10 +25,10 @@ export const noteColorLabel = (color: NoteColor): string =>
  * pré-visualização imediata antes de guardar.
  */
 export const NOTE_SELECTION_BACKGROUNDS: Record<NoteColor, string> = {
-    ivory: 'rgba(249, 245, 233, 0.9)',
-    sand: 'rgba(239, 223, 198, 0.92)',
-    cocoa: 'rgba(81, 59, 45, 0.18)',
-    espresso: 'rgba(42, 28, 19, 0.14)',
+    ivory: 'rgba(255, 194, 212, 0.9)',
+    sand: 'rgba(255, 154, 98, 0.36)',
+    cocoa: 'rgba(194, 24, 91, 0.18)',
+    espresso: 'rgba(46, 15, 51, 0.14)',
 };
 
 const clamp01 = (value: number): number =>

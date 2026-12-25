@@ -5,8 +5,7 @@
     --reader-accent: #c2185b;
     --reader-text: #2e0f33;
 
-    /* Nomes herdados dos ecrãs anteriores; apontam para a paleta nova até
-       que o leitor e as notas sejam redesenhados nas issues #191/#192. */
+    /* Alias herdados para não obrigar os módulos do leitor a mudar de nome. */
     --reader-ivory: var(--reader-surface);
     --reader-sand: var(--reader-blush);
     --reader-cocoa: var(--reader-accent);

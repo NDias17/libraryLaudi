@@ -5,7 +5,7 @@ namespace App\Support\Notes;
 use App\Enums\NoteColor;
 
 /**
- * Paleta de notas aprovada no desenho da M4.
+ * Paleta editorial de notas apresentada na interface da leitora.
  *
  * O enum e a UI usam apenas as quatro cores oficiais.
  */
