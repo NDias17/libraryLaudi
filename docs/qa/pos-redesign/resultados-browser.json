@@ -1,0 +1,448 @@
+{
+  "issue": 196,
+  "generated_at": "2026-12-25T16:38:47.822Z",
+  "base_url": "http://127.0.0.1:8196",
+  "summary": {
+    "total": 70,
+    "passed": 70,
+    "failed": 0,
+    "axe_pages": 18,
+    "axe_violations": 0,
+    "screenshots": 7
+  },
+  "screenshots": [
+    "01-landing-desktop.png",
+    "02-landing-mobile.png",
+    "03-livro-detalhe-mobile.png",
+    "04-conta-dashboard-mobile.png",
+    "05-leitor-mobile.png",
+    "06-painel-admin-desktop.png",
+    "07-estado-vazio-mobile.png"
+  ],
+  "axe": [
+    {
+      "page": "landing-desktop",
+      "violations": []
+    },
+    {
+      "page": "catalogo-desktop",
+      "violations": []
+    },
+    {
+      "page": "livro-detalhe-desktop",
+      "violations": []
+    },
+    {
+      "page": "403-degustacao-desktop",
+      "violations": []
+    },
+    {
+      "page": "404-desktop",
+      "violations": []
+    },
+    {
+      "page": "login-desktop",
+      "violations": []
+    },
+    {
+      "page": "landing-mobile",
+      "violations": []
+    },
+    {
+      "page": "livro-detalhe-mobile",
+      "violations": []
+    },
+    {
+      "page": "dashboard-mobile",
+      "violations": []
+    },
+    {
+      "page": "leitor-minha-biblioteca",
+      "violations": []
+    },
+    {
+      "page": "leitor-biblioteca-medalhas",
+      "violations": []
+    },
+    {
+      "page": "leitor-notas",
+      "violations": []
+    },
+    {
+      "page": "leitor-cupoes",
+      "violations": []
+    },
+    {
+      "page": "leitor-profile",
+      "violations": []
+    },
+    {
+      "page": "leitor-compras-14",
+      "violations": []
+    },
+    {
+      "page": "leitor-mobile",
+      "violations": []
+    },
+    {
+      "page": "landing-vazio-mobile",
+      "violations": []
+    },
+    {
+      "page": "catalogo-vazio-mobile",
+      "violations": []
+    }
+  ],
+  "checks": [
+    {
+      "name": "visitante: landing desktop 200",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "visitante: landing mostra livro publicado",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "visitante: landing oculta rascunho",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "a11y: skip link focado no primeiro Tab",
+      "status": "PASS",
+      "detail": "{\"tag\":\"A\",\"href\":\"#conteudo\",\"text\":\"Saltar para o conteúdo\"}"
+    },
+    {
+      "name": "axe landing-desktop: sem violações WCAG A/AA",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "visitante: catálogo 200",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "visitante: catálogo lista publicados e oculta rascunho",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "axe catalogo-desktop: sem violações WCAG A/AA",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "visitante: detalhe do livro 200",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "axe livro-detalhe-desktop: sem violações WCAG A/AA",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "visitante: degustação página 1 devolve 200",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "visitante: página fora da degustação devolve 403",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "axe 403-degustacao-desktop: sem violações WCAG A/AA",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "visitante: termos e privacidade devolvem 200",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "visitante: rota inexistente devolve 404",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "axe 404-desktop: sem violações WCAG A/AA",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "visitante: /dashboard redireciona para login",
+      "status": "PASS",
+      "detail": "/login"
+    },
+    {
+      "name": "visitante: /minha-biblioteca redireciona para login",
+      "status": "PASS",
+      "detail": "/login"
+    },
+    {
+      "name": "visitante: /notas redireciona para login",
+      "status": "PASS",
+      "detail": "/login"
+    },
+    {
+      "name": "visitante: /cupoes redireciona para login",
+      "status": "PASS",
+      "detail": "/login"
+    },
+    {
+      "name": "visitante: /painel redireciona para login",
+      "status": "PASS",
+      "detail": "/painel/login"
+    },
+    {
+      "name": "axe login-desktop: sem violações WCAG A/AA",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "visitante: erro de login apresentado",
+      "status": "PASS",
+      "detail": "Saltar para o conteúdo\nLaudi Maison\n\nOs teus livros, no teu ritmo.\n\nEntrar\nEmail\n\nO email ou a palavra-passe não estão c"
+    },
+    {
+      "name": "overflow landing-mobile: sem scroll horizontal em 390px",
+      "status": "PASS",
+      "detail": "scrollWidth=390, innerWidth=390"
+    },
+    {
+      "name": "axe landing-mobile: sem violações WCAG A/AA",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "a11y: prefers-reduced-motion: reduce detetado",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "a11y mobile: alvos principais >= 44px",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "name": "overflow livro-detalhe-mobile: sem scroll horizontal em 390px",
+      "status": "PASS",
+      "detail": "scrollWidth=390, innerWidth=390"
+    },
+    {
+      "name": "axe livro-detalhe-mobile: sem violações WCAG A/AA",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "leitor: login redireciona para /dashboard",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:8196/dashboard"
+    },
+    {
+      "name": "overflow dashboard-mobile: sem scroll horizontal em 390px",
+      "status": "PASS",
+      "detail": "scrollWidth=390, innerWidth=390"
+    },
+    {
+      "name": "axe dashboard-mobile: sem violações WCAG A/AA",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "leitor: /minha-biblioteca devolve 200 e mostra conteúdo esperado",
+      "status": "PASS",
+      "detail": "status=200"
+    },
+    {
+      "name": "overflow leitor-minha-biblioteca: sem scroll horizontal em 390px",
+      "status": "PASS",
+      "detail": "scrollWidth=390, innerWidth=390"
+    },
+    {
+      "name": "axe leitor-minha-biblioteca: sem violações WCAG A/AA",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "leitor: /biblioteca/medalhas devolve 200 e mostra conteúdo esperado",
+      "status": "PASS",
+      "detail": "status=200"
+    },
+    {
+      "name": "overflow leitor-biblioteca-medalhas: sem scroll horizontal em 390px",
+      "status": "PASS",
+      "detail": "scrollWidth=390, innerWidth=390"
+    },
+    {
+      "name": "axe leitor-biblioteca-medalhas: sem violações WCAG A/AA",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "leitor: /notas devolve 200 e mostra conteúdo esperado",
+      "status": "PASS",
+      "detail": "status=200"
+    },
+    {
+      "name": "overflow leitor-notas: sem scroll horizontal em 390px",
+      "status": "PASS",
+      "detail": "scrollWidth=390, innerWidth=390"
+    },
+    {
+      "name": "axe leitor-notas: sem violações WCAG A/AA",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "leitor: /cupoes devolve 200 e mostra conteúdo esperado",
+      "status": "PASS",
+      "detail": "status=200"
+    },
+    {
+      "name": "overflow leitor-cupoes: sem scroll horizontal em 390px",
+      "status": "PASS",
+      "detail": "scrollWidth=390, innerWidth=390"
+    },
+    {
+      "name": "axe leitor-cupoes: sem violações WCAG A/AA",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "leitor: /profile devolve 200 e mostra conteúdo esperado",
+      "status": "PASS",
+      "detail": "status=200"
+    },
+    {
+      "name": "overflow leitor-profile: sem scroll horizontal em 390px",
+      "status": "PASS",
+      "detail": "scrollWidth=390, innerWidth=390"
+    },
+    {
+      "name": "axe leitor-profile: sem violações WCAG A/AA",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "leitor: /compras/14 devolve 200 e mostra conteúdo esperado",
+      "status": "PASS",
+      "detail": "status=200"
+    },
+    {
+      "name": "overflow leitor-compras-14: sem scroll horizontal em 390px",
+      "status": "PASS",
+      "detail": "scrollWidth=390, innerWidth=390"
+    },
+    {
+      "name": "axe leitor-compras-14: sem violações WCAG A/AA",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "leitor: acesso à página 4 do livro comprado devolve 200",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "overflow leitor-mobile: sem scroll horizontal em 390px",
+      "status": "PASS",
+      "detail": "scrollWidth=390, innerWidth=390"
+    },
+    {
+      "name": "axe leitor-mobile: sem violações WCAG A/AA",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "leitor: acesso a /painel devolve 403",
+      "status": "PASS",
+      "detail": "status=403"
+    },
+    {
+      "name": "admin: login Filament abre /painel",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:8196/painel"
+    },
+    {
+      "name": "admin: /painel/ebooks devolve 200",
+      "status": "PASS",
+      "detail": "status=200"
+    },
+    {
+      "name": "admin: /painel/purchases devolve 200",
+      "status": "PASS",
+      "detail": "status=200"
+    },
+    {
+      "name": "admin: /painel/reviews devolve 200",
+      "status": "PASS",
+      "detail": "status=200"
+    },
+    {
+      "name": "admin: /painel/site-content-settings devolve 200",
+      "status": "PASS",
+      "detail": "status=200"
+    },
+    {
+      "name": "developer: login Filament abre /painel",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:8196/painel"
+    },
+    {
+      "name": "developer: /painel/ebooks devolve 200",
+      "status": "PASS",
+      "detail": "status=200"
+    },
+    {
+      "name": "developer: /painel/purchases devolve 200",
+      "status": "PASS",
+      "detail": "status=200"
+    },
+    {
+      "name": "developer: /painel/reading-rules-settings devolve 200",
+      "status": "PASS",
+      "detail": "status=200"
+    },
+    {
+      "name": "developer: /painel/coupon-rules-settings devolve 200",
+      "status": "PASS",
+      "detail": "status=200"
+    },
+    {
+      "name": "developer: /painel/site-content-settings devolve 200",
+      "status": "PASS",
+      "detail": "status=200"
+    },
+    {
+      "name": "estado vazio: landing 200 sem placeholder de teste",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "overflow landing-vazio-mobile: sem scroll horizontal em 390px",
+      "status": "PASS",
+      "detail": "scrollWidth=390, innerWidth=390"
+    },
+    {
+      "name": "axe landing-vazio-mobile: sem violações WCAG A/AA",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "estado vazio: catálogo 200",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "axe catalogo-vazio-mobile: sem violações WCAG A/AA",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}
