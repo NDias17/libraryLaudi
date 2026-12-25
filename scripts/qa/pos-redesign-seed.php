@@ -105,8 +105,61 @@ function qaUser(string $name, string $email, UserRole $role = UserRole::Leitor):
     return $user;
 }
 
+/**
+ * Fonte TTF disponível para as capas de QA, ou null se nenhuma existir
+ * (ou se o GD não tiver suporte a FreeType).
+ */
+function qaCoverFont(): ?string
+{
+    if (! function_exists('imagettftext') || ! function_exists('imagettfbbox')) {
+        return null;
+    }
+
+    $candidates = [
+        '/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf',
+        '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
+        '/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf',
+        '/usr/share/fonts/truetype/liberation2/LiberationSerif-Bold.ttf',
+        '/usr/share/fonts/truetype/freefont/FreeSerifBold.ttf',
+        '/Library/Fonts/Arial.ttf',
+        '/System/Library/Fonts/Supplemental/Arial.ttf',
+        '/System/Library/Fonts/Supplemental/Times New Roman.ttf',
+        'C:\\Windows\\Fonts\\arial.ttf',
+        'C:\\Windows\\Fonts\\times.ttf',
+        'C:\\Windows\\Fonts\\georgia.ttf',
+    ];
+
+    foreach ($candidates as $font) {
+        if (is_file($font)) {
+            return $font;
+        }
+    }
+
+    return null;
+}
+
+/** PNG 1×1 válido, usado só se a extensão GD não estiver activa. */
+function qaMinimalPng(): string
+{
+    return base64_decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+        true,
+    ) ?: '';
+}
+
 function qaCover(string $slug, string $title, string $background, string $ink): string
 {
+    $path = "capas/qa-pos-redesign-{$slug}.png";
+    $absolute = Storage::disk('public')->path($path);
+    @mkdir(dirname($absolute), 0775, true);
+
+    if (! function_exists('imagecreatetruecolor') || ! function_exists('imagepng')) {
+        fwrite(STDERR, "Aviso: extensão GD inactiva; a capa {$slug} usa um PNG mínimo de fallback.\n");
+        file_put_contents($absolute, qaMinimalPng());
+
+        return $path;
+    }
+
     $width = 600;
     $height = 900;
     $image = imagecreatetruecolor($width, $height);
@@ -119,23 +172,37 @@ function qaCover(string $slug, string $title, string $background, string $ink): 
     $inkColour = imagecolorallocate($image, $r, $g, $b);
     imagerectangle($image, 48, 48, $width - 48, $height - 48, $inkColour);
 
-    $font = '/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf';
-    $lines = explode(' ', $title);
-    $y = 300;
+    $font = qaCoverFont();
+    $lines = array_map(
+        static fn (array $chunk): string => implode(' ', $chunk),
+        array_chunk(explode(' ', $title), 2),
+    );
 
-    foreach (array_chunk($lines, 2) as $chunk) {
-        $line = implode(' ', $chunk);
-        $box = imagettfbbox(34, 0, $font, $line);
-        $textWidth = abs($box[2] - $box[0]);
-        imagettftext($image, 34, 0, (int) (($width - $textWidth) / 2), $y, $inkColour, $font, $line);
-        $y += 60;
+    if ($font !== null) {
+        $y = 300;
+
+        foreach ($lines as $line) {
+            $box = imagettfbbox(34, 0, $font, $line);
+            $textWidth = abs($box[2] - $box[0]);
+            imagettftext($image, 34, 0, (int) (($width - $textWidth) / 2), $y, $inkColour, $font, $line);
+            $y += 60;
+        }
+
+        imagettftext($image, 16, 0, 70, 780, $inkColour, $font, 'LAUDI MAISON · QA #196');
+    } else {
+        // Sem fonte TTF: fonte bitmap interna do GD, para a capa continuar a ser gerada.
+        $bitmapFont = 5;
+        $y = 300;
+
+        foreach ($lines as $line) {
+            $textWidth = imagefontwidth($bitmapFont) * strlen($line);
+            imagestring($image, $bitmapFont, (int) (($width - $textWidth) / 2), $y, $line, $inkColour);
+            $y += 30;
+        }
+
+        imagestring($image, 3, 70, 780, 'LAUDI MAISON - QA #196', $inkColour);
     }
 
-    imagettftext($image, 16, 0, 70, 780, $inkColour, $font, 'LAUDI MAISON · QA #196');
-
-    $path = "capas/qa-pos-redesign-{$slug}.png";
-    $absolute = Storage::disk('public')->path($path);
-    @mkdir(dirname($absolute), 0775, true);
     imagepng($image, $absolute);
     imagedestroy($image);
 

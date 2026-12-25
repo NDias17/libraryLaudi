@@ -1,10 +1,10 @@
 {
   "issue": 196,
-  "generated_at": "2026-12-25T16:38:47.822Z",
+  "generated_at": "2026-12-25T16:48:41.947Z",
   "base_url": "http://127.0.0.1:8196",
   "summary": {
-    "total": 70,
-    "passed": 70,
+    "total": 72,
+    "passed": 72,
     "failed": 0,
     "axe_pages": 18,
     "axe_violations": 0,
@@ -77,7 +77,7 @@
       "violations": []
     },
     {
-      "page": "leitor-compras-14",
+      "page": "leitor-compras-2",
       "violations": []
     },
     {
@@ -225,7 +225,17 @@
       "detail": ""
     },
     {
-      "name": "a11y mobile: alvos principais >= 44px",
+      "name": "a11y: animationDuration e transitionDuration <= 0.01s com reduced motion",
+      "status": "PASS",
+      "detail": "amostra=359, longos=0 []"
+    },
+    {
+      "name": "a11y: sem reduced motion há animações/transições > 0.01s na landing",
+      "status": "PASS",
+      "detail": "elementos=39"
+    },
+    {
+      "name": "a11y mobile: links/botões de navegação e CTA (.lm-btn, .lm-icon-btn, header, nav) >= 44px",
       "status": "PASS",
       "detail": "[]"
     },
@@ -330,17 +340,17 @@
       "detail": ""
     },
     {
-      "name": "leitor: /compras/14 devolve 200 e mostra conteúdo esperado",
+      "name": "leitor: /compras/2 devolve 200 e mostra conteúdo esperado",
       "status": "PASS",
       "detail": "status=200"
     },
     {
-      "name": "overflow leitor-compras-14: sem scroll horizontal em 390px",
+      "name": "overflow leitor-compras-2: sem scroll horizontal em 390px",
       "status": "PASS",
       "detail": "scrollWidth=390, innerWidth=390"
     },
     {
-      "name": "axe leitor-compras-14: sem violações WCAG A/AA",
+      "name": "axe leitor-compras-2: sem violações WCAG A/AA",
       "status": "PASS",
       "detail": ""
     },

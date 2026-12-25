@@ -252,8 +252,86 @@ async function main() {
             );
             check('a11y: prefers-reduced-motion: reduce detetado', reducedMotionActive);
 
+            const motionUnderReduce = await page.evaluate(() => {
+                const toSeconds = (value) =>
+                    String(value)
+                        .split(',')
+                        .map((part) => {
+                            const text = part.trim();
+                            if (text.endsWith('ms')) return parseFloat(text) / 1000;
+                            if (text.endsWith('s')) return parseFloat(text);
+                            return 0;
+                        })
+                        .reduce((max, n) => Math.max(max, Number.isFinite(n) ? n : 0), 0);
+
+                const long = [];
+                for (const el of document.querySelectorAll('*')) {
+                    const style = getComputedStyle(el);
+                    const animation = toSeconds(style.animationDuration);
+                    const transition = toSeconds(style.transitionDuration);
+                    if (animation > 0.01 || transition > 0.01) {
+                        long.push({
+                            tag: el.tagName,
+                            className: String(el.className || '').slice(0, 80),
+                            animationDuration: style.animationDuration,
+                            transitionDuration: style.transitionDuration,
+                        });
+                    }
+                }
+                return { sampled: document.querySelectorAll('*').length, long: long.slice(0, 8), longCount: long.length };
+            });
+            check(
+                'a11y: animationDuration e transitionDuration <= 0.01s com reduced motion',
+                motionUnderReduce.longCount === 0,
+                'amostra=' + motionUnderReduce.sampled + ', longos=' + motionUnderReduce.longCount + ' ' + JSON.stringify(motionUnderReduce.long),
+            );
+
+            const motionCtx = await browser.newContext({
+                viewport: { width: 390, height: 844 },
+                deviceScaleFactor: 1,
+                locale: 'pt-PT',
+                reducedMotion: 'no-preference',
+            });
+            const motionPage = await motionCtx.newPage();
+            await go(motionPage, '/');
+            const motionDefault = await motionPage.evaluate(() => {
+                const toSeconds = (value) =>
+                    String(value)
+                        .split(',')
+                        .map((part) => {
+                            const text = part.trim();
+                            if (text.endsWith('ms')) return parseFloat(text) / 1000;
+                            if (text.endsWith('s')) return parseFloat(text);
+                            return 0;
+                        })
+                        .reduce((max, n) => Math.max(max, Number.isFinite(n) ? n : 0), 0);
+                let moving = 0;
+                for (const el of document.querySelectorAll('*')) {
+                    const style = getComputedStyle(el);
+                    if (toSeconds(style.animationDuration) > 0.01 || toSeconds(style.transitionDuration) > 0.01) {
+                        moving += 1;
+                    }
+                }
+                return moving;
+            });
+            await motionCtx.close();
+            check(
+                'a11y: sem reduced motion há animações/transições > 0.01s na landing',
+                motionDefault > 0,
+                'elementos=' + motionDefault,
+            );
+
             const smallTargets = await page.evaluate(() => {
-                const els = Array.from(document.querySelectorAll('header a, header button, main a[href="/biblioteca"]'));
+                const selector = [
+                    'header a',
+                    'header button',
+                    'nav a',
+                    'nav button',
+                    '.lm-btn',
+                    '.lm-icon-btn',
+                    'main a[href="/biblioteca"]',
+                ].join(', ');
+                const els = Array.from(document.querySelectorAll(selector));
                 return els
                     .map((el) => {
                         const r = el.getBoundingClientRect();
@@ -261,7 +339,7 @@ async function main() {
                     })
                     .filter((item) => item.w > 0 && item.h > 0 && (item.w < 44 || item.h < 44));
             });
-            check('a11y mobile: alvos principais >= 44px', smallTargets.length === 0, JSON.stringify(smallTargets));
+            check('a11y mobile: links/botões de navegação e CTA (.lm-btn, .lm-icon-btn, header, nav) >= 44px', smallTargets.length === 0, JSON.stringify(smallTargets));
 
             await capture(page, '02-landing-mobile.png');
 
@@ -282,7 +360,7 @@ async function main() {
             check('leitor: login redireciona para /dashboard', new URL(page.url()).pathname === '/dashboard', page.url());
             await checkNoOverflow(page, 'dashboard-mobile');
             await runAxe(page, 'dashboard-mobile');
-            await capture(page, '04-conta-dashboard-mobile.png');
+            await capture(page, '04-conta-dashboard-mobile.png', { fullPage: false });
 
             const accountRoutes = [
                 ['/minha-biblioteca', 'A Luz Antes do Espelho'],
