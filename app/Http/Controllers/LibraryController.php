@@ -45,7 +45,7 @@ final class LibraryController extends Controller
 
         $continueReading = ReadingProgress::query()
             ->where('user_id', $user->id)
-            ->with('ebook')
+            ->with(['ebook' => fn ($query) => $query->withMax('pages as pages_max_number', 'number')])
             ->latest('updated_at')
             ->get()
             ->first(fn (ReadingProgress $progress): bool => $progress->ebook instanceof Ebook
@@ -70,7 +70,7 @@ final class LibraryController extends Controller
 
         $favorites = Favorite::query()
             ->where('user_id', $user->id)
-            ->with('ebook')
+            ->with(['ebook' => fn ($query) => $query->withMax('pages as pages_max_number', 'number')])
             ->latest('id')
             ->get()
             ->map(fn (Favorite $favorite): ?Ebook => $favorite->ebook)

@@ -75,9 +75,12 @@ final class SeoData
             $visibleReviews = Review::query()
                 ->where('ebook_id', $ebook->id)
                 ->visible();
-            $reviewCount = (clone $visibleReviews)->count();
-            $reviewAverage = $reviewCount > 0
-                ? (float) (clone $visibleReviews)->avg('rating')
+            $reviewStats = (clone $visibleReviews)
+                ->selectRaw('COUNT(*) as aggregate_count, AVG(rating) as aggregate_average')
+                ->first();
+            $reviewCount = (int) ($reviewStats?->getAttribute('aggregate_count') ?? 0);
+            $reviewAverage = $reviewCount > 0 && $reviewStats?->getAttribute('aggregate_average') !== null
+                ? (float) $reviewStats->getAttribute('aggregate_average')
                 : null;
 
             if ($reviewCount > 0 && $reviewAverage !== null) {

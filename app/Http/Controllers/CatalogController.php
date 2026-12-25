@@ -38,6 +38,7 @@ final class CatalogController extends Controller
     {
         $ebooks = Ebook::query()
             ->published()
+            ->withMax('pages as pages_max_number', 'number')
             ->orderByDesc('published_at')
             ->orderBy('title')
             ->paginate(12);

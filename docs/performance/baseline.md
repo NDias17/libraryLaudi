@@ -231,3 +231,114 @@ desceu a 287 MB, o que exige cuidado antes de aumentar `pm.max_children`.
   fila; foram usados dados e ficheiros sintéticos.
 - O rate limit por utilizador/IP e o comportamento de cache de sessão podem
   variar com utilizadores reais e NAT.
+
+---
+
+## 7. Depois das optimizações (#187)
+
+**Data:** 2026-12-25, 03:15–03:31 UTC (3 rondas `after`) e 03:43–03:54 UTC
+(2 rondas adicionais de baseline em `prod`), com o mesmo dataset sintético e
+os mesmos scripts. Código medido na branch
+`perf/187-optimizar-gargalos` (`9c090b4`); produção restaurada no fim para
+`prod` @ `1493095`.
+
+Para reduzir a variabilidade do cliente externo, os resultados abaixo usam a
+**mediana de 3 rondas** de cada lado (a ronda original de baseline + 2 rondas
+novas). A rede local→VM e a CPU partilhada da VM continuam a introduzir
+variação; por isso também se registam os intervalos.
+
+### Alterações implementadas
+
+1. **Cache do HTML SSR para visitantes nas páginas públicas** (`Welcome`,
+   `Catalog/Index`, `Catalog/Show`), em ficheiro local, com chave derivada do
+   payload completo da página, TTL de 300 s. Páginas autenticadas, flash e
+   erros nunca são cacheados.
+2. **SSR desactivado em páginas sem necessidade de SEO:** `/termos`,
+   `/privacidade` (já `noindex`) e `/cupoes` (área privada — antes gerava erros
+   SSR `route is not defined` em cada visita).
+3. **`SiteContent::values()` memoizado por pedido**, evitando ler duas vezes o
+   cache na mesma página pública.
+4. **`SeoData`:** estatísticas de avaliações (`COUNT` + `AVG`) numa única query.
+5. **`withMax('pages as pages_max_number')`** nas listagens de Ebooks
+   (landing, catálogo e biblioteca), eliminando até 12 queries N+1 por página
+   de catálogo; o leitor calcula o total a partir das páginas já carregadas.
+6. **Filament:** eager loading de `user`/`ebook`/`coupon` nas tabelas de
+   Compras/Avaliações e no widget de compras por validar.
+7. **Caddy:** `Cache-Control` imutável para assets com hash (`/build/*`) e cache
+   diário para favicons/manifest.
+8. **Produção:** não verificar o bundle SSR no filesystem em cada pedido
+   (`INERTIA_SSR_ENSURE_BUNDLE_EXISTS` implícito `false` em `production`).
+
+### Experiência rejeitada: SSR em cluster
+
+Foi testado `INERTIA_SSR_CLUSTER=true` (2 workers Node em cluster). Na VM de
+2 vCPU/1 GB, o segundo worker Node competiu com os 6 workers PHP-FPM: a ronda
+`public` degradou para p95 ≈3,81 s e 14,3 req/s. O cluster foi revertido para
+**single worker** e ficou documentado como opt-in (`false` por omissão).
+
+### Comparação medianas (3 rondas antes vs 3 rondas depois)
+
+| Cenário | p95 antes | p95 depois | Δ p95 | TTFB p95 antes | TTFB p95 depois | p99 antes → depois | Taxa antes → depois | Erros |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `public` | 2.306 ms (2.206–3.911) | **1.652 ms** (1.624–2.269) | **−28%** | 1.965 ms | **1.327 ms** (−32%) | 2.500 → **1.881 ms** | 16,39 → **20,26/s** (+24%) | 0% |
+| `auth` | 960 ms (939–1.111) | 1.102 ms (984–1.140) | +15% (ruído) | 947 ms | 961 ms | 1.131 → 1.437 ms | 6,92 → 7,05/s | 0% |
+| `account` | 910 ms (834–943) | 1.189 ms (892–2.252) | +31% (ronda 2 outlier) | 684 ms | 935 ms | 1.085 → 1.576 ms | 17,34 → 16,90/s | 0% |
+| `reader` | 726 ms (716–889) | 826 ms (736–832) | +14% (ruído) | 564 ms | 627 ms | 906 → 1.129 ms | 14,44 → 14,16/s | 0% |
+| `purchase` | 1.594 ms (1.503–2.118) | 1.770 ms (1.747–2.017) | +11% (ruído) | 1.314 ms | 1.550 ms | 2.605 → **2.263 ms** | 14,65 → 13,77/s | 0% |
+| `admin` | 944 ms (915–1.096) | **914 ms** (847–1.415) | −3% | 505 ms | 528 ms | 1.166 → 1.520 ms | 5,79 → 5,89/s | 0% |
+
+**Leitura:** o ganho claro e reproduzível está nas **páginas públicas com SSR
+cacheado**: menos 28% no p95 total, menos 32% no TTFB p95 e +24% de throughput,
+sem erros. `purchase` e `admin` melhoraram ligeiramente/ficaram dentro do
+ruído; `account`, `reader` e `auth` não têm alteração significativa atribuível
+às optimizações (a variação entre rondas e a swap da VM são maiores do que o
+efeito esperado). `public` continua acima do SLO inicial de latência (o
+objectivo mantém-se como trabalho seguinte; ver abaixo).
+
+### Recursos (picos das amostras de 2 s)
+
+| Recurso | Baseline (2 rondas novas) | Depois (3 rondas) |
+| --- | ---: | ---: |
+| CPU `app` pico | 187,6% | 190,4% |
+| Workers PHP-FPM pico | 6 | 6 |
+| RSS agregado PHP-FPM pico | 291 MiB | 291 MiB |
+| CPU `ssr` pico | **12,3%** | **4,7%** |
+| Memória `ssr` pico | 81,2 MiB | 64,6 MiB |
+| Memória disponível mínima | 296 MB | 322 MB |
+| Swap pico | 1.211 MB | 1.024 MB |
+| Load average pico | 5,45 | 4,50 |
+| MySQL ligações / running pico | 12 / 3 | 12 / 5 |
+| `jobs` / `failed_jobs` | 0 / 0 | 0 / 0 |
+
+O cache SSR reduziu claramente o trabalho do contentor `ssr` (CPU pico
+12,3% → 4,7%; memória 81 → 65 MiB). O CPU da app/PHP-FPM continua saturado nos
+picos (≈190% de 2 vCPU) — é o gargalo remanescente.
+
+### SLOs após #187 (medianas)
+
+- `public`: ❌ p95 total 1,65 s (>1,5 s) e TTFB p95 1,33 s (>0,8 s) — melhorou,
+  mas continua limitado por CPU/2 vCPU e pela latência externa (~200 ms piso).
+- `auth`: ✅ p95 1,10 s (<1,5 s).
+- `account`: ✅ p95 1,19 s (<2 s) e TTFB 0,94 s (<1 s), apesar da variância.
+- `reader`: ✅ p95 0,83 s (<2 s) e TTFB 0,63 s (<1 s).
+- `purchase`: ✅ p95 1,77 s (<2 s); ❌ TTFB 1,55 s (>1 s), mas p99 melhorou.
+- `admin`: ✅ p95 0,91 s (<3 s) e TTFB 0,53 s (<1,5 s).
+- **Erros HTTP: 0% em todas as rondas e cenários.**
+
+### Limpeza e restauro
+
+- Dataset removido novamente (502 contas, 100 Ebooks, 550 compras, 25
+  comprovativos), contagens repostas (`users=2`, `ebooks=1`, `purchases=0`,
+  `payment_proofs=0`, `notes=1`, `coupons=0`, `medals=10`, `jobs=0`,
+  `failed_jobs=0`).
+- Produção de testes restaurada para `prod` @ `1493095` com smoke test 200.
+- Backup prévio: `librarylaudi-20261225-020433.tar.gz.gpg`.
+
+### Próximos passos sugeridos
+
+1. Reduzir trabalho PHP por pedido (cache de resposta/página pública ou render
+   mais leve; `SESSION_DRIVER`/`CACHE_STORE` fora do MySQL a validar).
+2. Avaliar aumento de CPU/RAM da VM (custo) ou CDN/proxy estático para
+   páginas públicas.
+3. Reavaliar `purchase` e `public` com testes de patamar fixo; repetir após
+   cada alteração com pelo menos 3 rondas para separar sinal de ruído.
