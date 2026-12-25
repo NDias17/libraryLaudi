@@ -21,12 +21,16 @@ não vê avaliações ocultas nem acções de moderação, e o seu dashboard é 
 | `06-dashboard-admin-tablet.png` | Dashboard admin a 1024 px, uma coluna de widgets |
 | `07-ebooks-list-desktop.png` | Lista de Ebooks com ações em ícone, badges e colunas essenciais |
 | `08-ebooks-list-tablet.png` | Lista de Ebooks em tablet, sem scroll horizontal da página |
-| `09-ebook-edit-desktop.png` | Editar Ebook em secções: identidade, ficheiros/processamento e publicação/preço |
+| `09-ebook-edit-desktop.png` | Editar Ebook em secções: identidade, ficheiros/processamento (capa actual e PDF original) e publicação/preço |
 | `10-ebook-view-desktop.png` | Ver Ebook com infolist em secções e acções editoriais |
-| `11-ebook-publish-modal.png` | Modal de confirmação de publicação |
+| `11-ebook-publish-modal.png` | Modal de publicação em framboesa e rubor, com a copy do artboard |
+| `11b-ebook-unpublish-modal.png` | Modal de despublicação em ameixa e rubor, com a copy do artboard |
 | `12-purchases-list-desktop.png` | Lista de compras com estados, filtros e acções de revisão em ícone |
 | `13-purchase-detail-desktop.png` | Detalhe de compra com breadcrumbs, secções e comprovativo privado |
+| `13b-purchase-approve-modal.png` | Modal de aprovação em framboesa e rubor, com a copy do artboard |
+| `13c-purchase-reject-modal.png` | Modal de rejeição com motivo da rejeição, botões em ameixa e rubor |
 | `14-reviews-admin-desktop.png` | Avaliações no admin: vê ocultas, estados e acções de ocultar/repor; lista sem breadcrumbs |
+| `14b-review-hide-modal.png` | Modal de ocultar avaliação com motivo, botões em ameixa e rubor |
 | `15-reading-rules-admin-desktop.png` | Regras de leitura com abas e acção Guardar (admin) |
 | `16-toast-regras.png` | Toast de sucesso ao guardar regras |
 | `17-coupon-rules-admin-desktop.png` | Regras de cupões com aviso, estado vazio e secções por medalha |
@@ -50,17 +54,20 @@ não vê avaliações ocultas nem acções de moderação, e o seu dashboard é 
 | Sidebar com item ativo em rubor (`rgb(255, 228, 236)`) e nome no fundo | PASS |
 | Dashboard admin claro/escuro, desktop/tablet/mobile | PASS — sem scroll horizontal |
 | Lista de Ebooks em desktop/tablet/mobile | PASS — tabela cabe no ecrã em desktop; cartões em tablet e mobile |
-| Editar/ver Ebook com estado do processamento e próximo passo | PASS |
-| Modal de confirmação de publicação | PASS — abre e fecha com Escape |
+| Editar/ver Ebook com estado do processamento e próximo passo | PASS — uploads carregados, capa actual visível e PDF original disponível (200, `application/pdf`) |
+| Modal de publicação | PASS — fundo framboesa/branco e cancelar rubor/ameixa, copy do artboard |
+| Modal de despublicação | PASS — fundo ameixa/branco e cancelar rubor/ameixa, copy do artboard |
 | Lista e detalhe de compra desktop/mobile | PASS |
+| Modais de aprovação e rejeição de compra | PASS — cores do artboard, motivo da rejeição e copy exacta |
 | Avaliações: admin vs developer (visíveis/ocultas e acções) | PASS |
+| Modal de ocultar avaliação | PASS — motivo, copy do artboard e botões em ameixa/rubor |
 | Regras de leitura e cupões: admin guarda, developer só lê | PASS |
 | Toast de sucesso ao guardar regras | PASS |
 | Lista de Avaliações sem breadcrumbs; páginas aninhadas com trilho completo | PASS |
 | Ebooks: acções em botão de ícone com tooltip | PASS |
 | Páginas de configuração mantêm permissões existentes | PASS |
 
-Resultado completo: **27/27 PASS** — [`resultados-browser.json`](resultados-browser.json).
+Resultado completo: **31/31 PASS** — [`resultados-browser.json`](resultados-browser.json).
 Os dados fictícios e as contas de QA estão em [`cenario.json`](cenario.json).
 
 ## Como foi gerado

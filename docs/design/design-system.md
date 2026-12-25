@@ -133,15 +133,18 @@ Componentes Breeze existentes foram alinhados com o sistema:
 - Tokens Filament em `resources/css/filament/admin/theme.css`:
   `laudi-framboesa`, `laudi-ameixa`, `laudi-pessego`, `laudi-rubor`,
   `laudi-secundario`, `laudi-linha`; os nomes antigos
-  (`laudi-ivory`, `laudi-sand`, `laudi-cocoa`, `laudi-dark`) ficam como
-  aliases para os widgets existentes até à #193.
+  (`laudi-ivory`, `laudi-sand`, `laudi-cocoa`, `laudi-dark`) mantêm-se como
+  aliases para os widgets existentes.
 - A reestruturação visual do painel foi feita na **#193**:
   `resources/css/filament/admin/theme.css` define os tokens claro/escuro,
   sidebar branca com item activo em rubor e nome no fundo, topbar e pesquisa
   arredondadas, login em cartão, tabelas em cartões no telemóvel, ações em
   botão de ícone com tooltip, formulários/uploads, modais, toasts e estados
-  vazios. Os ecrãs principais usam secções (Ebooks/Compras) e mantêm os
-  breadcrumbs só em páginas aninhadas. Evidência visual mobile/tablet/desktop:
+  vazios. Acções principais usam framboesa com texto branco; despublicar e
+  rejeitar usam ameixa com texto branco; cancelar usa rubor com texto ameixa.
+  Os ecrãs principais usam secções (Ebooks/Compras) e mantêm os breadcrumbs só
+  em páginas aninhadas. O PDF original carregado fica disponível por rota
+  autenticada do painel. Evidência visual mobile/tablet/desktop:
   [`docs/qa/painel-redesign/`](../qa/painel-redesign/README.md).
 
 ## CSS alinhados
@@ -164,7 +167,7 @@ Componentes Breeze existentes foram alinhados com o sistema:
   fita contínua, talão, FAQ e concierge) e mantém, por agora, as secções
   existentes de avaliações e CTA final e a imagem do hero configurável. A
   proposta final do designer (#188/#213) para retirar essas secções e imagem
-  continua por validar em produto (#193); não foram criadas chaves novas de
+  continua por validar em produto; não foram criadas chaves novas de
   `SiteContent`.
 - Preços, WhatsApp, FAQ, imagens e estados provisórios continuam a depender
   do conteúdo configurado; sem imagem, a landing usa a capa ou o placeholder
@@ -193,8 +196,8 @@ Continuam por validar antes de implementar:
 - Nova secção «Os meus livros» na biblioteca e cancelamento de compra antes
   da aprovação (alterações de servidor/produto; ver handoff, issues 1 e 2).
 - Aprovação da proposta de conteúdo editável e estrutura da nova página
-  inicial (#193): a #190 mantém avaliações, CTA final e imagem do hero
-  configurável até decisão de produto; a proposta final (#188/#213) retira
+  inicial (proposta final #188/#213): a #190 mantém avaliações, CTA final e
+  imagem do hero configurável até decisão de produto; a proposta final retira
   essas secções e imagem.
 - A frase sobre cupões para quem conquista medalhas face às regras reais.
 

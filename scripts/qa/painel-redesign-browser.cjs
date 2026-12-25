@@ -99,6 +99,62 @@ async function setTheme(page, theme) {
     await page.waitForTimeout(350);
 }
 
+async function waitForFileUploads(page) {
+    await page.waitForSelector('.fi-fo-file-upload .filepond--root', { timeout: 20000 });
+    await page.waitForFunction(
+        () => {
+            const roots = [
+                ...document.querySelectorAll('.fi-fo-file-upload .filepond--root'),
+            ];
+
+            if (roots.length < 2) {
+                return false;
+            }
+
+            return roots.every((root) => {
+                const busy = [
+                    ...root.querySelectorAll(
+                        '.filepond--file-status-main, .filepond--drop-label',
+                    ),
+                ].some((element) =>
+                    /loading|a carregar/i.test(element.textContent ?? ''),
+                );
+
+                return (
+                    !busy &&
+                    (root.querySelector('.filepond--drop-label') ||
+                        root.querySelector('.filepond--item'))
+                );
+            });
+        },
+        undefined,
+        { timeout: 20000 },
+    );
+    await page.waitForTimeout(250);
+}
+
+async function buttonColors(button) {
+    return button.evaluate((element) => {
+        const style = getComputedStyle(element);
+
+        return {
+            background: style.backgroundColor,
+            color: style.color,
+        };
+    });
+}
+
+function assertButtonColors(colors, background, color, label) {
+    assert(
+        colors.background === background,
+        `${label}: fundo ${colors.background}, esperado ${background}`,
+    );
+    assert(
+        colors.color === color,
+        `${label}: texto ${colors.color}, esperado ${color}`,
+    );
+}
+
 async function measure(page, label) {
     const data = await page.evaluate(() => {
         const tableContent = document.querySelector('.fi-ta-content-ctn');
@@ -258,18 +314,59 @@ async function measure(page, label) {
             return `display ${display}; scroll ${data.pageScrollWidth}/${data.viewport}`;
         });
 
-        await check('editar Ebook mostra fluxo editorial e estado do processamento', async () => {
+        await check('editar Ebook mostra fluxo editorial, ficheiros e estado do processamento', async () => {
             await open(admin, `/painel/ebooks/${SCENARIO.ebooks.pronto.slug}/edit`);
+            await waitForFileUploads(admin);
             await shot(admin, '09-ebook-edit-desktop.png');
             const text = await admin.locator('body').innerText();
+            const uploads = await admin.evaluate(() => {
+                const roots = [
+                    ...document.querySelectorAll('.fi-fo-file-upload .filepond--root'),
+                ];
+
+                return {
+                    roots: roots.length,
+                    inputs: document.querySelectorAll(
+                        '.fi-fo-file-upload input[type="file"]',
+                    ).length,
+                    items: document.querySelectorAll(
+                        '.fi-fo-file-upload .filepond--item',
+                    ).length,
+                    loading: roots.some((root) =>
+                        /loading|a carregar/i.test(root.innerText),
+                    ),
+                };
+            });
 
             assert(text.includes('Identidade editorial'), 'secção de identidade ausente');
             assert(text.includes('PDF processado com 2 páginas.'), 'estado do processamento ausente');
             assert(text.includes('Pronto para publicar.'), 'próximo passo ausente');
             assert(text.includes('Publicar'), 'acção Publicar ausente');
             assert(text.includes('Painel') && text.includes('Editar Ebook'), 'breadcrumbs ausentes');
+            assert(uploads.roots === 2, `uploads inesperados: ${uploads.roots}`);
+            assert(uploads.inputs === 2, `inputs de ficheiro: ${uploads.inputs}`);
+            assert(uploads.items >= 1, 'capa actual não carregou no upload');
+            assert(!uploads.loading, 'uploads ainda em carregamento');
+            assert(text.includes('PDF original carregado.'), 'PDF original actual ausente');
 
-            return 'publicação e processamento visíveis';
+            const pdfLink = admin.getByRole('link', { name: 'Abrir PDF original' });
+            assert(await pdfLink.isVisible(), 'link do PDF original ausente');
+            const pdfHref = await pdfLink.getAttribute('href');
+            const pdfResponse = await admin.evaluate(async (url) => {
+                const response = await fetch(url);
+
+                return {
+                    status: response.status,
+                    type: response.headers.get('content-type') ?? '',
+                };
+            }, pdfHref);
+            assert(pdfResponse.status === 200, `PDF original devolveu ${pdfResponse.status}`);
+            assert(
+                pdfResponse.type.includes('application/pdf'),
+                `tipo do PDF original: ${pdfResponse.type}`,
+            );
+
+            return `uploads ${uploads.roots}, capa ${uploads.items}, PDF original 200`;
         });
 
         await check('ver Ebook mostra estado publicado e acções editoriais', async () => {
@@ -284,9 +381,9 @@ async function measure(page, label) {
             return 'infolist em secções';
         });
 
-        await check('modal de confirmação de publicação é coerente com o tema', async () => {
+        await check('modal de confirmação de publicação usa framboesa e rubor', async () => {
             await open(admin, `/painel/ebooks/${SCENARIO.ebooks.pronto.slug}`);
-            await admin.getByRole('button', { name: 'Publicar' }).click();
+            await admin.getByRole('button', { name: 'Publicar', exact: true }).click();
             const publishModal = admin
                 .locator('.fi-modal-window')
                 .filter({ hasText: 'Publicar este Ebook?' });
@@ -295,10 +392,79 @@ async function measure(page, label) {
             await shot(admin, '11-ebook-publish-modal.png');
             const modalText = await publishModal.innerText();
             assert(modalText.includes('Publicar este Ebook?'), 'título do modal ausente');
+            assert(modalText.includes('Passa a aparecer no catálogo.'), 'descrição do modal ausente');
+            assert(!modalText.includes('Confirmar'), 'CTA genérico Confirmar presente');
+
+            const publishSubmit = publishModal.getByRole('button', {
+                name: 'Publicar',
+                exact: true,
+            });
+            const publishCancel = publishModal.getByRole('button', {
+                name: 'Cancelar',
+                exact: true,
+            });
+            assert(await publishSubmit.isVisible(), 'CTA Publicar ausente');
+            assert(await publishCancel.isVisible(), 'CTA Cancelar ausente');
+            assertButtonColors(
+                await buttonColors(publishSubmit),
+                'rgb(194, 24, 91)',
+                'rgb(255, 255, 255)',
+                'Publicar',
+            );
+            assertButtonColors(
+                await buttonColors(publishCancel),
+                'rgb(255, 228, 236)',
+                'rgb(46, 15, 51)',
+                'Cancelar',
+            );
+
             await admin.keyboard.press('Escape');
             await admin.waitForTimeout(250);
 
-            return 'modal aberto e fechado';
+            return 'framboesa + rubor e cópia do artboard';
+        });
+
+        await check('modal de despublicação usa ameixa e rubor', async () => {
+            await open(admin, `/painel/ebooks/${SCENARIO.ebooks.publicado.slug}`);
+            await admin.getByRole('button', { name: 'Despublicar', exact: true }).click();
+            const unpublishModal = admin
+                .locator('.fi-modal-window')
+                .filter({ hasText: 'Despublicar este Ebook?' });
+            await unpublishModal.waitFor({ state: 'visible', timeout: 5000 });
+            await admin.waitForTimeout(250);
+            await shot(admin, '11b-ebook-unpublish-modal.png');
+
+            const modalText = await unpublishModal.innerText();
+            assert(modalText.includes('Despublicar este Ebook?'), 'título do modal ausente');
+            assert(modalText.includes('Deixa de aparecer no catálogo.'), 'descrição do modal ausente');
+            assert(!modalText.includes('Confirmar'), 'CTA genérico Confirmar presente');
+
+            const unpublishSubmit = unpublishModal.getByRole('button', {
+                name: 'Despublicar',
+                exact: true,
+            });
+            const unpublishCancel = unpublishModal.getByRole('button', {
+                name: 'Cancelar',
+                exact: true,
+            });
+            assert(await unpublishSubmit.isVisible(), 'CTA Despublicar ausente');
+            assertButtonColors(
+                await buttonColors(unpublishSubmit),
+                'rgb(46, 15, 51)',
+                'rgb(255, 255, 255)',
+                'Despublicar',
+            );
+            assertButtonColors(
+                await buttonColors(unpublishCancel),
+                'rgb(255, 228, 236)',
+                'rgb(46, 15, 51)',
+                'Cancelar',
+            );
+
+            await admin.keyboard.press('Escape');
+            await admin.waitForTimeout(250);
+
+            return 'ameixa + rubor';
         });
 
         /* Compras ---------------------------------------------------------------- */
@@ -328,6 +494,95 @@ async function measure(page, label) {
             return 'secções e comprovativo visíveis';
         });
 
+        await check('modal de aprovação de compra usa framboesa e rubor', async () => {
+            await open(admin, `/painel/purchases/${SCENARIO.compra_detalhe.id}`);
+            await admin.getByRole('button', { name: 'Aprovar', exact: true }).click();
+            const approveModal = admin
+                .locator('.fi-modal-window')
+                .filter({ hasText: 'Aprovar esta compra?' });
+            await approveModal.waitFor({ state: 'visible', timeout: 5000 });
+            await admin.waitForTimeout(250);
+            await shot(admin, '13b-purchase-approve-modal.png');
+
+            const modalText = await approveModal.innerText();
+            assert(modalText.includes('Aprovar esta compra?'), 'título do modal ausente');
+            assert(
+                modalText.includes('A leitora passa a ter acesso vitalício ao livro.'),
+                'descrição do modal ausente',
+            );
+            assert(!modalText.includes('Confirmar'), 'CTA genérico Confirmar presente');
+
+            const approveSubmit = approveModal.getByRole('button', {
+                name: 'Aprovar',
+                exact: true,
+            });
+            const approveCancel = approveModal.getByRole('button', {
+                name: 'Cancelar',
+                exact: true,
+            });
+            assertButtonColors(
+                await buttonColors(approveSubmit),
+                'rgb(194, 24, 91)',
+                'rgb(255, 255, 255)',
+                'Aprovar',
+            );
+            assertButtonColors(
+                await buttonColors(approveCancel),
+                'rgb(255, 228, 236)',
+                'rgb(46, 15, 51)',
+                'Cancelar',
+            );
+
+            await admin.keyboard.press('Escape');
+            await admin.waitForTimeout(250);
+
+            return 'framboesa + rubor';
+        });
+
+        await check('modal de rejeição mostra motivo e usa ameixa e rubor', async () => {
+            await open(admin, `/painel/purchases/${SCENARIO.compra_detalhe.id}`);
+            await admin.getByRole('button', { name: 'Rejeitar', exact: true }).click();
+            const rejectModal = admin
+                .locator('.fi-modal-window')
+                .filter({ hasText: 'Rejeitar esta compra?' });
+            await rejectModal.waitFor({ state: 'visible', timeout: 5000 });
+            await admin.waitForTimeout(250);
+            await shot(admin, '13c-purchase-reject-modal.png');
+
+            const modalText = await rejectModal.innerText();
+            assert(modalText.includes('Rejeitar esta compra?'), 'título do modal ausente');
+            assert(modalText.includes('A leitora vê o motivo.'), 'descrição do modal ausente');
+            assert(modalText.includes('Motivo da rejeição'), 'campo de motivo ausente');
+            assert(!modalText.includes('Confirmar'), 'CTA genérico Confirmar presente');
+            assert((await rejectModal.locator('textarea').count()) === 1, 'textarea ausente');
+
+            const rejectSubmit = rejectModal.getByRole('button', {
+                name: 'Rejeitar',
+                exact: true,
+            });
+            const rejectCancel = rejectModal.getByRole('button', {
+                name: 'Cancelar',
+                exact: true,
+            });
+            assertButtonColors(
+                await buttonColors(rejectSubmit),
+                'rgb(46, 15, 51)',
+                'rgb(255, 255, 255)',
+                'Rejeitar',
+            );
+            assertButtonColors(
+                await buttonColors(rejectCancel),
+                'rgb(255, 228, 236)',
+                'rgb(46, 15, 51)',
+                'Cancelar',
+            );
+
+            await admin.keyboard.press('Escape');
+            await admin.waitForTimeout(250);
+
+            return 'motivo + ameixa + rubor';
+        });
+
         /* Avaliações ------------------------------------------------------------- */
         await check('Avaliações admin vê ocultas, acções e sem breadcrumbs de lista', async () => {
             await open(admin, '/painel/reviews');
@@ -340,6 +595,56 @@ async function measure(page, label) {
             assert((await admin.locator('.fi-ta-actions .fi-icon-btn').count()) > 0, 'acções de moderação ausentes');
 
             return 'admin com moderação';
+        });
+
+        await check('modal de ocultar avaliação usa ameixa, rubor e copy do artboard', async () => {
+            await open(admin, '/painel/reviews');
+            const hideButton = admin
+                .locator('.fi-ta-actions .fi-icon-btn[aria-label="Ocultar"]')
+                .first();
+            await hideButton.click();
+            const hideModal = admin
+                .locator('.fi-modal-window')
+                .filter({ hasText: 'Ocultar esta avaliação?' });
+            await hideModal.waitFor({ state: 'visible', timeout: 5000 });
+            await admin.waitForTimeout(250);
+            await shot(admin, '14b-review-hide-modal.png');
+
+            const modalText = await hideModal.innerText();
+            assert(modalText.includes('Ocultar esta avaliação?'), 'título do modal ausente');
+            assert(
+                modalText.includes('O motivo fica visível para a autora.'),
+                'descrição do modal ausente',
+            );
+            assert(modalText.includes('Motivo'), 'campo de motivo ausente');
+            assert(!modalText.includes('Confirmar'), 'CTA genérico Confirmar presente');
+            assert((await hideModal.locator('textarea').count()) === 1, 'textarea ausente');
+
+            const hideSubmit = hideModal.getByRole('button', {
+                name: 'Ocultar',
+                exact: true,
+            });
+            const hideCancel = hideModal.getByRole('button', {
+                name: 'Cancelar',
+                exact: true,
+            });
+            assertButtonColors(
+                await buttonColors(hideSubmit),
+                'rgb(46, 15, 51)',
+                'rgb(255, 255, 255)',
+                'Ocultar',
+            );
+            assertButtonColors(
+                await buttonColors(hideCancel),
+                'rgb(255, 228, 236)',
+                'rgb(46, 15, 51)',
+                'Cancelar',
+            );
+
+            await admin.keyboard.press('Escape');
+            await admin.waitForTimeout(250);
+
+            return 'motivo + ameixa + rubor';
         });
 
         /* Regras de leitura e cupões ------------------------------------------- */

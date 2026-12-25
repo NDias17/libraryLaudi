@@ -85,12 +85,17 @@ final class ReviewsTable
                     ->icon('heroicon-o-eye-slash')
                     ->iconButton()
                     ->tooltip('Ocultar avaliação')
-                    ->color('danger')
+                    ->color('ameixa')
                     ->visible(fn (Review $record): bool => Gate::allows('hide', $record))
+                    ->modalHeading('Ocultar esta avaliação?')
+                    ->modalDescription('O motivo fica visível para a autora.')
+                    ->modalSubmitActionLabel('Ocultar')
+                    ->modalCancelAction(fn (Action $action): Action => $action->label('Cancelar')->color('rubor'))
                     ->form([
                         Textarea::make('reason')
                             ->label('Motivo')
                             ->required()
+                            ->rows(3)
                             ->maxLength(1000),
                     ])
                     ->action(function (Review $record, array $data): void {

@@ -1,6 +1,6 @@
 {
-    "gerado_em": "2026-12-25T11:29:20.205Z",
-    "resultado": "27/27 PASS",
+    "gerado_em": "2026-12-25T16:55:20.936Z",
+    "resultado": "31/31 PASS",
     "resultados": [
         {
             "name": "login usa identidade da marca e cartão arredondado",
@@ -40,7 +40,7 @@
         {
             "name": "lista de Ebooks cabe no ecrã e usa acções em ícone",
             "status": "PASS",
-            "detail": "tabela 1103/1102"
+            "detail": "tabela 1102/1102"
         },
         {
             "name": "lista de Ebooks em tablet usa cartões sem scroll horizontal",
@@ -48,9 +48,9 @@
             "detail": "display block; scroll 1024/1024"
         },
         {
-            "name": "editar Ebook mostra fluxo editorial e estado do processamento",
+            "name": "editar Ebook mostra fluxo editorial, ficheiros e estado do processamento",
             "status": "PASS",
-            "detail": "publicação e processamento visíveis"
+            "detail": "uploads 2, capa 1, PDF original 200"
         },
         {
             "name": "ver Ebook mostra estado publicado e acções editoriais",
@@ -58,9 +58,14 @@
             "detail": "infolist em secções"
         },
         {
-            "name": "modal de confirmação de publicação é coerente com o tema",
+            "name": "modal de confirmação de publicação usa framboesa e rubor",
             "status": "PASS",
-            "detail": "modal aberto e fechado"
+            "detail": "framboesa + rubor e cópia do artboard"
+        },
+        {
+            "name": "modal de despublicação usa ameixa e rubor",
+            "status": "PASS",
+            "detail": "ameixa + rubor"
         },
         {
             "name": "lista de Compras cabe no ecrã e mostra acções de revisão",
@@ -73,9 +78,24 @@
             "detail": "secções e comprovativo visíveis"
         },
         {
+            "name": "modal de aprovação de compra usa framboesa e rubor",
+            "status": "PASS",
+            "detail": "framboesa + rubor"
+        },
+        {
+            "name": "modal de rejeição mostra motivo e usa ameixa e rubor",
+            "status": "PASS",
+            "detail": "motivo + ameixa + rubor"
+        },
+        {
             "name": "Avaliações admin vê ocultas, acções e sem breadcrumbs de lista",
             "status": "PASS",
             "detail": "admin com moderação"
+        },
+        {
+            "name": "modal de ocultar avaliação usa ameixa, rubor e copy do artboard",
+            "status": "PASS",
+            "detail": "motivo + ameixa + rubor"
         },
         {
             "name": "Regras de leitura admin mostram abas, campos e guardar",
@@ -150,9 +170,13 @@
         "09-ebook-edit-desktop.png",
         "10-ebook-view-desktop.png",
         "11-ebook-publish-modal.png",
+        "11b-ebook-unpublish-modal.png",
         "12-purchases-list-desktop.png",
         "13-purchase-detail-desktop.png",
+        "13b-purchase-approve-modal.png",
+        "13c-purchase-reject-modal.png",
         "14-reviews-admin-desktop.png",
+        "14b-review-hide-modal.png",
         "15-reading-rules-admin-desktop.png",
         "16-toast-regras.png",
         "17-coupon-rules-admin-desktop.png",
@@ -221,7 +245,7 @@
             "pageScrollWidth": 1440,
             "bodyScrollWidth": 1440,
             "table": {
-                "scrollWidth": 1103,
+                "scrollWidth": 1102,
                 "clientWidth": 1102
             },
             "activeSidebarBg": "rgb(255, 228, 236)",

@@ -92,12 +92,22 @@ class EbookForm
                             ->acceptedFileTypes(['application/pdf'])
                             ->maxSize((int) config('ebooks.pdf_max_kb'))
                             ->preventFilePathTampering()
+                            // O PDF vive no disco privado e não tem pré-visualização
+                            // de imagem no FilePond; o original actual abre pela rota
+                            // autenticada indicada abaixo.
                             ->previewable(false)
                             ->helperText('Apenas PDF até '.((int) config('ebooks.pdf_max_kb') / 1024).' MB. O processamento começa depois de gravar o Ebook.')
                             ->validationMessages([
                                 'mimetypes' => 'O ficheiro tem de ser um PDF.',
                                 'max' => 'O PDF não pode ter mais de :max KB.',
                             ]),
+                        Placeholder::make('current_pdf')
+                            ->hiddenLabel()
+                            ->visible(fn (?Ebook $record): bool => $record instanceof Ebook && filled($record->original_path))
+                            ->content(fn (?Ebook $record): HtmlString|string => $record instanceof Ebook && filled($record->original_path)
+                                ? new HtmlString(view('filament.ebook-current-pdf', ['ebook' => $record])->render())
+                                : '')
+                            ->columnSpanFull(),
                         Placeholder::make('processing_state')
                             ->label('Estado do processamento')
                             ->content(fn (?Ebook $record): HtmlString => new HtmlString(view('filament.ebook-processing-state', [

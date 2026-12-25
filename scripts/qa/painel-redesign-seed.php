@@ -117,11 +117,11 @@ function qaEbook(string $slug, string $title, int $pages, int $previewPages, Ebo
             'description' => 'Ebook fictício de QA para o redesign do painel (#193).',
             'price_kz' => 4500,
             'preview_pages' => $previewPages,
-            'original_path' => "originals/{$slug}.pdf",
         ],
     );
 
     $ebook->forceFill([
+        'original_path' => "originals/{$slug}.pdf",
         'page_count' => $pages,
         'status' => $status,
         'published_at' => $status === EbookStatus::Publicado ? now() : null,
@@ -131,9 +131,10 @@ function qaEbook(string $slug, string $title, int $pages, int $previewPages, Ebo
 
     $ebook->pages()->delete();
 
-    if ($pages > 0) {
-        $disk = Storage::disk(Ebook::CONTENT_DISK);
+    $disk = Storage::disk(Ebook::CONTENT_DISK);
+    $disk->put("originals/{$slug}.pdf", qaPdf("{$title} - PDF original"));
 
+    if ($pages > 0) {
         foreach (range(1, $pages) as $number) {
             $path = "qa/painel/{$slug}/pagina-{$number}.pdf";
             $disk->put($path, qaPdf("{$title} - pagina {$number}"));
@@ -181,6 +182,11 @@ $ready = qaEbook(
     1,
     EbookStatus::Rascunho,
 );
+
+if (is_file($coverSource)) {
+    $cover->put('capas/qa-painel-pronto.png', file_get_contents($coverSource));
+    $ready->forceFill(['cover_path' => 'capas/qa-painel-pronto.png'])->save();
+}
 
 $failed = qaEbook(
     'qa-painel-falhou',

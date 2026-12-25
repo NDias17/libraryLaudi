@@ -1,11 +1,8 @@
 # Painel de administração — especificação de design
 
-> Nota: o tema visual do painel foi actualizado na [#193](https://github.com/NDias17/libraryLaudi/issues/193)
-> para a paleta da ronda 1 do redesign. Ver [`design-system.md`](design-system.md) e a
-> evidência em [`docs/qa/painel-redesign/`](../qa/painel-redesign/README.md).
->
-> Issue: [#120](https://github.com/NDias17/libraryLaudi/issues/120) · Estado: pronto para revisão
-> Evidência visual: [`docs/qa/painel/`](../qa/painel/README.md)
+> Issue original: [#120](https://github.com/NDias17/libraryLaudi/issues/120) · Redesign visual: [#193](https://github.com/NDias17/libraryLaudi/issues/193)
+> Especificação visual: [`design-system.md`](design-system.md)
+> Evidência visual: [`docs/qa/painel-redesign/`](../qa/painel-redesign/README.md)
 > Regras de produto: [`PLANO.md`](../../PLANO.md)
 
 ## 1. Objetivo
@@ -56,25 +53,30 @@ recurso não existe.
 
 ## 5. Cores e tema
 
-Actualizado com a entrega final do designer (#188): a cor primária do painel
-passa de cacau (`#513B2D`) para **Framboesa** (`#C2185B`), com texto branco. O
-item activo da navegação usa fundo **Rubor** (`#FFE4EC`) e o texto principal é
-**Ameixa** (`#2E0F33`). Superfícies brancas, texto secundário `#6B4A6E` e
-linhas `#E7E0E6`.
+O redesign da #193 aplica a paleta da ronda 1: a cor primária é **Framboesa**
+(`#C2185B`), com texto branco. O item activo da navegação usa fundo **Rubor**
+(`#FFE4EC`) e o texto principal é **Ameixa** (`#2E0F33`). Superfícies brancas,
+texto secundário `#6B4A6E` e linhas `#E7E0E6`. O modo escuro usa tokens
+próprios com contraste equivalente.
 
 O tema próprio (`resources/css/filament/admin/theme.css`) importa o tema do
-Filament e declara os tokens `laudi-*`; os nomes antigos ficam como aliases até
-à reestruturação da #193.
+Filament e declara os tokens `laudi-*`, incluindo `--laudi-action-*` para as
+acções; os nomes antigos (`laudi-ivory`, `laudi-sand`, `laudi-cocoa`,
+`laudi-dark`) mantêm-se como aliases para os widgets existentes.
 
 Aplicação directa dos tokens:
 
-- **Atalhos:** cartões brancos, contorno em linha, ícone em framboesa e texto
-  em ameixa (com variantes mais claras para descrição e estados).
-- **Notificações:** separadores em linha, título em ameixa e texto secundário
-  em `#6B4A6E`.
-- **Tabelas e restantes componentes Filament:** mantêm as superfícies neutras
-  do Filament, para não perder contraste em linhas, badges e estados de foco.
-  A identidade vem dos cartões, ícones e da primária em framboesa.
+- **Navegação e login:** sidebar branca, item activo em rubor, topbar e
+  pesquisa arredondadas e login em cartão.
+- **Acções e modais:** acções principais em framboesa, acções de despublicação
+  e rejeição em ameixa, cancelar em rubor com texto ameixa; modais, toasts e
+  badges seguem os tokens de claro/escuro.
+- **Tabelas, formulários e restantes componentes Filament:** superfícies,
+  contornos, foco e estados de erro alinhados aos tokens; em tablet e mobile as
+  tabelas passam a cartões.
+- **Atalhos, dashboards e notificações:** cartões brancos, contorno em linha,
+  ícone em framboesa e texto em ameixa (com variantes mais claras para
+  descrição e estados).
 
 ## 6. Estados e layout
 
@@ -85,6 +87,9 @@ Aplicação directa dos tokens:
 - Tabelas empilhadas em mobile (`stackedOnMobile`): cada linha vira etiqueta e
   valor dentro do cartão, sem colunas fora do ecrã nem scroll horizontal.
 - Acções de linha em botão de ícone com tooltip, para o texto não ser cortado.
+- No formulário de Ebook, o upload da capa mostra a imagem actual e o PDF
+  original carregado pode ser aberto por uma rota autenticada do painel, sem
+  expor o caminho privado.
 - Sem scroll horizontal em 390, 1024 e 1440 px.
 
 ## 7. Fora do âmbito

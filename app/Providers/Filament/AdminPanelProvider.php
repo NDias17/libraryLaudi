@@ -42,6 +42,9 @@ class AdminPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->colors([
                 'primary' => Color::hex('#C2185B'),
+                'framboesa' => Color::hex('#C2185B'),
+                'ameixa' => Color::hex('#2E0F33'),
+                'rubor' => Color::hex('#FFE4EC'),
             ])
             ->renderHook(
                 PanelsRenderHook::HEAD_END,

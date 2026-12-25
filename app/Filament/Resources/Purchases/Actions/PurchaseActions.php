@@ -21,10 +21,12 @@ final class PurchaseActions
         return Action::make('approve')
             ->label('Aprovar')
             ->icon('heroicon-o-check-badge')
-            ->color('success')
+            ->color('framboesa')
             ->requiresConfirmation()
             ->modalHeading('Aprovar esta compra?')
-            ->modalDescription('O leitor passa a ter acesso às páginas do Ebook.')
+            ->modalDescription('A leitora passa a ter acesso vitalício ao livro.')
+            ->modalSubmitActionLabel('Aprovar')
+            ->modalCancelAction(fn (Action $action): Action => $action->label('Cancelar')->color('rubor'))
             ->visible(fn (Purchase $record): bool => $record->status->canBeReviewed())
             ->action(function (Purchase $record): void {
                 $reviewer = Auth::user();
@@ -57,7 +59,7 @@ final class PurchaseActions
         return Action::make('reject')
             ->label('Rejeitar')
             ->icon('heroicon-o-x-circle')
-            ->color('danger')
+            ->color('ameixa')
             ->visible(fn (Purchase $record): bool => $record->status->canBeReviewed())
             ->form([
                 Textarea::make('reason')
@@ -69,6 +71,9 @@ final class PurchaseActions
                     ]),
             ])
             ->modalHeading('Rejeitar esta compra?')
+            ->modalDescription('A leitora vê o motivo.')
+            ->modalSubmitActionLabel('Rejeitar')
+            ->modalCancelAction(fn (Action $action): Action => $action->label('Cancelar')->color('rubor'))
             ->action(function (Purchase $record, array $data): void {
                 $reviewer = Auth::user();
 

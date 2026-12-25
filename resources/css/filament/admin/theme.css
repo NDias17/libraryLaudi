@@ -45,6 +45,11 @@
     --laudi-success-text: #14532d;
     --laudi-danger-bg: #fde7eb;
     --laudi-danger-text: #9b1c31;
+    --laudi-action-ameixa-bg: #2e0f33;
+    --laudi-action-ameixa-hover: #1f0a23;
+    --laudi-action-rubor-bg: #ffe4ec;
+    --laudi-action-rubor-hover: #ffd3e1;
+    --laudi-action-rubor-text: #2e0f33;
     --laudi-warning-bg: #fff0e5;
     --laudi-warning-text: #8a3b12;
     --laudi-shadow-sm: 0 8px 24px rgba(46, 15, 51, 0.06);
@@ -82,6 +87,11 @@ html.dark {
     --laudi-success-text: #86efac;
     --laudi-danger-bg: rgba(239, 68, 68, 0.16);
     --laudi-danger-text: #fca5a5;
+    --laudi-action-ameixa-bg: #4a1d52;
+    --laudi-action-ameixa-hover: #5c2564;
+    --laudi-action-rubor-bg: rgba(255, 228, 236, 0.14);
+    --laudi-action-rubor-hover: rgba(255, 228, 236, 0.24);
+    --laudi-action-rubor-text: #fdf6fa;
     --laudi-warning-bg: rgba(245, 158, 11, 0.16);
     --laudi-warning-text: #fcd34d;
     --laudi-shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.28);
@@ -612,6 +622,54 @@ html.dark .fi-breadcrumbs ol li a {
     color: var(--laudi-on-accent);
 }
 
+.fi-btn.fi-color-framboesa:not(.fi-outlined) {
+    background: var(--laudi-accent);
+    color: var(--laudi-on-accent);
+    box-shadow: 0 8px 18px rgba(194, 24, 91, 0.22);
+}
+
+.fi-btn.fi-color-framboesa:not(.fi-outlined):hover,
+.fi-btn.fi-color-framboesa:not(.fi-outlined):focus-visible {
+    background: var(--laudi-accent-hover);
+    color: var(--laudi-on-accent);
+}
+
+.fi-btn.fi-color-framboesa:not(.fi-outlined) > .fi-icon {
+    color: var(--laudi-on-accent);
+}
+
+.fi-btn.fi-color-ameixa:not(.fi-outlined) {
+    background: var(--laudi-action-ameixa-bg);
+    color: #ffffff;
+    box-shadow: none;
+}
+
+.fi-btn.fi-color-ameixa:not(.fi-outlined):hover,
+.fi-btn.fi-color-ameixa:not(.fi-outlined):focus-visible {
+    background: var(--laudi-action-ameixa-hover);
+    color: #ffffff;
+}
+
+.fi-btn.fi-color-ameixa:not(.fi-outlined) > .fi-icon {
+    color: #ffffff;
+}
+
+.fi-btn.fi-color-rubor:not(.fi-outlined) {
+    background: var(--laudi-action-rubor-bg);
+    color: var(--laudi-action-rubor-text);
+    box-shadow: none;
+}
+
+.fi-btn.fi-color-rubor:not(.fi-outlined):hover,
+.fi-btn.fi-color-rubor:not(.fi-outlined):focus-visible {
+    background: var(--laudi-action-rubor-hover);
+    color: var(--laudi-action-rubor-text);
+}
+
+.fi-btn.fi-color-rubor:not(.fi-outlined) > .fi-icon {
+    color: var(--laudi-action-rubor-text);
+}
+
 .fi-btn.fi-outlined,
 .fi-btn:not(.fi-color):not(.fi-outlined) {
     background: var(--laudi-surface);
@@ -655,6 +713,14 @@ html.dark .fi-breadcrumbs ol li a {
 .fi-header-actions-ctn .fi-icon-btn:hover,
 .fi-in-repeatable-item .fi-icon-btn:hover {
     background: var(--laudi-soft);
+    color: var(--laudi-text);
+}
+
+.fi-ta-actions .fi-icon-btn.fi-color-framboesa {
+    color: var(--laudi-accent);
+}
+
+.fi-ta-actions .fi-icon-btn.fi-color-ameixa {
     color: var(--laudi-text);
 }
 
@@ -994,6 +1060,48 @@ input[type='checkbox'].fi-checkbox-input:checked {
 
 .fi-ta-filters .fi-fo-field-label-content {
     color: var(--laudi-text);
+}
+
+/* Em desktop, aperta o espaçamento horizontal para quatro acções de 44 px
+   caberem sem scroll na lista de Ebooks. */
+.laudi-stacked-table .fi-ta-table > thead > tr > .fi-ta-header-cell {
+    padding-inline: 0.5rem;
+}
+
+.laudi-stacked-table
+    .fi-ta-table
+    > thead
+    > tr
+    > .fi-ta-header-cell:first-child {
+    padding-inline-start: 0.75rem;
+}
+
+.laudi-stacked-table .fi-ta-table > thead > tr > .fi-ta-header-cell:last-child {
+    padding-inline-end: 0.75rem;
+}
+
+.laudi-stacked-table
+    .fi-ta-table
+    > tbody
+    > tr
+    > .fi-ta-cell:has(.fi-ta-actions) {
+    padding-inline: 0.5rem;
+}
+
+.laudi-stacked-table
+    .fi-ta-table
+    > tbody
+    > tr
+    > .fi-ta-cell:has(.fi-ta-actions):first-of-type {
+    padding-inline-start: 0.75rem;
+}
+
+.laudi-stacked-table
+    .fi-ta-table
+    > tbody
+    > tr
+    > .fi-ta-cell:has(.fi-ta-actions):last-of-type {
+    padding-inline-end: 0.75rem;
 }
 
 .fi-pagination-item-btn {
@@ -1525,6 +1633,13 @@ html.dark .fi-badge.fi-color-primary {
 
 .laudi-info-callout-success .laudi-info-dot {
     background: var(--laudi-success-text);
+}
+
+.laudi-current-pdf-hint {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--laudi-muted);
+    font-size: 0.8125rem;
 }
 
 .laudi-empty-inline {
