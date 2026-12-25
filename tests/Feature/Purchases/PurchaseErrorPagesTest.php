@@ -31,6 +31,8 @@ class PurchaseErrorPagesTest extends TestCase
         $response->assertSee('Acesso não autorizado');
         $response->assertSee('Laudi Maison');
         $response->assertSee('Voltar à biblioteca');
+        $response->assertSee('Não tens acesso a esta área.');
+        $response->assertDontSee('Não tem acesso a esta compra ou comprovativo.');
         $response->assertDontSee('This action is unauthorized.');
     }
 

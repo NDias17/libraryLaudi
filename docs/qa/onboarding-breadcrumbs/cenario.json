@@ -1,0 +1,20 @@
+{
+    "gerado_em": "2026-12-25T02:50:51+01:00",
+    "palavra_passe": "qa-password",
+    "contas": {
+        "leitora": "leitora.onboarding@laudi.test",
+        "leitora_movimento_reduzido": "leitora.movimento@laudi.test",
+        "admin": "admin.onboarding@laudi.test",
+        "developer": "dev.onboarding@laudi.test"
+    },
+    "ebook": {
+        "id": 1,
+        "slug": "qa-onboarding",
+        "titulo": "Manual de QA — Onboarding",
+        "paginas": 3
+    },
+    "compra_detalhe": {
+        "id": 3,
+        "referencia": "LM-QA194003"
+    }
+}

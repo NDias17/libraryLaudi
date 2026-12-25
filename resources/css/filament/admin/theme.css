@@ -18,3 +18,51 @@
     --color-laudi-cocoa: #c2185b;
     --color-laudi-dark: #2e0f33;
 }
+
+@keyframes lm-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+}
+
+@keyframes lm-grow {
+    from {
+        clip-path: inset(0 100% 0 0);
+    }
+}
+
+.lm-enter {
+    animation: lm-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+.lm-press {
+    transition:
+        transform 120ms ease-out,
+        filter 120ms ease-out,
+        background-color 200ms ease-out,
+        border-color 200ms ease-out,
+        color 200ms ease-out;
+}
+
+.lm-press:active {
+    transform: scale(0.97);
+}
+
+.lm-progress-fill {
+    animation: lm-grow 700ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+
+    .lm-press:active {
+        transform: none;
+    }
+}
