@@ -32,8 +32,6 @@ Cada ecrã existe em `-mobile` (390×844) e `-desktop` (1280×900).
 - **Avisos:** o aviso depois de guardar uma nota não tapa a barra inferior.
 - **Fluxos:** erro de login em português, edição de nota e fim de sessão.
 
-As capturas das notas (`notas`, `nota-editar`) ainda mostram a paleta anterior à #192 e têm de ser refeitas depois de a #209 entrar em `dev`.
-
 O axe não substitui uma revisão com leitor de ecrã nem testes com utilizadoras; ambos ficam para a #196.
 
 ## Como repetir

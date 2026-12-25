@@ -12,6 +12,7 @@ declare(strict_types=1);
 use App\Enums\NoteColor;
 use App\Enums\UserRole;
 use App\Models\Coupon;
+use App\Models\CouponRule;
 use App\Models\Ebook;
 use App\Models\Favorite;
 use App\Models\Medal;
@@ -63,6 +64,7 @@ qaUser('Vera QA', 'vazia@qa.test', UserRole::Leitor);
 qaUser('Ana QA', 'admin@qa.test', UserRole::Admin);
 qaUser('Duarte QA', 'developer@qa.test', UserRole::Developer);
 
+$medals = Medal::query()->orderBy('id')->get();
 $titles = ['Livro QA A', 'Livro QA com um título comprido para testar a quebra de linha', 'Livro QA C'];
 
 foreach ($titles as $index => $title) {
@@ -85,7 +87,8 @@ foreach ($titles as $index => $title) {
             ->create(['page' => $position + 1, 'body' => 'Nota fictícia de QA.']);
     }
 
-    $coupon = Coupon::factory()->for($reader, 'user')->for($ebook);
+    $coupon = Coupon::factory()->for($reader, 'user')->for($ebook)
+        ->for(CouponRule::factory()->state(['minimum_medal_id' => $medals[$index]->id]));
     match ($index) {
         0 => $coupon->create(['code' => 'LM-QA191DISPONIVEL']),
         1 => $coupon->reserved()->create(['code' => 'LM-QA191RESERVADO']),
@@ -93,7 +96,6 @@ foreach ($titles as $index => $title) {
     };
 }
 
-$firstMedal = Medal::query()->orderBy('id')->firstOrFail();
-UserMedal::factory()->create(['user_id' => $reader->id, 'medal_id' => $firstMedal->id]);
+UserMedal::factory()->create(['user_id' => $reader->id, 'medal_id' => $medals[0]->id]);
 
 echo "Cenário de QA da #191 criado.\n";
