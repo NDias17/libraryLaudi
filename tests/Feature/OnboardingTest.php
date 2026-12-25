@@ -75,13 +75,38 @@ class OnboardingTest extends TestCase
             ->assertForbidden();
 
         $admin = User::factory()->admin()->create();
+        $developer = User::factory()->developer()->create();
 
         $this->actingAs($admin)
             ->post(route('onboarding.dismiss', User::ONBOARDING_READER_DASHBOARD))
             ->assertForbidden();
 
+        $this->actingAs($developer)
+            ->post(route('onboarding.dismiss', User::ONBOARDING_READER_DASHBOARD))
+            ->assertForbidden();
+
         $this->assertSame([], $reader->refresh()->dismissedOnboarding());
         $this->assertSame([], $admin->refresh()->dismissedOnboarding());
+        $this->assertSame([], $developer->refresh()->dismissedOnboarding());
+    }
+
+    public function test_staff_can_dismiss_the_reader_tips_and_it_is_persisted(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $developer = User::factory()->developer()->create();
+
+        $this->actingAs($admin)
+            ->postJson(route('onboarding.dismiss', User::ONBOARDING_READER_TIPS))
+            ->assertOk()
+            ->assertJsonPath('dismissed_onboarding', [User::ONBOARDING_READER_TIPS]);
+
+        $this->actingAs($developer)
+            ->postJson(route('onboarding.dismiss', User::ONBOARDING_READER_TIPS))
+            ->assertOk()
+            ->assertJsonPath('dismissed_onboarding', [User::ONBOARDING_READER_TIPS]);
+
+        $this->assertTrue($admin->refresh()->hasDismissedOnboarding(User::ONBOARDING_READER_TIPS));
+        $this->assertTrue($developer->refresh()->hasDismissedOnboarding(User::ONBOARDING_READER_TIPS));
     }
 
     public function test_staff_can_dismiss_the_panel_onboarding(): void

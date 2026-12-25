@@ -13,8 +13,9 @@ final class OnboardingController extends Controller
     /**
      * Guarda que a pessoa já fechou um bloco de onboarding.
      *
-     * Cada chave pertence a um papel: as dicas de leitora não são aceites para
-     * staff e o onboarding do painel não é aceite para leitoras.
+     * O onboarding do painel é exclusivo de staff e o da leitora é exclusivo
+     * de leitoras. A dica do leitor é uma preferência de UI e pode ser fechada
+     * por qualquer utilizador autenticado (incluindo staff em degustação).
      */
     public function __invoke(Request $request, string $key): RedirectResponse|JsonResponse
     {
@@ -31,7 +32,8 @@ final class OnboardingController extends Controller
         }
 
         $allowed = match ($key) {
-            User::ONBOARDING_READER_DASHBOARD, User::ONBOARDING_READER_TIPS => $user->role === UserRole::Leitor,
+            User::ONBOARDING_READER_DASHBOARD => $user->role === UserRole::Leitor,
+            User::ONBOARDING_READER_TIPS => true,
             User::ONBOARDING_STAFF_PANEL => $user->role->canAccessPanel(),
         };
 

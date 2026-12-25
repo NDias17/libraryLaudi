@@ -1021,7 +1021,7 @@ export default function Show({
                                     type="button"
                                     onClick={dismissReaderTips}
                                     aria-label="Fechar dica do leitor"
-                                    className="lm-press inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--reader-cocoa)] hover:bg-[var(--reader-sand)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--reader-cocoa)]"
+                                    className="lm-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--reader-cocoa)] hover:bg-[var(--reader-sand)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--reader-cocoa)]"
                                 >
                                     <CloseIcon className="h-4 w-4" />
                                 </button>

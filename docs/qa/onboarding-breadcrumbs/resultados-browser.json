@@ -1,5 +1,5 @@
 {
-  "gerado_em": "2026-12-25T01:51:44.536Z",
+  "gerado_em": "2026-12-25T02:08:28.588Z",
   "base": "http://127.0.0.1:8144",
   "cenarios": [
     {
@@ -21,6 +21,11 @@
       "name": "Breadcrumbs consistentes na área da conta",
       "status": "PASS",
       "detail": "Biblioteca, notas, cupões e perfil com item actual e ligação à conta"
+    },
+    {
+      "name": "Alvos de toque têm pelo menos 44 px",
+      "status": "PASS",
+      "detail": "breadcrumb 95×44 px; fechar dica 44×44 px; fechar aviso 44×44 px"
     },
     {
       "name": "Dica contextual do leitor aparece e fecha-se ao interagir",
@@ -53,6 +58,11 @@
       "detail": "Criar/editar Ebook e detalhe de compra com trilho; listas limpas"
     },
     {
+      "name": "Dica do leitor persiste para staff",
+      "status": "PASS",
+      "detail": "Admin fechou a dica e o estado persistiu no servidor"
+    },
+    {
       "name": "Onboarding do developer não menciona nem liga a compras",
       "status": "PASS",
       "detail": "Só passos de PDF/publicação; sem texto nem ligações de compras"
@@ -69,7 +79,7 @@
     "09-painel-onboarding-developer.png"
   ],
   "resumo": {
-    "total": 11,
+    "total": 13,
     "falhas": 0
   }
 }

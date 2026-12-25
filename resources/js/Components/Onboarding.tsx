@@ -1,4 +1,8 @@
-import { dismissOnboarding, rememberLocalDismissal } from '@/lib/onboarding';
+import {
+    dismissOnboarding,
+    hasLocalDismissal,
+    rememberLocalDismissal,
+} from '@/lib/onboarding';
 import type { PageProps } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import { useId, useState } from 'react';
@@ -37,7 +41,9 @@ export default function Onboarding({
 }: OnboardingProps) {
     const { auth, onboarding } = usePage<PageProps>().props;
     const persisted = onboarding.dismissed.includes(onboardingKey);
-    const [dismissed, setDismissed] = useState(false);
+    const [dismissed, setDismissed] = useState(
+        () => auth.user === null && hasLocalDismissal(onboardingKey),
+    );
     const headingId = useId();
 
     if (dismissed || persisted) {

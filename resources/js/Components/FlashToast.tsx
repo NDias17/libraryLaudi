@@ -83,7 +83,7 @@ export default function FlashToast() {
                                 current.filter((entry) => entry.id !== item.id),
                             );
                         }}
-                        className="lm-press -my-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/80 transition hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                        className="lm-press -my-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white/80 transition hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                         aria-label="Fechar aviso"
                     >
                         <svg

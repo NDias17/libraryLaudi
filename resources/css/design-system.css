@@ -555,6 +555,9 @@
     }
 
     .lm-breadcrumb a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
         color: var(--color-framboesa);
         font-weight: 600;
         text-decoration: none;

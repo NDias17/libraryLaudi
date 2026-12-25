@@ -33,32 +33,35 @@ existe sempre o trilho completo até à página actual. As páginas da conta usa
 | Saltar para o conteúdo é o primeiro alvo de teclado | PASS — Tab foca «Saltar para o conteúdo» e Enter salta para `#conteudo` |
 | Fechar onboarding de leitora persiste depois de recarregar | PASS — accionado com Enter; estado guardado no servidor |
 | Breadcrumbs consistentes na área da conta | PASS — Biblioteca, notas, cupões e perfil com item actual e ligação à conta |
+| Alvos de toque têm pelo menos 44 px | PASS — breadcrumb 95×44 px; fechar dica 44×44 px; fechar aviso 44×44 px |
 | Dica contextual do leitor aparece e fecha-se ao interagir | PASS — setas do teclado viram a página e escondem a dica |
 | Fecho explícito da dica do leitor persiste | PASS — fechada com botão e persistida no servidor |
 | Movimento reduzido desliga animações e transições | PASS — `animation: none` e transições a `0s` |
 | Onboarding de admin mostra upload → publicar → compras | PASS — três passos reais visíveis no painel |
 | Onboarding de admin fecha e persiste | PASS — fechado com teclado e persistido no servidor |
 | Breadcrumbs do painel nas páginas aninhadas e escondidos nas listas | PASS — criar/editar Ebook e detalhe de compra com trilho; listas limpas |
+| Dica do leitor persiste para staff | PASS — admin fechou a dica e o estado persistiu no servidor |
 | Onboarding do developer não menciona nem liga a compras | PASS — só passos de PDF/publicação |
 
-Resultado completo: **11/11 PASS** — [`resultados-browser.json`](resultados-browser.json).
+Resultado completo: **13/13 PASS** — [`resultados-browser.json`](resultados-browser.json).
 Os dados das contas e do cenário estão em [`cenario.json`](cenario.json).
 
 ## Resultados técnicos
 
 | Verificação | Resultado |
 | --- | --- |
-| Matriz de browser (Playwright/Chromium) | **11/11 PASS** |
-| Suite completa (`php artisan test`) | **554 testes: 539 passados, 15 skipped** (3343 asserções) |
+| Matriz de browser (Playwright/Chromium) | **13/13 PASS** |
+| Suite completa (`php artisan test`) | **555 testes: 540 passados, 15 skipped** (3351 asserções) |
 | PHPStan (`./vendor/bin/phpstan analyse`) | 0 erros |
 | Pint (`./vendor/bin/pint --test`) | Verde |
 | TypeScript (`npm run typecheck`) | Verde |
 | ESLint / Prettier / build (cliente + SSR) | Verdes |
 
 Os testes cobrem ainda: persistência de dismissal por utilizador, chaves de
-onboarding independentes, validação de chaves, isolamento entre leitoras,
-onboarding de admin/developer no widget Filament, breadcrumbs explícitos nas
-páginas do painel e a copy neutra da página 403.
+onboarding independentes, validação de chaves, fecho da dica do leitor por
+staff (admin e developer), isolamento entre leitoras, onboarding de
+admin/developer no widget Filament, breadcrumbs explícitos nas páginas do
+painel e a copy neutra da página 403.
 
 ## Como foi gerado
 

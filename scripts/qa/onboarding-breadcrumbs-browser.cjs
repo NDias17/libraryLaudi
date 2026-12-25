@@ -140,6 +140,18 @@ async function breadcrumbLabels(page, selector = 'nav[aria-label="Navegação es
     );
 }
 
+async function targetBox(locator, label) {
+    const box = await locator.boundingBox();
+    assert(box !== null, `${label}: alvo sem caixa visível`);
+
+    const width = Math.round(box.width);
+    const height = Math.round(box.height);
+
+    assert(width >= 44 && height >= 44, `${label}: alvo ${width}×${height} px (mínimo 44×44)`);
+
+    return `${label} ${width}×${height} px`;
+}
+
 (async () => {
     fs.mkdirSync(OUT, { recursive: true });
 
@@ -262,6 +274,37 @@ async function breadcrumbLabels(page, selector = 'nav[aria-label="Navegação es
         );
 
         return 'Biblioteca, notas, cupões e perfil com item actual e ligação à conta';
+    });
+
+    await check('Alvos de toque têm pelo menos 44 px', async () => {
+        await openApp(reader, '/minha-biblioteca', 'A minha biblioteca');
+        const breadcrumbTarget = await targetBox(
+            reader.locator('nav[aria-label="Navegação estrutural"] a').first(),
+            'breadcrumb',
+        );
+
+        await openApp(reader, `/leitor/${SCENARIO.ebook.slug}/1`, 'Manual de QA');
+        const tip = reader.locator('aside[aria-label="Dica do leitor"]');
+        await tip.waitFor({ state: 'visible', timeout: 60000 });
+        const tipCloseTarget = await targetBox(
+            tip.getByRole('button', { name: 'Fechar dica do leitor' }),
+            'fechar dica',
+        );
+
+        await openApp(reader, `/biblioteca/${SCENARIO.ebook.slug}`, 'Manual de QA');
+        await reader
+            .locator(
+                'button[aria-label="Adicionar aos favoritos"], button[aria-label="Remover dos favoritos"]',
+            )
+            .first()
+            .click();
+        const toastClose = reader.getByRole('button', { name: 'Fechar aviso' });
+        await toastClose.waitFor({ state: 'visible', timeout: 30000 });
+        const toastTarget = await targetBox(toastClose, 'fechar aviso');
+        await toastClose.click();
+        await toastClose.waitFor({ state: 'hidden', timeout: 10000 });
+
+        return `${breadcrumbTarget}; ${tipCloseTarget}; ${toastTarget}`;
     });
 
     await check('Dica contextual do leitor aparece e fecha-se ao interagir', async () => {
@@ -423,6 +466,32 @@ async function breadcrumbLabels(page, selector = 'nav[aria-label="Navegação es
         await shot(admin, '07-painel-breadcrumbs-compra.png');
 
         return 'Criar/editar Ebook e detalhe de compra com trilho; listas limpas';
+    });
+
+    await check('Dica do leitor persiste para staff', async () => {
+        await openApp(admin, `/leitor/${SCENARIO.ebook.slug}/1`, 'Manual de QA');
+        const tip = admin.locator('aside[aria-label="Dica do leitor"]');
+        await tip.waitFor({ state: 'visible', timeout: 60000 });
+
+        const dismissed = admin.waitForResponse(
+            (response) =>
+                response.url().includes('/onboarding/reader-tips/dismiss') &&
+                response.request().method() === 'POST',
+        );
+        await tip.getByRole('button', { name: 'Fechar dica do leitor' }).click();
+        const response = await dismissed;
+        assert(response.ok(), `Pedido de fecho da dica falhou: ${response.status()}`);
+        await tip.waitFor({ state: 'hidden', timeout: 10000 });
+
+        await admin.reload({ waitUntil: 'domcontentloaded' });
+        await admin.waitForSelector('.reader-root');
+        await admin.waitForTimeout(600);
+        assert(
+            !(await tip.isVisible().catch(() => false)),
+            'Dica voltou a aparecer para staff depois de recarregar',
+        );
+
+        return 'Admin fechou a dica e o estado persistiu no servidor';
     });
 
     await adminContext.close();
