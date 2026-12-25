@@ -2,10 +2,12 @@ import type { HTMLAttributes } from 'react';
 
 interface ToastProps extends HTMLAttributes<HTMLDivElement> {
     live?: 'polite' | 'assertive' | 'off';
+    role?: 'status' | 'alert';
 }
 
 export default function Toast({
     live = 'polite',
+    role = 'status',
     className = '',
     children,
     ...props
@@ -13,7 +15,7 @@ export default function Toast({
     return (
         <div
             {...props}
-            role="status"
+            role={role}
             aria-live={live}
             className={`lm-toast ${className}`}
         >

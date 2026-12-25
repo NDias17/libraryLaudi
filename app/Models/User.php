@@ -19,6 +19,7 @@ use Illuminate\Notifications\Notifiable;
 
 /**
  * @property UserRole $role
+ * @property array<int, string>|null $onboarding_dismissed
  */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -26,6 +27,21 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    public const ONBOARDING_READER_DASHBOARD = 'reader-dashboard';
+
+    public const ONBOARDING_READER_TIPS = 'reader-tips';
+
+    public const ONBOARDING_STAFF_PANEL = 'staff-panel';
+
+    /**
+     * @var array<int, string>
+     */
+    public const ONBOARDING_KEYS = [
+        self::ONBOARDING_READER_DASHBOARD,
+        self::ONBOARDING_READER_TIPS,
+        self::ONBOARDING_STAFF_PANEL,
+    ];
 
     /**
      * Get the attributes that should be cast.
@@ -38,7 +54,40 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'role' => UserRole::class,
+            'onboarding_dismissed' => 'array',
         ];
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function dismissedOnboarding(): array
+    {
+        $keys = $this->onboarding_dismissed;
+
+        if (! is_array($keys)) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            $keys,
+            fn (mixed $key): bool => is_string($key) && in_array($key, self::ONBOARDING_KEYS, true),
+        ));
+    }
+
+    public function hasDismissedOnboarding(string $key): bool
+    {
+        return in_array($key, $this->dismissedOnboarding(), true);
+    }
+
+    public function dismissOnboarding(string $key): void
+    {
+        if (in_array($key, $this->dismissedOnboarding(), true)) {
+            return;
+        }
+
+        $this->onboarding_dismissed = [...$this->dismissedOnboarding(), $key];
+        $this->save();
     }
 
     public function canAccessPanel(Panel $panel): bool

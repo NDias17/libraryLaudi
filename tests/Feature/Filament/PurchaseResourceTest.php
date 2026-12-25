@@ -42,6 +42,21 @@ class PurchaseResourceTest extends TestCase
             ->assertOk();
     }
 
+    public function test_the_purchase_detail_shows_breadcrumbs(): void
+    {
+        $purchase = Purchase::factory()->create(['reference_code' => 'LM-DETALHE']);
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->get('/painel/purchases/'.$purchase->id)
+            ->assertOk()
+            ->assertSeeInOrder(['Painel', 'Compras', 'LM-DETALHE']);
+    }
+
+    public function test_the_purchases_list_has_no_breadcrumbs(): void
+    {
+        $this->assertSame([], (new ListPurchases)->getBreadcrumbs());
+    }
+
     public function test_a_reader_cannot_access_the_panel(): void
     {
         $this->actingAs(User::factory()->create())

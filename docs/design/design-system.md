@@ -147,12 +147,14 @@ Componentes Breeze existentes foram alinhados com o sistema:
 
 Resolvido na #192: cores e nomes das notas apresentados na interface são Rosa,
 Pêssego, Framboesa e Ameixa; os valores persistidos mantêm-se inalterados.
-O título do Ebook também ocupa o centro do HUD do leitor.
+O título do Ebook também ocupa o centro do HUD do leitor. O cancelamento usa o
+alertdialog desenhado na issue: mantém os textos exactos do aviso e esclarece
+que um cupão libertado não se aplica à nova compra.
 
 Continuam por validar antes de implementar:
 
-- Textos auxiliares de recuperar/verificar email, aviso de cancelamento,
-  textos de erros/diálogos/emails e textos legais/FAQ da Laura.
+- Textos auxiliares de recuperar/verificar email, textos de erros e outros
+  diálogos/emails, e textos legais/FAQ da Laura.
 - Nova secção «Os meus livros» na biblioteca e cancelamento de compra antes
   da aprovação (alterações de servidor/produto; ver handoff, issues 1 e 2).
 - Estrutura da nova página inicial e quais os campos do módulo de conteúdo

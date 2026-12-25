@@ -1,3 +1,5 @@
+import Breadcrumbs from '@/Components/Breadcrumbs';
+import FlashToast from '@/Components/FlashToast';
 import type { PageProps } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { FormEvent, useEffect, useState } from 'react';
@@ -98,6 +100,7 @@ export default function Index({
     colors,
     filters,
     library_url,
+    dashboard_url,
 }: NotesIndexProps) {
     const [loading, setLoading] = useState(false);
     const [loadError, setLoadError] = useState(false);
@@ -143,6 +146,8 @@ export default function Index({
         <div className="reader-root min-h-[100dvh] pb-10">
             <Head title="As minhas notas" />
 
+            <FlashToast />
+
             <header className="reader-hud sticky top-0 z-20 border-b px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
                 <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-3">
                     <Link
@@ -171,7 +176,15 @@ export default function Index({
                 </div>
             </header>
 
-            <main className="mx-auto w-full max-w-2xl px-4 pt-4">
+            <main className="lm-enter mx-auto w-full max-w-2xl px-4 pt-4">
+                <Breadcrumbs
+                    className="mb-3"
+                    items={[
+                        { label: 'A minha conta', href: dashboard_url },
+                        { label: 'As minhas notas' },
+                    ]}
+                />
+
                 <section aria-label="Filtros" className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
                         <label className="relative inline-flex min-h-11 items-center">
@@ -562,7 +575,7 @@ function EditNoteDialog({
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#2A1C13]/30 p-0 sm:items-center sm:p-4">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--color-ameixa)]/30 p-0 sm:items-center sm:p-4">
             <div
                 role="dialog"
                 aria-modal="true"
@@ -721,7 +734,7 @@ function DeleteNoteDialog({
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#2A1C13]/30 p-0 sm:items-center sm:p-4">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--color-ameixa)]/30 p-0 sm:items-center sm:p-4">
             <div
                 role="alertdialog"
                 aria-modal="true"

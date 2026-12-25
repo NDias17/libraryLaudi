@@ -1,6 +1,11 @@
 import MedalCelebration, {
     type CelebrationMedal,
 } from '@/Components/Reading/MedalCelebration';
+import {
+    dismissOnboarding,
+    hasLocalDismissal,
+    rememberLocalDismissal,
+} from '@/lib/onboarding';
 import type { PageProps } from '@/types';
 import type { PageReadResponse, RhythmState } from '@/types/reading';
 import { Head, Link, router, usePage } from '@inertiajs/react';
@@ -86,7 +91,7 @@ export default function Show({
     secondsPerPage,
     medalsUrl,
 }: ReaderShowProps) {
-    const { auth } = usePage<PageProps>().props;
+    const { auth, onboarding } = usePage<PageProps>().props;
     const reducedMotion = useReducedMotion();
     const availableWidth = useViewportWidth();
     const libraryUrl =
@@ -128,6 +133,12 @@ export default function Show({
     const [noteError, setNoteError] = useState<string | null>(null);
     const [rhythm, setRhythm] = useState<RhythmState | null>(initialRhythm);
     const [rhythmToast, setRhythmToast] = useState<string | null>(null);
+    const [tipsDismissedLocally, setTipsDismissedLocally] = useState(
+        () => auth.user === null && hasLocalDismissal('reader-tips'),
+    );
+    const [tipsHidden, setTipsHidden] = useState(false);
+    const tipsDismissed =
+        tipsDismissedLocally || onboarding.dismissed.includes('reader-tips');
     const [activityTick, setActivityTick] = useState(0);
     const [celebration, setCelebration] = useState<CelebrationMedal[] | null>(
         null,
@@ -137,6 +148,20 @@ export default function Show({
     const rhythmToastTimer = useRef<number | null>(null);
 
     const canNote = auth.user !== null && auth.user.role === 'leitor';
+
+    const dismissReaderTips = useCallback(() => {
+        setTipsDismissedLocally(true);
+
+        if (auth.user !== null) {
+            void dismissOnboarding('reader-tips').catch(() => {
+                // A dica fica fechada nesta visita mesmo se a rede falhar.
+            });
+
+            return;
+        }
+
+        rememberLocalDismissal('reader-tips');
+    }, [auth.user]);
 
     const openNotes = useCallback(() => {
         setSelection(null);
@@ -215,6 +240,8 @@ export default function Show({
 
     const goToPage = useCallback(
         (page: number) => {
+            setTipsHidden(true);
+
             if (maxAccessiblePage < 1) {
                 setCanRead(false);
                 setControlsOpen(false);
@@ -264,6 +291,8 @@ export default function Show({
 
     const handleSwipe = useCallback(
         (direction: 'next' | 'prev') => {
+            setTipsHidden(true);
+
             if (selection !== null || draft !== null || zoom > MIN_ZOOM) {
                 return;
             }
@@ -349,7 +378,13 @@ export default function Show({
                 return;
             }
 
-            setSelection(normalizeSelection(window.getSelection()));
+            const nextSelection = normalizeSelection(window.getSelection());
+
+            if (nextSelection !== null) {
+                setTipsHidden(true);
+            }
+
+            setSelection(nextSelection);
             setNoteError(null);
         };
 
@@ -808,39 +843,42 @@ export default function Show({
                     <span className="hidden sm:inline">Biblioteca</span>
                 </Link>
 
-                {rhythm !== null && rhythm.current_streak > 0 ? (
-                    <span
-                        className="inline-flex min-h-9 items-center gap-1 rounded-full border border-[var(--reader-sand)] bg-[var(--reader-sand)]/70 px-2.5 text-[10px] font-bold whitespace-nowrap text-[var(--reader-cocoa)]"
-                        aria-label={`Sequência de ${rhythm.current_streak} dias. Hoje: ${cappedPagesToday(rhythm)} páginas.`}
-                    >
-                        <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.6"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            className="h-3 w-3"
-                            aria-hidden="true"
-                        >
-                            <path d="M12.2 3.2c.4 3.3-2.4 4.3-2.4 6.6 0 1.1.7 1.8 1.5 1.8 1.2 0 1.7-1.2 1.4-2.6 2.1 1.3 3.5 3.5 3.5 5.8A5.2 5.2 0 0 1 11 20a5.7 5.7 0 0 1-5.7-5.7c0-4 3.3-6.2 6.9-11.1Z" />
-                        </svg>
-                        {rhythm.current_streak} dias
-                    </span>
-                ) : (
-                    <p
-                        className="font-reader-display min-w-0 flex-1 truncate px-2 text-center text-sm font-semibold sm:text-base"
-                        title={ebook.title}
-                    >
-                        {ebook.title}
-                    </p>
-                )}
-
-                <div
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--reader-sand)] bg-[var(--reader-sand)] text-[11px] font-bold text-[var(--reader-cocoa)]"
-                    aria-label={userName ? `Sessão de ${userName}` : 'Leitor'}
+                <p
+                    className="font-reader-display min-w-0 flex-1 truncate px-2 text-center text-sm font-semibold sm:text-base"
+                    title={ebook.title}
                 >
-                    {initials}
+                    {ebook.title}
+                </p>
+
+                <div className="flex shrink-0 items-center gap-2">
+                    {rhythm !== null && rhythm.current_streak > 0 && (
+                        <span
+                            className="inline-flex min-h-9 items-center gap-1 rounded-full border border-[var(--reader-sand)] bg-[var(--reader-sand)]/70 px-2 text-[10px] font-bold whitespace-nowrap text-[var(--reader-cocoa)] sm:px-2.5"
+                            aria-label={`Sequência de ${rhythm.current_streak} dias. Hoje: ${cappedPagesToday(rhythm)} páginas.`}
+                        >
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.6"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                className="h-3 w-3"
+                                aria-hidden="true"
+                            >
+                                <path d="M12.2 3.2c.4 3.3-2.4 4.3-2.4 6.6 0 1.1.7 1.8 1.5 1.8 1.2 0 1.7-1.2 1.4-2.6 2.1 1.3 3.5 3.5 3.5 5.8A5.2 5.2 0 0 1 11 20a5.7 5.7 0 0 1-5.7-5.7c0-4 3.3-6.2 6.9-11.1Z" />
+                            </svg>
+                            {rhythm.current_streak} dias
+                        </span>
+                    )}
+                    <div
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--reader-sand)] bg-[var(--reader-sand)] text-[11px] font-bold text-[var(--reader-cocoa)]"
+                        aria-label={
+                            userName ? `Sessão de ${userName}` : 'Leitor'
+                        }
+                    >
+                        {initials}
+                    </div>
                 </div>
             </header>
 
@@ -967,6 +1005,35 @@ export default function Show({
                         />
                     </div>
                 )}
+
+                {canRead &&
+                    !tipsDismissed &&
+                    !tipsHidden &&
+                    selection === null &&
+                    draft === null &&
+                    !controlsOpen &&
+                    !notesOpen && (
+                        <div className="pointer-events-none absolute inset-x-0 top-3 z-30 flex justify-center px-3">
+                            <aside
+                                aria-label="Dica do leitor"
+                                className="lm-enter pointer-events-auto flex max-w-lg items-start gap-3 rounded-2xl border border-[var(--reader-sand)] bg-[var(--reader-ivory)]/95 px-4 py-3 text-xs text-[var(--reader-ink)] shadow-md backdrop-blur"
+                            >
+                                <p className="leading-5">
+                                    {canUseNotes
+                                        ? 'Vira as páginas com as setas do teclado, os botões ou a deslizar. Selecciona texto para guardar uma nota.'
+                                        : 'Vira as páginas com os botões ou a deslizar. Usa as setas do teclado ← → para avançar e recuar.'}
+                                </p>
+                                <button
+                                    type="button"
+                                    onClick={dismissReaderTips}
+                                    aria-label="Fechar dica do leitor"
+                                    className="lm-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--reader-cocoa)] hover:bg-[var(--reader-sand)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--reader-cocoa)]"
+                                >
+                                    <CloseIcon className="h-4 w-4" />
+                                </button>
+                            </aside>
+                        </div>
+                    )}
             </main>
 
             {canRead && (
@@ -980,7 +1047,7 @@ export default function Show({
                         aria-valuenow={progressPercent}
                     >
                         <span
-                            className="block h-full bg-[var(--reader-cocoa)] transition-[width] duration-300 motion-reduce:transition-none"
+                            className="lm-progress-fill block h-full bg-[var(--reader-cocoa)] transition-[width] duration-300 motion-reduce:transition-none"
                             style={{ width: `${progressPercent}%` }}
                         />
                     </div>

@@ -1,3 +1,4 @@
+import Onboarding from '@/Components/Onboarding';
 import RhythmCard from '@/Components/Reading/RhythmCard';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { PageProps } from '@/types';
@@ -100,7 +101,7 @@ function CardLink({
     primary?: boolean;
     native?: boolean;
 }) {
-    const classes = `inline-flex min-h-11 items-center justify-center rounded-full px-4 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D] ${
+    const classes = `lm-press inline-flex min-h-11 items-center justify-center rounded-full px-4 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D] ${
         primary
             ? 'bg-[#513B2D] text-[#F9F5E9] hover:bg-[#2A1C13]'
             : 'border border-[#513B2D] text-[#513B2D] hover:bg-[#EFDFC6]'
@@ -144,7 +145,7 @@ export default function Dashboard({
             <Head title="A minha conta" />
 
             <div className="py-6 sm:py-8">
-                <div className="mx-auto max-w-5xl space-y-5 px-4 sm:px-6 lg:px-8">
+                <div className="lm-enter-stagger mx-auto max-w-5xl space-y-5 px-4 sm:px-6 lg:px-8">
                     <header>
                         <h1 className="font-serif text-3xl leading-tight font-semibold text-[#2A1C13] sm:text-4xl">
                             Olá, {firstName(auth.user.name)}.
@@ -153,6 +154,40 @@ export default function Dashboard({
                             O teu ritmo e a tua biblioteca.
                         </p>
                     </header>
+
+                    {isReader && (
+                        <Onboarding
+                            onboardingKey="reader-dashboard"
+                            title="Começa por aqui"
+                            description="Em quatro passos ficas a conhecer a tua área de leitura, sem pressa."
+                            steps={[
+                                {
+                                    title: 'A minha biblioteca',
+                                    description:
+                                        'Os livros comprados ficam aqui, com o progresso guardado.',
+                                },
+                                {
+                                    title: 'As minhas notas',
+                                    description:
+                                        'Selecciona texto no leitor para guardar trechos e notas por página.',
+                                },
+                                {
+                                    title: 'As minhas medalhas',
+                                    description:
+                                        'Cada página lida conta para a sequência e para as medalhas.',
+                                },
+                                {
+                                    title: 'Os meus cupões',
+                                    description:
+                                        'Os benefícios para novos lançamentos ficam na tua carteira.',
+                                },
+                            ]}
+                            action={{
+                                label: 'Explorar o catálogo',
+                                href: dashboard.urls.catalog,
+                            }}
+                        />
+                    )}
 
                     {isReader && (
                         <>

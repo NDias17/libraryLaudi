@@ -541,12 +541,23 @@
         flex-wrap: wrap;
         align-items: center;
         gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
         color: var(--color-secundario);
         font-size: 14px;
         line-height: 1.4;
     }
 
+    .lm-breadcrumb li {
+        display: inline-flex;
+        align-items: center;
+    }
+
     .lm-breadcrumb a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
         color: var(--color-framboesa);
         font-weight: 600;
         text-decoration: none;
@@ -555,6 +566,28 @@
     .lm-breadcrumb a:hover {
         color: var(--color-ameixa);
         text-decoration: underline;
+    }
+
+    .lm-breadcrumb [aria-current='page'] {
+        color: var(--color-ameixa);
+        font-weight: 700;
+    }
+
+    .lm-press {
+        transition:
+            transform var(--lm-duration-press) ease-out,
+            filter var(--lm-duration-press) ease-out,
+            background-color 200ms ease-out,
+            border-color 200ms ease-out,
+            color 200ms ease-out;
+    }
+
+    .lm-press:active {
+        transform: scale(0.97);
+    }
+
+    .lm-progress-fill {
+        animation: lm-grow var(--lm-duration-progress) var(--lm-ease) backwards;
     }
 }
 
@@ -568,7 +601,13 @@
     }
 
     .lm-btn:active,
-    .lm-icon-btn:active {
+    .lm-icon-btn:active,
+    .lm-press:active {
         transform: none;
+    }
+
+    .lm-progress > span,
+    .lm-progress-fill {
+        animation: none !important;
     }
 }

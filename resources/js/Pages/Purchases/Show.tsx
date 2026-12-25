@@ -1,6 +1,14 @@
+import Breadcrumbs from '@/Components/Breadcrumbs';
+import FlashToast from '@/Components/FlashToast';
 import { PageProps } from '@/types';
+import {
+    Description,
+    Dialog,
+    DialogPanel,
+    DialogTitle,
+} from '@headlessui/react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { FormEvent, useState } from 'react';
+import { FormEvent, useRef, useState } from 'react';
 
 interface PurchaseDetail {
     reference_code: string;
@@ -15,7 +23,6 @@ interface PurchaseDetail {
     expires_at: string | null;
     can_submit_proof: boolean;
     is_approved: boolean;
-    cancel_url: string | null;
 }
 
 interface EbookSummary {
@@ -48,6 +55,7 @@ type PurchaseProps = PageProps<{
     payment: PaymentConfig;
     proof_max_kb: number;
     store_proof_url: string;
+    cancel_url: string | null;
     book_url: string;
     library_url: string;
     reader_url: string | null;
@@ -291,6 +299,7 @@ function StatusFlow({ status }: { status: string }) {
 
 export default function Show({
     book_url,
+    cancel_url,
     ebook,
     flash,
     library_url,
@@ -306,6 +315,9 @@ export default function Show({
     }>({
         proof: null,
     });
+    const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
+    const [cancelSubmitting, setCancelSubmitting] = useState(false);
+    const keepPurchaseRef = useRef<HTMLButtonElement | null>(null);
 
     const phone = payment.phone?.trim() || null;
     const iban = payment.iban?.trim() || null;
@@ -340,17 +352,25 @@ export default function Show({
     };
 
     const cancelPurchase = (): void => {
-        if (purchase.cancel_url === null) {
+        if (cancel_url === null) {
             return;
         }
 
-        if (
-            window.confirm(
-                'Cancelar esta compra? Se já pagaste, fala com o concierge antes de cancelar.',
-            )
-        ) {
-            router.post(purchase.cancel_url);
+        setCancelDialogOpen(true);
+    };
+
+    const confirmCancelPurchase = (): void => {
+        if (cancel_url === null || cancelSubmitting) {
+            return;
         }
+
+        router.post(cancel_url, undefined, {
+            preserveScroll: true,
+            onStart: () => setCancelSubmitting(true),
+            onSuccess: () => setCancelDialogOpen(false),
+            onError: () => setCancelDialogOpen(false),
+            onFinish: () => setCancelSubmitting(false),
+        });
     };
 
     return (
@@ -358,6 +378,7 @@ export default function Show({
             <Head title={`Compra — ${ebook.title}`} />
 
             <div className="min-h-screen bg-[var(--color-suave)] text-[var(--color-ameixa)]">
+                <FlashToast />
                 <header className="border-b border-[var(--color-linha)] bg-[var(--color-branco)]/95 backdrop-blur">
                     <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
                         <Link
@@ -377,6 +398,20 @@ export default function Show({
                 </header>
 
                 <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+                    <Breadcrumbs
+                        className="mb-6"
+                        items={[
+                            {
+                                label: 'A minha conta',
+                                href: route('dashboard'),
+                            },
+                            {
+                                label: 'A minha biblioteca',
+                                href: route('library.index'),
+                            },
+                            { label: `Compra ${purchase.reference_code}` },
+                        ]}
+                    />
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <Link
                             href={book_url}
@@ -453,7 +488,7 @@ export default function Show({
                         )}
                         {purchase.can_submit_proof && (
                             <a
-                                href="#proof"
+                                href="#comprovativo"
                                 className="lm-btn lm-btn-secondary mt-4"
                             >
                                 {purchase.status === 'rejeitada'
@@ -597,7 +632,7 @@ export default function Show({
                     )}
 
                     <section
-                        id="proof"
+                        id="comprovativo"
                         className="lm-card mt-6 bg-white p-4 sm:p-6"
                     >
                         <h2 className="lm-title-section">
@@ -736,11 +771,11 @@ export default function Show({
                                 </p>
                             )}
 
-                            {purchase.cancel_url !== null && (
+                            {cancel_url !== null && (
                                 <button
                                     type="button"
                                     onClick={cancelPurchase}
-                                    className="lm-btn lm-btn-secondary lm-btn-sm mt-4"
+                                    className="lm-btn lm-btn-secondary lm-btn-sm mt-4 mr-4"
                                 >
                                     Cancelar compra
                                 </button>
@@ -763,6 +798,69 @@ export default function Show({
                     </p>
                 </main>
             </div>
+
+            <Dialog
+                open={cancelDialogOpen}
+                onClose={() => {
+                    if (!cancelSubmitting) {
+                        setCancelDialogOpen(false);
+                    }
+                }}
+                initialFocus={keepPurchaseRef}
+                role="alertdialog"
+                aria-labelledby="cancel-purchase-title"
+                aria-describedby="cancel-purchase-description"
+                className="relative z-[70]"
+            >
+                <div
+                    className="fixed inset-0 bg-[var(--color-ameixa)]/50"
+                    aria-hidden="true"
+                />
+                <div className="fixed inset-0 flex items-end justify-center overflow-y-auto sm:items-center sm:p-4">
+                    <DialogPanel className="relative w-full rounded-t-[28px] bg-white p-5 text-[var(--color-ameixa)] shadow-[0_24px_50px_rgba(46,15,51,0.18)] sm:max-w-md sm:rounded-[28px] sm:p-6">
+                        <DialogTitle
+                            id="cancel-purchase-title"
+                            className="font-display text-xl font-bold"
+                        >
+                            Cancelar esta compra?
+                        </DialogTitle>
+                        <Description
+                            id="cancel-purchase-description"
+                            className="mt-3 text-sm leading-relaxed text-[var(--color-secundario)]"
+                        >
+                            Se já pagaste, fala com o concierge antes de
+                            cancelar.
+                        </Description>
+                        {purchase.coupon !== null && (
+                            <p className="mt-3 rounded-2xl bg-[var(--color-rubor)] p-3 text-sm leading-relaxed text-[var(--color-ameixa)]">
+                                Ao cancelar, o cupão deixa de ficar reservado e
+                                não será aplicado a uma nova compra.
+                            </p>
+                        )}
+                        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                            <button
+                                ref={keepPurchaseRef}
+                                type="button"
+                                onClick={() => setCancelDialogOpen(false)}
+                                disabled={cancelSubmitting}
+                                className="lm-btn lm-btn-secondary"
+                            >
+                                Manter compra
+                            </button>
+                            <button
+                                type="button"
+                                onClick={confirmCancelPurchase}
+                                disabled={cancelSubmitting}
+                                className="lm-btn lm-btn-primary"
+                            >
+                                {cancelSubmitting
+                                    ? 'A cancelar…'
+                                    : 'Sim, cancelar'}
+                            </button>
+                        </div>
+                    </DialogPanel>
+                </div>
+            </Dialog>
         </>
     );
 }

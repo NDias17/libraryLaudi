@@ -16,4 +16,14 @@ class ListEbooks extends ListRecords
             CreateAction::make(),
         ];
     }
+
+    /**
+     * As listas são o topo da secção e não precisam de breadcrumbs.
+     *
+     * @return array<string, string>
+     */
+    public function getBreadcrumbs(): array
+    {
+        return [];
+    }
 }

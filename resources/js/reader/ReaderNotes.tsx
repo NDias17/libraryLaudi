@@ -264,7 +264,7 @@ export function ReaderNotes({
     return (
         <>
             <div
-                className="fixed inset-0 z-40 bg-[#2A1C13]/30"
+                className="fixed inset-0 z-40 bg-[var(--color-ameixa)]/30"
                 onClick={handleClose}
                 aria-hidden="true"
             />

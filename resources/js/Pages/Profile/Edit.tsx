@@ -1,3 +1,4 @@
+import Breadcrumbs from '@/Components/Breadcrumbs';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { PageProps } from '@/types';
 import { Head } from '@inertiajs/react';
@@ -19,8 +20,18 @@ export default function Edit({
         >
             <Head title="Perfil" />
 
-            <div className="py-12">
-                <div className="mx-auto max-w-7xl space-y-6 sm:px-6 lg:px-8">
+            <div className="py-8 sm:py-12">
+                <div className="lm-enter-stagger mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
+                    <Breadcrumbs
+                        items={[
+                            {
+                                label: 'A minha conta',
+                                href: route('dashboard'),
+                            },
+                            { label: 'Perfil' },
+                        ]}
+                    />
+
                     <div className="bg-white p-4 shadow sm:rounded-lg sm:p-8 dark:bg-gray-800">
                         <UpdateProfileInformationForm
                             mustVerifyEmail={mustVerifyEmail}
