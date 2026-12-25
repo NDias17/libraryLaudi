@@ -144,7 +144,15 @@ class Ebook extends Model
      */
     public function effectivePageCount(): int
     {
-        $available = (int) ($this->pages()->max('number') ?? 0);
+        if ($this->relationLoaded('pages')) {
+            $available = (int) ($this->pages->max('number') ?? 0);
+        } elseif (array_key_exists('pages_max_number', $this->attributes)) {
+            // Carregado via `withMax('pages as pages_max_number', 'number')`
+            // nas listagens para evitar uma consulta por cartão.
+            $available = (int) ($this->attributes['pages_max_number'] ?? 0);
+        } else {
+            $available = (int) ($this->pages()->max('number') ?? 0);
+        }
 
         return $available > 0 ? $available : $this->page_count;
     }

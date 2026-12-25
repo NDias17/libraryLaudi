@@ -35,6 +35,8 @@ class HandleInertiaRequests extends Middleware
         'biblioteca/medalhas',
         'profile',
         'profile/*',
+        'termos',
+        'privacidade',
         'notas',
         'notas/*',
         'compras/*',

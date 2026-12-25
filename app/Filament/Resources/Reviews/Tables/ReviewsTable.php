@@ -17,9 +17,13 @@ final class ReviewsTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => auth()->user()?->isDeveloper() === true
-                ? $query->whereNull('hidden_at')
-                : $query)
+            ->modifyQueryUsing(function (Builder $query): Builder {
+                $query->with(['ebook', 'user']);
+
+                return auth()->user()?->isDeveloper() === true
+                    ? $query->whereNull('hidden_at')
+                    : $query;
+            })
             ->columns([
                 TextColumn::make('ebook.title')
                     ->label('Ebook')

@@ -72,6 +72,7 @@ final class LandingController extends Controller
         $books = Ebook::query()
             ->published()
             ->whereIn('slug', $wanted)
+            ->withMax('pages as pages_max_number', 'number')
             ->get()
             ->keyBy('slug');
 
@@ -91,6 +92,7 @@ final class LandingController extends Controller
     {
         return Ebook::query()
             ->published()
+            ->withMax('pages as pages_max_number', 'number')
             ->orderByDesc('published_at')
             ->orderBy('title')
             ->limit(3)
