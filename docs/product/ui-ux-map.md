@@ -244,7 +244,7 @@ Existem **vários shells visuais diferentes** na mesma aplicação:
 6. **FAQ**: perguntas em acordeão (4 por omissão, até 10); resposta vazia → «Resposta em preparação.»; usa `aria-expanded` e região.
 7. **Concierge / Contacto** (`#contacto`, fundo areia): eyebrow, título, texto, botão WhatsApp (se configurado) ou estado «Contacto em preparação», horário · localização.
 8. **CTA final**: título e dois botões (principal/secundário; autenticado vê conta/biblioteca).
-9. **Footer**: colunas Biblioteca (Livros em destaque, Catálogo, Como funciona), Ajuda (Contacto, A minha conta/Entrar), Legal (Termos, Privacidade); descrição; copyright; Instagram/WhatsApp condicionais; nota de conteúdo provisório se `provisional`.
+9. **Footer**: colunas Biblioteca (Livros em destaque, Catálogo, Como funciona), Ajuda (Contacto, Painel/A minha biblioteca/Entrar), Legal (Termos, Privacidade); descrição; copyright; Instagram/WhatsApp condicionais; nota de conteúdo provisório se `provisional`.
 
 **Estados:** conteúdo provisório/configurável; sem livros; sem avaliações (secção omitida); sem imagem; sem WhatsApp; FAQ sem resposta; preços por validar; flash não existe na landing.
 
@@ -333,7 +333,7 @@ Todas usam `GuestLayout` (actualmente cinza/indigo, sem marca além do wordmark)
   - **A minha biblioteca** (badge de contagem de favoritos): se há leitura em curso mostra «Continuar a ler», título, «Página X de Y», botão «Retomar leitura»; senão texto «Ainda não tens um livro em curso. Explorar o catálogo.»; botão «Abrir biblioteca».
   - Grid 2 col: **As minhas notas** (badge contagem; texto vazio/descrição; «Abrir notas») e **As minhas medalhas** (badge `X de Y`; texto; «Ver medalhas»).
   - **Os meus cupões** (badge contagem; texto; «Ver cupões»).
-- **Admin/Developer** não veem `/dashboard`: são redireccionados directamente para `/painel` (Filament); o link de conta do site aponta para `/painel`. O perfil de conta continua disponível em `/profile`.
+- **Admin/Developer** não veem `/dashboard`: são redireccionados directamente para `/painel` (Filament); o link de conta do site aponta para `/painel` e o perfil de staff vive em `/painel/profile`.
 - Componente `AccountCard` prevê estados `loading` (esqueleto), `error` (mensagem) e pronto; actualmente os dados chegam no servidor. `CardLink` é `<Link>` Inertia excepto `native` para o painel.
 - **Problemas/oportunidades:** barra de conta Breeze; cartões marfim dentro de fundo cinza; falta de contexto visual do ritmo/“dashboard” como página central; botões agrupados em cartões; textos repetitivos de estados vazios.
 
