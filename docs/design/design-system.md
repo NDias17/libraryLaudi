@@ -143,14 +143,14 @@ Componentes Breeze existentes foram alinhados com o sistema:
 - `resources/css/streak.css`: animações usam os tokens de movimento.
 - `resources/css/filament/admin/theme.css`: tokens e aliases do painel.
 
-## Pendências de produto (do handoff)
+## Estado das pendências de produto (do handoff)
 
-Estes pontos estão assinalados pelo designer como **por validar antes de
-implementar** e não foram alterados nesta issue de sistema visual:
+Resolvido na #192: cores e nomes das notas apresentados na interface são Rosa,
+Pêssego, Framboesa e Ameixa; os valores persistidos mantêm-se inalterados.
+O título do Ebook também ocupa o centro do HUD do leitor.
 
-- Novos nomes das cores das notas (Rosa, Pêssego, Framboesa, Ameixa) e o
-  respectivo mapeamento visual (#192); os valores guardados na base de dados
-  mantêm-se.
+Continuam por validar antes de implementar:
+
 - Textos auxiliares de recuperar/verificar email, aviso de cancelamento,
   textos de erros/diálogos/emails e textos legais/FAQ da Laura.
 - Nova secção «Os meus livros» na biblioteca e cancelamento de compra antes

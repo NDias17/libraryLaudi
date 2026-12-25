@@ -63,7 +63,7 @@ function formatDate(value: string | null): string {
 }
 
 function colorHex(color: NoteColorValue): string {
-    return NOTE_COLORS.find((item) => item.value === color)?.hex ?? '#EFDFC6';
+    return NOTE_COLORS.find((item) => item.value === color)?.hex ?? '#FF9A62';
 }
 
 function groupNotes(notes: ReaderNote[]): {

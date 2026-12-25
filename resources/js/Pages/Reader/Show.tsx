@@ -828,8 +828,11 @@ export default function Show({
                         {rhythm.current_streak} dias
                     </span>
                 ) : (
-                    <p className="shrink-0 text-[10px] font-bold tracking-[0.18em] uppercase">
-                        Leitor Ativo
+                    <p
+                        className="font-reader-display min-w-0 flex-1 truncate px-2 text-center text-sm font-semibold sm:text-base"
+                        title={ebook.title}
+                    >
+                        {ebook.title}
                     </p>
                 )}
 

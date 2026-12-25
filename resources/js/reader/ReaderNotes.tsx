@@ -66,7 +66,7 @@ function formatDate(value: string | null): string {
 }
 
 function colorFor(value: NoteColorValue): string {
-    return NOTE_COLORS.find((color) => color.value === value)?.hex ?? '#EFDFC6';
+    return NOTE_COLORS.find((color) => color.value === value)?.hex ?? '#FF9A62';
 }
 
 export function ReaderNotes({

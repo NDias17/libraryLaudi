@@ -71,9 +71,7 @@ Só mudam os nomes e as cores no ecrã. Os valores guardados na base de dados fi
 
 ## Por validar antes de implementar
 
-- Os novos nomes das cores das notas.
 - O botão «Ver o livro completo» no fim da degustação.
-- O título do livro no lugar de «Leitor Ativo».
 - O aviso de cancelamento da issue 2.
 - Os textos auxiliares de «Recuperar» e «Verificar email», e «A eliminação é permanente».
 - Os textos escritos para erros, diálogos e emails.
