@@ -39,6 +39,7 @@ class HandleInertiaRequests extends Middleware
         'privacidade',
         'notas',
         'notas/*',
+        'cupoes',
         'compras/*',
         'leitor/*',
         'favoritos/*',

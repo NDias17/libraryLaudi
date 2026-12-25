@@ -96,9 +96,34 @@ final class CachedHttpGateway extends HttpGateway
         if (
             ! empty($props['flash']['success'])
             || ! empty($props['flash']['error'])
-            || ! empty($props['errors'])
+            || $this->hasErrors($props['errors'] ?? null)
         ) {
             return false;
+        }
+
+        return true;
+    }
+
+    private function hasErrors(mixed $errors): bool
+    {
+        if ($errors === null || $errors === [] || $errors === '') {
+            return false;
+        }
+
+        if (is_object($errors)) {
+            if (method_exists($errors, 'isEmpty')) {
+                return ! $errors->isEmpty();
+            }
+
+            if ($errors instanceof \Countable) {
+                return count($errors) > 0;
+            }
+
+            if (method_exists($errors, 'count')) {
+                return $errors->count() > 0;
+            }
+
+            return count(get_object_vars($errors)) > 0;
         }
 
         return true;
