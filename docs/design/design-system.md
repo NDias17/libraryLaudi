@@ -6,8 +6,9 @@
 > [`docs/product/ui-ux-map.md`](../product/ui-ux-map.md).
 > Handoff: [`redesign-ronda-1-handoff.md`](redesign-ronda-1-handoff.md).
 > Artefactos finais do designer (ronda 1, corrigidos): [`redesign-ronda-1/`](redesign-ronda-1/)
-> — export completo com os artboards HTML, `canvas.json` e README; é material
-> de pré-visualização e não deve ser copiado para produção (ver avisos no README).
+> — artboards HTML, `canvas.json` e README; é material de pré-visualização e não
+> deve ser copiado para produção. O runtime de pré-visualização não é versionado
+> (licença/proveniência por esclarecer; ver README do arquivo).
 
 ## Paleta
 
@@ -118,7 +119,9 @@ Componentes Breeze existentes foram alinhados com o sistema:
   (16/32/48 px), `public/favicon-16.png`, `public/favicon-32x32.png`,
   `public/apple-touch-icon.png` (180 px), `public/icon-192.png`,
   `public/icon-512.png`, `public/icon-maskable-512.png` (fundo framboesa,
-  margem segura), `public/icon-maskable.svg` e `public/site.webmanifest`.
+  margem segura), `public/icon-maskable.svg` e `public/site.webmanifest`. O
+  `icon-maskable.svg` é o master vetorial do ícone maskable; o manifest usa o
+  PNG maskable por compatibilidade.
 - Linkados em `resources/views/app.blade.php` e `public/site.webmanifest`;
   cobertos por `tests/Feature/BrandAssetsTest.php`.
 

@@ -9,6 +9,3 @@
 /.github export-ignore
 CHANGELOG.md export-ignore
 .styleci.yml export-ignore
-
-# Runtime gerado dos artboards do designer: literais de template com espaços significativos.
-docs/design/redesign-ronda-1/_runtime/** -whitespace
