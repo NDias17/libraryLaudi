@@ -147,22 +147,19 @@ class DashboardTest extends TestCase
                 ->where('dashboard.continue.page', 2));
     }
 
-    public function test_staff_sees_the_panel_without_personal_reading_data(): void
+    public function test_staff_are_redirected_from_the_reader_dashboard_to_the_panel(): void
     {
         $admin = User::factory()->admin()->create();
-        $ebook = Ebook::factory()->published()->create();
+        Ebook::factory()->published()->create();
         Note::factory()->for($admin, 'user')->create();
 
         $this->actingAs($admin)
             ->get('/dashboard')
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Dashboard')
-                ->where('rhythm', null)
-                ->where('dashboard.library_count', 0)
-                ->where('dashboard.notes_count', 0)
-                ->where('dashboard.continue', null)
-                ->where('dashboard.urls.panel', route('filament.admin.pages.dashboard')));
+            ->assertRedirect(route('filament.admin.pages.dashboard'));
+
+        $this->actingAs(User::factory()->developer()->create())
+            ->get('/dashboard')
+            ->assertRedirect(route('filament.admin.pages.dashboard'));
     }
 
     public function test_a_guest_is_redirected_to_login(): void

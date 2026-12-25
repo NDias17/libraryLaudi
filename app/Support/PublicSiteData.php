@@ -44,10 +44,10 @@ final class PublicSiteData
             'register' => route('register'),
             'account' => $isReader
                 ? route('library.index')
-                : ($user instanceof User ? route('dashboard') : route('login')),
+                : ($user instanceof User ? route('filament.admin.pages.dashboard') : route('login')),
             'account_label' => $isReader
                 ? 'A minha biblioteca'
-                : ($user instanceof User ? 'A minha conta' : 'Entrar'),
+                : ($user instanceof User ? 'Painel' : 'Entrar'),
         ];
     }
 

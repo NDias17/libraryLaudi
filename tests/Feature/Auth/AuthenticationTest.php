@@ -30,6 +30,24 @@ class AuthenticationTest extends TestCase
         $response->assertRedirect(route('dashboard', absolute: false));
     }
 
+    public function test_staff_authenticate_directly_into_the_panel(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $developer = User::factory()->developer()->create();
+
+        $this->post('/login', [
+            'email' => $admin->email,
+            'password' => 'password',
+        ])->assertRedirect(route('filament.admin.pages.dashboard'));
+
+        $this->post('/logout');
+
+        $this->post('/login', [
+            'email' => $developer->email,
+            'password' => 'password',
+        ])->assertRedirect(route('filament.admin.pages.dashboard'));
+    }
+
     public function test_users_can_not_authenticate_with_invalid_password(): void
     {
         $user = User::factory()->create();

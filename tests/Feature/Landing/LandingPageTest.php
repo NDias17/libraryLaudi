@@ -245,7 +245,7 @@ class LandingPageTest extends TestCase
             );
     }
 
-    public function test_staff_are_sent_to_the_dashboard(): void
+    public function test_staff_are_sent_directly_to_the_panel(): void
     {
         $admin = User::factory()->admin()->create();
 
@@ -253,8 +253,8 @@ class LandingPageTest extends TestCase
             ->get(route('home'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->where('navigation.account', route('dashboard'))
-                ->where('navigation.account_label', 'A minha conta')
+                ->where('navigation.account', route('filament.admin.pages.dashboard'))
+                ->where('navigation.account_label', 'Painel')
             );
     }
 

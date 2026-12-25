@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Auth\Concerns\RedirectsAfterAuthentication;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -39,9 +40,17 @@ class AuthenticatedSessionController extends Controller
 
         $redirect = $this->safeRedirect($request->input('redirect'));
 
-        return $redirect !== null
-            ? redirect()->to($redirect)
-            : redirect()->intended(route('dashboard', absolute: false));
+        if ($redirect !== null) {
+            return redirect()->to($redirect);
+        }
+
+        $user = $request->user();
+
+        if ($user instanceof User && $user->role->canAccessPanel()) {
+            return redirect()->route('filament.admin.pages.dashboard');
+        }
+
+        return redirect()->intended(route('dashboard', absolute: false));
     }
 
     /**

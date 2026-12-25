@@ -13,6 +13,8 @@ por papel, com a mesma linguagem visual dos artboards da ronda 1
 editorial; o developer vê o estado técnico. Quem chega ao painel não deve ter
 de procurar a tarefa do dia no menu.
 
+O login de `admin`/`developer` (frontend `/login` ou `/painel/login`) entra directamente em `/painel`; `/dashboard` e os cartões pessoais ficam reservados à leitora. O link de conta do site para staff aponta para `/painel`.
+
 A implementação vive em `app/Filament/Pages/Dashboard.php`, nos widgets de
 `app/Filament/Widgets/` e no tema
 `resources/css/filament/admin/theme.css`. A visibilidade é decidida por
