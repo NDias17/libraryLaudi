@@ -1,3 +1,4 @@
+import FlashToast from '@/Components/FlashToast';
 import SkipLink from '@/Components/SkipLink';
 import BrandMark from '@/Components/ui/BrandMark';
 import { Link } from '@inertiajs/react';
@@ -19,6 +20,7 @@ export default function Guest({
     return (
         <div className="text-ameixa grid min-h-dvh bg-white lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
             <SkipLink />
+            <FlashToast />
 
             <aside className="bg-rubor hidden flex-col justify-between overflow-hidden p-12 lg:flex">
                 <Link

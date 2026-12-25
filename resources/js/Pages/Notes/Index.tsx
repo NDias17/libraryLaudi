@@ -1,3 +1,4 @@
+import Breadcrumbs from '@/Components/Breadcrumbs';
 import DangerButton from '@/Components/DangerButton';
 import Modal from '@/Components/Modal';
 import PrimaryButton from '@/Components/PrimaryButton';
@@ -142,6 +143,13 @@ export default function Index({
     return (
         <AuthenticatedLayout>
             <Head title="As minhas notas" />
+
+            <Breadcrumbs
+                items={[
+                    { label: 'A minha conta', href: route('dashboard') },
+                    { label: 'As minhas notas' },
+                ]}
+            />
 
             <PageHeader
                 eyebrow="A minha leitura"

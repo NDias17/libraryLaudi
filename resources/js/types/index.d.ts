@@ -16,4 +16,7 @@ export type PageProps<
         success: string | null;
         error: string | null;
     };
+    onboarding: {
+        dismissed: string[];
+    };
 };

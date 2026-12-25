@@ -1,3 +1,4 @@
+import Onboarding from '@/Components/Onboarding';
 import ReadingProgressBar from '@/Components/Reading/ReadingProgressBar';
 import RhythmCard from '@/Components/Reading/RhythmCard';
 import Badge from '@/Components/ui/Badge';
@@ -73,6 +74,40 @@ export default function Dashboard({
                     isReader ? 'O teu ritmo e a tua biblioteca.' : undefined
                 }
             />
+
+            {isReader && (
+                <Onboarding
+                    onboardingKey="reader-dashboard"
+                    title="Começa por aqui"
+                    description="Em quatro passos ficas a conhecer a tua área de leitura, sem pressa."
+                    steps={[
+                        {
+                            title: 'A minha biblioteca',
+                            description:
+                                'Os livros comprados ficam aqui, com o progresso guardado.',
+                        },
+                        {
+                            title: 'As minhas notas',
+                            description:
+                                'Selecciona texto no leitor para guardar trechos e notas por página.',
+                        },
+                        {
+                            title: 'As minhas medalhas',
+                            description:
+                                'Cada página lida conta para a sequência e para as medalhas.',
+                        },
+                        {
+                            title: 'Os meus cupões',
+                            description:
+                                'Os benefícios para novos lançamentos ficam na tua carteira.',
+                        },
+                    ]}
+                    action={{
+                        label: 'Explorar o catálogo',
+                        href: urls.catalog,
+                    }}
+                />
+            )}
 
             {isReader && (
                 <>

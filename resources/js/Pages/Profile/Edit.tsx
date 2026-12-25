@@ -1,4 +1,5 @@
 import LogoutButton from '@/Components/Account/LogoutButton';
+import Breadcrumbs from '@/Components/Breadcrumbs';
 import Card from '@/Components/ui/Card';
 import PageHeader from '@/Components/ui/PageHeader';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
@@ -15,6 +16,13 @@ export default function Edit({
     return (
         <AuthenticatedLayout>
             <Head title="Perfil" />
+
+            <Breadcrumbs
+                items={[
+                    { label: 'A minha conta', href: route('dashboard') },
+                    { label: 'Perfil' },
+                ]}
+            />
 
             <PageHeader
                 title="Perfil"

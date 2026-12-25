@@ -1,6 +1,11 @@
 import MedalCelebration, {
     type CelebrationMedal,
 } from '@/Components/Reading/MedalCelebration';
+import {
+    dismissOnboarding,
+    hasLocalDismissal,
+    rememberLocalDismissal,
+} from '@/lib/onboarding';
 import type { PageProps } from '@/types';
 import type { PageReadResponse, RhythmState } from '@/types/reading';
 import { Head, Link, router, usePage } from '@inertiajs/react';
@@ -86,7 +91,7 @@ export default function Show({
     secondsPerPage,
     medalsUrl,
 }: ReaderShowProps) {
-    const { auth } = usePage<PageProps>().props;
+    const { auth, onboarding } = usePage<PageProps>().props;
     const reducedMotion = useReducedMotion();
     const availableWidth = useViewportWidth();
     const libraryUrl =
@@ -128,6 +133,12 @@ export default function Show({
     const [noteError, setNoteError] = useState<string | null>(null);
     const [rhythm, setRhythm] = useState<RhythmState | null>(initialRhythm);
     const [rhythmToast, setRhythmToast] = useState<string | null>(null);
+    const [tipsDismissedLocally, setTipsDismissedLocally] = useState(
+        () => auth.user === null && hasLocalDismissal('reader-tips'),
+    );
+    const [tipsHidden, setTipsHidden] = useState(false);
+    const tipsDismissed =
+        tipsDismissedLocally || onboarding.dismissed.includes('reader-tips');
     const [activityTick, setActivityTick] = useState(0);
     const [celebration, setCelebration] = useState<CelebrationMedal[] | null>(
         null,
@@ -137,6 +148,20 @@ export default function Show({
     const rhythmToastTimer = useRef<number | null>(null);
 
     const canNote = auth.user !== null && auth.user.role === 'leitor';
+
+    const dismissReaderTips = useCallback(() => {
+        setTipsDismissedLocally(true);
+
+        if (auth.user !== null) {
+            void dismissOnboarding('reader-tips').catch(() => {
+                // A dica fica fechada nesta visita mesmo se a rede falhar.
+            });
+
+            return;
+        }
+
+        rememberLocalDismissal('reader-tips');
+    }, [auth.user]);
 
     const openNotes = useCallback(() => {
         setSelection(null);
@@ -215,6 +240,8 @@ export default function Show({
 
     const goToPage = useCallback(
         (page: number) => {
+            setTipsHidden(true);
+
             if (maxAccessiblePage < 1) {
                 setCanRead(false);
                 setControlsOpen(false);
@@ -264,6 +291,8 @@ export default function Show({
 
     const handleSwipe = useCallback(
         (direction: 'next' | 'prev') => {
+            setTipsHidden(true);
+
             if (selection !== null || draft !== null || zoom > MIN_ZOOM) {
                 return;
             }
@@ -349,7 +378,13 @@ export default function Show({
                 return;
             }
 
-            setSelection(normalizeSelection(window.getSelection()));
+            const nextSelection = normalizeSelection(window.getSelection());
+
+            if (nextSelection !== null) {
+                setTipsHidden(true);
+            }
+
+            setSelection(nextSelection);
             setNoteError(null);
         };
 
@@ -964,6 +999,35 @@ export default function Show({
                         />
                     </div>
                 )}
+
+                {canRead &&
+                    !tipsDismissed &&
+                    !tipsHidden &&
+                    selection === null &&
+                    draft === null &&
+                    !controlsOpen &&
+                    !notesOpen && (
+                        <div className="pointer-events-none absolute inset-x-0 top-3 z-30 flex justify-center px-3">
+                            <aside
+                                aria-label="Dica do leitor"
+                                className="lm-enter pointer-events-auto flex max-w-lg items-start gap-3 rounded-2xl border border-[var(--reader-sand)] bg-[var(--reader-ivory)]/95 px-4 py-3 text-xs text-[var(--reader-ink)] shadow-md backdrop-blur"
+                            >
+                                <p className="leading-5">
+                                    {canUseNotes
+                                        ? 'Vira as páginas com as setas do teclado, os botões ou a deslizar. Selecciona texto para guardar uma nota.'
+                                        : 'Vira as páginas com os botões ou a deslizar. Usa as setas do teclado ← → para avançar e recuar.'}
+                                </p>
+                                <button
+                                    type="button"
+                                    onClick={dismissReaderTips}
+                                    aria-label="Fechar dica do leitor"
+                                    className="lm-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--reader-cocoa)] hover:bg-[var(--reader-sand)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--reader-cocoa)]"
+                                >
+                                    <CloseIcon className="h-4 w-4" />
+                                </button>
+                            </aside>
+                        </div>
+                    )}
             </main>
 
             {canRead && (
@@ -977,7 +1041,7 @@ export default function Show({
                         aria-valuenow={progressPercent}
                     >
                         <span
-                            className="block h-full bg-[var(--reader-cocoa)] transition-[width] duration-300 motion-reduce:transition-none"
+                            className="lm-progress-fill block h-full bg-[var(--reader-cocoa)] transition-[width] duration-300 motion-reduce:transition-none"
                             style={{ width: `${progressPercent}%` }}
                         />
                     </div>

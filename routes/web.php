@@ -9,6 +9,7 @@ use App\Http\Controllers\LegalController;
 use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\MedalShelfController;
 use App\Http\Controllers\Notes\NoteController as NotesController;
+use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Purchases\PaymentProofController;
 use App\Http\Controllers\Purchases\PurchaseController;
@@ -71,6 +72,9 @@ if (app()->environment(['local', 'testing'])) {
 }
 
 Route::middleware('auth')->group(function () {
+    Route::post('/onboarding/{key}/dismiss', OnboardingController::class)
+        ->name('onboarding.dismiss');
+
     Route::get('/minha-biblioteca', [LibraryController::class, 'index'])
         ->name('library.index');
 

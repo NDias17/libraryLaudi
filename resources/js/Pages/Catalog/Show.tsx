@@ -281,7 +281,6 @@ export default function Show({
     coupon,
     ebook,
     favorite,
-    flash,
     library_url,
     navigation,
     provisional,
@@ -311,24 +310,6 @@ export default function Show({
                     <span aria-hidden="true">←</span>
                     Biblioteca
                 </Link>
-
-                {flash.success !== null && (
-                    <div
-                        role="status"
-                        className="font-landing-ui mt-4 rounded-xl border border-[#513B2D]/20 bg-[#EFDFC6] px-4 py-3 text-sm text-[#2A1C13]"
-                    >
-                        {flash.success}
-                    </div>
-                )}
-
-                {flash.error !== null && (
-                    <div
-                        role="alert"
-                        className="font-landing-ui mt-4 rounded-xl border border-[#513B2D]/30 bg-[#EFDFC6] px-4 py-3 text-sm text-[#2A1C13]"
-                    >
-                        {flash.error}
-                    </div>
-                )}
 
                 <div className="mt-6 grid gap-8 sm:grid-cols-[220px_minmax(0,1fr)] sm:gap-10 lg:grid-cols-[260px_minmax(0,1fr)]">
                     <div className="mx-auto w-48 sm:mx-0 sm:w-full">

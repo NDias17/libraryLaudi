@@ -1,3 +1,4 @@
+import Breadcrumbs from '@/Components/Breadcrumbs';
 import MedalIcon from '@/Components/Reading/MedalIcon';
 import ReadingProgressBar from '@/Components/Reading/ReadingProgressBar';
 import Badge from '@/Components/ui/Badge';
@@ -80,7 +81,7 @@ function MedalCard({ medal, isNext }: { medal: RhythmMedal; isNext: boolean }) {
     );
 }
 
-export default function Index({ rhythm }: MedalsProps) {
+export default function Index({ library_url, rhythm }: MedalsProps) {
     const nextMedal = rhythm.medals.find((medal) => !medal.earned);
     const summary = [
         {
@@ -104,6 +105,14 @@ export default function Index({ rhythm }: MedalsProps) {
     return (
         <AuthenticatedLayout>
             <Head title="As minhas medalhas" />
+
+            <Breadcrumbs
+                items={[
+                    { label: 'A minha conta', href: route('dashboard') },
+                    { label: 'A minha biblioteca', href: library_url },
+                    { label: 'As minhas medalhas' },
+                ]}
+            />
 
             <PageHeader
                 eyebrow="A minha leitura"

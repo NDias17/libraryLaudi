@@ -2,6 +2,7 @@ import {
     AccountBottomNav,
     AccountSidebar,
 } from '@/Components/Account/AccountNavigation';
+import FlashToast from '@/Components/FlashToast';
 import SkipLink from '@/Components/SkipLink';
 import BrandMark from '@/Components/ui/BrandMark';
 import { Link, usePage } from '@inertiajs/react';
@@ -11,8 +12,9 @@ export default function Authenticated({ children }: PropsWithChildren) {
     const user = usePage().props.auth.user;
 
     return (
-        <div className="bg-suave text-ameixa min-h-dvh pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0 lg:pl-72">
+        <div className="bg-suave text-ameixa min-h-dvh pb-(--lm-bottom-nav) [--lm-bottom-nav:calc(4.5rem+env(safe-area-inset-bottom))] lg:pl-72 lg:[--lm-bottom-nav:0px]">
             <SkipLink />
+            <FlashToast />
 
             <AccountSidebar user={user} />
 

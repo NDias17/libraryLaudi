@@ -1,3 +1,5 @@
+import Breadcrumbs from '@/Components/Breadcrumbs';
+import FlashToast from '@/Components/FlashToast';
 import { PageProps } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { FormEvent, useState } from 'react';
@@ -279,7 +281,6 @@ function StatusFlow({ status }: { status: string }) {
 export default function Show({
     book_url,
     ebook,
-    flash,
     library_url,
     payment,
     proof,
@@ -328,6 +329,8 @@ export default function Show({
             <Head title={`Compra — ${ebook.title}`} />
 
             <div className="min-h-screen bg-[#FFF8F5] text-[#392519]">
+                <FlashToast />
+
                 <header className="border-b border-[#E8D8CE] bg-[#FFF8F5]/95 backdrop-blur">
                     <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
                         <Link
@@ -346,7 +349,24 @@ export default function Show({
                     </div>
                 </header>
 
-                <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+                <main className="lm-enter-stagger mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+                    <Breadcrumbs
+                        className="mb-6"
+                        items={[
+                            {
+                                label: 'A minha conta',
+                                href: route('dashboard'),
+                            },
+                            {
+                                label: 'A minha biblioteca',
+                                href: route('library.index'),
+                            },
+                            {
+                                label: `Compra ${purchase.reference_code}`,
+                            },
+                        ]}
+                    />
+
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <Link
                             href={book_url}
@@ -374,24 +394,6 @@ export default function Show({
                         Finalize o seu investimento com rigor editorial e
                         validação concierge dedicada.
                     </p>
-
-                    {flash.success !== null && (
-                        <div
-                            role="status"
-                            className="mt-6 rounded-xl border border-[#C9D8C2] bg-[#EEF5EA] px-4 py-3 text-sm text-[#3E5A37]"
-                        >
-                            {flash.success}
-                        </div>
-                    )}
-
-                    {flash.error !== null && (
-                        <div
-                            role="alert"
-                            className="mt-6 rounded-xl border border-[#E7B8B1] bg-[#FBE3DF] px-4 py-3 text-sm text-[#8A3A32]"
-                        >
-                            {flash.error}
-                        </div>
-                    )}
 
                     <section className="mt-8 rounded-2xl border border-[#E8D8CE] bg-[#FFF1EA] p-4 sm:p-6">
                         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -614,7 +616,7 @@ export default function Show({
                                 <button
                                     type="submit"
                                     disabled={processing || data.proof === null}
-                                    className="mt-4 w-full rounded-md bg-[#392519] px-4 py-3 text-sm font-semibold text-[#FFF8F5] transition hover:bg-[#523E33] disabled:cursor-not-allowed disabled:bg-[#392519] disabled:opacity-50"
+                                    className="lm-press mt-4 w-full rounded-md bg-[#392519] px-4 py-3 text-sm font-semibold text-[#FFF8F5] transition hover:bg-[#523E33] disabled:cursor-not-allowed disabled:bg-[#392519] disabled:opacity-50"
                                 >
                                     {processing
                                         ? 'A submeter…'
@@ -661,7 +663,7 @@ export default function Show({
                             {purchase.is_approved && reader_url !== null && (
                                 <Link
                                     href={reader_url}
-                                    className="mt-4 inline-flex rounded-md bg-[#392519] px-4 py-2 text-sm font-semibold text-[#FFF8F5] transition hover:bg-[#523E33]"
+                                    className="lm-press mt-4 inline-flex rounded-md bg-[#392519] px-4 py-2 text-sm font-semibold text-[#FFF8F5] transition hover:bg-[#523E33]"
                                 >
                                     Ler Ebook
                                 </Link>

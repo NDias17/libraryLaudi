@@ -7,7 +7,7 @@ export default function ResponsiveNavLink({
     native = false,
     ...props
 }: InertiaLinkProps & { active?: boolean; native?: boolean }) {
-    const classes = `flex min-h-11 w-full items-center rounded-full px-4 ${
+    const classes = `lm-press flex min-h-11 w-full items-center rounded-full px-4 ${
         active
             ? 'bg-[#FFE4EC] text-[#2E0F33]'
             : 'text-[#6B4A6E] hover:bg-[#FFE4EC] hover:text-[#2E0F33]'

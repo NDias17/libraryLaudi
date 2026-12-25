@@ -1,3 +1,4 @@
+import FlashToast from '@/Components/FlashToast';
 import SiteFooter from '@/Components/Public/SiteFooter';
 import SiteHeader from '@/Components/Public/SiteHeader';
 import type {
@@ -44,7 +45,11 @@ export default function PublicLayout({
                 isAuthenticated={isAuthenticated}
             />
 
-            <main id="conteudo">{children}</main>
+            <FlashToast />
+
+            <main id="conteudo" className="lm-enter">
+                {children}
+            </main>
 
             <SiteFooter
                 site={site}

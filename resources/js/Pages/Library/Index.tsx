@@ -1,10 +1,10 @@
+import Breadcrumbs from '@/Components/Breadcrumbs';
 import FavoriteButton from '@/Components/FavoriteButton';
 import ReadingProgressBar from '@/Components/Reading/ReadingProgressBar';
 import RhythmCard from '@/Components/Reading/RhythmCard';
 import Badge from '@/Components/ui/Badge';
 import BookCover from '@/Components/ui/BookCover';
 import EmptyState from '@/Components/ui/EmptyState';
-import Notice from '@/Components/ui/Notice';
 import PageHeader from '@/Components/ui/PageHeader';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { BookOpenIcon } from '@/reader/icons';
@@ -74,11 +74,17 @@ export default function Index({
     catalog_url,
     rhythm,
     medals_url,
-    flash,
 }: LibraryProps) {
     return (
         <AuthenticatedLayout>
             <Head title="A minha biblioteca" />
+
+            <Breadcrumbs
+                items={[
+                    { label: 'A minha conta', href: route('dashboard') },
+                    { label: 'A minha biblioteca' },
+                ]}
+            />
 
             <PageHeader
                 eyebrow="A minha leitura"
@@ -95,14 +101,6 @@ export default function Index({
                     )
                 }
             />
-
-            {flash.success !== null && (
-                <Notice tone="success">{flash.success}</Notice>
-            )}
-
-            {flash.error !== null && (
-                <Notice tone="error">{flash.error}</Notice>
-            )}
 
             {continue_reading !== null && (
                 <section

@@ -1,3 +1,4 @@
+import Breadcrumbs from '@/Components/Breadcrumbs';
 import Badge from '@/Components/ui/Badge';
 import BookCover from '@/Components/ui/BookCover';
 import EmptyState from '@/Components/ui/EmptyState';
@@ -212,6 +213,13 @@ export default function Coupons({ wallet, inbox, urls }: CouponsProps) {
     return (
         <AuthenticatedLayout>
             <Head title="Os meus cupões" />
+
+            <Breadcrumbs
+                items={[
+                    { label: 'A minha conta', href: urls.dashboard },
+                    { label: 'Os meus cupões' },
+                ]}
+            />
 
             <PageHeader
                 title="Os meus cupões"
