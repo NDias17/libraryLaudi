@@ -25,6 +25,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(PurchasePolicy::class, ApprovedPurchasePolicy::class);
         $this->app->bind(PurchaseReviewNotifier::class, FilamentPurchaseReviewNotifier::class);
+        $this->app->singleton(CachedHttpGateway::class);
         $this->app->bind(Gateway::class, CachedHttpGateway::class);
     }
 
