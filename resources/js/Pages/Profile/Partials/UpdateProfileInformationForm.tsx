@@ -1,19 +1,15 @@
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
-import PrimaryButton from '@/Components/PrimaryButton';
-import TextInput from '@/Components/TextInput';
-import { Transition } from '@headlessui/react';
+import FormField from '@/Components/ui/FormField';
+import Notice from '@/Components/ui/Notice';
 import { Link, useForm, usePage } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
+import { ProfileSection, SaveActions } from './ProfileSection';
 
 export default function UpdateProfileInformation({
     mustVerifyEmail,
     status,
-    className = '',
 }: {
     mustVerifyEmail: boolean;
     status?: string;
-    className?: string;
 }) {
     const user = usePage().props.auth.user;
 
@@ -26,93 +22,61 @@ export default function UpdateProfileInformation({
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
 
-        patch(route('profile.update'));
+        patch(route('profile.update'), { preserveScroll: true });
     };
 
     return (
-        <section className={className}>
-            <header>
-                <h2 className="text-lg font-medium text-gray-900 dark:text-gray-100">
-                    Informação do perfil
-                </h2>
+        <ProfileSection
+            title="Informação do perfil"
+            description="Actualiza os dados da tua conta e o endereço de email."
+        >
+            <form onSubmit={submit} className="space-y-5">
+                <FormField
+                    id="name"
+                    label="Nome"
+                    value={data.name}
+                    error={errors.name}
+                    onChange={(e) => setData('name', e.target.value)}
+                    required
+                    autoComplete="name"
+                />
 
-                <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                    Actualiza os dados da tua conta e o endereço de email.
-                </p>
-            </header>
-
-            <form onSubmit={submit} className="mt-6 space-y-6">
-                <div>
-                    <InputLabel htmlFor="name" value="Nome" />
-
-                    <TextInput
-                        id="name"
-                        className="mt-1 block w-full"
-                        value={data.name}
-                        onChange={(e) => setData('name', e.target.value)}
-                        required
-                        isFocused
-                        autoComplete="name"
-                    />
-
-                    <InputError className="mt-2" message={errors.name} />
-                </div>
-
-                <div>
-                    <InputLabel htmlFor="email" value="Email" />
-
-                    <TextInput
-                        id="email"
-                        type="email"
-                        className="mt-1 block w-full"
-                        value={data.email}
-                        onChange={(e) => setData('email', e.target.value)}
-                        required
-                        autoComplete="username"
-                    />
-
-                    <InputError className="mt-2" message={errors.email} />
-                </div>
+                <FormField
+                    id="email"
+                    label="Email"
+                    type="email"
+                    value={data.email}
+                    error={errors.email}
+                    onChange={(e) => setData('email', e.target.value)}
+                    required
+                    autoComplete="username"
+                />
 
                 {mustVerifyEmail && user.email_verified_at === null && (
-                    <div>
-                        <p className="mt-2 text-sm text-gray-800 dark:text-gray-200">
-                            O teu email ainda não está confirmado.
-                            <Link
-                                href={route('verification.send')}
-                                method="post"
-                                as="button"
-                                className="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none dark:text-gray-400 dark:hover:text-gray-100 dark:focus:ring-offset-gray-800"
-                            >
-                                Reenviar o email de confirmação.
-                            </Link>
-                        </p>
-
+                    <Notice>
+                        <p>O teu email ainda não está confirmado.</p>
+                        <Link
+                            href={route('verification.send')}
+                            method="post"
+                            as="button"
+                            className="lm-link min-h-11 cursor-pointer text-left"
+                        >
+                            Reenviar o email de confirmação
+                        </Link>
                         {status === 'verification-link-sent' && (
-                            <div className="mt-2 text-sm font-medium text-green-600 dark:text-green-400">
+                            <p className="text-sucesso">
                                 Foi enviada uma nova ligação de confirmação para
                                 o teu email.
-                            </div>
+                            </p>
                         )}
-                    </div>
+                    </Notice>
                 )}
 
-                <div className="flex items-center gap-4">
-                    <PrimaryButton disabled={processing}>Guardar</PrimaryButton>
-
-                    <Transition
-                        show={recentlySuccessful}
-                        enter="transition ease-in-out"
-                        enterFrom="opacity-0"
-                        leave="transition ease-in-out"
-                        leaveTo="opacity-0"
-                    >
-                        <p className="text-sm text-gray-600 dark:text-gray-400">
-                            Guardado.
-                        </p>
-                    </Transition>
-                </div>
+                <SaveActions
+                    processing={processing}
+                    saved={recentlySuccessful}
+                />
             </form>
-        </section>
+        </ProfileSection>
     );
 }

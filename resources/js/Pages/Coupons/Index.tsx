@@ -1,4 +1,8 @@
 import Breadcrumbs from '@/Components/Breadcrumbs';
+import Badge from '@/Components/ui/Badge';
+import BookCover from '@/Components/ui/BookCover';
+import EmptyState from '@/Components/ui/EmptyState';
+import PageHeader from '@/Components/ui/PageHeader';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import type { PageProps } from '@/types';
 import type { CouponInbox, CouponWallet, WalletCoupon } from '@/types/coupon';
@@ -19,12 +23,41 @@ function countLabel(value: number, singular: string, plural: string): string {
     return `${value} ${value === 1 ? singular : plural}`;
 }
 
-function stateClasses(state: WalletCoupon['state']): string {
-    return state === 'available'
-        ? 'bg-[#513B2D] text-[#F9F5E9]'
-        : state === 'reserved'
-          ? 'bg-[#EFDFC6] text-[#2A1C13]'
-          : 'bg-[#2A1C13]/10 text-[#2A1C13]/70';
+const stateTone = {
+    available: 'primary',
+    reserved: 'accent',
+    used: 'outline',
+    expired: 'outline',
+    owned: 'outline',
+} as const;
+
+function couponDetail(coupon: WalletCoupon): string | null {
+    switch (coupon.state) {
+        case 'reserved':
+            return 'Associado a uma compra em curso.';
+        case 'used':
+            return 'Este cupão já foi utilizado.';
+        case 'owned':
+            return 'Já tens este Ebook; o cupão fica no histórico.';
+        default:
+            return null;
+    }
+}
+
+function validityPrefix(state: WalletCoupon['state']): string {
+    if (state === 'available') {
+        return 'Válido até';
+    }
+
+    return state === 'expired' ? 'Terminou a validade em' : 'Validade:';
+}
+
+function CouponCode({ code }: { code: string }) {
+    return (
+        <code className="bg-suave rounded-control inline-flex min-h-11 max-w-full items-center px-4 text-sm font-semibold tracking-[0.1em] break-all">
+            {code}
+        </code>
+    );
 }
 
 function CopyCode({ code }: { code: string }) {
@@ -42,21 +75,22 @@ function CopyCode({ code }: { code: string }) {
 
     return (
         <div className="flex flex-wrap items-center gap-2">
-            <code className="rounded-md bg-[#2A1C13]/5 px-3 py-2 font-mono text-sm tracking-[0.12em] text-[#2A1C13]">
-                {code}
-            </code>
+            <CouponCode code={code} />
             <button
                 type="button"
                 onClick={copy}
-                className="lm-press inline-flex min-h-11 items-center rounded-full border border-[#513B2D]/30 px-4 text-xs font-semibold text-[#513B2D] transition hover:bg-[#EFDFC6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
+                className="lm-btn lm-btn-soft lm-btn-sm"
                 aria-label={`Copiar código ${code}`}
             >
-                {status === 'copied'
-                    ? 'Copiado'
-                    : status === 'error'
-                      ? 'Não foi possível copiar'
-                      : 'Copiar código'}
+                {status === 'copied' ? 'Copiado' : 'Copiar código'}
             </button>
+            <span role="status" className="text-sm font-medium">
+                {status === 'copied' && (
+                    <span className="sr-only">Código copiado.</span>
+                )}
+                {status === 'error' &&
+                    'Não foi possível copiar. Selecciona o código e copia-o.'}
+            </span>
         </div>
     );
 }
@@ -67,99 +101,70 @@ function CouponCard({ coupon }: { coupon: WalletCoupon }) {
         (coupon.state === 'available' ||
             coupon.state === 'owned' ||
             coupon.state === 'used');
+    const detail = couponDetail(coupon);
 
     return (
-        <article className="flex h-full flex-col overflow-hidden rounded-xl border border-[#EFDFC6] bg-[#F9F5E9] shadow-sm">
+        <li className="lm-card lm-card-flat flex flex-col p-0">
             <div className="flex gap-4 p-5">
-                <div className="h-24 w-18 shrink-0 overflow-hidden rounded-md bg-[#EFDFC6]">
-                    {coupon.ebook.cover_url !== null ? (
-                        <img
-                            src={coupon.ebook.cover_url}
-                            alt={`Capa de ${coupon.ebook.title}`}
-                            width={72}
-                            height={96}
-                            className="h-full w-full object-cover"
-                            loading="lazy"
-                        />
-                    ) : (
-                        <span className="flex h-full w-full items-center justify-center text-center text-[10px] font-semibold tracking-[0.12em] text-[#513B2D] uppercase">
-                            Laudi Maison
-                        </span>
-                    )}
-                </div>
-
+                <BookCover
+                    title={coupon.ebook.title}
+                    coverUrl={coupon.ebook.cover_url}
+                    className="w-20 shrink-0 self-start text-xs"
+                />
                 <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                        <span
-                            className={`rounded-full px-2.5 py-1 text-[10px] font-bold tracking-[0.06em] uppercase ${stateClasses(coupon.state)}`}
-                        >
-                            {coupon.state_label}
-                        </span>
-                        <span className="font-serif text-2xl font-semibold text-[#513B2D]">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-display text-framboesa text-4xl leading-none font-bold">
                             {coupon.percentage}%
                         </span>
+                        <Badge tone={stateTone[coupon.state]}>
+                            {coupon.state_label}
+                        </Badge>
                     </div>
-                    <h3 className="mt-2 font-serif text-lg font-semibold text-[#2A1C13]">
+                    <h3 className="font-display mt-3 text-lg leading-6 font-bold break-words">
                         {coupon.ebook.title}
                     </h3>
                     {coupon.valid_until_label !== null && (
-                        <p className="mt-1 text-xs text-[#2A1C13]/65">
-                            {coupon.state === 'available'
-                                ? 'Válido até '
-                                : coupon.state === 'expired'
-                                  ? 'Terminou a validade em '
-                                  : 'Validade: '}
+                        <p className="lm-muted mt-1 text-sm">
+                            {validityPrefix(coupon.state)}{' '}
                             {coupon.valid_until_label}
                         </p>
                     )}
-                    {coupon.state === 'reserved' && (
-                        <p className="mt-1 text-xs text-[#2A1C13]/65">
-                            Associado a uma compra em curso.
-                        </p>
-                    )}
-                    {coupon.state === 'used' && (
-                        <p className="mt-1 text-xs text-[#2A1C13]/65">
-                            Este cupão já foi utilizado.
-                        </p>
-                    )}
-                    {coupon.state === 'owned' && (
-                        <p className="mt-1 text-xs text-[#2A1C13]/65">
-                            Já tens este Ebook; o cupão fica no histórico.
-                        </p>
+                    {detail !== null && (
+                        <p className="lm-muted mt-1 text-sm">{detail}</p>
                     )}
                 </div>
             </div>
 
-            <div className="mt-auto space-y-3 border-t border-[#EFDFC6] px-5 py-4">
+            <div className="border-linha mt-auto flex flex-wrap items-center gap-3 border-t-2 border-dashed p-5">
                 {coupon.state === 'available' ? (
                     <CopyCode code={coupon.code} />
                 ) : (
-                    <code className="inline-block rounded-md bg-[#2A1C13]/5 px-3 py-2 font-mono text-sm tracking-[0.12em] text-[#2A1C13]">
-                        {coupon.code}
-                    </code>
+                    <CouponCode code={coupon.code} />
                 )}
 
-                <div className="flex flex-wrap gap-2">
-                    {canOpen && coupon.ebook.url !== null && (
+                {canOpen && coupon.ebook.url !== null && (
+                    <Link
+                        href={coupon.ebook.url}
+                        className={`lm-btn lm-btn-sm ${
+                            coupon.state === 'available'
+                                ? 'lm-btn-primary'
+                                : 'lm-btn-secondary'
+                        }`}
+                    >
+                        Ver Ebook
+                    </Link>
+                )}
+                {coupon.state === 'reserved' &&
+                    coupon.purchase_url !== null && (
                         <Link
-                            href={coupon.ebook.url}
-                            className="inline-flex min-h-11 items-center rounded-full bg-[#513B2D] px-4 text-sm font-semibold text-[#F9F5E9] transition hover:bg-[#2A1C13] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
+                            href={coupon.purchase_url}
+                            className="lm-btn lm-btn-secondary lm-btn-sm"
                         >
-                            Ver Ebook
+                            Ver compra
                         </Link>
                     )}
-                    {coupon.state === 'reserved' &&
-                        coupon.purchase_url !== null && (
-                            <Link
-                                href={coupon.purchase_url}
-                                className="lm-press inline-flex min-h-11 items-center rounded-full border border-[#513B2D]/30 px-4 text-sm font-semibold text-[#513B2D] transition hover:bg-[#EFDFC6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
-                            >
-                                Ver compra
-                            </Link>
-                        )}
-                </div>
             </div>
-        </article>
+        </li>
     );
 }
 
@@ -175,29 +180,25 @@ function CouponSection({
     emptyMessage: string;
 }) {
     return (
-        <section aria-label={title} className="space-y-3">
+        <section aria-label={title} className="space-y-4">
             <div className="flex flex-wrap items-end justify-between gap-2">
                 <div>
-                    <h2 className="font-serif text-2xl font-semibold text-[#2A1C13]">
-                        {title}
-                    </h2>
-                    <p className="text-sm text-[#2A1C13]/65">{subtitle}</p>
+                    <h2 className="lm-title-section">{title}</h2>
+                    <p className="lm-muted mt-1 text-sm">{subtitle}</p>
                 </div>
-                <span className="rounded-full bg-[#EFDFC6] px-3 py-1 text-xs font-bold text-[#513B2D]">
-                    {countLabel(coupons.length, 'cupão', 'cupões')}
-                </span>
+                <Badge>{countLabel(coupons.length, 'cupão', 'cupões')}</Badge>
             </div>
 
             {coupons.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-[#513B2D]/20 px-5 py-6 text-sm text-[#2A1C13]/65">
+                <p className="border-linha rounded-card lm-muted border border-dashed bg-white px-5 py-6 text-sm">
                     {emptyMessage}
                 </p>
             ) : (
-                <div className="grid gap-4 md:grid-cols-2">
+                <ul className="grid grid-cols-1 gap-5 md:grid-cols-2">
                     {coupons.map((coupon) => (
                         <CouponCard key={coupon.id} coupon={coupon} />
                     ))}
-                </div>
+                </ul>
             )}
         </section>
     );
@@ -210,123 +211,88 @@ export default function Coupons({ wallet, inbox, urls }: CouponsProps) {
         wallet.counts.history === 0;
 
     return (
-        <AuthenticatedLayout
-            header={
-                <h2 className="text-xl leading-tight font-semibold text-[#2A1C13]">
-                    Os meus cupões
-                </h2>
-            }
-        >
+        <AuthenticatedLayout>
             <Head title="Os meus cupões" />
 
-            <div className="py-6 sm:py-8">
-                <div className="lm-enter-stagger mx-auto max-w-5xl space-y-8 px-4 sm:px-6 lg:px-8">
-                    <Breadcrumbs
-                        items={[
-                            { label: 'A minha conta', href: urls.dashboard },
-                            { label: 'Os meus cupões' },
-                        ]}
-                    />
+            <Breadcrumbs
+                items={[
+                    { label: 'A minha conta', href: urls.dashboard },
+                    { label: 'Os meus cupões' },
+                ]}
+            />
 
-                    <header>
-                        <h1 className="font-serif text-3xl leading-tight font-semibold text-[#2A1C13] sm:text-4xl">
-                            Os meus cupões
-                        </h1>
-                        <p className="mt-1 max-w-2xl text-sm text-[#2A1C13]/65">
-                            Benefícios emitidos quando um novo Ebook é
-                            publicado. Só tu vês os teus códigos.
-                        </p>
-                    </header>
+            <PageHeader
+                title="Os meus cupões"
+                description="Benefícios emitidos quando um novo Ebook é publicado. Só tu vês os teus códigos."
+            />
 
-                    {inbox.unread_count > 0 && inbox.items.length > 0 && (
-                        <section
-                            aria-label="Novidades"
-                            className="rounded-xl border border-[#513B2D]/15 bg-[#EFDFC6]/60 p-5"
-                        >
-                            <p className="text-[10px] font-bold tracking-[0.14em] text-[#513B2D] uppercase">
-                                Novidades
-                            </p>
-                            <div className="mt-3 space-y-3">
-                                {inbox.items.map((item) => (
-                                    <div
-                                        key={item.id}
-                                        className="flex flex-wrap items-start justify-between gap-3"
-                                    >
-                                        <div className="min-w-0">
-                                            <p className="font-serif text-lg font-semibold text-[#2A1C13]">
-                                                {item.title}
-                                            </p>
-                                            <p className="text-sm text-[#2A1C13]/65">
-                                                {item.body}
-                                            </p>
-                                        </div>
-                                        <Link
-                                            href={item.url}
-                                            className="lm-press inline-flex min-h-11 items-center rounded-full border border-[#513B2D]/30 px-4 text-sm font-semibold text-[#513B2D] transition hover:bg-[#F9F5E9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
-                                        >
-                                            Ver cupão
-                                        </Link>
-                                    </div>
-                                ))}
-                            </div>
-                        </section>
-                    )}
-
-                    {isEmpty ? (
-                        <div className="rounded-xl border border-dashed border-[#513B2D]/20 bg-[#F9F5E9] px-6 py-10 text-center">
-                            <p className="font-serif text-xl font-semibold text-[#2A1C13]">
-                                Ainda não tens cupões.
-                            </p>
-                            <p className="mt-2 text-sm text-[#2A1C13]/65">
-                                Continua a ler para desbloquear benefícios em
-                                novos lançamentos.
-                            </p>
-                            <Link
-                                href={urls.catalog}
-                                className="lm-press mt-5 inline-flex min-h-11 items-center rounded-full bg-[#513B2D] px-5 text-sm font-semibold text-[#F9F5E9] transition hover:bg-[#2A1C13] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
+            {inbox.unread_count > 0 && inbox.items.length > 0 && (
+                <section
+                    aria-labelledby="novidades-titulo"
+                    className="bg-rubor rounded-card-lg p-5 sm:p-7"
+                >
+                    <h2 id="novidades-titulo" className="lm-title-section">
+                        Novidades
+                    </h2>
+                    <ul className="divide-rosa mt-2 divide-y">
+                        {inbox.items.map((item) => (
+                            <li
+                                key={item.id}
+                                className="flex flex-wrap items-center justify-between gap-3 py-4 last:pb-0"
                             >
-                                Explorar o catálogo
-                            </Link>
-                        </div>
-                    ) : (
-                        <>
-                            <CouponSection
-                                title="Disponíveis"
-                                subtitle="Prontos a usar no próximo lançamento."
-                                coupons={wallet.available}
-                                emptyMessage="Não tens cupões disponíveis neste momento."
-                            />
-                            <CouponSection
-                                title="Reservados"
-                                subtitle="Associados a uma compra em curso."
-                                coupons={wallet.reserved}
-                                emptyMessage="Não tens cupões reservados."
-                            />
-                            <CouponSection
-                                title="Histórico"
-                                subtitle="Usados, expirados ou de Ebooks que já tens."
-                                coupons={wallet.history}
-                                emptyMessage="Ainda não há cupões no histórico."
-                            />
-                        </>
-                    )}
+                                <div className="min-w-0">
+                                    <p className="font-bold">{item.title}</p>
+                                    <p className="text-sm leading-6">
+                                        {item.body}
+                                    </p>
+                                </div>
+                                <Link
+                                    href={item.url}
+                                    className="lm-btn lm-btn-secondary lm-btn-sm"
+                                >
+                                    Ver cupão
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
 
-                    <div className="flex flex-wrap gap-3 border-t border-[#EFDFC6] pt-6">
+            {isEmpty ? (
+                <EmptyState
+                    title="Ainda não tens cupões."
+                    description="Continua a ler para desbloquear benefícios em novos lançamentos."
+                    action={
                         <Link
-                            href={urls.dashboard}
-                            className="lm-press inline-flex min-h-11 items-center rounded-full border border-[#513B2D]/30 px-4 text-sm font-semibold text-[#513B2D] transition hover:bg-[#EFDFC6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
+                            href={urls.catalog}
+                            className="lm-btn lm-btn-primary"
                         >
-                            Voltar à conta
+                            Explorar o catálogo
                         </Link>
-                        <Link
-                            href={urls.library}
-                            className="lm-press inline-flex min-h-11 items-center rounded-full border border-[#513B2D]/30 px-4 text-sm font-semibold text-[#513B2D] transition hover:bg-[#EFDFC6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
-                        >
-                            A minha biblioteca
-                        </Link>
-                    </div>
-                </div>
-            </div>
+                    }
+                />
+            ) : (
+                <>
+                    <CouponSection
+                        title="Disponíveis"
+                        subtitle="Prontos a usar no próximo lançamento."
+                        coupons={wallet.available}
+                        emptyMessage="Não tens cupões disponíveis neste momento."
+                    />
+                    <CouponSection
+                        title="Reservados"
+                        subtitle="Associados a uma compra em curso."
+                        coupons={wallet.reserved}
+                        emptyMessage="Não tens cupões reservados."
+                    />
+                    <CouponSection
+                        title="Histórico"
+                        subtitle="Usados, expirados ou de Ebooks que já tens."
+                        coupons={wallet.history}
+                        emptyMessage="Ainda não há cupões no histórico."
+                    />
+                </>
+            )}
         </AuthenticatedLayout>
     );
 }

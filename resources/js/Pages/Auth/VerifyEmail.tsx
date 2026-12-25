@@ -1,4 +1,5 @@
 import PrimaryButton from '@/Components/PrimaryButton';
+import Notice from '@/Components/ui/Notice';
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
@@ -13,37 +14,32 @@ export default function VerifyEmail({ status }: { status?: string }) {
     };
 
     return (
-        <GuestLayout>
+        <GuestLayout
+            title="Confirma o teu email"
+            description="Obrigado por criares conta. Confirma o teu email através da ligação que acabámos de enviar. Se não a recebeste, podemos enviar outra."
+        >
             <Head title="Confirmação de email" />
 
-            <div className="mb-4 text-sm text-gray-600 dark:text-gray-400">
-                Obrigado por criares conta. Confirma o teu email através da
-                ligação que acabámos de enviar. Se não a recebeste, podemos
-                enviar outra.
-            </div>
-
             {status === 'verification-link-sent' && (
-                <div className="mb-4 text-sm font-medium text-green-600 dark:text-green-400">
+                <Notice tone="success" className="mb-6">
                     Foi enviada uma nova ligação de confirmação para o email
                     indicado no registo.
-                </div>
+                </Notice>
             )}
 
-            <form onSubmit={submit}>
-                <div className="mt-4 flex items-center justify-between">
-                    <PrimaryButton disabled={processing}>
-                        Reenviar email de confirmação
-                    </PrimaryButton>
+            <form onSubmit={submit} className="space-y-3">
+                <PrimaryButton className="w-full" disabled={processing}>
+                    {processing ? 'A enviar…' : 'Reenviar email de confirmação'}
+                </PrimaryButton>
 
-                    <Link
-                        href={route('logout')}
-                        method="post"
-                        as="button"
-                        className="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none dark:text-gray-400 dark:hover:text-gray-100 dark:focus:ring-offset-gray-800"
-                    >
-                        Terminar sessão
-                    </Link>
-                </div>
+                <Link
+                    href={route('logout')}
+                    method="post"
+                    as="button"
+                    className="lm-btn lm-btn-ghost w-full"
+                >
+                    Terminar sessão
+                </Link>
             </form>
         </GuestLayout>
     );

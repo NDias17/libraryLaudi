@@ -1,34 +1,70 @@
 import FlashToast from '@/Components/FlashToast';
+import SkipLink from '@/Components/SkipLink';
+import BrandMark from '@/Components/ui/BrandMark';
 import { Link } from '@inertiajs/react';
-import { PropsWithChildren } from 'react';
+import type { PropsWithChildren, ReactNode } from 'react';
 
-export default function Guest({ children }: PropsWithChildren) {
+interface GuestLayoutProps {
+    title: string;
+    description?: string;
+    /** Ligação alternativa por baixo do formulário (ex.: «Criar conta»). */
+    footer?: ReactNode;
+}
+
+export default function Guest({
+    title,
+    description,
+    footer,
+    children,
+}: PropsWithChildren<GuestLayoutProps>) {
     return (
-        <div className="flex min-h-screen flex-col items-center bg-gray-100 pt-6 sm:justify-center sm:pt-0">
-            <a
-                href="#conteudo"
-                className="sr-only rounded-md bg-[#2E0F33] px-4 py-3 text-sm font-semibold text-white focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50"
-            >
-                Saltar para o conteúdo
-            </a>
-
+        <div className="text-ameixa grid min-h-dvh bg-white lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+            <SkipLink />
             <FlashToast />
 
-            <div>
+            <aside className="bg-rubor hidden flex-col justify-between overflow-hidden p-12 lg:flex">
                 <Link
                     href="/"
-                    className="lm-press text-2xl font-semibold tracking-wide text-gray-800"
+                    className="inline-flex min-h-11 items-center self-start rounded-lg"
                 >
-                    Laudi Maison
+                    <BrandMark />
                 </Link>
-            </div>
+                <div
+                    aria-hidden="true"
+                    className="flex items-end gap-3 self-center"
+                >
+                    <span className="lm-cover lm-cover-dark h-64 w-14" />
+                    <span className="lm-cover lm-cover-accent h-56 w-20" />
+                    <span className="lm-cover h-72 w-52" />
+                    <span className="lm-cover lm-cover-soft h-60 w-12" />
+                </div>
+                <p className="lm-title-page">Os teus livros, no teu ritmo.</p>
+            </aside>
 
-            <main
-                id="conteudo"
-                className="lm-enter mt-6 w-full overflow-hidden bg-white px-6 py-4 shadow-md sm:max-w-md sm:rounded-lg"
-            >
-                {children}
-            </main>
+            <div className="flex flex-col px-5 py-6 sm:px-10">
+                <Link
+                    href="/"
+                    className="inline-flex min-h-11 items-center self-start rounded-lg lg:hidden"
+                >
+                    <BrandMark />
+                </Link>
+                <main
+                    id="conteudo"
+                    tabIndex={-1}
+                    className="lm-enter m-auto w-full max-w-md py-10 outline-none"
+                >
+                    <h1 className="lm-title-page">{title}</h1>
+                    {description !== undefined && (
+                        <p className="lm-muted mt-3 leading-7">{description}</p>
+                    )}
+                    <div className="mt-8">{children}</div>
+                    {footer !== undefined && (
+                        <p className="border-linha lm-muted mt-8 border-t pt-6 text-center text-sm">
+                            {footer}
+                        </p>
+                    )}
+                </main>
+            </div>
         </div>
     );
 }
