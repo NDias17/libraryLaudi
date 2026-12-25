@@ -95,6 +95,42 @@ class PurchaseFlowTest extends TestCase
             );
     }
 
+    public function test_purchase_page_exposes_the_correct_actions_for_every_status(): void
+    {
+        foreach (PurchaseStatus::cases() as $status) {
+            $purchase = Purchase::factory()->create(['status' => $status]);
+
+            $this->actingAs($purchase->user)
+                ->get(route('purchases.show', $purchase))
+                ->assertOk()
+                ->assertInertia(fn (Assert $page) => $page
+                    ->component('Purchases/Show')
+                    ->where('purchase.status', $status->value)
+                    ->where('purchase.status_label', $status->label())
+                    ->where(
+                        'purchase.can_submit_proof',
+                        $status->canSubmitProof(),
+                    )
+                    ->where(
+                        'purchase.is_approved',
+                        $status === PurchaseStatus::Aprovada,
+                    )
+                    ->where(
+                        'cancel_url',
+                        $status->canBeCancelled()
+                            ? route('purchases.cancel', $purchase)
+                            : null,
+                    )
+                    ->where(
+                        'reader_url',
+                        $status === PurchaseStatus::Aprovada
+                            ? route('leitor.show', [$purchase->ebook, 1])
+                            : null,
+                    )
+                );
+        }
+    }
+
     public function test_a_second_purchase_attempt_returns_the_existing_purchase(): void
     {
         $ebook = Ebook::factory()->published()->create();

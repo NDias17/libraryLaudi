@@ -66,7 +66,7 @@ function formatDate(value: string | null): string {
 }
 
 function colorFor(value: NoteColorValue): string {
-    return NOTE_COLORS.find((color) => color.value === value)?.hex ?? '#EFDFC6';
+    return NOTE_COLORS.find((color) => color.value === value)?.hex ?? '#FF9A62';
 }
 
 export function ReaderNotes({
@@ -264,7 +264,7 @@ export function ReaderNotes({
     return (
         <>
             <div
-                className="fixed inset-0 z-40 bg-[#2A1C13]/30"
+                className="fixed inset-0 z-40 bg-[var(--color-ameixa)]/30"
                 onClick={handleClose}
                 aria-hidden="true"
             />
