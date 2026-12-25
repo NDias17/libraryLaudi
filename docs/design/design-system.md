@@ -149,7 +149,9 @@ Componentes Breeze existentes foram alinhados com o sistema:
   despublicar e rejeitar usam ameixa com texto branco; cancelar usa rubor com
   texto ameixa. Os ecrãs principais usam secções/cartões (Ebooks/Compras) e
   mantêm os breadcrumbs só em páginas aninhadas. O PDF original carregado fica
-  disponível por rota autenticada do painel. Evidência visual
+  disponível por rota autenticada do painel. O rodapé da sidebar liga ao perfil
+  Filament (`/painel/profile`) e o grupo Administração expõe Utilizadores apenas
+  ao admin, com cartões, abas e acções circulares no mesmo tema. Evidência visual
   mobile/tablet/desktop: [`docs/qa/painel-redesign/`](../qa/painel-redesign/README.md).
 
 ## CSS alinhados

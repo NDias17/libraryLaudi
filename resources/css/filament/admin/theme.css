@@ -4093,3 +4093,38 @@ html.dark .fi-badge:not(.fi-color) {
 .fi-fo-field:has(.fi-fo-toggle) .fi-fo-field-content-col {
     margin-inline-start: 52px;
 }
+
+.laudi-sidebar-account-link {
+    display: flex;
+    width: 100%;
+    min-height: 44px;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    padding: 0 14px;
+    border-radius: 999px;
+    color: var(--laudi-text);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.laudi-sidebar-account-link .fi-icon {
+    width: 18px;
+    height: 18px;
+    color: var(--laudi-accent);
+}
+
+.laudi-sidebar-account-link:hover,
+.laudi-sidebar-account-link:focus-visible {
+    background: var(--laudi-soft);
+    color: var(--laudi-text);
+}
+
+.laudi-settings-profile .fi-sc-form {
+    width: min(760px, 100%);
+}
+
+.laudi-settings-profile .fi-fo-field-wrp {
+    min-width: 0;
+}

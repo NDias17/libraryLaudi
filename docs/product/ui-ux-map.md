@@ -9,7 +9,7 @@
 
 1. **Preservar fluxos e permissões.** O mapa descreve o comportamento actual; qualquer alteração de fluxo, rota, regra de negócio ou permissão precisa de issue própria e aprovação.
 2. **Não inventar conteúdo da Laura.** Copy editorial, preços finais, dados bancários, WhatsApp, Instagram, termos e privacidade aguardam validação (`#153`, `#154`, `#155`). Usar os estados/placeholders indicados neste documento.
-3. **Não prometer funcionalidades inexistentes.** Não há pagamento automático, download de PDF, leitura offline, audiobook, índice/capítulos, fontes/tamanho de texto no leitor, exportação de notas, pesquisa no catálogo, gestão de utilizadores no painel, login social, modo escuro alternável no frontend nem multi-moeda.
+3. **Não prometer funcionalidades inexistentes.** Não há pagamento automático, download de PDF, leitura offline, audiobook, índice/capítulos, fontes/tamanho de texto no leitor, exportação de notas, pesquisa no catálogo, login social, modo escuro alternável no frontend nem multi-moeda.
 4. **Idioma:** português europeu (`pt-PT`), com tratamento por «tu» nas áreas de leitora e linguagem de marca editorial. Há hoje inconsistências de tom (ex.: página de compra usa «o seu/Carregue») — o designer deve propor uma voz única, sem alterar promessas.
 5. **Mobile-first**, telemóvel Android de gama baixa; alvos de toque ≥ 44 px; foco visível; `prefers-reduced-motion`.
 6. **Filament fica.** O painel de staff (`/painel`) continua Filament; o designer define tokens/tema/estrutura visual e pode desenhar soluções para as limitações actuais, mas não se reescreve o painel em React nesta fase.
@@ -63,7 +63,7 @@ Principais características:
 - Audiobooks, índice/capítulos, mudança de fonte/tamanho/tema no leitor.
 - Pesquisa no catálogo, filtros/ordenação no catálogo, wishlist além de favoritos.
 - Página de contacto dedicada; blog; newsletter; login social.
-- Gestão de utilizadores no painel; gestão de notas por staff; exportação de notas; envio de notas.
+- Gestão de notas por staff; exportação de notas; envio de notas.
 - Notificações push, chat, comentários além de avaliações, partilha social de medalhas.
 - Modo escuro alternável no frontend Inertia (o Filament tem o seu próprio dark mode automático; o frontend é claro).
 
@@ -82,7 +82,7 @@ Papéis em `UserRole`: **Leitor** (`leitor`), **Administrador** (`admin`), **Dev
 | Criar conta, login, recuperar palavra-passe, verificar email | Sim | — | — | — |
 | Comprar Ebook / criar compra / cancelar | Não (redirecciona para login) | Sim (se publicado; regras de compra) | Não é o fluxo de staff | Não é o fluxo de staff |
 | Submeter comprovativo | Não | Sim (compra própria, estados `aguarda_comprovativo`/`rejeitada`) | — | — |
-| /dashboard (área de conta) | Não | Sim | Sim (só Perfil + Painel) | Sim (só Perfil + Painel) |
+| /dashboard (área de conta) | Não | Sim | Não (redirecciona a `/painel`) | Não (redirecciona a `/painel`) |
 | Minha biblioteca, favoritos, progresso, medalhas, notas, cupões | Não | Sim | 403 | 403 |
 | Leitor (páginas e ecrã de leitura) | Só degustação | Sim (degustação + compradas) | Só degustação/lectura pública (sem notas/progresso/streak) | Idem |
 | Comentário/avaliação | Não | Sim, se elegível: compra aprovada OU pelo menos uma `PageRead` aceite | — | — |
@@ -104,7 +104,7 @@ Papéis em `UserRole`: **Leitor** (`leitor`), **Administrador** (`admin`), **Dev
 - **Ebooks publicados:** só livros com `status = publicado` aparecem em landing, catálogo, sitemap e detalhe; rascunho/falhou/a processar dão 404 em rotas públicas.
 - **Preços:** a UI pública só mostra o número quando `landing.books.prices_validated` estiver activo; caso contrário «Preço a confirmar». A compra usa sempre `price_kz`.
 - **Elegibilidade para avaliação:** compra aprovada ou existência de `PageRead` aceite (ler páginas com o tempo mínimo). O link para login na secção de avaliações preserva o retorno ao livro (`?redirect=/biblioteca/{slug}`).
-- **Conta de staff na área de leitora:** biblioteca, notas e cupões exigem papel `leitor` (403 para admin/developer). O painel é a área de staff; `/dashboard` mostra-lhes apenas Perfil e o cartão de acesso ao painel.
+- **Conta de staff na área de leitora:** biblioteca, notas e cupões exigem papel `leitor` (403 para admin/developer). O painel é a área de staff; o login e `/dashboard` de staff redireccionam para `/painel`; o perfil de staff vive em `/painel/profile`, além do `/profile` partilhado.
 - **Verificação de email:** existe fluxo e emails; o registo autentica de imediato e não bloqueia a navegação global com middleware `verified`. O aviso de email não confirmado aparece no Perfil.
 - **Contas:** o formulário de perfil permite eliminar a conta (com password); é visível para qualquer autenticado.
 
@@ -440,7 +440,7 @@ Todas usam `GuestLayout` (actualmente cinza/indigo, sem marca além do wordmark)
 
 ### 5.1 Estrutura global
 
-- Filament 5, login próprio em `/painel/login`; brand «Laudi Maison»; `databaseNotifications()` activa sino de notificações no topo; pesquisa global; menu de utilizador (nome, logout) e avatar gerado; sidebar com grupos:
+- Filament 5, login próprio em `/painel/login`; brand «Laudi Maison»; `databaseNotifications()` activa sino de notificações no topo; pesquisa global; rodapé de conta (nome, papel, Perfil, terminar sessão); sidebar com grupos (Administração → Utilizadores só para admin):
   - **Painel** (`/painel`)
   - **Catálogo:** Ebooks, Avaliações
   - **Compras:** Compras

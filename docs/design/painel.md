@@ -24,7 +24,7 @@ A implementação vive em `app/Filament/Pages/Dashboard.php`, nos widgets de
 
 | Papel | O que vê no painel | O que não vê |
 | --- | --- | --- |
-| Administração | Quatro KPIs (`AdminOverview`), Compras por validar, Ebooks a processar ou com falha, notificações recentes, atalhos editoriais | Estado técnico (fila, armazenamento, versões) |
+| Administração | Quatro KPIs (`AdminOverview`), Compras por validar, Ebooks a processar ou com falha, notificações recentes, atalhos editoriais e Utilizadores | Estado técnico (fila, armazenamento, versões) |
 | Developer | Estado do sistema em quatro KPIs, Ebooks a processar ou com falha, atalhos técnicos | Compras por validar e notificações da conta de administração |
 | Leitora | Nada — o painel exige um papel com acesso | — |
 
@@ -45,8 +45,9 @@ anteriores; o dashboard não expõe dados de leitoras nem duplica essa lista.
 
 O bloco `StaffOnboarding` mantém-se como widget autónomo (e coberto por
 testes), mas não é renderizado no dashboard — os artboards não têm bloco de
-primeiros passos. Os atalhos apontam apenas para páginas que existem no painel;
-não há atalho para Utilizadores, porque esse recurso não existe.
+primeiros passos. Os atalhos do dashboard apontam apenas para páginas
+editoriais/técnicas; a gestão de contas vive no grupo **Administração →
+Utilizadores**, visível apenas para `admin`.
 
 ## 4. Privacidade
 
@@ -56,6 +57,8 @@ não há atalho para Utilizadores, porque esse recurso não existe.
 - Os widgets de compras e Ebooks mostram apenas o código de referência e o
   título, sem nome, email ou telefone. Esses dados ficam na página da compra,
   com o acesso já definido no recurso.
+- A lista de Utilizadores mostra nome, email e papel apenas à administração; o
+  developer não tem acesso ao recurso.
 
 ## 5. Cores e tema
 
@@ -126,10 +129,27 @@ Aplicação directa dos artboards:
 - Sem scroll horizontal em 390, 1024 e 1440 px; alvos de toque ≥ 44 px e foco
   visível em todos os controlos.
 
-## 7. Fora do âmbito
+## 7. Perfil e gestão de utilizadores
 
-- Novos recursos de painel (por exemplo, gestão de utilizadores).
-- Métricas de leitura agregadas ou listagens de leitoras.
+- **Perfil (`/painel/profile`):** página Filament no layout do painel com dois
+  cartões — «Dados da conta» (Nome, Email, Papel em leitura) e «Alterar
+  palavra-passe» (actual + nova + confirmação). Alterar email ou palavra-passe
+  exige a palavra-passe actual; email alterado volta a ficar por confirmar. O
+  rodapé da sidebar inclui a ligação «Perfil».
+- **Utilizadores (`/painel/users`):** recurso exclusivo de `admin` (o developer
+  recebe 403 e não vê o atalho). Lista com abas por papel (Todos, Administração,
+  Developer, Leitoras), pesquisa, filtro por papel e edição. Criar conta define
+  nome, email, papel e palavra-passe inicial (email marcado como confirmado);
+  editar permite mudar nome/email/papel e repor palavra-passe sem alterar a
+  existente quando o campo fica vazio. O admin não altera o próprio papel nem a
+  própria palavra-passe por aqui (usa o Perfil); não há eliminação de contas para
+  evitar cascatas destrutivas. O modelo `User` e o enum `UserRole` já cobriam
+  `leitor`/`admin`/`developer`; este ecrã acrescenta a gestão.
+
+## 8. Fora do âmbito
+
+- Novos recursos de painel além de Perfil e Utilizadores.
+- Métricas de leitura agregadas ou listagens de leitoras fora de Utilizadores.
 - Alterações ao fluxo de validação de compras, que continua no recurso próprio.
 - A chave `site.catalog_meta_description` mantém-se no `SiteContentSchema` para
   SEO, mas não é apresentada no editor de Conteúdo do site (não existe no

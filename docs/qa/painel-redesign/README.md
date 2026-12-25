@@ -55,6 +55,11 @@ o seu dashboard é técnico.
 | `28-ebook-edit-mobile.png` | Editar Ebook a 390 px com secções empilhadas |
 | `29-reviews-mobile.png` | Avaliações em cartões a 390 px |
 | `30-reading-rules-mobile.png` | Regras de leitura a 390 px, abas a ocupar o cartão |
+| `31-profile-desktop.png` | Perfil no painel: dados da conta, papel e alteração de palavra-passe |
+| `31b-profile-mobile.png` | Perfil no painel a 390 px |
+| `32-users-admin-desktop.png` | Gestão de Utilizadores (admin): abas por papel, filtros e edição |
+| `33-users-create-desktop.png` | Criar Utilizador: dados da conta e palavra-passe inicial |
+| `34-users-mobile.png` | Gestão de Utilizadores a 390 px, em cartões |
 
 ## Verificações no browser
 
@@ -72,8 +77,10 @@ o seu dashboard é técnico.
 | Configurações em modo developer | PASS — aviso ameixa de só leitura, campos bloqueados e sem guardar |
 | Mobile 390 px e tablet 1024 px em todos os ecrãs principais | PASS — sem scroll horizontal nem tabela cortada |
 | Lista de Avaliações com breadcrumb `Ebooks › Avaliações`; listas sem breadcrumbs | PASS |
+| Perfil dentro do `/painel` (dados da conta e palavra-passe) | PASS — formulário 760 px, link «Perfil» no rodapé da sidebar |
+| Gestão de Utilizadores (admin) e bloqueio ao developer | PASS — 4 contas, abas por papel, criar/editar; developer recebe 403 e não vê o atalho |
 
-Resultado completo: **35/35 PASS** — [`resultados-browser.json`](resultados-browser.json).
+Resultado completo: **39/39 PASS** — [`resultados-browser.json`](resultados-browser.json).
 Os dados fictícios e as contas de QA estão em [`cenario.json`](cenario.json).
 
 ## Como foi gerado

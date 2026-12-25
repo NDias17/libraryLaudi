@@ -14,6 +14,11 @@
             <div class="laudi-sidebar-account-role">{{ $roleLabel }}</div>
         @endif
 
+        <a href="{{ route('filament.admin.auth.profile') }}" class="laudi-sidebar-account-link">
+            <x-filament::icon icon="heroicon-m-user-circle" aria-hidden="true" />
+            <span>Perfil</span>
+        </a>
+
         <form method="POST" action="{{ route('filament.admin.auth.logout') }}" class="laudi-sidebar-logout-form">
             @csrf
             <button type="submit" class="laudi-sidebar-logout">

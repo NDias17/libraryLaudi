@@ -442,6 +442,29 @@ async function assertModalChrome(modal, { submitLabel, cancelLabel, submitBg }) 
             return `scroll ${data.pageScrollWidth}/${data.viewport}`;
         });
 
+        await check('perfil no painel permite actualizar conta e palavra-passe', async () => {
+            await open(admin, '/painel/profile');
+            await shot(admin, '31-profile-desktop.png');
+            const data = await assertNoHorizontalScroll(admin, 'profile-desktop');
+            const text = await admin.locator('body').innerText();
+            const layout = await admin.evaluate(() => ({
+                formWidth: document.querySelector('.fi-sc-form')?.getBoundingClientRect().width ?? 0,
+                profileLink: document.querySelector('.laudi-sidebar-account-link')?.getAttribute('href') ?? '',
+                sections: [...document.querySelectorAll('.fi-section-header-heading')].map((el) => el.innerText.trim()),
+            }));
+
+            assert(text.includes('Dados da conta') && text.includes('Alterar palavra-passe'), 'secções ausentes');
+            assert(text.includes('Nome') && text.includes('Email') && text.includes('Papel'), 'campos ausentes');
+            assert(text.includes('Administrador'), 'papel actual ausente');
+            assert(text.includes('Nova palavra-passe'), 'campo de palavra-passe ausente');
+            assert(text.includes('Guardar alterações') && text.includes('Cancelar'), 'botões ausentes');
+            assert(layout.profileLink === `${BASE}/painel/profile`, `link do perfil: ${layout.profileLink}`);
+            assert(layout.sections.join('|') === 'Dados da conta|Alterar palavra-passe', `secções: ${layout.sections.join(', ')}`);
+            assert(layout.formWidth >= 740 && layout.formWidth <= 790, `formulário ${layout.formWidth}px`);
+
+            return `formulário ${Math.round(layout.formWidth)}px, scroll ${data.pageScrollWidth}/${data.viewport}`;
+        });
+
         /* Ebooks ----------------------------------------------------------------- */
         await check('lista de Ebooks usa abas, capa, acções circulares e paginação do artboard', async () => {
             await open(admin, '/painel/ebooks');
@@ -1002,6 +1025,73 @@ async function assertModalChrome(modal, { submitLabel, cancelLabel, submitBg }) 
             return `abas/cartão ${Math.round(data.formWidth)}px`;
         });
 
+        await check('Utilizadores admin lista contas, filtra por abas e usa acções circulares', async () => {
+            await open(admin, '/painel/users');
+            await shot(admin, '32-users-admin-desktop.png');
+            const data = await assertNoHorizontalScroll(admin, 'users-desktop');
+            const text = await admin.locator('body').innerText();
+            const list = await admin.evaluate(() => {
+                const tabs = [...document.querySelectorAll('.laudi-table-tab')].map((el) => ({
+                    label: el.innerText.trim(),
+                    selected: el.getAttribute('aria-selected'),
+                    background: getComputedStyle(el).backgroundColor,
+                }));
+                const action = document.querySelector('.fi-ta-actions .fi-icon-btn');
+                const headers = [...document.querySelectorAll('.fi-ta-table thead th')].map((th) => th.innerText.trim());
+
+                return {
+                    tabs,
+                    headers,
+                    rows: [...document.querySelectorAll('.fi-ta-table tbody tr')].map((tr) => tr.innerText.replace(/\s+/g, ' ').trim()),
+                    action: action
+                        ? {
+                              width: action.getBoundingClientRect().width,
+                              height: action.getBoundingClientRect().height,
+                              background: getComputedStyle(action).backgroundColor,
+                          }
+                        : null,
+                };
+            });
+
+            assert(text.includes('Criar Utilizador'), 'botão Criar Utilizador ausente');
+            assert(list.tabs.map((tab) => tab.label).join('|') === 'Todos|Administração|Developer|Leitoras', `abas: ${list.tabs.map((tab) => tab.label).join(', ')}`);
+            assert(list.tabs[0].selected === 'true' && list.tabs[0].background === RUBOR, 'aba Todos inactiva');
+            assert(list.headers.join('|') === 'Nome|Email|Papel|Criada em|Acções', `colunas: ${list.headers.join(', ')}`);
+            for (const name of ['Laura Painel', 'Dev Painel', 'Leitora Painel', 'Marta Painel']) {
+                assert(list.rows.some((row) => row.includes(name)), `${name} ausente`);
+            }
+            assert(list.rows.some((row) => row.includes('Administrador')), 'papel Administrador ausente');
+            assert(list.rows.some((row) => row.includes('Developer')), 'papel Developer ausente');
+            assert(list.action !== null && list.action.width === 44 && list.action.height === 44, `acção ${list.action?.width}x${list.action?.height}`);
+            assert(list.action.background === RUBOR, `acção fundo ${list.action.background}`);
+
+            await admin.locator('.laudi-table-tab', { hasText: 'Developer' }).click();
+            await admin.waitForTimeout(500);
+            const filtered = await admin.locator('body').innerText();
+            assert(filtered.includes('Dev Painel'), 'developer ausente na aba Developer');
+            assert(!filtered.includes('Leitora Painel'), 'leitora visível na aba Developer');
+            await admin.locator('.laudi-table-tab', { hasText: 'Todos' }).click();
+            await admin.waitForTimeout(350);
+
+            return `tabela ${data.table.scrollWidth}/${data.table.clientWidth}, 4 contas`;
+        });
+
+        await check('criar Utilizador mostra dados da conta e palavra-passe', async () => {
+            await open(admin, '/painel/users/create');
+            await shot(admin, '33-users-create-desktop.png');
+            const data = await assertNoHorizontalScroll(admin, 'users-create-desktop');
+            const text = await admin.locator('body').innerText();
+
+            assert(text.includes('Criar Utilizador'), 'título ausente');
+            assert(text.includes('Utilizadores') && text.includes('Criar Utilizador'), 'breadcrumbs ausentes');
+            assert(text.includes('Dados da conta') && text.includes('Palavra-passe'), 'secções ausentes');
+            assert(text.includes('Nome') && text.includes('Email') && text.includes('Papel'), 'campos da conta ausentes');
+            assert(text.includes('Confirmar palavra-passe'), 'confirmação ausente');
+            assert(await admin.getByRole('button', { name: 'Criar', exact: true }).isVisible(), 'CTA Criar ausente');
+
+            return `scroll ${data.pageScrollWidth}/${data.viewport}`;
+        });
+
         /* Mobile: dashboard, menu, tabelas e formulários ------------------------ */
         const mobileContext = await browser.newContext(MOBILE);
         const mobile = await login(mobileContext, SCENARIO.contas.admin);
@@ -1079,6 +1169,8 @@ async function assertModalChrome(modal, { submitLabel, cancelLabel, submitBg }) 
                 ['/painel/reviews', '29-reviews-mobile.png', 'reviews-mobile'],
                 ['/painel/reading-rules-settings', '30-reading-rules-mobile.png', 'reading-rules-mobile'],
                 ['/painel/site-content-settings', '27-site-content-mobile.png', 'site-content-mobile'],
+                ['/painel/profile', '31b-profile-mobile.png', 'profile-mobile'],
+                ['/painel/users', '34-users-mobile.png', 'users-mobile'],
             ];
 
             for (const [route, file, label] of routes) {
@@ -1161,6 +1253,16 @@ async function assertModalChrome(modal, { submitLabel, cancelLabel, submitBg }) 
             assert(saveVisible === 0, 'botão guardar visível para developer');
 
             return 'campos desactivados, sem guardar';
+        });
+
+        await check('Utilizadores é exclusivo da administração', async () => {
+            const response = await developer.goto(`${BASE}/painel/users`, { waitUntil: 'load' });
+            assert(response !== null && response.status() === 403, `status inesperado: ${response?.status()}`);
+            await open(developer, '/painel');
+            const sidebarText = await developer.locator('.fi-sidebar').innerText();
+            assert(!sidebarText.includes('Utilizadores'), 'developer vê Utilizadores na sidebar');
+
+            return '403 e sem atalho na sidebar';
         });
 
         await check('Conteúdo do site developer mostra aviso de só leitura e não revela campo extra', async () => {

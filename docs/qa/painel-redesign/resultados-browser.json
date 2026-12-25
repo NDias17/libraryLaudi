@@ -1,6 +1,6 @@
 {
-    "gerado_em": "2026-12-25T18:33:31.661Z",
-    "resultado": "35/35 PASS",
+    "gerado_em": "2026-12-25T19:36:07.100Z",
+    "resultado": "39/39 PASS",
     "resultados": [
         {
             "name": "login split-screen segue o artboard (ameixa, marca e formulário à direita)",
@@ -31,6 +31,11 @@
             "name": "dashboard admin em tablet sem scroll horizontal",
             "status": "PASS",
             "detail": "scroll 1024/1024"
+        },
+        {
+            "name": "perfil no painel permite actualizar conta e palavra-passe",
+            "status": "PASS",
+            "detail": "formulário 760px, scroll 1440/1440"
         },
         {
             "name": "lista de Ebooks usa abas, capa, acções circulares e paginação do artboard",
@@ -128,6 +133,16 @@
             "detail": "abas/cartão 760px"
         },
         {
+            "name": "Utilizadores admin lista contas, filtra por abas e usa acções circulares",
+            "status": "PASS",
+            "detail": "tabela 1134/1134, 4 contas"
+        },
+        {
+            "name": "criar Utilizador mostra dados da conta e palavra-passe",
+            "status": "PASS",
+            "detail": "scroll 1440/1440"
+        },
+        {
             "name": "dashboard mobile empilha KPIs em 2 colunas e widgets sem scroll horizontal",
             "status": "PASS",
             "detail": "scroll 390/390, KPIs 2 colunas"
@@ -150,7 +165,7 @@
         {
             "name": "detalhe, lista, avaliações e regras mobile sem scroll horizontal",
             "status": "PASS",
-            "detail": "5 ecrãs sem overflow"
+            "detail": "7 ecrãs sem overflow"
         },
         {
             "name": "dashboard developer mostra KPIs técnicos e atalhos sem compras",
@@ -173,6 +188,11 @@
             "detail": "campos desactivados, sem guardar"
         },
         {
+            "name": "Utilizadores é exclusivo da administração",
+            "status": "PASS",
+            "detail": "403 e sem atalho na sidebar"
+        },
+        {
             "name": "Conteúdo do site developer mostra aviso de só leitura e não revela campo extra",
             "status": "PASS",
             "detail": "aviso ameixa a largura total, campos bloqueados"
@@ -185,6 +205,7 @@
         "04-dashboard-admin-desktop.png",
         "05-dashboard-admin-dark.png",
         "06-dashboard-admin-tablet.png",
+        "31-profile-desktop.png",
         "07-ebooks-list-desktop.png",
         "08-ebooks-list-tablet.png",
         "09-ebook-edit-desktop.png",
@@ -204,6 +225,8 @@
         "16-toast-regras.png",
         "17-coupon-rules-admin-desktop.png",
         "18-site-content-admin-desktop.png",
+        "32-users-admin-desktop.png",
+        "33-users-create-desktop.png",
         "20-dashboard-admin-mobile.png",
         "21-dashboard-admin-mobile-menu.png",
         "22-ebooks-list-mobile.png",
@@ -213,6 +236,8 @@
         "29-reviews-mobile.png",
         "30-reading-rules-mobile.png",
         "27-site-content-mobile.png",
+        "31b-profile-mobile.png",
+        "34-users-mobile.png",
         "23-dashboard-developer-desktop.png",
         "24-reviews-developer-desktop.png",
         "25-reading-rules-developer-desktop.png",
@@ -289,6 +314,16 @@
             "heroBackground": null,
             "loginBoxWidth": null
         },
+        "profile-desktop": {
+            "viewport": 1440,
+            "pageScrollWidth": 1440,
+            "bodyScrollWidth": 1440,
+            "table": null,
+            "activeSidebarBg": null,
+            "heroDisplay": null,
+            "heroBackground": null,
+            "loginBoxWidth": null
+        },
         "ebooks-desktop": {
             "viewport": 1440,
             "pageScrollWidth": 1440,
@@ -323,6 +358,29 @@
                 "scrollWidth": 1134,
                 "clientWidth": 1134
             },
+            "activeSidebarBg": "rgb(255, 228, 236)",
+            "heroDisplay": null,
+            "heroBackground": null,
+            "loginBoxWidth": null
+        },
+        "users-desktop": {
+            "viewport": 1440,
+            "pageScrollWidth": 1440,
+            "bodyScrollWidth": 1440,
+            "table": {
+                "scrollWidth": 1134,
+                "clientWidth": 1134
+            },
+            "activeSidebarBg": "rgb(255, 228, 236)",
+            "heroDisplay": null,
+            "heroBackground": null,
+            "loginBoxWidth": null
+        },
+        "users-create-desktop": {
+            "viewport": 1440,
+            "pageScrollWidth": 1440,
+            "bodyScrollWidth": 1440,
+            "table": null,
             "activeSidebarBg": "rgb(255, 228, 236)",
             "heroDisplay": null,
             "heroBackground": null,
@@ -415,6 +473,29 @@
             "pageScrollWidth": 390,
             "bodyScrollWidth": 390,
             "table": null,
+            "activeSidebarBg": "rgb(255, 228, 236)",
+            "heroDisplay": null,
+            "heroBackground": null,
+            "loginBoxWidth": null
+        },
+        "profile-mobile": {
+            "viewport": 390,
+            "pageScrollWidth": 390,
+            "bodyScrollWidth": 390,
+            "table": null,
+            "activeSidebarBg": null,
+            "heroDisplay": null,
+            "heroBackground": null,
+            "loginBoxWidth": null
+        },
+        "users-mobile": {
+            "viewport": 390,
+            "pageScrollWidth": 390,
+            "bodyScrollWidth": 390,
+            "table": {
+                "scrollWidth": 356,
+                "clientWidth": 356
+            },
             "activeSidebarBg": "rgb(255, 228, 236)",
             "heroDisplay": null,
             "heroBackground": null,
