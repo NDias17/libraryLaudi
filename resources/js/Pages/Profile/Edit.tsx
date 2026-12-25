@@ -1,4 +1,7 @@
+import LogoutButton from '@/Components/Account/LogoutButton';
 import Breadcrumbs from '@/Components/Breadcrumbs';
+import Card from '@/Components/ui/Card';
+import PageHeader from '@/Components/ui/PageHeader';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { PageProps } from '@/types';
 import { Head } from '@inertiajs/react';
@@ -11,44 +14,38 @@ export default function Edit({
     status,
 }: PageProps<{ mustVerifyEmail: boolean; status?: string }>) {
     return (
-        <AuthenticatedLayout
-            header={
-                <h2 className="text-xl leading-tight font-semibold text-gray-800 dark:text-gray-200">
-                    Perfil
-                </h2>
-            }
-        >
+        <AuthenticatedLayout>
             <Head title="Perfil" />
 
-            <div className="py-8 sm:py-12">
-                <div className="lm-enter-stagger mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
-                    <Breadcrumbs
-                        items={[
-                            {
-                                label: 'A minha conta',
-                                href: route('dashboard'),
-                            },
-                            { label: 'Perfil' },
-                        ]}
-                    />
+            <Breadcrumbs
+                items={[
+                    { label: 'A minha conta', href: route('dashboard') },
+                    { label: 'Perfil' },
+                ]}
+            />
 
-                    <div className="bg-white p-4 shadow sm:rounded-lg sm:p-8 dark:bg-gray-800">
-                        <UpdateProfileInformationForm
-                            mustVerifyEmail={mustVerifyEmail}
-                            status={status}
-                            className="max-w-xl"
-                        />
-                    </div>
+            <PageHeader
+                title="Perfil"
+                description="Dados da conta, palavra-passe e verificação do email."
+            />
 
-                    <div className="bg-white p-4 shadow sm:rounded-lg sm:p-8 dark:bg-gray-800">
-                        <UpdatePasswordForm className="max-w-xl" />
-                    </div>
+            <Card size="lg" flat className="sm:p-8">
+                <UpdateProfileInformationForm
+                    mustVerifyEmail={mustVerifyEmail}
+                    status={status}
+                />
+            </Card>
 
-                    <div className="bg-white p-4 shadow sm:rounded-lg sm:p-8 dark:bg-gray-800">
-                        <DeleteUserForm className="max-w-xl" />
-                    </div>
-                </div>
-            </div>
+            <Card size="lg" flat className="sm:p-8">
+                <UpdatePasswordForm />
+            </Card>
+
+            <Card size="lg" flat className="sm:p-8">
+                <DeleteUserForm />
+            </Card>
+
+            {/* No desktop, a saída está no fundo da barra lateral. */}
+            <LogoutButton className="w-full lg:hidden" />
         </AuthenticatedLayout>
     );
 }
