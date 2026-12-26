@@ -9,6 +9,8 @@ use App\Http\Controllers\LegalController;
 use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\MedalShelfController;
 use App\Http\Controllers\Notes\NoteController as NotesController;
+use App\Http\Controllers\OnboardingController;
+use App\Http\Controllers\Panel\EbookOriginalController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Purchases\PaymentProofController;
 use App\Http\Controllers\Purchases\PurchaseController;
@@ -71,6 +73,9 @@ if (app()->environment(['local', 'testing'])) {
 }
 
 Route::middleware('auth')->group(function () {
+    Route::post('/onboarding/{key}/dismiss', OnboardingController::class)
+        ->name('onboarding.dismiss');
+
     Route::get('/minha-biblioteca', [LibraryController::class, 'index'])
         ->name('library.index');
 
@@ -96,6 +101,9 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:leitor-pagina')
         ->whereNumber('number')
         ->name('leitor.paginas.lida');
+
+    Route::get('/painel/ebooks/{ebook}/original.pdf', [EbookOriginalController::class, 'show'])
+        ->name('panel.ebooks.original');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

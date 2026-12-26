@@ -15,7 +15,7 @@ use Filament\Widgets\Widget;
  */
 final class DeveloperShortcuts extends Widget
 {
-    protected static ?int $sort = 2;
+    protected static ?int $sort = 3;
 
     public static function isLazyLoaded(): bool
     {
@@ -37,7 +37,7 @@ final class DeveloperShortcuts extends Widget
     protected function getViewData(): array
     {
         return [
-            'title' => 'Atalhos técnicos',
+            'title' => 'Atalhos',
             'description' => 'Processamento, conteúdo e regras globais.',
             'links' => [
                 [

@@ -27,6 +27,37 @@ class RolesTest extends TestCase
         $this->assertSame(UserRole::Leitor, $user->role);
     }
 
+    public function test_registration_cannot_escalate_role(): void
+    {
+        $this->post('/register', [
+            'name' => 'Leitora Curiosa',
+            'email' => 'curiosa@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+            'role' => UserRole::Admin->value,
+        ]);
+
+        $user = User::query()->where('email', 'curiosa@example.com')->firstOrFail();
+
+        $this->assertSame(UserRole::Leitor, $user->role);
+    }
+
+    public function test_profile_update_cannot_change_role(): void
+    {
+        $reader = User::factory()->create();
+
+        $this->actingAs($reader)
+            ->patch('/profile', [
+                'name' => 'Leitora Actualizada',
+                'email' => $reader->email,
+                'role' => UserRole::Admin->value,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(UserRole::Leitor, $reader->fresh()->role);
+        $this->assertSame('Leitora Actualizada', $reader->fresh()->name);
+    }
+
     public function test_admin_and_developer_can_access_the_panel(): void
     {
         $this->actingAs(User::factory()->admin()->create())

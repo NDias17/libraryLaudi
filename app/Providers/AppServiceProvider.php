@@ -8,11 +8,13 @@ use App\Models\ReadingProgress;
 use App\Observers\ReadingProgressObserver;
 use App\Policies\ApprovedPurchasePolicy;
 use App\Services\Purchases\FilamentPurchaseReviewNotifier;
+use App\Services\Ssr\CachedHttpGateway;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
+use Inertia\Ssr\Gateway;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,6 +25,8 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(PurchasePolicy::class, ApprovedPurchasePolicy::class);
         $this->app->bind(PurchaseReviewNotifier::class, FilamentPurchaseReviewNotifier::class);
+        $this->app->singleton(CachedHttpGateway::class);
+        $this->app->bind(Gateway::class, CachedHttpGateway::class);
     }
 
     /**

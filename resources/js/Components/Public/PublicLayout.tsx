@@ -1,3 +1,4 @@
+import FlashToast from '@/Components/FlashToast';
 import SiteFooter from '@/Components/Public/SiteFooter';
 import SiteHeader from '@/Components/Public/SiteHeader';
 import type {
@@ -14,6 +15,9 @@ interface PublicLayoutProps {
     isAuthenticated: boolean;
     provisional: boolean;
     hasMobileBar?: boolean;
+    headerVariant?: 'landing' | 'default';
+    headerWide?: boolean;
+    footerVariant?: 'full' | 'compact' | 'none';
 }
 
 export default function PublicLayout({
@@ -23,35 +27,50 @@ export default function PublicLayout({
     isAuthenticated,
     provisional,
     hasMobileBar = false,
+    headerVariant = 'default',
+    headerWide = false,
+    footerVariant = 'full',
     children,
 }: PropsWithChildren<PublicLayoutProps>) {
     return (
         <div
-            className={`font-landing-ui min-h-screen bg-[#F9F5E9] text-[#2A1C13] antialiased ${
+            className={`text-ameixa min-h-screen bg-white font-sans antialiased ${
                 hasMobileBar ? 'public-mobile-bar' : ''
             }`}
         >
-            <a
-                href="#conteudo"
-                className="sr-only rounded-md bg-[#513B2D] px-4 py-3 text-[#F9F5E9] focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[60]"
-            >
-                Saltar para o conteúdo
-            </a>
+            <div className="flex min-h-screen flex-col">
+                <a
+                    href="#conteudo"
+                    className="bg-ameixa sr-only rounded-full px-4 py-3 text-white focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[60]"
+                >
+                    Saltar para o conteúdo
+                </a>
 
-            <SiteHeader
-                site={site}
-                navigation={navigation}
-                isAuthenticated={isAuthenticated}
-            />
+                <SiteHeader
+                    site={site}
+                    navigation={navigation}
+                    isAuthenticated={isAuthenticated}
+                    variant={headerVariant}
+                    wide={headerWide}
+                />
 
-            <main id="conteudo">{children}</main>
+                <FlashToast />
 
-            <SiteFooter
-                site={site}
-                navigation={navigation}
-                content={content}
-                provisional={provisional}
-            />
+                <main id="conteudo" className="lm-enter flex-1">
+                    {children}
+                </main>
+
+                {footerVariant !== 'none' && (
+                    <SiteFooter
+                        site={site}
+                        navigation={navigation}
+                        content={content}
+                        provisional={provisional}
+                        isAuthenticated={isAuthenticated}
+                        variant={footerVariant}
+                    />
+                )}
+            </div>
         </div>
     );
 }

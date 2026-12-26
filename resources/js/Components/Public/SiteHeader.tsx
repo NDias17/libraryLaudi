@@ -1,3 +1,4 @@
+import BrandMark from '@/Components/ui/BrandMark';
 import type { PublicNavigation, PublicSite } from '@/types/public';
 import { Link } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
@@ -6,18 +7,80 @@ interface SiteHeaderProps {
     site: PublicSite;
     navigation: PublicNavigation;
     isAuthenticated: boolean;
+    variant?: 'landing' | 'default';
+    wide?: boolean;
 }
 
-function navLinkClass(): string {
-    return 'font-landing-ui text-[13px] font-medium text-[#2A1C13]/70 transition hover:text-[#513B2D] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#513B2D]';
+function MenuIcon({ open }: { open: boolean }) {
+    return (
+        <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className="flex-none"
+        >
+            {open ? (
+                <path d="M6 6l12 12M18 6 6 18" />
+            ) : (
+                <path d="M4 7h16M4 12h16M4 17h16" />
+            )}
+        </svg>
+    );
 }
+
+function LoginIcon() {
+    return (
+        <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            aria-hidden="true"
+            className="flex-none"
+        >
+            <path d="M10 4h9v16h-9M3 12h12M11 8l4 4-4 4" />
+        </svg>
+    );
+}
+
+function UserIcon() {
+    return (
+        <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            aria-hidden="true"
+            className="flex-none"
+        >
+            <path d="M12 4a4 4 0 100 8 4 4 0 000-8zM4 20c2-6 14-6 16 0" />
+        </svg>
+    );
+}
+
+const navLinkClass =
+    'lm-press inline-flex min-h-11 items-center text-[15px] font-semibold text-ameixa hover:text-framboesa';
 
 export default function SiteHeader({
     site,
     navigation,
     isAuthenticated,
+    variant = 'default',
+    wide = false,
 }: SiteHeaderProps) {
     const [open, setOpen] = useState(false);
+    const pad = wide ? 'px-4 lg:px-16' : 'px-5 lg:px-10';
+    const isLanding = variant === 'landing';
 
     useEffect(() => {
         if (!open) {
@@ -35,12 +98,18 @@ export default function SiteHeader({
         return () => window.removeEventListener('keydown', onKeyDown);
     }, [open]);
 
+    const close = () => setOpen(false);
+
     return (
-        <header className="sticky top-0 z-50 border-b border-[#513B2D]/10 bg-[#F9F5E9]/95 backdrop-blur">
-            <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-20 lg:px-8">
+        <header className="border-rubor sticky top-0 z-50 border-b bg-white/95 backdrop-blur">
+            <div
+                className={`mx-auto flex max-w-[1440px] items-center justify-between gap-3 py-[14px] ${pad}`}
+            >
                 <Link
                     href={navigation.home}
-                    className="font-landing-display text-xl font-semibold tracking-wide text-[#513B2D] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#513B2D]"
+                    aria-label={`${site.name} — início`}
+                    onClick={close}
+                    className="lm-press focus-visible:outline-ameixa inline-flex min-h-11 items-center rounded-md focus-visible:outline-3 focus-visible:outline-offset-4"
                 >
                     {site.logo_url !== null ? (
                         <img
@@ -49,50 +118,83 @@ export default function SiteHeader({
                             className="h-8 w-auto"
                         />
                     ) : (
-                        site.name
+                        <BrandMark
+                            name={site.name}
+                            className={
+                                isLanding
+                                    ? 'text-[19px] sm:text-[21px]'
+                                    : 'text-[19px]'
+                            }
+                        />
                     )}
                 </Link>
 
                 <nav
                     aria-label="Navegação principal"
-                    className="hidden items-center gap-8 md:flex"
+                    className="hidden items-center gap-7 md:flex"
                 >
-                    <a href={navigation.library} className={navLinkClass()}>
+                    <Link href={navigation.library} className={navLinkClass}>
                         Biblioteca
-                    </a>
+                    </Link>
                     <a
-                        href={`${navigation.home}#como-funciona`}
-                        className={navLinkClass()}
+                        href={`${navigation.home}#como`}
+                        className={navLinkClass}
                     >
                         Como funciona
                     </a>
                     <a
                         href={`${navigation.home}#contacto`}
-                        className={navLinkClass()}
+                        className={navLinkClass}
                     >
                         Contacto
                     </a>
                 </nav>
 
-                <div className="hidden items-center gap-3 md:flex">
+                <div className="hidden items-center gap-4 md:flex">
                     {isAuthenticated ? (
-                        <Link
-                            href={navigation.account}
-                            className="font-landing-ui rounded-lg bg-[#513B2D] px-4 py-2.5 text-[13px] font-semibold text-[#F9F5E9] transition hover:bg-[#2A1C13] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
-                        >
-                            {navigation.account_label}
-                        </Link>
+                        navigation.account_native ? (
+                            <a
+                                href={navigation.account}
+                                className="lm-btn lm-btn-primary lm-press min-h-[48px]"
+                            >
+                                {navigation.account_label}
+                            </a>
+                        ) : (
+                            <Link
+                                href={navigation.account}
+                                className="lm-btn lm-btn-primary lm-press min-h-[48px]"
+                            >
+                                {navigation.account_label}
+                            </Link>
+                        )
+                    ) : isLanding ? (
+                        <>
+                            <Link
+                                href={navigation.login}
+                                className="lm-press border-ameixa text-ameixa hover:bg-rubor inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full border-2 px-6 text-[15px] font-bold"
+                            >
+                                <LoginIcon />
+                                Entrar
+                            </Link>
+                            <Link
+                                href={navigation.register}
+                                className="lm-press border-framboesa bg-framboesa inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full border-2 px-6 text-[15px] font-bold text-white hover:brightness-95"
+                            >
+                                <UserIcon />
+                                Criar conta
+                            </Link>
+                        </>
                     ) : (
                         <>
                             <Link
                                 href={navigation.login}
-                                className={navLinkClass()}
+                                className="lm-press text-ameixa hover:text-framboesa inline-flex min-h-11 items-center px-1 text-[15px] font-bold"
                             >
                                 Entrar
                             </Link>
                             <Link
                                 href={navigation.register}
-                                className="font-landing-ui rounded-lg bg-[#513B2D] px-4 py-2.5 text-[13px] font-semibold text-[#F9F5E9] transition hover:bg-[#2A1C13] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D]"
+                                className="lm-press border-framboesa bg-framboesa inline-flex min-h-[48px] items-center justify-center rounded-full border-2 px-[22px] text-[15px] font-bold text-white hover:brightness-95"
                             >
                                 Criar conta
                             </Link>
@@ -100,87 +202,98 @@ export default function SiteHeader({
                     )}
                 </div>
 
-                <button
-                    type="button"
-                    aria-label={open ? 'Fechar menu' : 'Abrir menu'}
-                    aria-expanded={open}
-                    aria-controls="menu-publico"
-                    onClick={() => setOpen((value) => !value)}
-                    className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-lg text-[#513B2D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#513B2D] md:hidden"
-                >
-                    <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.6"
-                        strokeLinecap="round"
-                        className="h-6 w-6"
-                        aria-hidden="true"
+                <div className="flex items-center gap-3 md:hidden">
+                    {isLanding && !isAuthenticated && (
+                        <Link
+                            href={navigation.login}
+                            className="lm-press text-ameixa inline-flex min-h-11 items-center px-1 text-[15px] font-bold"
+                        >
+                            Entrar
+                        </Link>
+                    )}
+                    <button
+                        type="button"
+                        aria-label={open ? 'Fechar menu' : 'Abrir menu'}
+                        aria-expanded={open}
+                        aria-controls="menu-publico"
+                        onClick={() => setOpen((value) => !value)}
+                        className="lm-icon-btn lm-press"
                     >
-                        {open ? (
-                            <path d="M6 6l12 12M18 6 6 18" />
-                        ) : (
-                            <path d="M4 7h16M4 12h16M4 17h16" />
-                        )}
-                    </svg>
-                </button>
+                        <MenuIcon open={open} />
+                    </button>
+                </div>
             </div>
 
             {open && (
-                <div
+                <nav
                     id="menu-publico"
-                    className="border-t border-[#513B2D]/10 bg-[#EFDFC6] px-4 py-5 md:hidden"
+                    aria-label="Menu"
+                    className="lm-side-enter border-framboesa border-b-4 bg-white px-5 pt-2 pb-5 md:hidden"
                 >
-                    <nav
-                        aria-label="Navegação móvel"
-                        onClick={() => setOpen(false)}
-                        className="flex flex-col gap-1"
+                    <Link
+                        href={navigation.library}
+                        onClick={close}
+                        className="text-ameixa flex min-h-11 items-center text-[15px] font-semibold"
                     >
-                        <a
-                            href={navigation.library}
-                            className="font-landing-ui rounded-lg px-3 py-3 text-sm font-medium text-[#2A1C13] hover:bg-[#F9F5E9]"
-                        >
-                            Biblioteca
-                        </a>
-                        <a
-                            href={`${navigation.home}#como-funciona`}
-                            className="font-landing-ui rounded-lg px-3 py-3 text-sm font-medium text-[#2A1C13] hover:bg-[#F9F5E9]"
-                        >
-                            Como funciona
-                        </a>
-                        <a
-                            href={`${navigation.home}#contacto`}
-                            className="font-landing-ui rounded-lg px-3 py-3 text-sm font-medium text-[#2A1C13] hover:bg-[#F9F5E9]"
-                        >
-                            Contacto
-                        </a>
-                        <div className="mt-3 flex flex-col gap-2 border-t border-[#513B2D]/10 pt-3">
-                            {isAuthenticated ? (
+                        Biblioteca
+                    </Link>
+                    <a
+                        href={`${navigation.home}#como`}
+                        onClick={close}
+                        className="text-ameixa flex min-h-11 items-center text-[15px] font-semibold"
+                    >
+                        Como funciona
+                    </a>
+                    <a
+                        href={`${navigation.home}#contacto`}
+                        onClick={close}
+                        className="text-ameixa flex min-h-11 items-center text-[15px] font-semibold"
+                    >
+                        Contacto
+                    </a>
+
+                    <div className="mt-2">
+                        {isAuthenticated ? (
+                            navigation.account_native ? (
+                                <a
+                                    href={navigation.account}
+                                    onClick={close}
+                                    className="lm-btn lm-btn-primary min-h-[52px] w-full"
+                                >
+                                    {navigation.account_label}
+                                </a>
+                            ) : (
                                 <Link
                                     href={navigation.account}
-                                    className="font-landing-ui rounded-lg bg-[#513B2D] px-4 py-3 text-center text-sm font-semibold text-[#F9F5E9]"
+                                    onClick={close}
+                                    className="lm-btn lm-btn-primary min-h-[52px] w-full"
                                 >
                                     {navigation.account_label}
                                 </Link>
-                            ) : (
-                                <>
+                            )
+                        ) : (
+                            <>
+                                {!isLanding && (
                                     <Link
                                         href={navigation.login}
-                                        className="font-landing-ui rounded-lg border border-[#513B2D]/30 px-4 py-3 text-center text-sm font-semibold text-[#513B2D]"
+                                        onClick={close}
+                                        className="lm-btn lm-btn-secondary mb-2 min-h-[52px] w-full"
                                     >
                                         Entrar
                                     </Link>
-                                    <Link
-                                        href={navigation.register}
-                                        className="font-landing-ui rounded-lg bg-[#513B2D] px-4 py-3 text-center text-sm font-semibold text-[#F9F5E9]"
-                                    >
-                                        Criar conta
-                                    </Link>
-                                </>
-                            )}
-                        </div>
-                    </nav>
-                </div>
+                                )}
+                                <Link
+                                    href={navigation.register}
+                                    onClick={close}
+                                    className="lm-btn lm-btn-primary min-h-[52px] w-full"
+                                >
+                                    <UserIcon />
+                                    Criar conta
+                                </Link>
+                            </>
+                        )}
+                    </div>
+                </nav>
             )}
         </header>
     );

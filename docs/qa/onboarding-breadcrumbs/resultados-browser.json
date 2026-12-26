@@ -1,0 +1,85 @@
+{
+  "gerado_em": "2026-12-25T02:08:28.588Z",
+  "base": "http://127.0.0.1:8144",
+  "cenarios": [
+    {
+      "name": "Onboarding de leitora visível no dashboard",
+      "status": "PASS",
+      "detail": "4 passos reais, botão acessível e ligação ao catálogo"
+    },
+    {
+      "name": "Saltar para o conteúdo é o primeiro alvo de teclado",
+      "status": "PASS",
+      "detail": "Tab foca «Saltar para o conteúdo» e Enter salta para #conteudo"
+    },
+    {
+      "name": "Fechar onboarding de leitora persiste depois de recarregar",
+      "status": "PASS",
+      "detail": "Botão accionado com Enter; estado guardado no servidor"
+    },
+    {
+      "name": "Breadcrumbs consistentes na área da conta",
+      "status": "PASS",
+      "detail": "Biblioteca, notas, cupões e perfil com item actual e ligação à conta"
+    },
+    {
+      "name": "Alvos de toque têm pelo menos 44 px",
+      "status": "PASS",
+      "detail": "breadcrumb 95×44 px; fechar dica 44×44 px; fechar aviso 44×44 px"
+    },
+    {
+      "name": "Dica contextual do leitor aparece e fecha-se ao interagir",
+      "status": "PASS",
+      "detail": "Setas do teclado viram a página e escondem a dica"
+    },
+    {
+      "name": "Fecho explícito da dica do leitor persiste",
+      "status": "PASS",
+      "detail": "Dica fechada com botão e persistida no servidor"
+    },
+    {
+      "name": "Movimento reduzido desliga animações e transições",
+      "status": "PASS",
+      "detail": "{\"enterAnimation\":\"none\",\"onboardingAnimation\":\"none\",\"buttonTransition\":\"0s\"}"
+    },
+    {
+      "name": "Onboarding de admin mostra upload → publicar → compras",
+      "status": "PASS",
+      "detail": "Três passos reais visíveis no painel"
+    },
+    {
+      "name": "Onboarding de admin fecha e persiste",
+      "status": "PASS",
+      "detail": "Fechado com teclado e persistido no servidor"
+    },
+    {
+      "name": "Breadcrumbs do painel nas páginas aninhadas e escondidos nas listas",
+      "status": "PASS",
+      "detail": "Criar/editar Ebook e detalhe de compra com trilho; listas limpas"
+    },
+    {
+      "name": "Dica do leitor persiste para staff",
+      "status": "PASS",
+      "detail": "Admin fechou a dica e o estado persistiu no servidor"
+    },
+    {
+      "name": "Onboarding do developer não menciona nem liga a compras",
+      "status": "PASS",
+      "detail": "Só passos de PDF/publicação; sem texto nem ligações de compras"
+    }
+  ],
+  "capturas": [
+    "01-dashboard-onboarding-mobile.png",
+    "03-conta-biblioteca-breadcrumbs.png",
+    "04-leitor-dica.png",
+    "08-reduced-motion.png",
+    "05-painel-onboarding-admin.png",
+    "06-painel-breadcrumbs-novo-ebook.png",
+    "07-painel-breadcrumbs-compra.png",
+    "09-painel-onboarding-developer.png"
+  ],
+  "resumo": {
+    "total": 13,
+    "falhas": 0
+  }
+}

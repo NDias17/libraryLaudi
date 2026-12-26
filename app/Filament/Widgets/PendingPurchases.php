@@ -40,12 +40,18 @@ final class PendingPurchases extends TableWidget
     {
         return $table
             ->query(
-                Purchase::query()->where('status', PurchaseStatus::EmValidacao),
+                Purchase::query()
+                    ->where('status', PurchaseStatus::EmValidacao)
+                    ->with('ebook')
+                    ->latest()
+                    ->limit(5),
             )
             ->columns([
                 TextColumn::make('reference_code')
                     ->label('Código')
-                    ->weight('bold'),
+                    ->weight('bold')
+                    ->extraAttributes(['class' => 'laudi-code-link-cell'])
+                    ->url(fn (Purchase $record): string => PurchaseResource::getUrl('view', ['record' => $record])),
                 TextColumn::make('ebook.title')
                     ->label('Ebook')
                     ->limit(24),
@@ -53,22 +59,14 @@ final class PendingPurchases extends TableWidget
                     ->label('Enviada')
                     ->since(),
             ])
-            ->defaultPaginationPageOption(5)
-            ->paginated([5])
+            ->paginated(false)
             ->stackedOnMobile()
-            ->recordActions([
-                Action::make('open')
-                    ->label('Abrir')
-                    ->url(fn (Purchase $record): string => PurchaseResource::getUrl('view', ['record' => $record]))
-                    ->icon('heroicon-m-arrow-top-right-on-square')
-                    ->iconButton()
-                    ->tooltip('Abrir compra'),
-            ])
             ->headerActions([
                 Action::make('all')
                     ->label('Ver todas')
                     ->url(PurchaseResource::getUrl('index'))
-                    ->color('gray'),
+                    ->link()
+                    ->color('primary'),
             ])
             ->emptyStateHeading('Sem compras por validar')
             ->emptyStateDescription('Quando uma leitora enviar comprovativo, a compra aparece aqui.')

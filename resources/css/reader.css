@@ -1,26 +1,32 @@
-@import url('https://fonts.bunny.net/css?family=eb-garamond:400|playfair-display:500,600|plus-jakarta-sans:400,600,700&display=swap');
-
 .reader-root {
-    --reader-ivory: #f9f5e9;
-    --reader-sand: #efdfc6;
-    --reader-cocoa: #513b2d;
-    --reader-ink: #2a1c13;
-    --reader-hud-bg: rgba(249, 245, 233, 0.92);
-    --reader-hud-border: rgba(239, 223, 198, 0.6);
-    --reader-hud-blur: blur(16px);
-    --reader-divider: rgba(81, 59, 45, 0.08);
+    --reader-bg: #f6f2f5;
+    --reader-surface: #ffffff;
+    --reader-blush: #ffe4ec;
+    --reader-accent: #c2185b;
+    --reader-text: #2e0f33;
 
-    background: var(--reader-ivory);
-    color: var(--reader-ink);
-    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    /* Alias herdados para não obrigar os módulos do leitor a mudar de nome. */
+    --reader-ivory: var(--reader-surface);
+    --reader-sand: var(--reader-blush);
+    --reader-cocoa: var(--reader-accent);
+    --reader-ink: var(--reader-text);
+
+    --reader-hud-bg: rgba(255, 255, 255, 0.92);
+    --reader-hud-border: rgba(231, 224, 230, 0.8);
+    --reader-hud-blur: blur(16px);
+    --reader-divider: rgba(46, 15, 51, 0.08);
+
+    background: var(--reader-bg);
+    color: var(--reader-text);
+    font-family: var(--font-sans);
 }
 
 .font-reader-display {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: var(--font-display);
 }
 
 .font-reader-body {
-    font-family: 'EB Garamond', Georgia, serif;
+    font-family: var(--font-sans);
 }
 
 .reader-hud {
@@ -36,8 +42,8 @@
     max-width: 100%;
     overflow: hidden;
     border-radius: 2px;
-    background: var(--reader-ivory);
-    box-shadow: 0 12px 40px rgba(42, 28, 19, 0.12);
+    background: var(--reader-surface);
+    box-shadow: 0 12px 40px rgba(46, 15, 51, 0.12);
 }
 
 .reader-page-sheet canvas {
@@ -90,12 +96,12 @@
 .reader-skeleton {
     max-width: 100%;
     border-radius: 2px;
-    background: var(--reader-sand);
+    background: var(--reader-blush);
     animation: reader-pulse 1.6s ease-in-out infinite;
 }
 
 .reader-sheet-enter {
-    animation: reader-sheet-in 180ms ease-out;
+    animation: reader-sheet-in var(--lm-duration-content) var(--lm-ease);
 }
 
 @keyframes reader-pulse {

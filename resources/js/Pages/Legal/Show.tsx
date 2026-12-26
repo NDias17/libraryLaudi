@@ -29,6 +29,8 @@ export default function Show({
     site,
     title,
 }: LegalProps) {
+    const heading = title === 'Privacidade' ? 'Política de privacidade' : title;
+
     return (
         <PublicLayout
             site={site}
@@ -36,17 +38,20 @@ export default function Show({
             content={content}
             isAuthenticated={auth.user !== null}
             provisional={provisional}
+            footerVariant="compact"
         >
             <Seo seo={seo} />
 
-            <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-                <p className="font-landing-ui text-[11px] font-bold tracking-[0.18em] text-[#513B2D] uppercase">
-                    Informação legal
-                </p>
-                <h1 className="font-landing-display mt-3 text-3xl font-semibold text-[#513B2D] sm:text-4xl">
-                    {title}
+            <div className="mx-auto flex w-full max-w-[720px] flex-col gap-5 px-5 py-10 md:px-10 md:py-10">
+                <h1 className="font-display text-ameixa m-0 text-[30px] leading-[1.1] font-bold tracking-[-0.01em] md:text-[40px]">
+                    {heading}
                 </h1>
-                <p className="font-landing-editorial mt-6 text-lg leading-8 text-[#2A1C13]/80">
+                <div className="bg-rubor text-ameixa rounded-2xl p-[18px]">
+                    <strong>Texto em preparação.</strong>
+                    <br />O conteúdo legal é fornecido e aprovado antes da
+                    publicação.
+                </div>
+                <p className="text-secundario m-0 text-base leading-7 whitespace-pre-line">
                     {body}
                 </p>
             </div>

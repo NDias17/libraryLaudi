@@ -280,6 +280,63 @@ class EbookResourceTest extends TestCase
             ->assertDontSee('ebooks/privado/segredo.pdf');
     }
 
+    public function test_nested_ebook_pages_show_portuguese_breadcrumbs(): void
+    {
+        $ebook = Ebook::factory()->create([
+            'title' => 'Manual de Campo',
+            'slug' => 'manual-de-campo',
+        ]);
+
+        $this->actingAs($this->admin());
+
+        $this->get('/painel/ebooks/create')
+            ->assertOk()
+            ->assertSeeInOrder(['Ebooks', 'Criar Ebook']);
+
+        $this->get('/painel/ebooks/'.$ebook->slug)
+            ->assertOk()
+            ->assertSeeInOrder(['Ebooks', 'Manual de Campo']);
+
+        $this->get('/painel/ebooks/'.$ebook->slug.'/edit')
+            ->assertOk()
+            ->assertSeeInOrder(['Ebooks', 'Manual de Campo'])
+            ->assertSee('Guardar alterações');
+    }
+
+    public function test_the_ebook_list_has_no_breadcrumbs(): void
+    {
+        $this->actingAs($this->admin());
+
+        $this->assertSame([], (new ListEbooks)->getBreadcrumbs());
+    }
+
+    public function test_the_ebook_list_can_be_filtered_with_the_status_tabs(): void
+    {
+        $published = Ebook::factory()->published()->create(['title' => 'Livro Publicado']);
+        $failed = Ebook::factory()->create([
+            'title' => 'Livro Falhado',
+            'status' => EbookStatus::Falhou,
+        ]);
+        $draft = Ebook::factory()->create(['title' => 'Livro Rascunho']);
+
+        $this->actingAs($this->admin());
+
+        Livewire::test(ListEbooks::class)
+            ->set('activeTab', 'publicados')
+            ->assertCanSeeTableRecords([$published])
+            ->assertCanNotSeeTableRecords([$failed, $draft]);
+
+        Livewire::test(ListEbooks::class)
+            ->set('activeTab', 'rascunhos')
+            ->assertCanSeeTableRecords([$draft])
+            ->assertCanNotSeeTableRecords([$published, $failed]);
+
+        Livewire::test(ListEbooks::class)
+            ->set('activeTab', 'com-falha')
+            ->assertCanSeeTableRecords([$failed])
+            ->assertCanNotSeeTableRecords([$published, $draft]);
+    }
+
     public function test_admin_and_developer_can_access_the_resource(): void
     {
         $this->actingAs($this->admin())

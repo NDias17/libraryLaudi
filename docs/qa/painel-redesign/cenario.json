@@ -1,0 +1,31 @@
+{
+    "gerado_em": "2026-12-26T08:58:54+01:00",
+    "palavra_passe": "qa-password",
+    "contas": {
+        "admin": "admin.painel@laudi.test",
+        "developer": "dev.painel@laudi.test",
+        "leitora": "leitora.painel@laudi.test"
+    },
+    "ebooks": {
+        "publicado": {
+            "id": 1,
+            "slug": "qa-painel-publicado"
+        },
+        "pronto": {
+            "id": 2,
+            "slug": "qa-painel-pronto"
+        },
+        "falhou": {
+            "id": 3,
+            "slug": "qa-painel-falhou"
+        },
+        "processar": {
+            "id": 4,
+            "slug": "qa-painel-processar"
+        }
+    },
+    "compra_detalhe": {
+        "id": 1,
+        "referencia": "LM-PAINEL001"
+    }
+}

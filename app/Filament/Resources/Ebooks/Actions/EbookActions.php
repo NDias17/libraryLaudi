@@ -9,6 +9,7 @@ use App\Models\Ebook;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
+use Filament\Support\Enums\Alignment;
 
 final class EbookActions
 {
@@ -17,12 +18,16 @@ final class EbookActions
         return Action::make('reprocess')
             ->label('Reprocessar')
             ->icon('heroicon-o-arrow-path')
-            ->color('warning')
+            ->color('framboesa')
             ->requiresConfirmation()
             ->modalHeading('Reprocessar o PDF?')
             ->modalDescription('As páginas antigas só são substituídas depois de o novo conjunto estar pronto.')
+            ->modalSubmitActionLabel('Reprocessar')
+            ->modalSubmitAction(fn (Action $action): Action => $action->icon('heroicon-o-arrow-path'))
+            ->modalCancelAction(fn (Action $action): Action => $action->label('Cancelar')->color('rubor'))
             ->visible(fn (Ebook $record): bool => filled($record->original_path)
-                && in_array($record->status, [EbookStatus::Rascunho, EbookStatus::Falhou], true))
+                && (in_array($record->status, [EbookStatus::Rascunho, EbookStatus::Falhou], true)
+                    || ($record->isPublished() && filled($record->processing_error))))
             ->action(function (Ebook $record): void {
                 ProcessEbookPdf::dispatch($record);
 
@@ -41,6 +46,10 @@ final class EbookActions
             ->color('warning')
             ->modalHeading('Classificar Ebook legado')
             ->modalDescription('Sem histórico não é possível distinguir um rascunho nunca publicado de um Ebook publicado e depois despublicado antes da M6.')
+            ->modalSubmitActionLabel('Classificar')
+            ->modalSubmitAction(fn (Action $action): Action => $action->icon('heroicon-o-ticket'))
+            ->modalFooterActionsAlignment(Alignment::Center)
+            ->modalCancelAction(fn (Action $action): Action => $action->label('Cancelar')->color('rubor'))
             ->visible(fn (Ebook $record): bool => $record->legacy_publication_status === LegacyPublicationStatus::Unclassified)
             ->form([
                 Select::make('legacy_publication_status')
@@ -76,17 +85,17 @@ final class EbookActions
     {
         return Action::make('publish')
             ->label('Publicar')
-            ->icon('heroicon-o-check-badge')
-            ->color('success')
+            ->icon('heroicon-o-arrow-up-tray')
+            ->color('framboesa')
             ->requiresConfirmation()
             ->modalHeading('Publicar este Ebook?')
             ->visible(fn (Ebook $record): bool => ! $record->isPublished())
             ->disabled(fn (Ebook $record): bool => ! $record->canBePublished())
-            ->tooltip(fn (Ebook $record): ?string => match (true) {
-                $record->legacy_publication_status === LegacyPublicationStatus::Unclassified => 'Classifica este Ebook para cupões antes de publicar.',
-                ! $record->canBePublished() => 'É necessário ter páginas processadas e páginas de degustação válidas.',
-                default => null,
-            })
+            ->tooltip(fn (Ebook $record): ?string => implode(' ', $record->publicationBlockers()) ?: null)
+            ->modalDescription('Passa a aparecer no catálogo.')
+            ->modalSubmitActionLabel('Publicar')
+            ->modalSubmitAction(fn (Action $action): Action => $action->icon('heroicon-o-arrow-up-tray'))
+            ->modalCancelAction(fn (Action $action): Action => $action->label('Cancelar')->color('rubor'))
             ->action(function (Ebook $record): void {
                 if (! $record->canBePublished()) {
                     Notification::make()
@@ -110,10 +119,15 @@ final class EbookActions
     {
         return Action::make('unpublish')
             ->label('Despublicar')
-            ->icon('heroicon-o-x-circle')
-            ->color('gray')
+            ->icon('heroicon-o-eye-slash')
+            ->color('ameixa')
             ->requiresConfirmation()
             ->modalHeading('Despublicar este Ebook?')
+            ->modalDescription('Deixa de aparecer no catálogo.')
+            ->modalSubmitActionLabel('Despublicar')
+            ->modalSubmitAction(fn (Action $action): Action => $action->icon('heroicon-o-eye-slash'))
+            ->modalCancelAction(fn (Action $action): Action => $action->label('Cancelar')->color('rubor'))
+            ->extraAttributes(['class' => 'laudi-action-soft'], merge: true)
             ->visible(fn (Ebook $record): bool => $record->isPublished())
             ->action(function (Ebook $record): void {
                 $record->unpublish();
@@ -128,13 +142,27 @@ final class EbookActions
     /**
      * @return array<int, Action>
      */
-    public static function all(): array
+    public static function all(bool $iconOnly = false): array
     {
-        return [
+        $actions = [
             self::reprocess(),
             self::classifyLegacy(),
             self::publish(),
             self::unpublish(),
         ];
+
+        if (! $iconOnly) {
+            return $actions;
+        }
+
+        return array_map(static function (Action $action): Action {
+            $action->iconButton();
+
+            if (! $action->hasTooltip()) {
+                $action->tooltip($action->getLabel());
+            }
+
+            return $action;
+        }, $actions);
     }
 }

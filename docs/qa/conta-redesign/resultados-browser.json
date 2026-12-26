@@ -1,0 +1,319 @@
+{
+    "issue": 191,
+    "total": 78,
+    "falhas": 0,
+    "resultados": [
+        {
+            "name": "320px: /biblioteca/medalhas sem overflow",
+            "status": "PASS"
+        },
+        {
+            "name": "320px: /cupoes sem overflow",
+            "status": "PASS"
+        },
+        {
+            "name": "320px: /dashboard sem overflow",
+            "status": "PASS"
+        },
+        {
+            "name": "320px: /minha-biblioteca sem overflow",
+            "status": "PASS"
+        },
+        {
+            "name": "320px: /notas sem overflow",
+            "status": "PASS"
+        },
+        {
+            "name": "320px: /profile sem overflow",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: /confirm-password sem falhas de axe nem overflow",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: /confirm-password tem skip link funcional",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: /forgot-password sem falhas de axe nem overflow",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: /forgot-password tem skip link funcional",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: /login sem falhas de axe nem overflow",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: /login tem skip link funcional",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: /register sem falhas de axe nem overflow",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: /register tem skip link funcional",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: /reset-password/qa-token sem falhas de axe nem overflow",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: /reset-password/qa-token tem skip link funcional",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: /verify-email sem falhas de axe nem overflow",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: /verify-email tem skip link funcional",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: admin abre o painel em navegação nativa",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: admin não entra nas páginas de leitora",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: admin vê só a navegação de staff",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: breadcrumbs com ligação à conta e página actual",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: developer abre o painel em navegação nativa",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: developer não entra nas páginas de leitora",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: developer vê só a navegação de staff",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: diálogo de eliminar conta fecha com Escape",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: editar uma nota",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: erro de login em português e associado ao campo",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: estado vazio de /biblioteca/medalhas",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: estado vazio de /cupoes",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: estado vazio de /dashboard",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: estado vazio de /minha-biblioteca",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: estado vazio de /notas",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: leitora em /biblioteca/medalhas",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: leitora em /cupoes",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: leitora em /dashboard",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: leitora em /minha-biblioteca",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: leitora em /notas",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: leitora em /profile",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: sem animações com prefers-reduced-motion",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: skip link na área de conta",
+            "status": "PASS"
+        },
+        {
+            "name": "desktop: terminar sessão",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: /confirm-password sem falhas de axe nem overflow",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: /confirm-password tem skip link funcional",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: /forgot-password sem falhas de axe nem overflow",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: /forgot-password tem skip link funcional",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: /login sem falhas de axe nem overflow",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: /login tem skip link funcional",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: /register sem falhas de axe nem overflow",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: /register tem skip link funcional",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: /reset-password/qa-token sem falhas de axe nem overflow",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: /reset-password/qa-token tem skip link funcional",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: /verify-email sem falhas de axe nem overflow",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: /verify-email tem skip link funcional",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: admin abre o painel em navegação nativa",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: admin não entra nas páginas de leitora",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: admin vê só a navegação de staff",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: breadcrumbs com ligação à conta e página actual",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: developer abre o painel em navegação nativa",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: developer não entra nas páginas de leitora",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: developer vê só a navegação de staff",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: diálogo de eliminar conta fecha com Escape",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: editar uma nota",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: erro de login em português e associado ao campo",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: estado vazio de /biblioteca/medalhas",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: estado vazio de /cupoes",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: estado vazio de /dashboard",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: estado vazio de /minha-biblioteca",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: estado vazio de /notas",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: leitora em /biblioteca/medalhas",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: leitora em /cupoes",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: leitora em /dashboard",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: leitora em /minha-biblioteca",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: leitora em /notas",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: leitora em /profile",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: sem animações com prefers-reduced-motion",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: skip link na área de conta",
+            "status": "PASS"
+        },
+        {
+            "name": "mobile: terminar sessão",
+            "status": "PASS"
+        }
+    ]
+}

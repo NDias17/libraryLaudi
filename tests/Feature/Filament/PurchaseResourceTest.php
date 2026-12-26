@@ -30,7 +30,7 @@ class PurchaseResourceTest extends TestCase
 
     public function test_admin_and_developer_can_list_purchases(): void
     {
-        $purchase = Purchase::factory()->create(['reference_code' => 'LM-ABC12345']);
+        $purchase = Purchase::factory()->emValidacao()->create(['reference_code' => 'LM-ABC12345']);
 
         $this->actingAs(User::factory()->admin()->create())
             ->get('/painel/purchases')
@@ -39,7 +39,23 @@ class PurchaseResourceTest extends TestCase
 
         $this->actingAs(User::factory()->developer()->create())
             ->get('/painel/purchases')
-            ->assertOk();
+            ->assertOk()
+            ->assertSee('LM-ABC12345');
+    }
+
+    public function test_the_purchase_detail_shows_breadcrumbs(): void
+    {
+        $purchase = Purchase::factory()->create(['reference_code' => 'LM-DETALHE']);
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->get('/painel/purchases/'.$purchase->id)
+            ->assertOk()
+            ->assertSeeInOrder(['Compras', 'LM-DETALHE']);
+    }
+
+    public function test_the_purchases_list_has_no_breadcrumbs(): void
+    {
+        $this->assertSame([], (new ListPurchases)->getBreadcrumbs());
     }
 
     public function test_a_reader_cannot_access_the_panel(): void
@@ -51,7 +67,7 @@ class PurchaseResourceTest extends TestCase
 
     public function test_purchases_can_be_searched_and_filtered(): void
     {
-        $needle = Purchase::factory()->create(['reference_code' => 'LM-PROCURADA']);
+        $needle = Purchase::factory()->emValidacao()->create(['reference_code' => 'LM-PROCURADA']);
         $other = Purchase::factory()->create([
             'reference_code' => 'LM-OUTRA',
             'status' => PurchaseStatus::Aprovada,
@@ -60,12 +76,23 @@ class PurchaseResourceTest extends TestCase
         $this->actingAs(User::factory()->admin()->create());
 
         Livewire::test(ListPurchases::class)
+            ->set('activeTab', 'todas')
             ->searchTable('LM-PROCURADA')
             ->assertCanSeeTableRecords([$needle])
             ->assertCanNotSeeTableRecords([$other]);
 
         Livewire::test(ListPurchases::class)
+            ->set('activeTab', 'todas')
             ->filterTable('status', PurchaseStatus::Aprovada->value)
+            ->assertCanSeeTableRecords([$other])
+            ->assertCanNotSeeTableRecords([$needle]);
+
+        Livewire::test(ListPurchases::class)
+            ->assertCanSeeTableRecords([$needle])
+            ->assertCanNotSeeTableRecords([$other]);
+
+        Livewire::test(ListPurchases::class)
+            ->set('activeTab', 'aprovadas')
             ->assertCanSeeTableRecords([$other])
             ->assertCanNotSeeTableRecords([$needle]);
     }
@@ -148,6 +175,27 @@ class PurchaseResourceTest extends TestCase
         Livewire::test(ViewPurchase::class, ['record' => $purchase->getRouteKey()])
             ->assertSee('Abrir comprovativo')
             ->assertDontSee('purchases/'.$purchase->id.'/segredo.pdf');
+    }
+
+    public function test_the_review_page_lists_previous_proofs_below_the_latest(): void
+    {
+        $purchase = Purchase::factory()->emValidacao()->create();
+        $old = PaymentProof::factory()->for($purchase)->create([
+            'file_path' => 'purchases/'.$purchase->id.'/antigo.pdf',
+            'created_at' => now()->subDay(),
+        ]);
+        $latest = PaymentProof::factory()->for($purchase)->create([
+            'file_path' => 'purchases/'.$purchase->id.'/recente.pdf',
+            'created_at' => now(),
+        ]);
+
+        $this->actingAs(User::factory()->admin()->create());
+
+        Livewire::test(ViewPurchase::class, ['record' => $purchase->getRouteKey()])
+            ->assertSee('Abrir comprovativo')
+            ->assertSee('Comprovativos anteriores')
+            ->assertSee(route('purchases.proof', [$purchase->id, $latest->id]), false)
+            ->assertSee(route('purchases.proof', [$purchase->id, $old->id]), false);
     }
 
     public function test_the_review_page_shows_the_coupon_and_discount_without_the_code(): void

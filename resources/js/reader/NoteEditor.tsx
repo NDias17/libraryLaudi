@@ -157,7 +157,7 @@ export function NoteEditor({
         <>
             {!isDesktop && (
                 <div
-                    className="reader-note-overlay fixed inset-0 z-[60] bg-[#2A1C13]/35"
+                    className="reader-note-overlay fixed inset-0 z-[60] bg-[var(--color-ameixa)]/35"
                     onClick={onClose}
                     aria-hidden="true"
                 />

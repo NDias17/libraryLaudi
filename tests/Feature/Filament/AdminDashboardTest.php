@@ -8,6 +8,7 @@ use App\Filament\Widgets\DeveloperShortcuts;
 use App\Filament\Widgets\EbooksNeedingAttention;
 use App\Filament\Widgets\PendingPurchases;
 use App\Filament\Widgets\RecentNotifications;
+use App\Filament\Widgets\StaffOnboarding;
 use App\Filament\Widgets\SystemStatus;
 use App\Models\Ebook;
 use App\Models\Purchase;
@@ -38,9 +39,12 @@ class AdminDashboardTest extends TestCase
             ->get('/painel')
             ->assertOk()
             ->assertSee('Olá, Laura')
-            ->assertSee('As compras por validar')
-            ->assertDontSee('Estado do sistema');
+            ->assertSee('Compras por validar')
+            ->assertSee('Ebooks publicados')
+            ->assertDontSee('Estado do sistema')
+            ->assertDontSee('Primeiros passos no painel');
 
+        $this->assertTrue(StaffOnboarding::canView());
         $this->assertTrue(PendingPurchases::canView());
         $this->assertTrue(EbooksNeedingAttention::canView());
         $this->assertTrue(AdminShortcuts::canView());
@@ -55,6 +59,7 @@ class AdminDashboardTest extends TestCase
             PendingPurchases::class,
             EbooksNeedingAttention::class,
             RecentNotifications::class,
+            StaffOnboarding::class,
             AdminShortcuts::class,
             SystemStatus::class,
             DeveloperShortcuts::class,
@@ -76,9 +81,10 @@ class AdminDashboardTest extends TestCase
             ->get('/painel')
             ->assertOk()
             ->assertSee('Estado do sistema')
-            ->assertSee('sem dados de leitoras')
-            ->assertDontSee('As compras por validar');
+            ->assertSee('Ebooks a processar ou com falha')
+            ->assertDontSee('Compras por validar');
 
+        $this->assertTrue(StaffOnboarding::canView());
         $this->assertTrue(SystemStatus::canView());
         $this->assertTrue(DeveloperShortcuts::canView());
         $this->assertTrue(EbooksNeedingAttention::canView());
@@ -91,6 +97,7 @@ class AdminDashboardTest extends TestCase
     {
         $this->actingAs(User::factory()->create());
 
+        $this->assertFalse(StaffOnboarding::canView());
         $this->assertFalse(PendingPurchases::canView());
         $this->assertFalse(EbooksNeedingAttention::canView());
         $this->assertFalse(AdminShortcuts::canView());
@@ -173,9 +180,50 @@ class AdminDashboardTest extends TestCase
         $this->actingAs(User::factory()->developer()->create());
 
         Livewire::test(DeveloperShortcuts::class)
+            ->assertSee('Atalhos')
             ->assertSee('Ebooks e PDFs')
-            ->assertSee('Atalhos técnicos')
             ->assertDontSee('Compras');
+    }
+
+    public function test_admin_onboarding_mentions_upload_publish_and_purchase_validation(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+
+        Livewire::test(StaffOnboarding::class)
+            ->assertSee('Primeiros passos no painel')
+            ->assertSee('Carregar um Ebook')
+            ->assertSee('Publicar')
+            ->assertSee('Validar compras');
+    }
+
+    public function test_developer_onboarding_omits_purchases(): void
+    {
+        $this->actingAs(User::factory()->developer()->create());
+
+        Livewire::test(StaffOnboarding::class)
+            ->assertSee('Primeiros passos técnicos')
+            ->assertDontSee('Compras');
+    }
+
+    public function test_staff_can_dismiss_panel_onboarding_and_it_stays_hidden(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin);
+
+        Livewire::test(StaffOnboarding::class)
+            ->assertSee('Primeiros passos no painel')
+            ->call('dismiss')
+            ->assertDontSee('Primeiros passos no painel');
+
+        $admin->refresh();
+
+        $this->assertTrue($admin->hasDismissedOnboarding(User::ONBOARDING_STAFF_PANEL));
+        $this->assertFalse(StaffOnboarding::canView());
+
+        $this->get('/painel')
+            ->assertOk()
+            ->assertDontSee('Primeiros passos no painel');
     }
 
     public function test_notifications_widget_has_an_empty_state(): void

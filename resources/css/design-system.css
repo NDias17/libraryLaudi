@@ -1,0 +1,613 @@
+/*
+ * Laudi Maison — sistema visual (ronda 1 do redesign)
+ *
+ * Tokens, movimento e componentes base definidos no handoff do designer.
+ * As páginas são migradas para estas classes/issues nas tarefas #190–#194;
+ * até lá os nomes antigos (`ivory`, `sand`, `cocoa`, `ink`) continuam a ser
+ * traduzidos para a nova paleta nos CSS de cada ecrã.
+ */
+
+:root {
+    --lm-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    --lm-duration-press: 120ms;
+    --lm-duration-dialog: 260ms;
+    --lm-duration-toast: 300ms;
+    --lm-duration-content: 320ms;
+    --lm-duration-progress: 700ms;
+    --lm-stagger: 50ms;
+}
+
+@layer base {
+    html {
+        color-scheme: light;
+    }
+
+    body {
+        background-color: var(--color-branco);
+        color: var(--color-ameixa);
+        font-family: var(--font-sans);
+        font-size: 16px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    a {
+        color: var(--color-framboesa);
+    }
+
+    a:hover {
+        color: var(--color-ameixa);
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--color-ameixa);
+        outline-offset: 2px;
+    }
+
+    ::selection {
+        background: var(--color-rubor);
+        color: var(--color-ameixa);
+    }
+}
+
+@keyframes lm-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+}
+
+@keyframes lm-fade {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes lm-dialog-in {
+    from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.96);
+    }
+}
+
+@keyframes lm-side-in {
+    from {
+        transform: translateX(-100%);
+    }
+}
+
+@keyframes lm-toast-in {
+    from {
+        opacity: 0;
+        transform: translateX(24px);
+    }
+}
+
+@keyframes lm-grow {
+    from {
+        clip-path: inset(0 100% 0 0);
+    }
+}
+
+@keyframes lm-skeleton-pulse {
+    0%,
+    100% {
+        opacity: 0.55;
+    }
+
+    50% {
+        opacity: 0.95;
+    }
+}
+
+.lm-enter {
+    animation: lm-in var(--lm-duration-content) var(--lm-ease) backwards;
+}
+
+.lm-enter-stagger > * {
+    animation: lm-in var(--lm-duration-content) var(--lm-ease) backwards;
+}
+
+.lm-enter-stagger > :nth-child(2) {
+    animation-delay: var(--lm-stagger);
+}
+
+.lm-enter-stagger > :nth-child(3) {
+    animation-delay: calc(var(--lm-stagger) * 2);
+}
+
+.lm-enter-stagger > :nth-child(n + 4) {
+    animation-delay: calc(var(--lm-stagger) * 3);
+}
+
+.lm-dialog-enter {
+    animation: lm-dialog-in var(--lm-duration-dialog) var(--lm-ease) backwards;
+}
+
+.lm-side-enter {
+    animation: lm-side-in var(--lm-duration-dialog) var(--lm-ease) backwards;
+}
+
+.lm-toast {
+    animation: lm-toast-in var(--lm-duration-toast) var(--lm-ease) backwards;
+}
+
+@layer components {
+    .lm-title-page {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(1.875rem, 5vw, 2.5rem);
+        line-height: 1.08;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        color: var(--color-ameixa);
+    }
+
+    .lm-title-section {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 1.5rem;
+        line-height: 1.15;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        color: var(--color-ameixa);
+    }
+
+    .lm-eyebrow {
+        font-size: 0.75rem;
+        line-height: 1rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--color-secundario);
+    }
+
+    .lm-muted {
+        color: var(--color-secundario);
+    }
+
+    .lm-link {
+        color: var(--color-framboesa);
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .lm-link:hover {
+        color: var(--color-ameixa);
+    }
+
+    .lm-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-height: 48px;
+        box-sizing: border-box;
+        padding: 0 22px;
+        border: 2px solid transparent;
+        border-radius: var(--radius-pill);
+        font-family: var(--font-sans);
+        font-size: 15px;
+        line-height: 1.2;
+        font-weight: 700;
+        text-align: center;
+        text-decoration: none;
+        cursor: pointer;
+        transition:
+            transform var(--lm-duration-press) ease-out,
+            filter var(--lm-duration-press) ease-out,
+            background-color 200ms ease-out,
+            border-color 200ms ease-out;
+    }
+
+    .lm-btn:active {
+        transform: scale(0.97);
+    }
+
+    @media (hover: hover) {
+        .lm-btn:hover {
+            filter: brightness(0.95);
+        }
+    }
+
+    .lm-btn:focus-visible {
+        outline: 3px solid var(--color-ameixa);
+        outline-offset: 2px;
+    }
+
+    .lm-btn:disabled,
+    .lm-btn[aria-disabled='true'] {
+        cursor: not-allowed;
+        opacity: 0.5;
+        filter: none;
+    }
+
+    .lm-btn-primary {
+        background: var(--color-framboesa);
+        border-color: var(--color-framboesa);
+        color: var(--color-branco);
+    }
+
+    .lm-btn-secondary {
+        background: var(--color-branco);
+        border-color: var(--color-ameixa);
+        color: var(--color-ameixa);
+    }
+
+    .lm-btn-soft {
+        background: var(--color-rubor);
+        border-color: var(--color-rubor);
+        color: var(--color-ameixa);
+    }
+
+    .lm-btn-ghost {
+        background: transparent;
+        border-color: transparent;
+        color: var(--color-ameixa);
+    }
+
+    .lm-btn-danger {
+        background: var(--color-ameixa);
+        border-color: var(--color-ameixa);
+        color: var(--color-branco);
+    }
+
+    .lm-btn-sm {
+        min-height: 44px;
+        padding: 0 18px;
+        font-size: 14px;
+    }
+
+    .lm-icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        flex: none;
+        padding: 0;
+        border: 0;
+        border-radius: var(--radius-pill);
+        background: var(--color-rubor);
+        color: var(--color-ameixa);
+        cursor: pointer;
+        transition:
+            transform var(--lm-duration-press) ease-out,
+            filter var(--lm-duration-press) ease-out,
+            background-color 200ms ease-out;
+    }
+
+    .lm-icon-btn:active {
+        transform: scale(0.97);
+    }
+
+    .lm-icon-btn-outline {
+        background: var(--color-branco);
+        border: 1.5px solid var(--color-linha);
+    }
+
+    .lm-input,
+    .lm-select,
+    .lm-textarea {
+        width: 100%;
+        min-height: 48px;
+        box-sizing: border-box;
+        padding: 12px 14px;
+        border: 1.5px solid var(--color-linha);
+        border-radius: var(--radius-control);
+        background: var(--color-branco);
+        color: var(--color-ameixa);
+        font-family: var(--font-sans);
+        font-size: 16px;
+        line-height: 1.5;
+        transition:
+            border-color 200ms ease-out,
+            box-shadow 200ms ease-out;
+    }
+
+    .lm-input::placeholder,
+    .lm-textarea::placeholder {
+        color: var(--color-secundario);
+        opacity: 0.85;
+    }
+
+    .lm-input:focus,
+    .lm-select:focus,
+    .lm-textarea:focus {
+        border-color: var(--color-framboesa);
+        box-shadow: 0 0 0 3px rgba(194, 24, 91, 0.16);
+        outline: none;
+    }
+
+    .lm-textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .lm-label {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--color-ameixa);
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
+    .lm-help {
+        margin-top: 6px;
+        color: var(--color-secundario);
+        font-size: 13px;
+        line-height: 1.45;
+    }
+
+    .lm-error {
+        color: var(--color-framboesa);
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.4;
+    }
+
+    .lm-checkbox {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--color-framboesa);
+    }
+
+    .lm-card {
+        box-sizing: border-box;
+        padding: 20px;
+        border: 2px solid var(--color-rubor);
+        border-radius: var(--radius-card);
+        background: var(--color-branco);
+        color: var(--color-ameixa);
+    }
+
+    .lm-card-lg {
+        border-radius: var(--radius-card-lg);
+    }
+
+    .lm-card-flat {
+        border-width: 1px;
+        border-color: var(--color-linha);
+    }
+
+    .lm-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border: 1px solid transparent;
+        border-radius: var(--radius-pill);
+        font-family: var(--font-sans);
+        font-size: 12px;
+        line-height: 1.4;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .lm-badge-primary {
+        background: var(--color-framboesa);
+        color: var(--color-branco);
+    }
+
+    .lm-badge-soft {
+        background: var(--color-rubor);
+        color: var(--color-ameixa);
+    }
+
+    .lm-badge-accent {
+        background: var(--color-pessego);
+        color: var(--color-ameixa);
+    }
+
+    .lm-badge-outline {
+        background: var(--color-branco);
+        border-color: var(--color-linha);
+        color: var(--color-secundario);
+    }
+
+    .lm-badge-success {
+        background: var(--color-sucesso-suave);
+        color: var(--color-sucesso);
+    }
+
+    .lm-tabs {
+        display: inline-flex;
+        align-self: flex-start;
+        gap: 4px;
+        padding: 4px;
+        border-radius: var(--radius-pill);
+        background: var(--color-rubor);
+    }
+
+    .lm-tab {
+        min-height: 44px;
+        padding: 0 20px;
+        border: 0;
+        border-radius: var(--radius-pill);
+        background: transparent;
+        color: var(--color-ameixa);
+        font-family: var(--font-sans);
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .lm-tab[aria-selected='true'],
+    .lm-tab[aria-pressed='true'] {
+        background: var(--color-branco);
+    }
+
+    .lm-progress {
+        height: 14px;
+        overflow: hidden;
+        background: repeating-linear-gradient(
+            90deg,
+            var(--color-rubor) 0 4px,
+            transparent 4px 7px
+        );
+    }
+
+    .lm-progress > span {
+        display: block;
+        height: 100%;
+        background: repeating-linear-gradient(
+            90deg,
+            var(--color-framboesa) 0 4px,
+            transparent 4px 7px
+        );
+        animation: lm-grow var(--lm-duration-progress) var(--lm-ease) backwards;
+    }
+
+    .lm-progress-on-dark {
+        background: repeating-linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.3) 0 4px,
+            transparent 4px 7px
+        );
+    }
+
+    .lm-progress-on-dark > span {
+        background: repeating-linear-gradient(
+            90deg,
+            var(--color-pessego) 0 4px,
+            transparent 4px 7px
+        );
+    }
+
+    .lm-cover {
+        display: flex;
+        align-items: flex-end;
+        box-sizing: border-box;
+        padding: 10px;
+        border-radius: 4px 12px 12px 4px;
+        background: var(--color-framboesa);
+        color: var(--color-branco);
+        box-shadow:
+            inset 5px 0 0 rgba(46, 15, 51, 0.25),
+            0 12px 24px -6px rgba(46, 15, 51, 0.18);
+        font-family: var(--font-display);
+        font-size: 14px;
+        line-height: 1.15;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+    }
+
+    .lm-cover-accent {
+        background: var(--color-pessego);
+        color: var(--color-ameixa);
+    }
+
+    .lm-cover-soft {
+        background: var(--color-rosa);
+        color: var(--color-ameixa);
+    }
+
+    .lm-cover-dark {
+        background: var(--color-ameixa);
+        color: var(--color-branco);
+    }
+
+    .lm-empty-state {
+        padding: 40px 24px;
+        border-radius: var(--radius-card-lg);
+        background: var(--color-rubor);
+        color: var(--color-ameixa);
+        text-align: center;
+    }
+
+    .lm-skeleton {
+        border-radius: var(--radius-control);
+        background: var(--color-rubor);
+        animation: lm-skeleton-pulse 1.6s ease-in-out infinite;
+    }
+
+    .lm-toast {
+        border-radius: 20px;
+        padding: 12px 16px;
+        background: var(--color-ameixa);
+        color: var(--color-branco);
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.4;
+        box-shadow: 0 14px 40px rgba(46, 15, 51, 0.2);
+    }
+
+    .lm-breadcrumb {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        color: var(--color-secundario);
+        font-size: 14px;
+        line-height: 1.4;
+    }
+
+    .lm-breadcrumb li {
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .lm-breadcrumb a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        color: var(--color-framboesa);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .lm-breadcrumb a:hover {
+        color: var(--color-ameixa);
+        text-decoration: underline;
+    }
+
+    .lm-breadcrumb [aria-current='page'] {
+        color: var(--color-ameixa);
+        font-weight: 700;
+    }
+
+    .lm-press {
+        transition:
+            transform var(--lm-duration-press) ease-out,
+            filter var(--lm-duration-press) ease-out,
+            background-color 200ms ease-out,
+            border-color 200ms ease-out,
+            color 200ms ease-out;
+    }
+
+    .lm-press:active {
+        transform: scale(0.97);
+    }
+
+    .lm-progress-fill {
+        animation: lm-grow var(--lm-duration-progress) var(--lm-ease) backwards;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+
+    .lm-btn:active,
+    .lm-icon-btn:active,
+    .lm-press:active {
+        transform: none;
+    }
+
+    .lm-progress > span,
+    .lm-progress-fill {
+        animation: none !important;
+    }
+}

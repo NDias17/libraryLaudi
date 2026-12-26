@@ -71,15 +71,18 @@ final class EbookReaderController extends Controller
         $hasPurchase = $user !== null
             && $this->purchases->hasApprovedPurchase($user, $ebook);
 
-        $totalPages = $ebook->effectivePageCount();
+        $pageModels = $ebook->pages()
+            ->get(['number', 'width', 'height', 'rotation']);
+
+        $available = (int) ($pageModels->max('number') ?? 0);
+        $totalPages = $available > 0 ? $available : $ebook->page_count;
         $maxAccessiblePage = min(
             $hasPurchase ? $totalPages : $ebook->preview_pages,
             $totalPages,
         );
         $canRead = $number <= $maxAccessiblePage;
 
-        $pages = $ebook->pages()
-            ->get(['number', 'width', 'height', 'rotation'])
+        $pages = $pageModels
             ->map(fn ($ebookPage): array => [
                 'number' => $ebookPage->number,
                 'width' => $ebookPage->width,

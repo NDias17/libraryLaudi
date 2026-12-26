@@ -20,10 +20,12 @@ use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Form;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\HtmlString;
 use Illuminate\Validation\ValidationException;
 use UnitEnum;
 
@@ -73,6 +75,14 @@ class ReadingRulesSettings extends Page
         $user = auth()->user();
 
         return $user instanceof User && $user->role->canAccessPanel();
+    }
+
+    /**
+     * @return array<string>
+     */
+    public function getPageClasses(): array
+    {
+        return ['laudi-settings', 'laudi-settings-reading'];
     }
 
     public function mount(): void
@@ -127,14 +137,18 @@ class ReadingRulesSettings extends Page
         return $schema
             ->components([
                 Tabs::make('regras')
+                    ->contained(false)
                     ->tabs([
                         Tab::make('Contagem diária')->schema([
                             Placeholder::make('agendamento')
-                                ->content(fn (): string => 'Páginas por dia e folga estão agendadas para '.$this->pendingApplyFrom().'. Guardar outras regras mantém este agendamento.')
+                                ->hiddenLabel()
+                                ->content(fn (): HtmlString => new HtmlString(
+                                    '<div class="laudi-info-callout laudi-info-callout-warning"><span class="laudi-info-dot" aria-hidden="true"></span><p>Páginas por dia e folga estão agendadas para '.e((string) $this->pendingApplyFrom()).'. Guardar outras regras mantém este agendamento.</p></div>',
+                                ))
                                 ->visible(fn (): bool => $this->pendingApplyFrom() !== null),
                             TextInput::make('pages_per_day')
                                 ->label('Páginas por dia')
-                                ->helperText('Aplicam-se a partir do dia seguinte, em Luanda.')
+                                ->helperText('Aplica-se a partir do dia seguinte, em Luanda.')
                                 ->integer()
                                 ->minValue(1)
                                 ->maxValue(50)
@@ -150,11 +164,11 @@ class ReadingRulesSettings extends Page
                                 ->disabled($this->isReadOnly()),
                             Toggle::make('weekly_grace_enabled')
                                 ->label('Folga automática semanal')
-                                ->helperText('Uma pausa por semana não quebra a sequência. A alteração aplica-se a partir do dia seguinte.')
+                                ->helperText('Uma pausa por semana não quebra a sequência.')
                                 ->disabled($this->isReadOnly()),
                             Toggle::make('show_grace')
                                 ->label('Mostrar folga na biblioteca')
-                                ->helperText('Só controla a apresentação; não altera o cálculo.')
+                                ->helperText('Só controla a apresentação.')
                                 ->disabled($this->isReadOnly()),
                         ]),
                         Tab::make('Medalhas de sequência')->schema($sequence),
@@ -172,6 +186,8 @@ class ReadingRulesSettings extends Page
     public function content(Schema $schema): Schema
     {
         return $schema->components([
+            View::make('filament.partials.read-only-banner')
+                ->visible(fn (): bool => $this->isReadOnly()),
             Form::make([EmbeddedSchema::make('form')])
                 ->id('reading-rules-form')
                 ->livewireSubmitHandler('save')
@@ -194,6 +210,7 @@ class ReadingRulesSettings extends Page
         return [
             Action::make('save')
                 ->label('Guardar regras')
+                ->icon('heroicon-m-check')
                 ->submit('save')
                 ->keyBindings(['mod+s']),
         ];

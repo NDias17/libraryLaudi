@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Ícones</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:#C2185B}a:hover{color:#2E0F33}a:focus-visible,button:focus-visible,label:focus-within{outline:3px solid #2E0F33;outline-offset:2px}
+/* lm-motion */
+@keyframes lm-in{from{opacity:0;transform:translateY(12px)}}
+@keyframes lm-fade{from{opacity:0}}
+@keyframes lm-dlg{from{opacity:0;transform:translateY(24px) scale(.96)}}
+@keyframes lm-side{from{transform:translateX(-100%)}}
+@keyframes lm-toast{from{opacity:0;transform:translateX(24px)}}
+@keyframes lm-grow{from{clip-path:inset(0 100% 0 0)}}
+main>*:not(:only-child),main>div:only-child>*{animation:lm-in .32s cubic-bezier(.2,.8,.2,1) backwards}
+main>*:nth-child(2),main>div:only-child>*:nth-child(2){animation-delay:.05s}
+main>*:nth-child(3),main>div:only-child>*:nth-child(3){animation-delay:.1s}
+main>*:nth-child(n+4),main>div:only-child>*:nth-child(n+4){animation-delay:.15s}
+[style*="rgba(46,15,51,.45)"]{animation:lm-fade .2s ease-out backwards}
+[role=dialog]{animation:lm-dlg .26s cubic-bezier(.2,.8,.2,1) backwards}
+[role=toolbar]{animation:lm-dlg .18s ease-out backwards}
+[style*="rgba(46,15,51,.55)"]{animation:lm-fade .2s ease-out backwards}
+[role=status]{animation:lm-toast .3s cubic-bezier(.2,.8,.2,1) backwards}
+nav[aria-label=Menu]{animation:lm-side .26s cubic-bezier(.2,.8,.2,1) backwards}
+[role=img]>div,[role=progressbar]>div>div{animation:lm-grow .7s .15s cubic-bezier(.2,.8,.2,1) backwards}
+details[open]>p{animation:lm-in .2s ease-out backwards}
+button,a{transition:transform .12s ease-out,filter .12s ease-out,background-color .2s ease-out}
+button:active,a:active{transform:scale(.97)}
+@media (hover:hover){button:hover,a:hover{filter:brightness(.95)}}
+@supports (animation-timeline:view()){#livros>*,#como>*,footer>*{animation:lm-in linear backwards;animation-timeline:view();animation-range:entry 0% entry 60%}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="box-sizing:border-box;background:#FFFFFF;color:#2E0F33;font-family:'Instrument Sans',sans-serif;font-size:16px;line-height:1.5">
+<div style="min-height:420px;padding:40px;box-sizing:border-box;display:flex;flex-direction:column;gap:28px"><h1 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.01em;font-size:32px">Ícones da aplicação</h1><div style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-end"><figure style="margin:0;display:flex;flex-direction:column;align-items:center;gap:10px"><svg width="192" height="192" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 0h20l12 12v20a8 8 0 01-8 8H8a8 8 0 01-8-8V8a8 8 0 018-8z" fill="#C2185B"/><path d="M28 0l12 12H32a4 4 0 01-4-4z" fill="#FF9A62"/><path d="M9 12v17h8M20 29V14l5.500 8 5.500-8v15" fill="none" stroke="#FFFFFF" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></svg><figcaption style="font-size:13px;text-align:center"><strong>Ícone da aplicação</strong><br>512 e 192 px</figcaption></figure><figure style="margin:0;display:flex;flex-direction:column;align-items:center;gap:10px"><span style="width:192px;height:192px;background:#C2185B;display:flex;align-items:center;justify-content:center"><svg width="115" height="115" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 0h20l12 12v20a8 8 0 01-8 8H8a8 8 0 01-8-8V8a8 8 0 018-8z" fill="#C2185B"/><path d="M28 0l12 12H32a4 4 0 01-4-4z" fill="#FF9A62"/><path d="M9 12v17h8M20 29V14l5.500 8 5.500-8v15" fill="none" stroke="#FFFFFF" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></svg></span><figcaption style="font-size:13px;text-align:center"><strong>Maskable (Android)</strong><br>512 px, com margem segura</figcaption></figure><figure style="margin:0;display:flex;flex-direction:column;align-items:center;gap:10px"><span style="width:120px;height:120px;background:#C2185B;display:flex;align-items:center;justify-content:center"><svg width="72" height="72" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 0h20l12 12v20a8 8 0 01-8 8H8a8 8 0 01-8-8V8a8 8 0 018-8z" fill="#C2185B"/><path d="M28 0l12 12H32a4 4 0 01-4-4z" fill="#FF9A62"/><path d="M9 12v17h8M20 29V14l5.500 8 5.500-8v15" fill="none" stroke="#FFFFFF" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></svg></span><figcaption style="font-size:13px;text-align:center"><strong>iPhone</strong><br>180 px</figcaption></figure><figure style="margin:0;display:flex;flex-direction:column;align-items:center;gap:10px"><svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 0h20l12 12v20a8 8 0 01-8 8H8a8 8 0 01-8-8V8a8 8 0 018-8z" fill="#C2185B"/><path d="M28 0l12 12H32a4 4 0 01-4-4z" fill="#FF9A62"/><path d="M9 12v17h8M20 29V14l5.500 8 5.500-8v15" fill="none" stroke="#FFFFFF" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></svg><figcaption style="font-size:13px;text-align:center"><strong>Favicon</strong><br>32 px</figcaption></figure><figure style="margin:0;display:flex;flex-direction:column;align-items:center;gap:10px"><svg width="16" height="16" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 0h20l12 12v20a8 8 0 01-8 8H8a8 8 0 01-8-8V8a8 8 0 018-8z" fill="#C2185B"/><path d="M28 0l12 12H32a4 4 0 01-4-4z" fill="#FF9A62"/><path d="M9 12v17h8M20 29V14l5.500 8 5.500-8v15" fill="none" stroke="#FFFFFF" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></svg><figcaption style="font-size:13px;text-align:center"><strong>Favicon</strong><br>16 px</figcaption></figure><figure style="margin:0;display:flex;flex-direction:column;align-items:center;gap:10px"><span style="background:#2E0F33;padding:20px;border-radius:20px"><svg width="64" height="64" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 0h20l12 12v20a8 8 0 01-8 8H8a8 8 0 01-8-8V8a8 8 0 018-8z" fill="#C2185B"/><path d="M28 0l12 12H32a4 4 0 01-4-4z" fill="#FF9A62"/><path d="M9 12v17h8M20 29V14l5.500 8 5.500-8v15" fill="none" stroke="#FFFFFF" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></svg></span><figcaption style="font-size:13px;text-align:center"><strong>Sobre escuro</strong><br>barra do browser</figcaption></figure></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":420}}'>
+class Component extends DCLogic {
+renderVals() {
+const m = (this.props.device ?? 'desktop') === 'mobile';
+return {};
+}
+}
+</script>
+</body>
+</html>

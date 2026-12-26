@@ -6,7 +6,9 @@ use App\Models\SiteContent;
 use App\Models\User;
 use App\Support\SiteContent\SiteContentSchema;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use Tests\TestCase;
 
@@ -92,6 +94,25 @@ class SiteContentTest extends TestCase
         SiteContent::query()->where('key', 'site.name')->firstOrFail()->delete();
 
         $this->assertSame('Laudi Maison', SiteContent::get('site.name'));
+    }
+
+    public function test_values_are_memoized_per_request_and_invalidated_by_changes(): void
+    {
+        $this->app->instance('request', Request::create('/'));
+        DB::enableQueryLog();
+
+        $this->assertSame('Laudi Maison', SiteContent::get('site.name'));
+        $queriesAfterFirstRead = count(DB::getQueryLog());
+
+        $this->assertSame('Laudi Maison', SiteContent::get('site.name'));
+        $this->assertCount($queriesAfterFirstRead, DB::getQueryLog());
+
+        SiteContent::put('site.name', 'Outro Nome');
+        $this->assertSame('Outro Nome', SiteContent::get('site.name'));
+
+        $stored = SiteContent::query()->where('key', 'site.name')->firstOrFail();
+        $stored->update(['value' => 'Terceiro Nome']);
+        $this->assertSame('Terceiro Nome', SiteContent::get('site.name'));
     }
 
     public function test_saving_the_default_removes_the_override(): void
