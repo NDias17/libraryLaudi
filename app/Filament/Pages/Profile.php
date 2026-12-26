@@ -2,11 +2,14 @@
 
 namespace App\Filament\Pages;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Auth\Pages\EditProfile;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
@@ -64,6 +67,52 @@ final class Profile extends EditProfile
                                         $this->getPasswordFormComponent(),
                                         $this->getPasswordConfirmationFormComponent(),
                                     ]),
+                            ]),
+                        Section::make('Eliminar conta')
+                            ->description('Ao eliminar a conta, os dados associados são apagados permanentemente. Se fores o último administrador, promove outro primeiro.')
+                            ->schema([
+                                Actions::make([
+                                    Action::make('deleteAccount')
+                                        ->label('Eliminar conta')
+                                        ->icon('heroicon-o-trash')
+                                        ->color('ameixa')
+                                        ->requiresConfirmation()
+                                        ->modalHeading('Eliminar a tua conta?')
+                                        ->modalDescription('Todos os dados associados serão apagados permanentemente. Introduz a palavra-passe para confirmar.')
+                                        ->modalSubmitActionLabel('Eliminar conta')
+                                        ->modalSubmitAction(fn (Action $action): Action => $action->icon('heroicon-o-trash')->color('ameixa'))
+                                        ->modalCancelAction(fn (Action $action): Action => $action->label('Cancelar')->color('rubor'))
+                                        ->form([
+                                            TextInput::make('password')
+                                                ->label('Palavra-passe')
+                                                ->password()
+                                                ->required()
+                                                ->currentPassword(guard: filament()->getAuthGuard())
+                                                ->validationMessages([
+                                                    'required' => 'A palavra-passe é obrigatória.',
+                                                    'current_password' => 'A palavra-passe actual não está correcta.',
+                                                ]),
+                                        ])
+                                        ->action(function (): void {
+                                            $user = $this->currentUser();
+
+                                            if ($user->isAdmin() && User::query()->where('role', UserRole::Admin)->count() <= 1) {
+                                                Notification::make()
+                                                    ->title('Não é possível eliminar a última conta de administração.')
+                                                    ->body('Promove outro utilizador a administrador antes de eliminares a tua conta.')
+                                                    ->danger()
+                                                    ->send();
+
+                                                return;
+                                            }
+
+                                            filament()->auth()->logout();
+                                            $user->delete();
+                                            session()->invalidate();
+                                            session()->regenerateToken();
+                                            $this->redirect('/');
+                                        }),
+                                ]),
                             ]),
                     ])
                     ->columnSpanFull(),

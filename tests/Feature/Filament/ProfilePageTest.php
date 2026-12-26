@@ -95,6 +95,67 @@ class ProfilePageTest extends TestCase
         $this->assertTrue(Hash::check('new-password', $admin->fresh()->password));
     }
 
+    public function test_staff_can_delete_their_own_account_with_password_confirmation(): void
+    {
+        $developer = User::factory()->developer()->create();
+
+        $this->actingAs($developer);
+
+        $component = Livewire::test(Profile::class)
+            ->call('mountAction', 'deleteAccount', [], [
+                'recordKey' => (string) $developer->id,
+                'schemaComponent' => 'form',
+            ]);
+
+        $component
+            ->fillForm(['password' => 'password'])
+            ->call('callMountedAction')
+            ->assertHasNoActionErrors();
+
+        $this->assertDatabaseMissing('users', ['id' => $developer->id]);
+        $this->assertGuest();
+    }
+
+    public function test_deleting_own_account_requires_the_correct_password(): void
+    {
+        $developer = User::factory()->developer()->create();
+
+        $this->actingAs($developer);
+
+        $component = Livewire::test(Profile::class)
+            ->call('mountAction', 'deleteAccount', [], [
+                'recordKey' => (string) $developer->id,
+                'schemaComponent' => 'form',
+            ]);
+
+        $component
+            ->fillForm(['password' => 'errada'])
+            ->call('callMountedAction')
+            ->assertHasActionErrors(['password']);
+
+        $this->assertDatabaseHas('users', ['id' => $developer->id]);
+    }
+
+    public function test_the_last_admin_cannot_delete_their_own_account(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin);
+
+        $component = Livewire::test(Profile::class)
+            ->call('mountAction', 'deleteAccount', [], [
+                'recordKey' => (string) $admin->id,
+                'schemaComponent' => 'form',
+            ]);
+
+        $component
+            ->fillForm(['password' => 'password'])
+            ->call('callMountedAction')
+            ->assertHasNoActionErrors();
+
+        $this->assertDatabaseHas('users', ['id' => $admin->id]);
+    }
+
     public function test_current_password_must_be_correct_to_change_email(): void
     {
         $admin = User::factory()->admin()->create(['email' => 'admin@example.com']);

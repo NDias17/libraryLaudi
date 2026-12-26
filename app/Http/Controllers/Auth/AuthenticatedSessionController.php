@@ -42,7 +42,11 @@ class AuthenticatedSessionController extends Controller
         $redirect = $this->safeRedirect($request->input('redirect'));
 
         if ($redirect !== null) {
-            return redirect()->to($redirect);
+            $path = parse_url($redirect, PHP_URL_PATH) ?: '';
+
+            return str_starts_with($path, '/painel')
+                ? Inertia::location($redirect)
+                : redirect()->to($redirect);
         }
 
         $user = $request->user();

@@ -55,7 +55,7 @@ o seu dashboard é técnico.
 | `28-ebook-edit-mobile.png` | Editar Ebook a 390 px com secções empilhadas |
 | `29-reviews-mobile.png` | Avaliações em cartões a 390 px |
 | `30-reading-rules-mobile.png` | Regras de leitura a 390 px, abas a ocupar o cartão |
-| `31-profile-desktop.png` | Perfil no painel: dados da conta, papel e alteração de palavra-passe |
+| `31-profile-desktop.png` | Perfil no painel: dados da conta, papel, alteração de palavra-passe e eliminação da conta |
 | `31b-profile-mobile.png` | Perfil no painel a 390 px |
 | `32-users-admin-desktop.png` | Gestão de Utilizadores (admin): abas por papel, filtros e edição |
 | `33-users-create-desktop.png` | Criar Utilizador: dados da conta e palavra-passe inicial |

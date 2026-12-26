@@ -487,7 +487,11 @@ async function assertModalChrome(modal, { submitLabel, cancelLabel, submitBg }) 
             assert(text.includes('Nova palavra-passe'), 'campo de palavra-passe ausente');
             assert(text.includes('Guardar alterações') && text.includes('Cancelar'), 'botões ausentes');
             assert(layout.profileLink === `${BASE}/painel/profile`, `link do perfil: ${layout.profileLink}`);
-            assert(layout.sections.join('|') === 'Dados da conta|Alterar palavra-passe', `secções: ${layout.sections.join(', ')}`);
+            assert(
+                layout.sections.join('|') === 'Dados da conta|Alterar palavra-passe|Eliminar conta',
+                `secções: ${layout.sections.join(', ')}`,
+            );
+            assert(text.includes('Eliminar conta'), 'eliminação da conta ausente');
             assert(layout.formWidth >= 740 && layout.formWidth <= 790, `formulário ${layout.formWidth}px`);
 
             return `formulário ${Math.round(layout.formWidth)}px, scroll ${data.pageScrollWidth}/${data.viewport}`;

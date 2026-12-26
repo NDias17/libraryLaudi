@@ -106,7 +106,7 @@ Papéis em `UserRole`: **Leitor** (`leitor`), **Administrador** (`admin`), **Dev
 - **Elegibilidade para avaliação:** compra aprovada ou existência de `PageRead` aceite (ler páginas com o tempo mínimo). O link para login na secção de avaliações preserva o retorno ao livro (`?redirect=/biblioteca/{slug}`).
 - **Conta de staff na área de leitora:** biblioteca, notas e cupões exigem papel `leitor` (403 para admin/developer). O painel é a área de staff; o login, `/dashboard` e `/profile` de staff redireccionam para `/painel` (`/painel/profile` no caso do perfil). O `/profile` do frontend fica reservado à leitora.
 - **Verificação de email:** existe fluxo e emails; o registo autentica de imediato e não bloqueia a navegação global com middleware `verified`. O aviso de email não confirmado aparece no Perfil.
-- **Contas:** o formulário de perfil permite eliminar a conta (com password); é visível para qualquer autenticado.
+- **Contas:** o formulário de perfil permite eliminar a conta (com password) para leitoras; staff elimina a própria conta no Perfil do painel (`/painel/profile`), também com confirmação da palavra-passe (a última conta admin é protegida).
 
 ---
 

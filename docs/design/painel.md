@@ -131,11 +131,13 @@ Aplicação directa dos artboards:
 
 ## 7. Perfil e gestão de utilizadores
 
-- **Perfil (`/painel/profile`):** página Filament no layout do painel com dois
-  cartões — «Dados da conta» (Nome, Email, Papel em leitura) e «Alterar
-  palavra-passe» (actual + nova + confirmação). Alterar email ou palavra-passe
-  exige a palavra-passe actual; email alterado volta a ficar por confirmar. O
-  rodapé da sidebar inclui a ligação «Perfil».
+- **Perfil (`/painel/profile`):** página Filament no layout do painel com três
+  cartões — «Dados da conta» (Nome, Email, Papel em leitura), «Alterar
+  palavra-passe» (actual + nova + confirmação) e «Eliminar conta» (confirmação
+  com a palavra-passe actual; a última conta de administração não pode ser
+  eliminada). Alterar email ou palavra-passe exige a palavra-passe actual; email
+  alterado volta a ficar por confirmar. O rodapé da sidebar inclui a ligação
+  «Perfil».
 - **Utilizadores (`/painel/users`):** recurso exclusivo de `admin` (o developer
   recebe 403 e não vê o atalho). Lista com abas por papel (Todos, Administração,
   Developer, Leitoras), pesquisa, filtro por papel e edição. Criar conta define
