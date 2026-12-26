@@ -2,11 +2,10 @@
 
 namespace App\Filament\Resources\Purchases\Schemas;
 
-use App\Enums\PurchaseStatus;
-use App\Models\PaymentProof;
 use App\Models\Purchase;
-use Filament\Infolists\Components\RepeatableEntry;
-use Filament\Infolists\Components\TextEntry;
+use Filament\Forms\Components\Placeholder;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\HtmlString;
 
@@ -16,74 +15,45 @@ class PurchaseInfolist
     {
         return $schema
             ->components([
-                TextEntry::make('reference_code')
-                    ->label('Código'),
-                TextEntry::make('user.name')
-                    ->label('Leitor'),
-                TextEntry::make('user.email')
-                    ->label('Email'),
-                TextEntry::make('ebook.title')
-                    ->label('Ebook'),
-                TextEntry::make('original_price_kz')
-                    ->label('Preço original')
-                    ->formatStateUsing(fn (int $state): string => number_format($state, 0, ',', '.').' Kz'),
-                TextEntry::make('coupon.percentage')
-                    ->label('Cupão aplicado')
-                    ->formatStateUsing(fn (?int $state, Purchase $record): string => match (true) {
-                        $state === null => '—',
-                        $record->status === PurchaseStatus::Rejeitada,
-                        $record->status === PurchaseStatus::Cancelada => $state.'% (libertado)',
-                        default => $state.'%',
-                    })
-                    ->placeholder('—'),
-                TextEntry::make('final_price_kz')
-                    ->label('Preço final')
-                    ->formatStateUsing(fn (int $state): string => number_format($state, 0, ',', '.').' Kz'),
-                TextEntry::make('discount_kz')
-                    ->label('Desconto')
-                    ->formatStateUsing(fn (int $state): string => number_format($state, 0, ',', '.').' Kz'),
-                TextEntry::make('status')
-                    ->label('Estado')
-                    ->badge()
-                    ->formatStateUsing(fn (PurchaseStatus $state): string => $state->label())
-                    ->color(fn (PurchaseStatus $state): string => $state->color()),
-                TextEntry::make('rejection_reason')
-                    ->label('Motivo da rejeição')
-                    ->placeholder('—')
-                    ->columnSpanFull(),
-                TextEntry::make('reviewedBy.name')
-                    ->label('Revista por')
-                    ->placeholder('—'),
-                TextEntry::make('reviewed_at')
-                    ->label('Revista em')
-                    ->dateTime('d/m/Y H:i')
-                    ->placeholder('—'),
-                TextEntry::make('expires_at')
-                    ->label('Comprovativo até')
-                    ->dateTime('d/m/Y H:i')
-                    ->placeholder('—'),
-                TextEntry::make('created_at')
-                    ->label('Criada em')
-                    ->dateTime('d/m/Y H:i'),
-                RepeatableEntry::make('proofs')
-                    ->label('Comprovativos')
-                    ->columnSpanFull()
+                Grid::make(['default' => 1, 'lg' => 2])
                     ->schema([
-                        TextEntry::make('created_at')
-                            ->label('Enviado em')
-                            ->dateTime('d/m/Y H:i'),
-                        TextEntry::make('mime_type')
-                            ->label('Tipo'),
-                        TextEntry::make('size_bytes')
-                            ->label('Tamanho')
-                            ->formatStateUsing(fn (int $state): string => number_format($state / 1024, 0, ',', '.').' KB'),
-                        TextEntry::make('download')
-                            ->label('Ficheiro')
-                            ->html()
-                            ->state(fn (PaymentProof $proof): HtmlString => new HtmlString(
-                                '<a href="'.e(route('purchases.proof', [$proof->purchase_id, $proof->id])).'" target="_blank" rel="noopener">Abrir comprovativo</a>',
-                            )),
-                    ]),
+                        Grid::make(1)
+                            ->schema([
+                                Section::make('Compra')
+                                    ->heading(function (Purchase $record): HtmlString {
+                                        return new HtmlString(
+                                            '<span class="laudi-section-title-row"><span>Compra</span><span class="laudi-badge laudi-badge-'.e($record->status->value).'">'.e($record->status->label()).'</span></span>',
+                                        );
+                                    })
+                                    ->schema([
+                                        Placeholder::make('purchase')
+                                            ->hiddenLabel()
+                                            ->content(fn (Purchase $record): HtmlString => new HtmlString(
+                                                view('filament.purchase-detail', ['purchase' => $record->loadMissing(['user', 'ebook', 'coupon'])])->render(),
+                                            )),
+                                    ]),
+                                Section::make('Percurso')
+                                    ->schema([
+                                        Placeholder::make('timeline')
+                                            ->hiddenLabel()
+                                            ->content(fn (Purchase $record): HtmlString => new HtmlString(
+                                                view('filament.purchase-timeline', ['purchase' => $record->loadMissing(['proofs'])])->render(),
+                                            )),
+                                    ]),
+                            ])
+                            ->columnSpan(1),
+
+                        Section::make('Comprovativo')
+                            ->schema([
+                                Placeholder::make('proof')
+                                    ->hiddenLabel()
+                                    ->content(fn (Purchase $record): HtmlString => new HtmlString(
+                                        view('filament.purchase-proof', ['purchase' => $record->loadMissing('proofs')])->render(),
+                                    )),
+                            ])
+                            ->columnSpan(1),
+                    ])
+                    ->columnSpanFull(),
             ]);
     }
 }

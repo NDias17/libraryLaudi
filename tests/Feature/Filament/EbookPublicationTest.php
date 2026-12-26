@@ -206,7 +206,7 @@ class EbookPublicationTest extends TestCase
         Livewire::test(EditEbook::class, ['record' => $ebook->getRouteKey()])
             ->fillForm(['slug' => 'Meu Ebook Novo'])
             ->assertFormSet(['slug' => 'meu-ebook-novo'])
-            ->assertSee('/biblioteca/meu-ebook-novo');
+            ->assertSee('Gerado a partir do título. Pode ser editado.');
     }
 
     public function test_publish_is_disabled_while_the_pdf_is_processing(): void
@@ -215,9 +215,14 @@ class EbookPublicationTest extends TestCase
 
         $this->actingAs($this->admin());
 
+        Livewire::test(EditEbook::class, ['record' => $ebook->getRouteKey()])
+            ->assertActionDoesNotExist('publish')
+            ->assertActionDoesNotExist('reprocess')
+            ->assertSee('A processar o PDF.');
+
         Livewire::test(ListEbooks::class)
-            ->assertTableActionVisible('publish', $ebook)
-            ->assertTableActionDisabled('publish', $ebook);
+            ->assertTableActionHidden('publish', $ebook)
+            ->assertTableActionVisible('view', $ebook);
     }
 
     public function test_admin_can_publish_an_ebook_with_pages(): void

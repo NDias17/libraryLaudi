@@ -246,20 +246,6 @@ export default function Dashboard({
                 </>
             )}
 
-            {!isReader && (
-                <AccountCard
-                    title="Painel de administração"
-                    action={
-                        // O painel é Filament, fora do Inertia: âncora nativa.
-                        <a href={urls.panel} className="lm-btn lm-btn-primary">
-                            Abrir painel
-                        </a>
-                    }
-                >
-                    Gestão de Ebooks, compras e conteúdo do site.
-                </AccountCard>
-            )}
-
             <AccountCard
                 title="Perfil"
                 action={

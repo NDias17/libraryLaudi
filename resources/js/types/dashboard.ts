@@ -12,7 +12,6 @@ export interface DashboardUrls {
     medals: string;
     coupons: string;
     profile: string;
-    panel: string;
 }
 
 export interface DashboardData {

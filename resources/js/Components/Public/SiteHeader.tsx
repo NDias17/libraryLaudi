@@ -152,12 +152,21 @@ export default function SiteHeader({
 
                 <div className="hidden items-center gap-4 md:flex">
                     {isAuthenticated ? (
-                        <Link
-                            href={navigation.account}
-                            className="lm-btn lm-btn-primary lm-press min-h-[48px]"
-                        >
-                            {navigation.account_label}
-                        </Link>
+                        navigation.account_native ? (
+                            <a
+                                href={navigation.account}
+                                className="lm-btn lm-btn-primary lm-press min-h-[48px]"
+                            >
+                                {navigation.account_label}
+                            </a>
+                        ) : (
+                            <Link
+                                href={navigation.account}
+                                className="lm-btn lm-btn-primary lm-press min-h-[48px]"
+                            >
+                                {navigation.account_label}
+                            </Link>
+                        )
                     ) : isLanding ? (
                         <>
                             <Link
@@ -245,13 +254,23 @@ export default function SiteHeader({
 
                     <div className="mt-2">
                         {isAuthenticated ? (
-                            <Link
-                                href={navigation.account}
-                                onClick={close}
-                                className="lm-btn lm-btn-primary min-h-[52px] w-full"
-                            >
-                                {navigation.account_label}
-                            </Link>
+                            navigation.account_native ? (
+                                <a
+                                    href={navigation.account}
+                                    onClick={close}
+                                    className="lm-btn lm-btn-primary min-h-[52px] w-full"
+                                >
+                                    {navigation.account_label}
+                                </a>
+                            ) : (
+                                <Link
+                                    href={navigation.account}
+                                    onClick={close}
+                                    className="lm-btn lm-btn-primary min-h-[52px] w-full"
+                                >
+                                    {navigation.account_label}
+                                </Link>
+                            )
                         ) : (
                             <>
                                 {!isLanding && (

@@ -6,11 +6,14 @@ use App\Models\Review;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
+use Filament\Support\Enums\Alignment;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\HtmlString;
 
 final class ReviewsTable
 {
@@ -42,11 +45,13 @@ final class ReviewsTable
                     }),
                 TextColumn::make('rating')
                     ->label('Estrelas')
-                    ->formatStateUsing(fn (int $state): string => str_repeat('★', $state)),
+                    ->formatStateUsing(fn (int $state): HtmlString => new HtmlString(
+                        view('filament.columns.review-stars', ['rating' => $state])->render(),
+                    ))
+                    ->html(),
                 TextColumn::make('comment')
                     ->label('Comentário')
-                    ->limit(50)
-                    ->toggleable(),
+                    ->limit(50),
                 TextColumn::make('status_label')
                     ->label('Estado')
                     ->visible(fn (): bool => auth()->user()?->isAdmin() === true)
@@ -59,7 +64,8 @@ final class ReviewsTable
                 TextColumn::make('created_at')
                     ->label('Data')
                     ->dateTime('d/m/Y')
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('visibility')
@@ -71,17 +77,42 @@ final class ReviewsTable
                         'hidden' => $query->whereNotNull('hidden_at'),
                         default => $query,
                     }),
-            ])
+            ], layout: FiltersLayout::Modal)
+            ->filtersTriggerAction(fn (Action $action): Action => $action
+                ->button()
+                ->label('Filtros')
+                ->icon('heroicon-o-funnel'))
+            ->columnManager(false)
+            ->header(fn (object $livewire) => view('filament.tables.tabs', [
+                'tabs' => $livewire->getCachedTabs(),
+                'activeTab' => $livewire->activeTab,
+            ]))
+            ->extraAttributes(['class' => 'laudi-stacked-table'])
+            ->defaultSort('created_at', 'desc')
+            ->stackedOnMobile()
+            ->searchPlaceholder('Pesquisar')
+            ->emptyStateHeading('Ainda sem avaliações')
+            ->emptyStateDescription('As avaliações deixadas pelas leitoras aparecem aqui para moderação.')
+            ->emptyStateIcon('heroicon-o-star')
+            ->recordActionsColumnLabel('Acção')
             ->recordActions([
                 Action::make('hide')
                     ->label('Ocultar')
                     ->icon('heroicon-o-eye-slash')
-                    ->color('danger')
+                    ->button()
+                    ->color('rubor')
                     ->visible(fn (Review $record): bool => Gate::allows('hide', $record))
+                    ->modalHeading('Ocultar esta avaliação?')
+                    ->modalDescription('O motivo fica visível para a autora.')
+                    ->modalSubmitActionLabel('Ocultar')
+                    ->modalSubmitAction(fn (Action $action): Action => $action->icon('heroicon-o-eye-slash')->color('ameixa'))
+                    ->modalFooterActionsAlignment(Alignment::Center)
+                    ->modalCancelAction(fn (Action $action): Action => $action->label('Cancelar')->color('rubor'))
                     ->form([
                         Textarea::make('reason')
                             ->label('Motivo')
                             ->required()
+                            ->rows(3)
                             ->maxLength(1000),
                     ])
                     ->action(function (Review $record, array $data): void {
@@ -95,8 +126,10 @@ final class ReviewsTable
                         Notification::make()->title('Avaliação oculta')->success()->send();
                     }),
                 Action::make('restore')
-                    ->label('Repor')
-                    ->icon('heroicon-o-eye')
+                    ->label('Restaurar')
+                    ->icon('heroicon-o-arrow-path')
+                    ->button()
+                    ->color('rubor')
                     ->visible(fn (Review $record): bool => Gate::allows('restore', $record))
                     ->action(function (Review $record): void {
                         Gate::authorize('restore', $record);

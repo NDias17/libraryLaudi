@@ -2,7 +2,7 @@
 
 > **Actualizado pela #191:** a paleta, a tipografia e a navegação seguem agora [`design-system.md`](design-system.md).
 > A navegação tem os cinco itens do desenho (Início, Biblioteca, Notas, Cupões e Perfil): barra inferior no telemóvel e barra lateral no desktop.
-> As medalhas ficam dentro da Biblioteca; staff vê Início, Perfil e Painel. Evidência em [`../qa/conta-redesign/`](../qa/conta-redesign/README.md).
+> As medalhas ficam dentro da Biblioteca; staff entra directamente no `/painel` (Filament). Evidência em [`../qa/conta-redesign/`](../qa/conta-redesign/README.md).
 
 Extensão do ecrã 10 de [`streak-medalhas.md`](streak-medalhas.md): esse ecrã cobre apenas o cartão «O meu ritmo». Esta página define a hierarquia completa do `/dashboard`.
 
@@ -21,7 +21,7 @@ Extensão do ecrã 10 de [`streak-medalhas.md`](streak-medalhas.md): esse ecrã 
 4. Bloco «A minha biblioteca»: contagem de livros, «Continuar a ler» quando existe progresso e ligação para `/minha-biblioteca`; estado vazio com ligação para o catálogo.
 5. Dois blocos lado a lado no desktop: «As minhas notas» e «As minhas medalhas», com contagens e ligações para `/notas` e `/biblioteca/medalhas`.
 6. Bloco «Perfil» com ligação para `/profile`.
-7. Cartão «Painel de administração» apenas para `admin`/`developer`.
+7. `admin`/`developer` não usam `/dashboard`: o login e qualquer acesso ao dashboard redireccionam directamente para `/painel` (Filament).
 
 ## Estados por bloco
 

@@ -227,7 +227,41 @@ class EbookUploadTest extends TestCase
             ->assertDontSee('originals/segredo.pdf');
 
         Livewire::test(EditEbook::class, ['record' => $ebook->getRouteKey()])
+            ->assertSee('Abrir PDF original')
             ->assertDontSee('originals/segredo.pdf')
             ->assertFormFieldDoesNotExist('original_path');
+    }
+
+    public function test_the_current_original_pdf_is_available_only_to_panel_users(): void
+    {
+        $ebook = Ebook::factory()->create([
+            'slug' => 'manual-original',
+            'original_path' => 'originals/segredo.pdf',
+        ]);
+        Storage::disk(Ebook::CONTENT_DISK)->put('originals/segredo.pdf', '%PDF-1.4 original');
+
+        $response = $this->actingAs(User::factory()->admin()->create())
+            ->get(route('panel.ebooks.original', $ebook));
+
+        $response->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+        $this->assertStringContainsString(
+            'no-store',
+            (string) $response->headers->get('cache-control'),
+        );
+
+        $this->actingAs(User::factory()->developer()->create())
+            ->get(route('panel.ebooks.original', $ebook))
+            ->assertOk();
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('panel.ebooks.original', $ebook))
+            ->assertForbidden();
+
+        $ebook->forceFill(['original_path' => 'originals/inexistente.pdf'])->save();
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->get(route('panel.ebooks.original', $ebook))
+            ->assertNotFound();
     }
 }

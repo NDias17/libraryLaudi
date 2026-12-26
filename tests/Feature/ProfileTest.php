@@ -21,6 +21,19 @@ class ProfileTest extends TestCase
         $response->assertOk();
     }
 
+    public function test_staff_are_redirected_to_the_panel_profile(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->get('/profile')
+            ->assertRedirect(route('filament.admin.auth.profile'));
+
+        $this->actingAs(User::factory()->developer()->create())
+            ->get('/profile')
+            ->assertRedirect(route('filament.admin.auth.profile'));
+    }
+
     public function test_profile_information_can_be_updated(): void
     {
         $user = User::factory()->create();

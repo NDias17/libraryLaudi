@@ -133,11 +133,26 @@ Componentes Breeze existentes foram alinhados com o sistema:
 - Tokens Filament em `resources/css/filament/admin/theme.css`:
   `laudi-framboesa`, `laudi-ameixa`, `laudi-pessego`, `laudi-rubor`,
   `laudi-secundario`, `laudi-linha`; os nomes antigos
-  (`laudi-ivory`, `laudi-sand`, `laudi-cocoa`, `laudi-dark`) ficam como
-  aliases para os widgets existentes até à #193.
-- A reestruturação visual do painel (sidebar branca, item activo em rubor,
-  tabelas em cartões no telemóvel, breadcrumbs, login, formulários) é feita
-  na **#193**; o tema suporta claro/escuro nativo do Filament.
+  (`laudi-ivory`, `laudi-sand`, `laudi-cocoa`, `laudi-dark`) mantêm-se como
+  aliases para os widgets existentes.
+- A reestruturação visual do painel foi feita na **#193** e segue os artboards
+  da ronda 1: `resources/css/filament/admin/theme.css` define os tokens
+  claro/escuro, login split-screen (hero ameixa + formulário branco), sidebar
+  branca de 240 px com item activo em rubor e conta/«Terminar sessão» no fundo,
+  topbar com pesquisa de 240 px e sino em círculo rubor, KPIs arredondados no
+  dashboard, abas de estado nas listas, linhas compactas, acções circulares de
+  44 px em rubor na lista de Ebooks, botões rubor nas Avaliações, formulário
+  editorial de Ebooks em duas colunas, configurações em abas/cartões de 760 px
+  com aviso ameixa de só leitura para developer, tabelas em cartões no
+  telemóvel, uploads com área tracejada/ícone, modais de 488 px sem fechar e
+  toasts/estados vazios. Acções principais usam framboesa com texto branco;
+  despublicar e rejeitar usam ameixa com texto branco; cancelar usa rubor com
+  texto ameixa. Os ecrãs principais usam secções/cartões (Ebooks/Compras) e
+  mantêm os breadcrumbs só em páginas aninhadas. O PDF original carregado fica
+  disponível por rota autenticada do painel. O rodapé da sidebar liga ao perfil
+  Filament (`/painel/profile`) e o grupo Administração expõe Utilizadores apenas
+  ao admin, com cartões, abas e acções circulares no mesmo tema. Evidência visual
+  mobile/tablet/desktop: [`docs/qa/painel-redesign/`](../qa/painel-redesign/README.md).
 
 ## CSS alinhados
 
@@ -159,7 +174,7 @@ Componentes Breeze existentes foram alinhados com o sistema:
   fita contínua, talão, FAQ e concierge) e mantém, por agora, as secções
   existentes de avaliações e CTA final e a imagem do hero configurável. A
   proposta final do designer (#188/#213) para retirar essas secções e imagem
-  continua por validar em produto (#193); não foram criadas chaves novas de
+  continua por validar em produto; não foram criadas chaves novas de
   `SiteContent`.
 - Preços, WhatsApp, FAQ, imagens e estados provisórios continuam a depender
   do conteúdo configurado; sem imagem, a landing usa a capa ou o placeholder
@@ -188,8 +203,8 @@ Continuam por validar antes de implementar:
 - Nova secção «Os meus livros» na biblioteca e cancelamento de compra antes
   da aprovação (alterações de servidor/produto; ver handoff, issues 1 e 2).
 - Aprovação da proposta de conteúdo editável e estrutura da nova página
-  inicial (#193): a #190 mantém avaliações, CTA final e imagem do hero
-  configurável até decisão de produto; a proposta final (#188/#213) retira
+  inicial (proposta final #188/#213): a #190 mantém avaliações, CTA final e
+  imagem do hero configurável até decisão de produto; a proposta final retira
   essas secções e imagem.
 - A frase sobre cupões para quem conquista medalhas face às regras reais.
 

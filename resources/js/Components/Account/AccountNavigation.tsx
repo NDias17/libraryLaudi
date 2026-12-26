@@ -58,8 +58,6 @@ function navigationItems(user: User): NavigationItem[] {
 
     if (user.role !== 'leitor') {
         return [
-            home,
-            profile,
             {
                 label: 'Painel',
                 href: '/painel',
@@ -69,6 +67,18 @@ function navigationItems(user: User): NavigationItem[] {
                     <Icon>
                         <rect x="3" y="3" width="18" height="18" rx="3" />
                         <path d="M9 3v18M9 9h12" />
+                    </Icon>
+                ),
+            },
+            {
+                label: 'Perfil',
+                href: '/painel/profile',
+                active: false,
+                native: true,
+                icon: (
+                    <Icon>
+                        <circle cx="12" cy="8" r="4" />
+                        <path d="M4 21a8 8 0 0 1 16 0" />
                     </Icon>
                 ),
             },

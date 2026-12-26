@@ -9,7 +9,7 @@
 
 1. **Preservar fluxos e permissões.** O mapa descreve o comportamento actual; qualquer alteração de fluxo, rota, regra de negócio ou permissão precisa de issue própria e aprovação.
 2. **Não inventar conteúdo da Laura.** Copy editorial, preços finais, dados bancários, WhatsApp, Instagram, termos e privacidade aguardam validação (`#153`, `#154`, `#155`). Usar os estados/placeholders indicados neste documento.
-3. **Não prometer funcionalidades inexistentes.** Não há pagamento automático, download de PDF, leitura offline, audiobook, índice/capítulos, fontes/tamanho de texto no leitor, exportação de notas, pesquisa no catálogo, gestão de utilizadores no painel, login social, modo escuro alternável no frontend nem multi-moeda.
+3. **Não prometer funcionalidades inexistentes.** Não há pagamento automático, download de PDF, leitura offline, audiobook, índice/capítulos, fontes/tamanho de texto no leitor, exportação de notas, pesquisa no catálogo, login social, modo escuro alternável no frontend nem multi-moeda.
 4. **Idioma:** português europeu (`pt-PT`), com tratamento por «tu» nas áreas de leitora e linguagem de marca editorial. Há hoje inconsistências de tom (ex.: página de compra usa «o seu/Carregue») — o designer deve propor uma voz única, sem alterar promessas.
 5. **Mobile-first**, telemóvel Android de gama baixa; alvos de toque ≥ 44 px; foco visível; `prefers-reduced-motion`.
 6. **Filament fica.** O painel de staff (`/painel`) continua Filament; o designer define tokens/tema/estrutura visual e pode desenhar soluções para as limitações actuais, mas não se reescreve o painel em React nesta fase.
@@ -63,7 +63,7 @@ Principais características:
 - Audiobooks, índice/capítulos, mudança de fonte/tamanho/tema no leitor.
 - Pesquisa no catálogo, filtros/ordenação no catálogo, wishlist além de favoritos.
 - Página de contacto dedicada; blog; newsletter; login social.
-- Gestão de utilizadores no painel; gestão de notas por staff; exportação de notas; envio de notas.
+- Gestão de notas por staff; exportação de notas; envio de notas.
 - Notificações push, chat, comentários além de avaliações, partilha social de medalhas.
 - Modo escuro alternável no frontend Inertia (o Filament tem o seu próprio dark mode automático; o frontend é claro).
 
@@ -82,7 +82,7 @@ Papéis em `UserRole`: **Leitor** (`leitor`), **Administrador** (`admin`), **Dev
 | Criar conta, login, recuperar palavra-passe, verificar email | Sim | — | — | — |
 | Comprar Ebook / criar compra / cancelar | Não (redirecciona para login) | Sim (se publicado; regras de compra) | Não é o fluxo de staff | Não é o fluxo de staff |
 | Submeter comprovativo | Não | Sim (compra própria, estados `aguarda_comprovativo`/`rejeitada`) | — | — |
-| /dashboard (área de conta) | Não | Sim | Sim (só Perfil + Painel) | Sim (só Perfil + Painel) |
+| /dashboard (área de conta) | Não | Sim | Não (redirecciona a `/painel`) | Não (redirecciona a `/painel`) |
 | Minha biblioteca, favoritos, progresso, medalhas, notas, cupões | Não | Sim | 403 | 403 |
 | Leitor (páginas e ecrã de leitura) | Só degustação | Sim (degustação + compradas) | Só degustação/lectura pública (sem notas/progresso/streak) | Idem |
 | Comentário/avaliação | Não | Sim, se elegível: compra aprovada OU pelo menos uma `PageRead` aceite | — | — |
@@ -104,9 +104,9 @@ Papéis em `UserRole`: **Leitor** (`leitor`), **Administrador** (`admin`), **Dev
 - **Ebooks publicados:** só livros com `status = publicado` aparecem em landing, catálogo, sitemap e detalhe; rascunho/falhou/a processar dão 404 em rotas públicas.
 - **Preços:** a UI pública só mostra o número quando `landing.books.prices_validated` estiver activo; caso contrário «Preço a confirmar». A compra usa sempre `price_kz`.
 - **Elegibilidade para avaliação:** compra aprovada ou existência de `PageRead` aceite (ler páginas com o tempo mínimo). O link para login na secção de avaliações preserva o retorno ao livro (`?redirect=/biblioteca/{slug}`).
-- **Conta de staff na área de leitora:** biblioteca, notas e cupões exigem papel `leitor` (403 para admin/developer). O painel é a área de staff; `/dashboard` mostra-lhes apenas Perfil e o cartão de acesso ao painel.
+- **Conta de staff na área de leitora:** biblioteca, notas e cupões exigem papel `leitor` (403 para admin/developer). O painel é a área de staff; o login, `/dashboard` e `/profile` de staff redireccionam para `/painel` (`/painel/profile` no caso do perfil). O `/profile` do frontend fica reservado à leitora.
 - **Verificação de email:** existe fluxo e emails; o registo autentica de imediato e não bloqueia a navegação global com middleware `verified`. O aviso de email não confirmado aparece no Perfil.
-- **Contas:** o formulário de perfil permite eliminar a conta (com password); é visível para qualquer autenticado.
+- **Contas:** o formulário de perfil permite eliminar a conta (com password) para leitoras; staff elimina a própria conta no Perfil do painel (`/painel/profile`), também com confirmação da palavra-passe (a última conta admin é protegida).
 
 ---
 
@@ -144,7 +144,7 @@ Papéis em `UserRole`: **Leitor** (`leitor`), **Administrador** (`admin`), **Dev
 
 | URL | Método | Nome | Ecrã / notas |
 | --- | --- | --- | --- |
-| `/dashboard` | GET | `dashboard` | A minha conta (todos os papéis autenticados; conteúdo varia) |
+| `/dashboard` | GET | `dashboard` | A minha conta (só leitora; staff redirecciona para `/painel`) |
 | `/minha-biblioteca` | GET | `library.index` | Favoritos + leitura em curso + ritmo (só leitor) |
 | `/biblioteca/medalhas` | GET | `library.medals` | Estante de medalhas (só leitor) |
 | `/notas` | GET | `notes.index` | Lista de notas (filtros `?book=` e `?color=`) |
@@ -223,7 +223,7 @@ Existem **vários shells visuais diferentes** na mesma aplicação:
 - «Abrir painel» no `/dashboard` e links «Painel» da navbar usavam Inertia `<Link>` para `/painel` (Filament fora do Inertia), abrindo o HTML num `<iframe sandbox>` de erro com `Origin: null` e Livewire bloqueado. Devem ser `<a>` nativos (PR #184).
 - O link «Painel» aparece na navbar mesmo quando já se está no painel? O Inertia layout não é usado no painel; o problema é a barra de conta ter muitos links e o menu mobile duplicar perfil/sessão.
 - Não há breadcrumbs nas páginas Inertia; só o painel Filament tem breadcrumb nativo. O designer deve propor breadcrumbs onde façam sentido (ex.: conta → notas; catálogo → livro), sem os usar na landing/leitor.
-- A barra de navegação pública tem «Biblioteca / Como funciona / Contacto» e «Entrar / Criar conta»; quando autenticado mostra «A minha conta» (staff) ou «A minha biblioteca» (leitor). Não há menu de conta/avatar no header público; o utilizador tem de entrar em `/dashboard` para sair.
+- A barra de navegação pública tem «Biblioteca / Como funciona / Contacto» e «Entrar / Criar conta»; quando autenticado mostra «Painel» (staff, âncora nativa) ou «A minha biblioteca» (leitor). Não há menu de conta/avatar no header público; o utilizador tem de entrar em `/dashboard` (leitora) ou `/painel` (staff) para sair.
 - O `robots.txt` bloqueia `/dashboard`, `/painel`, `/minha-biblioteca`, `/biblioteca/medalhas`, `/notas`, `/compras`, `/leitor`, `/profile`, `/login`, `/register`, etc.; as páginas privadas são `noindex, nofollow`.
 
 ---
@@ -244,7 +244,7 @@ Existem **vários shells visuais diferentes** na mesma aplicação:
 6. **FAQ**: perguntas em acordeão (4 por omissão, até 10); resposta vazia → «Resposta em preparação.»; usa `aria-expanded` e região.
 7. **Concierge / Contacto** (`#contacto`, fundo areia): eyebrow, título, texto, botão WhatsApp (se configurado) ou estado «Contacto em preparação», horário · localização.
 8. **CTA final**: título e dois botões (principal/secundário; autenticado vê conta/biblioteca).
-9. **Footer**: colunas Biblioteca (Livros em destaque, Catálogo, Como funciona), Ajuda (Contacto, A minha conta/Entrar), Legal (Termos, Privacidade); descrição; copyright; Instagram/WhatsApp condicionais; nota de conteúdo provisório se `provisional`.
+9. **Footer**: colunas Biblioteca (Livros em destaque, Catálogo, Como funciona), Ajuda (Contacto, Painel/A minha biblioteca/Entrar), Legal (Termos, Privacidade); descrição; copyright; Instagram/WhatsApp condicionais; nota de conteúdo provisório se `provisional`.
 
 **Estados:** conteúdo provisório/configurável; sem livros; sem avaliações (secção omitida); sem imagem; sem WhatsApp; FAQ sem resposta; preços por validar; flash não existe na landing.
 
@@ -304,7 +304,7 @@ Existem **vários shells visuais diferentes** na mesma aplicação:
 
 Todas usam `GuestLayout` (actualmente cinza/indigo, sem marca além do wordmark), `Head` próprio, sem SSR (`withoutSsr` inclui login/register/forgot/reset/verify/confirm).
 
-- **Login `/login`:** email, palavra-passe, checkbox «Lembrar-me», link «Esqueceste-te da palavra-passe?», botão «Entrar», link «Criar conta» (preserva `redirect`), mensagem de estado (ex.: password redefinida) e erros por campo. Login bem-sucedido vai para `redirect` interno ou `/dashboard`. Admin/developer podem entrar por aqui (não pelo painel) e são encaminhados para `/dashboard`.
+- **Login `/login`:** email, palavra-passe, checkbox «Lembrar-me», link «Esqueceste-te da palavra-passe?», botão «Entrar», link «Criar conta» (preserva `redirect`), mensagem de estado (ex.: password redefinida) e erros por campo. Login bem-sucedido vai para `redirect` interno ou `/dashboard` (leitora); `admin`/`developer` entram directamente em `/painel` (preservando `url.intended` quando não é `/dashboard`).
 - **Criar conta `/register`:** nome, email, palavra-passe, confirmação; link «Já tens conta?»; botão «Criar conta»; validação de email único e password; após registo é autenticado, evento `Registered` envia email de verificação (fila) e segue para dashboard/redirect.
 - **Recuperar password `/forgot-password`:** email, botão «Enviar ligação de recuperação», mensagem de estado, erros.
 - **Redefinir password `/reset-password/{token}`:** email (pré-preenchido), nova password + confirmação, botão «Redefinir palavra-passe».
@@ -333,9 +333,7 @@ Todas usam `GuestLayout` (actualmente cinza/indigo, sem marca além do wordmark)
   - **A minha biblioteca** (badge de contagem de favoritos): se há leitura em curso mostra «Continuar a ler», título, «Página X de Y», botão «Retomar leitura»; senão texto «Ainda não tens um livro em curso. Explorar o catálogo.»; botão «Abrir biblioteca».
   - Grid 2 col: **As minhas notas** (badge contagem; texto vazio/descrição; «Abrir notas») e **As minhas medalhas** (badge `X de Y`; texto; «Ver medalhas»).
   - **Os meus cupões** (badge contagem; texto; «Ver cupões»).
-- **Admin/Developer** não veem blocos de leitora; veem apenas:
-  - **Perfil** (sessão iniciada como email; «Abrir perfil»)
-  - **Painel de administração** («Gestão de Ebooks, compras e conteúdo do site.»; botão «Abrir painel», navegação nativa para `/painel`).
+- **Admin/Developer** não veem `/dashboard`: são redireccionados directamente para `/painel` (Filament); o link de conta do site aponta para `/painel` e o perfil de staff vive em `/painel/profile`.
 - Componente `AccountCard` prevê estados `loading` (esqueleto), `error` (mensagem) e pronto; actualmente os dados chegam no servidor. `CardLink` é `<Link>` Inertia excepto `native` para o painel.
 - **Problemas/oportunidades:** barra de conta Breeze; cartões marfim dentro de fundo cinza; falta de contexto visual do ritmo/“dashboard” como página central; botões agrupados em cartões; textos repetitivos de estados vazios.
 
@@ -442,7 +440,7 @@ Todas usam `GuestLayout` (actualmente cinza/indigo, sem marca além do wordmark)
 
 ### 5.1 Estrutura global
 
-- Filament 5, login próprio em `/painel/login`; brand «Laudi Maison»; `databaseNotifications()` activa sino de notificações no topo; pesquisa global; menu de utilizador (nome, logout) e avatar gerado; sidebar com grupos:
+- Filament 5, login próprio em `/painel/login`; brand «Laudi Maison»; `databaseNotifications()` activa sino de notificações no topo; pesquisa global; rodapé de conta (nome, papel, Perfil, terminar sessão); sidebar com grupos (Administração → Utilizadores só para admin, Perfil em `/painel/profile`):
   - **Painel** (`/painel`)
   - **Catálogo:** Ebooks, Avaliações
   - **Compras:** Compras

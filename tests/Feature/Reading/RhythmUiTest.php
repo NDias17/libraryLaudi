@@ -63,11 +63,7 @@ class RhythmUiTest extends TestCase
 
         $this->actingAs($admin)
             ->get(route('dashboard'))
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Dashboard')
-                ->where('rhythm', null)
-            );
+            ->assertRedirect(route('filament.admin.pages.dashboard'));
     }
 
     public function test_the_medal_shelf_lists_only_the_readers_medals(): void

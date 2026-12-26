@@ -24,7 +24,7 @@ final class SiteContentSchema
                     'type' => 'image',
                     'label' => 'Logótipo',
                     'default' => null,
-                    'help' => 'Sem imagem, a landing usa o wordmark textual.',
+                    'help' => 'Sem imagem, a página inicial usa o nome em texto.',
                 ],
                 'site.logo_alt' => [
                     'type' => 'text',
@@ -46,6 +46,7 @@ final class SiteContentSchema
                     'label' => 'Descrição SEO do catálogo',
                     'default' => 'Catálogo de Ebooks da Laudi Maison para ler no telemóvel.',
                     'help' => 'Usada em /biblioteca; copy provisória até à revisão editorial.',
+                    'hidden_in_panel' => true,
                 ],
                 'site.og_image_path' => [
                     'type' => 'image',

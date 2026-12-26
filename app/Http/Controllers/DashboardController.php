@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Enums\EbookStatus;
-use App\Enums\UserRole;
 use App\Models\Ebook;
 use App\Models\ReadingProgress;
 use App\Models\User;
@@ -12,10 +11,11 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 final class DashboardController extends Controller
 {
-    public function __invoke(Request $request, RhythmPresenter $rhythm): Response
+    public function __invoke(Request $request, RhythmPresenter $rhythm): Response|SymfonyResponse
     {
         $user = $request->user();
 
@@ -23,23 +23,24 @@ final class DashboardController extends Controller
             abort(403);
         }
 
-        $isReader = $user->role === UserRole::Leitor;
-        $state = $isReader ? $rhythm->present($user) : null;
+        if ($user->role->canAccessPanel()) {
+            return Inertia::location(route('filament.admin.pages.dashboard'));
+        }
+
+        $state = $rhythm->present($user);
 
         return Inertia::render('Dashboard', [
             'rhythm' => $state,
             'medals_url' => route('library.medals'),
             'dashboard' => [
-                'library_count' => $isReader
-                    ? $user->favorites()
-                        ->whereHas('ebook', fn (Builder $query) => $query->where('status', EbookStatus::Publicado->value))
-                        ->count()
-                    : 0,
-                'notes_count' => $isReader ? $user->notes()->count() : 0,
+                'library_count' => $user->favorites()
+                    ->whereHas('ebook', fn (Builder $query) => $query->where('status', EbookStatus::Publicado->value))
+                    ->count(),
+                'notes_count' => $user->notes()->count(),
                 'medals_earned' => $state['earned_count'] ?? 0,
                 'medals_total' => $state['total_medals'] ?? 0,
-                'coupons_count' => $isReader ? $this->availableCoupons($user) : 0,
-                'continue' => $isReader ? $this->continueReading($user) : null,
+                'coupons_count' => $this->availableCoupons($user),
+                'continue' => $this->continueReading($user),
                 'urls' => [
                     'catalog' => route('biblioteca.index'),
                     'library' => route('library.index'),
@@ -47,7 +48,6 @@ final class DashboardController extends Controller
                     'medals' => route('library.medals'),
                     'coupons' => route('coupons.index'),
                     'profile' => route('profile.edit'),
-                    'panel' => route('filament.admin.pages.dashboard'),
                 ],
             ],
         ]);

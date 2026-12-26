@@ -2,16 +2,23 @@
 
 namespace App\Filament\Resources\Purchases\Pages;
 
-use App\Filament\Pages\Dashboard;
 use App\Filament\Resources\Purchases\Actions\PurchaseActions;
 use App\Filament\Resources\Purchases\PurchaseResource;
 use App\Models\Purchase;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\ViewRecord;
+use Illuminate\Contracts\Support\Htmlable;
 
 class ViewPurchase extends ViewRecord
 {
     protected static string $resource = PurchaseResource::class;
+
+    public function getTitle(): string|Htmlable
+    {
+        $record = $this->getRecord();
+
+        return $record instanceof Purchase ? $record->reference_code : 'Compra';
+    }
 
     /**
      * @return array<int, Action>
@@ -29,7 +36,6 @@ class ViewPurchase extends ViewRecord
         $record = $this->getRecord();
 
         return [
-            Dashboard::getUrl() => 'Painel',
             PurchaseResource::getUrl('index') => 'Compras',
             $record instanceof Purchase ? $record->reference_code : 'Compra',
         ];

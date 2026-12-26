@@ -132,12 +132,21 @@ export default function SiteFooter({
                             Explorar biblioteca
                         </Link>
                         {isAuthenticated ? (
-                            <Link
-                                href={navigation.account}
-                                className={footerLinkClass}
-                            >
-                                {navigation.account_label}
-                            </Link>
+                            navigation.account_native ? (
+                                <a
+                                    href={navigation.account}
+                                    className={footerLinkClass}
+                                >
+                                    {navigation.account_label}
+                                </a>
+                            ) : (
+                                <Link
+                                    href={navigation.account}
+                                    className={footerLinkClass}
+                                >
+                                    {navigation.account_label}
+                                </Link>
+                            )
                         ) : (
                             <Link
                                 href={navigation.register}

@@ -15,6 +15,7 @@ export interface PublicNavigation {
     register: string;
     account: string;
     account_label: string;
+    account_native: boolean;
 }
 
 export interface PublicMedia {
