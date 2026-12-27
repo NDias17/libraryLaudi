@@ -1,3 +1,4 @@
+import AuthIcon from '@/Components/Auth/AuthIcon';
 import PrimaryButton from '@/Components/PrimaryButton';
 import FormField from '@/Components/ui/FormField';
 import GuestLayout from '@/Layouts/GuestLayout';
@@ -19,12 +20,13 @@ export default function ConfirmPassword() {
 
     return (
         <GuestLayout
-            title="Confirmar palavra-passe"
-            description="Esta é uma área segura. Confirma a tua palavra-passe antes de continuar."
+            variant="dialog"
+            title="Confirma a tua palavra-passe"
+            description="Para continuares, escreve a tua palavra-passe."
         >
             <Head title="Confirmar palavra-passe" />
 
-            <form onSubmit={submit} className="space-y-5">
+            <form onSubmit={submit} className="flex flex-col gap-4">
                 <FormField
                     id="password"
                     label="Palavra-passe"
@@ -37,7 +39,11 @@ export default function ConfirmPassword() {
                     onChange={(e) => setData('password', e.target.value)}
                 />
 
-                <PrimaryButton className="w-full" disabled={processing}>
+                <PrimaryButton
+                    className="w-full gap-2 px-5"
+                    disabled={processing}
+                >
+                    <AuthIcon name="check" />
                     Confirmar
                 </PrimaryButton>
             </form>

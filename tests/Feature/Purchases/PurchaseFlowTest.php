@@ -7,6 +7,7 @@ use App\Models\Ebook;
 use App\Models\EbookPage;
 use App\Models\PaymentProof;
 use App\Models\Purchase;
+use App\Models\SiteContent;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -129,6 +130,31 @@ class PurchaseFlowTest extends TestCase
                     )
                 );
         }
+    }
+
+    public function test_the_purchase_page_exposes_the_price_validation_setting(): void
+    {
+        $purchase = Purchase::factory()->create();
+
+        $this->actingAs($purchase->user)
+            ->get(route('purchases.show', $purchase))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('prices_validated', false)
+                ->where('price_note', 'Preço a confirmar'),
+            );
+
+        $admin = User::factory()->admin()->create();
+        SiteContent::put('landing.books.prices_validated', true, $admin);
+        SiteContent::put('landing.books.price_note', 'Preço sob consulta', $admin);
+
+        $this->actingAs($purchase->user)
+            ->get(route('purchases.show', $purchase))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('prices_validated', true)
+                ->where('price_note', 'Preço sob consulta'),
+            );
     }
 
     public function test_a_second_purchase_attempt_returns_the_existing_purchase(): void

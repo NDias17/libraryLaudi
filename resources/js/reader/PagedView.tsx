@@ -19,8 +19,6 @@ interface PagedViewProps {
     notes: ReaderNote[];
     onOpenNote: (note: ReaderNote) => void;
     selectionMode: boolean;
-    pageNoteCount?: number;
-    onOpenPageNotes?: () => void;
 }
 
 export function PagedView({
@@ -39,8 +37,6 @@ export function PagedView({
     notes,
     onOpenNote,
     selectionMode,
-    pageNoteCount = 0,
-    onOpenPageNotes,
 }: PagedViewProps) {
     return (
         <ZoomablePage
@@ -66,8 +62,6 @@ export function PagedView({
                 zoom={zoom}
                 notes={notes}
                 onOpenNote={onOpenNote}
-                pageNoteCount={pageNoteCount}
-                onOpenPageNotes={onOpenPageNotes}
             />
         </ZoomablePage>
     );

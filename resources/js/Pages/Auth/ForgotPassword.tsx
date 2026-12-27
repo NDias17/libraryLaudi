@@ -1,3 +1,4 @@
+import AuthIcon from '@/Components/Auth/AuthIcon';
 import PrimaryButton from '@/Components/PrimaryButton';
 import FormField from '@/Components/ui/FormField';
 import Notice from '@/Components/ui/Notice';
@@ -19,22 +20,22 @@ export default function ForgotPassword({ status }: { status?: string }) {
     return (
         <GuestLayout
             title="Recuperar palavra-passe"
-            description="Esqueceste-te da palavra-passe? Indica o teu email e enviamos uma ligação para escolheres uma nova."
+            description="Indica o teu email e enviamos uma ligação para definires uma nova."
+            icon="mail"
             footer={
-                <Link href={route('login')} className="lm-link">
+                <Link
+                    href={route('login')}
+                    className="lm-link inline-flex min-h-11 items-center font-bold"
+                >
                     Voltar a entrar
                 </Link>
             }
         >
             <Head title="Recuperar palavra-passe" />
 
-            {status && (
-                <Notice tone="success" className="mb-6">
-                    {status}
-                </Notice>
-            )}
+            {status && <Notice tone="success">{status}</Notice>}
 
-            <form onSubmit={submit} className="space-y-5">
+            <form onSubmit={submit} className="flex flex-col gap-4">
                 <FormField
                     id="email"
                     label="Email"
@@ -47,7 +48,11 @@ export default function ForgotPassword({ status }: { status?: string }) {
                     onChange={(e) => setData('email', e.target.value)}
                 />
 
-                <PrimaryButton className="w-full" disabled={processing}>
+                <PrimaryButton
+                    className="w-full gap-2 px-[18px]"
+                    disabled={processing}
+                >
+                    <AuthIcon name="mail" />
                     {processing ? 'A enviar…' : 'Enviar ligação de recuperação'}
                 </PrimaryButton>
             </form>

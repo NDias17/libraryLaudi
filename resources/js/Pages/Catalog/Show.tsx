@@ -396,7 +396,7 @@ export default function Show({
                     <div className="flex min-w-0 flex-[1_1_300px] flex-col items-start gap-[18px]">
                         <Link
                             href={library_url}
-                            className="text-framboesa hover:text-ameixa lm-press inline-flex min-h-11 items-center gap-2 font-bold"
+                            className="text-framboesa hover:text-ameixa lm-press inline-flex min-h-11 items-center gap-2 font-bold underline underline-offset-4"
                         >
                             <ChevronLeftIcon />
                             Voltar à biblioteca

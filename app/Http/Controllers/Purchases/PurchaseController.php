@@ -7,6 +7,7 @@ use App\Exceptions\Purchases\PurchaseException;
 use App\Http\Controllers\Controller;
 use App\Models\Ebook;
 use App\Models\Purchase;
+use App\Models\SiteContent;
 use App\Models\User;
 use App\Services\Purchases\CreatePurchase;
 use App\Services\Purchases\SubmitPaymentProof;
@@ -99,6 +100,14 @@ final class PurchaseController extends Controller
                     'created_at' => $proof->created_at?->toIso8601String(),
                 ],
             'payment' => $this->paymentConfig(),
+            'prices_validated' => (bool) SiteContent::get(
+                'landing.books.prices_validated',
+                false,
+            ),
+            'price_note' => (string) SiteContent::get(
+                'landing.books.price_note',
+                'Preço a confirmar',
+            ),
             'proof_max_kb' => (int) config('purchases.proof_max_kb'),
             'store_proof_url' => route('purchases.proofs.store', $purchase),
             'cancel_url' => $purchase->status->canBeCancelled()

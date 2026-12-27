@@ -1,3 +1,4 @@
+import AuthIcon from '@/Components/Auth/AuthIcon';
 import Checkbox from '@/Components/Checkbox';
 import PrimaryButton from '@/Components/PrimaryButton';
 import FormField from '@/Components/ui/FormField';
@@ -37,24 +38,31 @@ export default function Login({
     return (
         <GuestLayout
             title="Entrar"
+            icon="login"
             footer={
-                <>
-                    Ainda não tens conta?{' '}
-                    <Link href={registerHref} className="lm-link">
+                <div className="flex flex-wrap items-center justify-between gap-x-4">
+                    {canResetPassword && (
+                        <Link
+                            href={route('password.request')}
+                            className="lm-link inline-flex min-h-11 items-center text-sm font-bold"
+                        >
+                            Esqueceste-te da palavra-passe?
+                        </Link>
+                    )}
+                    <Link
+                        href={registerHref}
+                        className="lm-link inline-flex min-h-11 items-center text-sm font-bold"
+                    >
                         Criar conta
                     </Link>
-                </>
+                </div>
             }
         >
             <Head title="Entrar" />
 
-            {status && (
-                <Notice tone="success" className="mb-6">
-                    {status}
-                </Notice>
-            )}
+            {status && <Notice tone="success">{status}</Notice>}
 
-            <form onSubmit={submit} className="space-y-5">
+            <form onSubmit={submit} className="flex flex-col gap-4">
                 <FormField
                     id="email"
                     label="Email"
@@ -78,29 +86,20 @@ export default function Login({
                     onChange={(e) => setData('password', e.target.value)}
                 />
 
-                <div className="flex flex-wrap items-center justify-between gap-x-4">
-                    <label className="flex min-h-11 items-center gap-2.5 text-sm font-medium">
-                        <Checkbox
-                            name="remember"
-                            checked={data.remember}
-                            onChange={(e) =>
-                                setData('remember', e.target.checked)
-                            }
-                        />
-                        Lembrar-me
-                    </label>
+                <label className="flex min-h-11 w-fit cursor-pointer items-center gap-2.5">
+                    <Checkbox
+                        name="remember"
+                        checked={data.remember}
+                        onChange={(e) => setData('remember', e.target.checked)}
+                    />
+                    Lembrar-me
+                </label>
 
-                    {canResetPassword && (
-                        <Link
-                            href={route('password.request')}
-                            className="lm-link inline-flex min-h-11 items-center text-sm"
-                        >
-                            Esqueceste-te da palavra-passe?
-                        </Link>
-                    )}
-                </div>
-
-                <PrimaryButton className="w-full" disabled={processing}>
+                <PrimaryButton
+                    className="w-full gap-2 px-[18px]"
+                    disabled={processing}
+                >
+                    <AuthIcon name="login" />
                     {processing ? 'A entrar…' : 'Entrar'}
                 </PrimaryButton>
             </form>

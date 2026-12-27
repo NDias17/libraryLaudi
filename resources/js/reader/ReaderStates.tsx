@@ -1,5 +1,14 @@
 import { Link } from '@inertiajs/react';
-import { CheckIcon, LockIcon, ResetIcon } from './icons';
+import type { ReactNode } from 'react';
+import {
+    BagIcon,
+    EyeIcon,
+    LockIcon,
+    RotateIcon,
+    ShelfIcon,
+    TrophyIcon,
+    WifiOffIcon,
+} from './icons';
 import type { PdfPageError } from './usePdfPage';
 
 interface PageSkeletonProps {
@@ -20,15 +29,53 @@ export function PageSkeleton({
             role="status"
             aria-label={label}
         >
-            <span className="sr-only">{label}</span>
+            <span className="reader-skeleton__bar w-1/2" aria-hidden="true" />
+            <span className="reader-skeleton__bar w-[96%]" aria-hidden="true" />
+            <span className="reader-skeleton__bar w-[88%]" aria-hidden="true" />
+            <span className="reader-skeleton__bar w-[92%]" aria-hidden="true" />
+            <span className="reader-skeleton__bar w-[60%]" aria-hidden="true" />
+            <span className="reader-skeleton__caption">{label}</span>
         </div>
+    );
+}
+
+interface StateCardProps {
+    icon: ReactNode;
+    tone: 'peach' | 'raspberry' | 'plum' | 'lock';
+    title: string;
+    message: ReactNode;
+    children?: ReactNode;
+    role?: 'status' | 'alert' | 'dialog';
+    labelledBy?: string;
+}
+
+function StateCard({
+    icon,
+    tone,
+    title,
+    message,
+    children,
+    role = 'status',
+}: StateCardProps) {
+    return (
+        <section className="reader-state-card" role={role}>
+            <span
+                className={`reader-state-card__icon reader-state-card__icon--${tone}`}
+                aria-hidden="true"
+            >
+                {icon}
+            </span>
+            <h1 className="reader-state-card__title">{title}</h1>
+            <span className="reader-state-card__message">{message}</span>
+            {children !== undefined && (
+                <div className="reader-state-card__actions">{children}</div>
+            )}
+        </section>
     );
 }
 
 interface PageErrorCardProps {
     error: PdfPageError;
-    width: number;
-    height: number;
     onRetry?: () => void;
     libraryUrl: string;
 }
@@ -38,7 +85,7 @@ const errorCopy = (error: PdfPageError): { title: string; message: string } => {
         return {
             title: 'Acesso não autorizado',
             message:
-                'Não tem acesso a esta página. Regresse à biblioteca para continuar a leitura.',
+                'Não tens acesso a esta página. Regressa à biblioteca para continuares a leitura.',
         };
     }
 
@@ -46,21 +93,18 @@ const errorCopy = (error: PdfPageError): { title: string; message: string } => {
         return {
             title: 'Página indisponível',
             message:
-                'Esta página não está disponível. Regresse à biblioteca para continuar.',
+                'Esta página não está disponível. Regressa à biblioteca para continuares a leitura.',
         };
     }
 
     return {
-        title: 'Não foi possível carregar a página',
-        message:
-            'A página não carregou. Verifique a ligação e tente novamente.',
+        title: 'Sem ligação à Internet',
+        message: 'Verifica a tua rede móvel ou Wi-Fi e tenta novamente.',
     };
 };
 
 export function PageErrorCard({
     error,
-    width,
-    height,
     onRetry,
     libraryUrl,
 }: PageErrorCardProps) {
@@ -68,37 +112,36 @@ export function PageErrorCard({
     const canRetry = error.kind === 'network' || error.kind === 'unknown';
 
     return (
-        <div
-            className="flex items-center justify-center"
-            style={{ width, height }}
-            role="alert"
-        >
-            <div className="w-full max-w-sm rounded-lg border border-[var(--reader-sand)] bg-[var(--reader-ivory)] p-5 text-center shadow-sm">
-                <h2 className="font-reader-display text-xl text-[var(--reader-ink)]">
-                    {copy.title}
-                </h2>
-                <p className="mt-2 text-sm leading-6 text-[var(--reader-ink)]/80">
-                    {copy.message}
-                </p>
-                <div className="mt-5 flex flex-wrap justify-center gap-2">
-                    {canRetry && onRetry && (
-                        <button
-                            type="button"
-                            onClick={onRetry}
-                            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--reader-cocoa)] px-4 text-sm font-semibold text-[var(--reader-ivory)]"
-                        >
-                            <ResetIcon className="h-4 w-4" />
-                            Tentar novamente
-                        </button>
-                    )}
-                    <Link
-                        href={libraryUrl}
-                        className="inline-flex min-h-11 items-center rounded-full border border-[var(--reader-cocoa)] px-4 text-sm font-semibold text-[var(--reader-cocoa)]"
+        <div style={{ width: 'min(400px, calc(100vw - 40px))' }}>
+            <StateCard
+                role="alert"
+                tone="plum"
+                icon={<WifiOffIcon className="h-[42px] w-[42px]" />}
+                title={copy.title}
+                message={copy.message}
+            >
+                {canRetry && onRetry && (
+                    <button
+                        type="button"
+                        onClick={onRetry}
+                        className="reader-state-btn reader-state-btn--primary"
                     >
-                        Regressar à Biblioteca
-                    </Link>
-                </div>
-            </div>
+                        <RotateIcon className="h-5 w-5" />
+                        Tentar novamente
+                    </button>
+                )}
+                <Link
+                    href={libraryUrl}
+                    className={
+                        canRetry
+                            ? 'reader-state-btn reader-state-btn--secondary'
+                            : 'reader-state-btn reader-state-btn--primary'
+                    }
+                >
+                    <ShelfIcon className="h-5 w-5" />
+                    Regressar à biblioteca
+                </Link>
+            </StateCard>
         </div>
     );
 }
@@ -112,42 +155,83 @@ interface AccessPanelProps {
 
 export function AccessPanel({
     title = 'Acesso não autorizado',
-    message = 'Esta página faz parte da versão completa do Ebook. Regresse à biblioteca para continuar a leitura.',
+    message = 'Não tens acesso a esta página. Regressa à biblioteca ou revê as páginas de pré-visualização.',
     onPrevious,
     libraryUrl,
 }: AccessPanelProps) {
     return (
-        <section
-            className="w-full max-w-sm rounded-lg border border-[var(--reader-sand)] bg-[var(--reader-sand)] p-6 text-center shadow-sm"
-            role="status"
+        <StateCard
+            tone="lock"
+            icon={<LockIcon className="h-[42px] w-[42px]" />}
+            title={title}
+            message={message}
         >
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--reader-cocoa)] text-[var(--reader-ivory)]">
-                <LockIcon className="h-5 w-5" />
-            </span>
-            <h1 className="font-reader-display mt-4 text-xl text-balance break-words text-[var(--reader-ink)]">
-                {title}
-            </h1>
-            <p className="mt-2 text-sm leading-6 text-[var(--reader-ink)]/80">
-                {message}
-            </p>
-            <div className="mt-5 flex flex-wrap justify-center gap-2">
-                {onPrevious && (
-                    <button
-                        type="button"
-                        onClick={onPrevious}
-                        className="inline-flex min-h-11 items-center rounded-full border border-[var(--reader-cocoa)] px-4 text-sm font-semibold text-[var(--reader-cocoa)]"
-                    >
-                        Rever páginas anteriores
-                    </button>
-                )}
-                <Link
-                    href={libraryUrl}
-                    className="inline-flex min-h-11 items-center rounded-full bg-[var(--reader-cocoa)] px-4 text-sm font-semibold text-[var(--reader-ivory)]"
+            <Link
+                href={libraryUrl}
+                className="reader-state-btn reader-state-btn--primary"
+            >
+                <ShelfIcon className="h-5 w-5" />
+                Regressar à biblioteca
+            </Link>
+            {onPrevious && (
+                <button
+                    type="button"
+                    onClick={onPrevious}
+                    className="reader-state-btn reader-state-btn--soft"
                 >
-                    Regressar à Biblioteca
-                </Link>
-            </div>
-        </section>
+                    <RotateIcon className="h-5 w-5" />
+                    Rever páginas anteriores
+                </button>
+            )}
+        </StateCard>
+    );
+}
+
+interface PreviewEndCardProps {
+    maxAccessiblePage: number;
+    pageCount: number;
+    purchaseUrl: string;
+    onPrevious: () => void;
+    libraryUrl: string;
+}
+
+export function PreviewEndCard({
+    maxAccessiblePage,
+    pageCount,
+    purchaseUrl,
+    onPrevious,
+    libraryUrl,
+}: PreviewEndCardProps) {
+    return (
+        <StateCard
+            tone="peach"
+            icon={<EyeIcon className="h-[42px] w-[42px]" />}
+            title="Terminou a degustação"
+            message={`Leste até à página ${maxAccessiblePage} de ${pageCount}.`}
+        >
+            <Link
+                href={purchaseUrl}
+                className="reader-state-btn reader-state-btn--primary"
+            >
+                <BagIcon className="h-5 w-5" />
+                Ver o livro completo
+            </Link>
+            <button
+                type="button"
+                onClick={onPrevious}
+                className="reader-state-btn reader-state-btn--soft"
+            >
+                <RotateIcon className="h-5 w-5" />
+                Rever páginas anteriores
+            </button>
+            <Link
+                href={libraryUrl}
+                className="reader-state-btn reader-state-btn--secondary"
+            >
+                <ShelfIcon className="h-5 w-5" />
+                Regressar à biblioteca
+            </Link>
+        </StateCard>
     );
 }
 
@@ -159,34 +243,27 @@ interface BookEndProps {
 
 export function BookEnd({ pageCount, onRestart, libraryUrl }: BookEndProps) {
     return (
-        <section
-            className="w-full max-w-sm rounded-lg border border-[var(--reader-sand)] bg-[var(--reader-sand)] p-6 text-center shadow-sm"
-            role="status"
+        <StateCard
+            tone="raspberry"
+            icon={<TrophyIcon className="h-[42px] w-[42px]" />}
+            title="Parabéns, concluíste a leitura!"
+            message={`Última página: ${pageCount} de ${pageCount}.`}
         >
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--reader-cocoa)] text-[var(--reader-ivory)]">
-                <CheckIcon className="h-5 w-5" />
-            </span>
-            <h1 className="font-reader-display mt-4 text-xl text-balance break-words text-[var(--reader-ink)]">
-                Parabéns, concluiu a leitura!
-            </h1>
-            <p className="mt-2 text-sm leading-6 text-[var(--reader-ink)]/80">
-                Última página — {pageCount} / {pageCount}
-            </p>
-            <div className="mt-5 flex flex-wrap justify-center gap-2">
-                <button
-                    type="button"
-                    onClick={onRestart}
-                    className="inline-flex min-h-11 items-center rounded-full border border-[var(--reader-cocoa)] px-4 text-sm font-semibold text-[var(--reader-cocoa)]"
-                >
-                    Rever páginas anteriores
-                </button>
-                <Link
-                    href={libraryUrl}
-                    className="inline-flex min-h-11 items-center rounded-full bg-[var(--reader-cocoa)] px-4 text-sm font-semibold text-[var(--reader-ivory)]"
-                >
-                    Regressar à Biblioteca
-                </Link>
-            </div>
-        </section>
+            <Link
+                href={libraryUrl}
+                className="reader-state-btn reader-state-btn--primary"
+            >
+                <ShelfIcon className="h-5 w-5" />
+                Regressar à biblioteca
+            </Link>
+            <button
+                type="button"
+                onClick={onRestart}
+                className="reader-state-btn reader-state-btn--soft"
+            >
+                <RotateIcon className="h-5 w-5" />
+                Rever páginas anteriores
+            </button>
+        </StateCard>
     );
 }

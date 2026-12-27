@@ -22,18 +22,23 @@ export function NoteToolbar({
     onInteractionStart,
     onInteractionEnd,
 }: NoteToolbarProps) {
+    const viewportWidth =
+        typeof window === 'undefined' ? 1200 : window.innerWidth;
     const viewportHeight =
         typeof window === 'undefined' ? 844 : window.innerHeight;
-    const above = selection.top > 112;
-    const top = above
-        ? Math.max(12, selection.top - 58)
-        : Math.min(viewportHeight - 80, selection.bottom + 12);
+    const mobile = viewportWidth < 768;
+    const above = !mobile && selection.top > 112;
+    const top = mobile
+        ? Math.min(viewportHeight - 200, selection.bottom + 12)
+        : above
+          ? Math.max(12, selection.top - 56)
+          : Math.min(viewportHeight - 148, selection.bottom + 12);
 
     return (
         <div
             className="reader-note-toolbar"
             role="toolbar"
-            aria-label="Acções da selecção"
+            aria-label="Selecção"
             style={{ top }}
             onPointerDown={onInteractionStart}
             onPointerUp={onInteractionEnd}
@@ -49,9 +54,16 @@ export function NoteToolbar({
                         }`}
                         data-color={item.value}
                         aria-label={item.label}
+                        title={item.label}
                         aria-pressed={color === item.value}
                         onClick={() => onColor(item.value)}
-                    />
+                    >
+                        <span
+                            className="reader-note-swatch__dot"
+                            style={{ background: item.hex }}
+                            aria-hidden="true"
+                        />
+                    </button>
                 ))}
             </div>
 
@@ -59,29 +71,32 @@ export function NoteToolbar({
 
             <button
                 type="button"
-                className="reader-note-toolbar__action"
+                className="reader-note-toolbar__icon"
                 onClick={onWrite}
+                aria-label="Escrever nota"
+                title="Escrever nota"
             >
-                <NoteIcon className="h-4 w-4" />
-                Escrever nota
+                <NoteIcon className="h-5 w-5" />
             </button>
 
             <button
                 type="button"
                 className="reader-note-toolbar__icon"
                 onClick={onMarker}
-                aria-label="Guardar marcador"
+                aria-label="Marcador"
+                title="Marcador"
             >
-                <BookmarkIcon className="h-4 w-4" />
+                <BookmarkIcon className="h-5 w-5" />
             </button>
 
             <button
                 type="button"
                 className="reader-note-toolbar__icon"
                 onClick={onCancel}
-                aria-label="Cancelar selecção"
+                aria-label="Cancelar"
+                title="Cancelar"
             >
-                <CloseIcon className="h-4 w-4" />
+                <CloseIcon className="h-5 w-5" />
             </button>
         </div>
     );

@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\Reading\RhythmPresenter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
@@ -69,7 +70,7 @@ final class DashboardController extends Controller
     }
 
     /**
-     * @return array{title: string, page: int, total: int, url: string}|null
+     * @return array{title: string, page: int, total: int, url: string, cover_url: string|null}|null
      */
     private function continueReading(User $user): ?array
     {
@@ -97,6 +98,18 @@ final class DashboardController extends Controller
             'page' => $progress->last_page,
             'total' => $ebook->page_count,
             'url' => route('leitor.show', [$ebook, $progress->last_page]),
+            'cover_url' => $this->coverUrl($ebook),
         ];
+    }
+
+    private function coverUrl(Ebook $ebook): ?string
+    {
+        $path = $ebook->cover_path;
+
+        if ($path === null || trim($path) === '') {
+            return null;
+        }
+
+        return Storage::disk(Ebook::COVER_DISK)->url($path);
     }
 }

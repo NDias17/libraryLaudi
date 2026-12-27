@@ -154,14 +154,14 @@ async function purchases(page, view) {
         await open(page, `compras/${ids.aguarda_comprovativo}`);
         const [chooser] = await Promise.all([
             page.waitForEvent('filechooser'),
-            page.getByText('Carregar comprovativo').click(),
+            page.getByText('Escolher ficheiro').click(),
         ]);
         await chooser.setFiles({
             name: 'comprovativo.txt',
             mimeType: 'text/plain',
             buffer: Buffer.from('ficheiro de QA'),
         });
-        await page.getByRole('button', { name: /^Submeter comprovativo/ }).click();
+        await page.getByRole('button', { name: /^Enviar comprovativo/ }).click();
         await page.locator('#proof-error').waitFor();
         // A barra de progresso do Inertia ainda desaparece depois da resposta.
         await page.waitForTimeout(700);
@@ -179,7 +179,7 @@ async function purchases(page, view) {
             path: path.join(OUT, `compra-upload-escolhido-${view}.png`),
             fullPage: true,
         });
-        await page.getByRole('button', { name: /^Submeter comprovativo/ }).click();
+        await page.getByRole('button', { name: /^Enviar comprovativo/ }).click();
         await page.getByText('Comprovativo submetido. A compra está em validação.').waitFor();
         await page.waitForTimeout(500);
         await auditAndShoot(page, `compra-upload-sucesso-${view}`);
@@ -246,7 +246,7 @@ async function reader(page, view) {
     await check(`${view}: quatro cores de nota na página e na lista`, async () => {
         await openReader(page, 2);
         await page.screenshot({ path: path.join(OUT, `leitor-notas-realces-${view}.png`) });
-        await page.getByRole('button', { name: /^Abrir notas do livro/ }).click();
+        await page.getByRole('button', { name: /^Notas do livro/ }).click();
         const dialog = page.getByRole('dialog');
         for (const color of COLORS) {
             await dialog.getByText(`Nota ${color} de QA.`).first().waitFor();
@@ -268,7 +268,7 @@ async function reader(page, view) {
             selection.addRange(range);
             document.dispatchEvent(new Event('selectionchange'));
         });
-        const toolbar = page.getByRole('toolbar', { name: 'Acções da selecção' });
+        const toolbar = page.getByRole('toolbar', { name: 'Selecção' });
         await toolbar.waitFor();
         for (const color of COLORS) {
             await toolbar.getByRole('button', { name: color }).waitFor();
@@ -284,7 +284,7 @@ async function reader(page, view) {
 
     await check(`${view}: controlos do leitor`, async () => {
         await openReader(page, 1);
-        await page.getByRole('button', { name: 'Abrir controlos' }).click();
+        await page.getByRole('button', { name: 'Controlos' }).click();
         await page.getByRole('dialog').waitFor();
         await page.waitForTimeout(500);
         await auditAndShoot(page, `leitor-controlos-${view}`, false);
@@ -302,7 +302,7 @@ async function reader(page, view) {
     await check(`${view}: fim do livro`, async () => {
         await openReader(page, 12);
         await page.keyboard.press('ArrowRight');
-        await page.getByText('Parabéns, concluiu a leitura!').waitFor();
+        await page.getByText('Parabéns, concluíste a leitura!').waitFor();
         await page.waitForTimeout(500);
         await auditAndShoot(page, `leitor-fim-${view}`, false);
     });
@@ -323,7 +323,7 @@ async function preview(page, view) {
     await check(`${view}: fim da pré-visualização sem compra`, async () => {
         await openReader(page, 3);
         await page.keyboard.press('ArrowRight');
-        await page.getByText('Pré-visualização terminada').waitFor();
+        await page.getByText('Terminou a degustação').waitFor();
         await page.waitForTimeout(500);
         await auditAndShoot(page, `leitor-amostra-${view}`, false);
     });
