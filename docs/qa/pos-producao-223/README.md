@@ -6,7 +6,7 @@
 Matriz de browser para os três blocos reportados após o deploy de produção:
 
 1. **Navbar mobile** — overlay de viewport inteira, botão X, links grandes sublinhados, fade in/out suave, Escape, foco e scroll do body bloqueado.
-2. **Hero e onboarding** — remoção do eyebrow e da trust line, paleta visível sem scroll em 390×844 e 375×812, stagger subtil no onboarding e movimento contínuo discreto nos índices.
+2. **Hero (onboarding da landing)** — remoção do eyebrow e da trust line, paleta visível sem scroll em 390×844 e 375×812, fades de entrada escalonados com durações subtis (0.66–0.82 s) e movimento contínuo suave no smear, livro e halo.
 3. **Painel** — tema claro por omissão mesmo com sistema em dark, toggle visível com persistência, notificações fecháveis (X, clique fora, Escape, voltar nativo) em desktop e mobile, back nativo sem sair de `/painel`, logout e marca a encaminhar para a landing.
 
 ## Capturas
@@ -15,7 +15,7 @@ Matriz de browser para os três blocos reportados após o deploy de produção:
 | --- | --- |
 | `01-landing-mobile-hero.png` | Landing a 390×844: hero sem eyebrow/trust line e paleta visível no primeiro ecrã |
 | `02-menu-mobile-aberto.png` | Menu mobile em overlay fullscreen, X visível e links grandes sublinhados |
-| `03-onboarding-leitora.png` | Onboarding da leitora no dashboard com stagger e índices com movimento discreto |
+| `03-hero-movimento.png` | Hero da landing a 390×844 com entrada escalonada e movimento contínuo subtil |
 | `04-login-claro.png` | Login do painel em claro por omissão (contexto com sistema em dark) e marca ligada à landing |
 | `05-painel-claro-com-toggle.png` | Dashboard admin em claro com toggle de tema e sino de notificações na topbar |
 | `06-painel-escuro-toggle.png` | Dashboard admin depois de alternar para escuro |
@@ -29,7 +29,7 @@ Matriz de browser para os três blocos reportados após o deploy de produção:
 | --- | --- |
 | Landing 390×844 e 375×812 | PASS — sem eyebrow/trust line, paleta termina em 775 px (abaixo do fold em ambos), sem scroll horizontal |
 | Menu mobile | PASS — ocupa 390×844, X 44×44, links 33 px sublinhados, fade-out intermédio, Escape restaura foco, link Biblioteca navega |
-| Onboarding leitora | PASS — cartão 0.44 s, passos com delays 0.11/0.17/0.23/0.29 s, índices `lm-breathe` 6 s, acções em fade |
+| Hero: entrada e movimento | PASS — 6 elementos com delays 0.07/0.14/0.21/0.28/0.36/0.43 s e variantes `lm-hero-reveal`/`lm-hero-soft`/`lm-hero-art`; smear 14 s, livro 6.5 s e halo 9 s em loop; `prefers-reduced-motion` desliga tudo |
 | Painel: tema | PASS — login e painel em claro com `prefers-color-scheme: dark`; toggle 44 px alterna, persiste em localStorage e volta ao claro |
 | Notificações desktop | PASS — X 44×44 "Fechar" sem sobreposição, clique fora, Escape, voltar nativo fecha e mantém `/painel`, X limpa histórico |
 | Notificações mobile | PASS — drawer 350 px com faixa de 40 px clicável, X, Escape, voltar nativo fecha e mantém `/painel`, sem scroll horizontal |

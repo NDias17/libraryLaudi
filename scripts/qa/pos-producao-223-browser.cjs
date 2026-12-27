@@ -77,15 +77,6 @@ function desktopOptions(overrides = {}) {
     };
 }
 
-async function siteLogin(page, email) {
-    await page.goto(`${BASE}/login`, { waitUntil: 'load' });
-    await page.waitForSelector('input[type="email"]', { timeout: 20000 });
-    await page.fill('input[type="email"]', email);
-    await page.fill('input[type="password"]', PASSWORD);
-    await page.locator('button').filter({ hasText: 'Entrar' }).last().click();
-    await page.waitForTimeout(2200);
-}
-
 async function waitForPanelAlpine(page) {
     await page.waitForFunction(
         () =>
@@ -316,59 +307,125 @@ async function closeNotificationsWithBack(page) {
             await context.close();
         }
 
-        /* Onboarding da leitora -------------------------------------------------- */
-        await check('onboarding da leitora tem stagger subtil e movimento contínuo discreto', async () => {
+        /* Hero da landing: entrada escalonada e movimento contínuo -------------- */
+        await check('hero tem fades escalonados subtis e movimento contínuo suave', async () => {
             const context = await browser.newContext(mobileOptions());
             const page = await context.newPage();
-            await siteLogin(page, SCENARIO.contas.leitora);
-            await page.waitForSelector('.lm-onboarding-enter', { timeout: 20000 });
-            await page.waitForTimeout(350);
-            await shot(page, '03-onboarding-leitora.png');
+            await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+            await page.waitForTimeout(1400);
+            await shot(page, '03-hero-movimento.png');
             const data = await page.evaluate(() => {
-                const card = document.querySelector('.lm-onboarding-enter');
-                const steps = [...card.querySelectorAll('.lm-onboarding-stagger > *')];
-                const indexes = [...card.querySelectorAll('.lm-onboarding-step-index')];
-                const actions = card.querySelector('.lm-onboarding-actions');
+                const hero = document.querySelector(
+                    'section[aria-labelledby="landing-tone-title"]',
+                );
+                const entries = [...hero.querySelectorAll('.lm-hero-reveal')].map(
+                    (element) => {
+                    const style = getComputedStyle(element);
+
+                        return {
+                            tag: element.tagName.toLowerCase(),
+                            name: style.animationName,
+                            delay: parseFloat(style.animationDelay),
+                            duration: parseFloat(style.animationDuration),
+                        };
+                    },
+                );
+                const smear = getComputedStyle(
+                    hero.querySelector('.lm-palette-smear'),
+                );
+                const book = getComputedStyle(
+                    hero.querySelector('.lm-palette-float'),
+                );
+                const halo = getComputedStyle(
+                    hero.querySelector('.lm-hero-halo'),
+                );
 
                 return {
-                    card: {
-                        name: getComputedStyle(card).animationName,
-                        duration: getComputedStyle(card).animationDuration,
+                    entries,
+                    smear: {
+                        name: smear.animationName,
+                        duration: smear.animationDuration,
+                        iteration: smear.animationIterationCount,
                     },
-                    steps: steps.map((step) => ({
-                        delay: parseFloat(getComputedStyle(step).animationDelay),
-                        duration: parseFloat(getComputedStyle(step).animationDuration),
-                    })),
-                    indexes: indexes.map((index) => ({
-                        name: getComputedStyle(index).animationName,
-                        duration: getComputedStyle(index).animationDuration,
-                    })),
-                    actions: getComputedStyle(actions).animationName,
+                    book: {
+                        name: book.animationName,
+                        duration: book.animationDuration,
+                        iteration: book.animationIterationCount,
+                    },
+                    halo: {
+                        name: halo.animationName,
+                        duration: halo.animationDuration,
+                        iteration: halo.animationIterationCount,
+                    },
                 };
             });
-            measurements['onboarding'] = data;
-            assert(data.card.name === 'lm-in', `cartão: ${data.card.name}`);
-            assert(data.card.duration === '0.44s', `duração cartão: ${data.card.duration}`);
+            measurements['hero-motion'] = data;
+            assert(data.entries.length === 6, `elementos do hero: ${data.entries.length}`);
+            const entryDelays = data.entries.map((entry) => entry.delay);
             assert(
-                data.steps.length === 4 &&
-                    data.steps.every(
-                        (step, index) =>
-                            index === 0 || step.delay > data.steps[index - 1].delay,
-                    ) &&
-                    data.steps.every((step) => step.duration === 0.4),
-                `stagger: ${JSON.stringify(data.steps)}`,
-            );
-            assert(
-                data.indexes.every(
-                    (index) =>
-                        index.name === 'lm-breathe' && index.duration === '6s',
+                entryDelays.every(
+                    (delay, index) => index === 0 || delay > entryDelays[index - 1],
                 ),
-                `movimento contínuo: ${JSON.stringify(data.indexes)}`,
+                `delays não escalonados: ${JSON.stringify(entryDelays)}`,
             );
-            assert(data.actions === 'lm-fade', `acções: ${data.actions}`);
+            assert(
+                data.entries.some((entry) => entry.name === 'lm-hero-reveal') &&
+                    data.entries.some((entry) => entry.name === 'lm-hero-soft'),
+                `variantes de fade: ${JSON.stringify(data.entries.map((entry) => entry.name))}`,
+            );
+            assert(
+                data.entries.every((entry) => entry.duration >= 0.66),
+                `fades demasiado bruscos: ${JSON.stringify(data.entries.map((entry) => entry.duration))}`,
+            );
+            assert(
+                data.smear.name.includes('lm-smear') &&
+                    data.smear.name.includes('lm-hero-smear-drift') &&
+                    data.smear.iteration.includes('infinite'),
+                `smear: ${JSON.stringify(data.smear)}`,
+            );
+            assert(
+                data.book.name === 'lm-float' &&
+                    data.book.iteration === 'infinite' &&
+                    data.book.duration === '6.5s',
+                `livro flutuante: ${JSON.stringify(data.book)}`,
+            );
+            assert(
+                data.halo.name.includes('lm-hero-art') &&
+                    data.halo.name.includes('lm-hero-halo') &&
+                    data.halo.iteration.includes('infinite'),
+                `halo: ${JSON.stringify(data.halo)}`,
+            );
             await context.close();
 
-            return `stagger ${data.steps.map((step) => step.delay).join('/')}s`;
+            const reducedContext = await browser.newContext(
+                mobileOptions({ reducedMotion: 'reduce' }),
+            );
+            const reducedPage = await reducedContext.newPage();
+            await reducedPage.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+            const reduced = await reducedPage.evaluate(() =>
+                [
+                    '.lm-palette-smear',
+                    '.lm-palette-float',
+                    '.lm-hero-halo',
+                    '.lm-hero-reveal',
+                ].map((selector) => {
+                    const element = document.querySelector(selector);
+
+                    return {
+                        selector,
+                        name: element
+                            ? getComputedStyle(element).animationName
+                            : 'missing',
+                    };
+                }),
+            );
+            assert(
+                reduced.every((item) => item.name === 'none'),
+                `reduced motion activo: ${JSON.stringify(reduced)}`,
+            );
+            await reducedContext.close();
+
+            return `delays ${entryDelays.map((delay) => `${delay}s`).join('/')}; smear 14s, livro 6.5s, halo 9s`;
         });
 
         /* Painel: tema claro, toggle e persistência ----------------------------- */
@@ -761,6 +818,7 @@ async function closeNotificationsWithBack(page) {
                 (await page.locator('h1').first().innerText()).includes('Beleza'),
                 'landing não abriu após logout',
             );
+            await page.waitForTimeout(1000);
             await shot(page, '09-logout-landing.png');
 
             await page.goto(`${BASE}/painel/login`, { waitUntil: 'load' });

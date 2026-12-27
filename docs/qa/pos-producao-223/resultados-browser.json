@@ -1,5 +1,5 @@
 {
-    "gerado_em": "2026-12-27T09:12:22.668Z",
+    "gerado_em": "2026-12-27T09:28:02.482Z",
     "resultado": "9/9 PASS",
     "resultados": [
         {
@@ -18,9 +18,9 @@
             "detail": "paleta termina em 775/812px"
         },
         {
-            "name": "onboarding da leitora tem stagger subtil e movimento contínuo discreto",
+            "name": "hero tem fades escalonados subtis e movimento contínuo suave",
             "status": "PASS",
-            "detail": "stagger 0.11/0.17/0.23/0.29s"
+            "detail": "delays 0.07s/0.14s/0.21s/0.28s/0.36s/0.43s; smear 14s, livro 6.5s, halo 9s"
         },
         {
             "name": "painel abre em claro por omissão e o toggle de tema é visível e persiste",
@@ -51,7 +51,7 @@
     "capturas": [
         "01-landing-mobile-hero.png",
         "02-menu-mobile-aberto.png",
-        "03-onboarding-leitora.png",
+        "03-hero-movimento.png",
         "04-login-claro.png",
         "05-painel-claro-com-toggle.png",
         "06-painel-escuro-toggle.png",
@@ -146,48 +146,60 @@
             "scrollWidth": 375,
             "viewportWidth": 375
         },
-        "onboarding": {
-            "card": {
-                "name": "lm-in",
-                "duration": "0.44s"
+        "hero-motion": {
+            "entries": [
+                {
+                    "tag": "h1",
+                    "name": "lm-hero-reveal",
+                    "delay": 0.07,
+                    "duration": 0.76
+                },
+                {
+                    "tag": "p",
+                    "name": "lm-hero-soft",
+                    "delay": 0.14,
+                    "duration": 0.66
+                },
+                {
+                    "tag": "div",
+                    "name": "lm-hero-reveal",
+                    "delay": 0.21,
+                    "duration": 0.76
+                },
+                {
+                    "tag": "a",
+                    "name": "lm-hero-soft",
+                    "delay": 0.28,
+                    "duration": 0.66
+                },
+                {
+                    "tag": "nav",
+                    "name": "lm-hero-soft",
+                    "delay": 0.36,
+                    "duration": 0.66
+                },
+                {
+                    "tag": "span",
+                    "name": "lm-hero-soft",
+                    "delay": 0.43,
+                    "duration": 0.66
+                }
+            ],
+            "smear": {
+                "name": "lm-smear, lm-hero-smear-drift",
+                "duration": "0.9s, 14s",
+                "iteration": "1, infinite"
             },
-            "steps": [
-                {
-                    "delay": 0.11,
-                    "duration": 0.4
-                },
-                {
-                    "delay": 0.17,
-                    "duration": 0.4
-                },
-                {
-                    "delay": 0.23,
-                    "duration": 0.4
-                },
-                {
-                    "delay": 0.29,
-                    "duration": 0.4
-                }
-            ],
-            "indexes": [
-                {
-                    "name": "lm-breathe",
-                    "duration": "6s"
-                },
-                {
-                    "name": "lm-breathe",
-                    "duration": "6s"
-                },
-                {
-                    "name": "lm-breathe",
-                    "duration": "6s"
-                },
-                {
-                    "name": "lm-breathe",
-                    "duration": "6s"
-                }
-            ],
-            "actions": "lm-fade"
+            "book": {
+                "name": "lm-float",
+                "duration": "6.5s",
+                "iteration": "infinite"
+            },
+            "halo": {
+                "name": "lm-hero-art, lm-hero-halo",
+                "duration": "0.82s, 9s",
+                "iteration": "1, infinite"
+            }
         },
         "panel-light": {
             "dark": false,
@@ -200,7 +212,7 @@
             "bellWidth": 44
         },
         "notif-desktop": {
-            "text": "Notificações\n1\nMarcar tudo como lido\nLimpar\nUnread notification\nCompra por validar\nhá 12 minutos\nA compra LM-PAINEL001 aguarda validação.",
+            "text": "Notificações\n1\nMarcar tudo como lido\nLimpar\nUnread notification\nCompra por validar\nhá 28 minutos\nA compra LM-PAINEL001 aguarda validação.",
             "window": {
                 "x": 992,
                 "y": 0,

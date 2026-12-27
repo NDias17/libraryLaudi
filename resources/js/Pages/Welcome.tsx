@@ -319,14 +319,21 @@ function PaletteShowcase({
                             <>
                                 <h1
                                     id="landing-tone-title"
-                                    className="font-display m-0 text-[42px] leading-[0.95] font-bold tracking-[-0.03em] md:text-[72px]"
+                                    className="lm-hero-reveal font-display m-0 text-[42px] leading-[0.95] font-bold tracking-[-0.03em] md:text-[72px]"
+                                    style={{ animationDelay: '70ms' }}
                                 >
                                     {toneHeading}
                                 </h1>
-                                <p className="m-0 max-w-[24em] text-[17px] leading-6 md:text-[20px] md:leading-7">
+                                <p
+                                    className="lm-hero-reveal lm-hero-reveal--soft m-0 max-w-[24em] text-[17px] leading-6 md:text-[20px] md:leading-7"
+                                    style={{ animationDelay: '140ms' }}
+                                >
                                     {content['landing.hero.body']}
                                 </p>
-                                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 md:gap-x-6 md:gap-y-3">
+                                <div
+                                    className="lm-hero-reveal flex flex-wrap items-center gap-x-5 gap-y-2 md:gap-x-6 md:gap-y-3"
+                                    style={{ animationDelay: '210ms' }}
+                                >
                                     <a
                                         href={
                                             content['landing.hero.primary_url']
@@ -345,7 +352,8 @@ function PaletteShowcase({
                                 </div>
                                 <a
                                     href={secondaryUrl}
-                                    className="lm-press inline-flex min-h-11 items-center text-[15px] font-bold text-inherit underline underline-offset-4 focus-visible:outline-white"
+                                    className="lm-hero-reveal lm-hero-reveal--soft lm-press inline-flex min-h-11 items-center text-[15px] font-bold text-inherit underline underline-offset-4 focus-visible:outline-white"
+                                    style={{ animationDelay: '280ms' }}
                                 >
                                     {secondaryLabel}
                                 </a>
@@ -356,11 +364,15 @@ function PaletteShowcase({
                             <>
                                 <h1
                                     id="landing-tone-title"
-                                    className="font-display m-0 text-[44px] leading-[0.95] font-bold tracking-[-0.03em] md:text-[72px]"
+                                    className="lm-hero-reveal font-display m-0 text-[44px] leading-[0.95] font-bold tracking-[-0.03em] md:text-[72px]"
+                                    style={{ animationDelay: '60ms' }}
                                 >
                                     {toneHeading}
                                 </h1>
-                                <p className="m-0 max-w-[24em] text-[19px]">
+                                <p
+                                    className="lm-hero-reveal lm-hero-reveal--soft m-0 max-w-[24em] text-[19px]"
+                                    style={{ animationDelay: '130ms' }}
+                                >
                                     Marca um trecho, escolhe a cor e escreve. As
                                     notas são privadas e só tu as vês.
                                 </p>
@@ -371,11 +383,15 @@ function PaletteShowcase({
                             <>
                                 <h1
                                     id="landing-tone-title"
-                                    className="font-display m-0 text-[44px] leading-[0.95] font-bold tracking-[-0.03em] md:text-[72px]"
+                                    className="lm-hero-reveal font-display m-0 text-[44px] leading-[0.95] font-bold tracking-[-0.03em] md:text-[72px]"
+                                    style={{ animationDelay: '60ms' }}
                                 >
                                     {toneHeading}
                                 </h1>
-                                <p className="m-0 max-w-[24em] text-[19px]">
+                                <p
+                                    className="lm-hero-reveal lm-hero-reveal--soft m-0 max-w-[24em] text-[19px]"
+                                    style={{ animationDelay: '130ms' }}
+                                >
                                     Lê cinco páginas e o dia conta. A folga
                                     semanal permite uma pausa sem quebrar a
                                     sequência.
@@ -387,7 +403,8 @@ function PaletteShowcase({
                                             value >= 5 ? 0 : value + 1,
                                         )
                                     }
-                                    className="lm-press bg-ameixa focus-visible:outline-ameixa inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full px-6 text-base font-bold text-white hover:brightness-110 focus-visible:outline-offset-2"
+                                    className="lm-hero-reveal lm-press bg-ameixa focus-visible:outline-ameixa inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full px-6 text-base font-bold text-white hover:brightness-110 focus-visible:outline-offset-2"
+                                    style={{ animationDelay: '210ms' }}
                                 >
                                     <PlusIcon />
                                     Ler uma página
@@ -399,33 +416,52 @@ function PaletteShowcase({
                             <>
                                 <h1
                                     id="landing-tone-title"
-                                    className="font-display m-0 text-[44px] leading-[0.95] font-bold tracking-[-0.03em] md:text-[72px]"
+                                    className="lm-hero-reveal font-display m-0 text-[44px] leading-[0.95] font-bold tracking-[-0.03em] md:text-[72px]"
+                                    style={{ animationDelay: '60ms' }}
                                 >
                                     {toneHeading}
                                 </h1>
-                                <p className="m-0 max-w-[24em] text-[19px]">
+                                <p
+                                    className="lm-hero-reveal lm-hero-reveal--soft m-0 max-w-[24em] text-[19px]"
+                                    style={{ animationDelay: '130ms' }}
+                                >
                                     Dez medalhas por constância e por páginas
                                     lidas. São só tuas: não há rankings.
                                 </p>
-                                <strong>Toca numa para a virar.</strong>
+                                <strong
+                                    className="lm-hero-reveal lm-hero-reveal--soft"
+                                    style={{ animationDelay: '210ms' }}
+                                >
+                                    Toca numa para a virar.
+                                </strong>
                             </>
                         )}
 
                         {activeTone === 'amostra' && (
                             <>
-                                <p className="m-0 text-[12px] font-bold tracking-[0.18em] uppercase opacity-85">
+                                <p
+                                    className="lm-hero-reveal lm-hero-reveal--soft m-0 text-[12px] font-bold tracking-[0.18em] uppercase opacity-85"
+                                    style={{ animationDelay: '50ms' }}
+                                >
                                     {content['landing.sample.eyebrow']}
                                 </p>
                                 <h1
                                     id="landing-tone-title"
-                                    className="font-display m-0 text-[44px] leading-[0.95] font-bold tracking-[-0.03em] md:text-[72px]"
+                                    className="lm-hero-reveal font-display m-0 text-[44px] leading-[0.95] font-bold tracking-[-0.03em] md:text-[72px]"
+                                    style={{ animationDelay: '110ms' }}
                                 >
                                     {toneHeading}
                                 </h1>
-                                <p className="m-0 max-w-[24em] text-[19px]">
+                                <p
+                                    className="lm-hero-reveal lm-hero-reveal--soft m-0 max-w-[24em] text-[19px]"
+                                    style={{ animationDelay: '180ms' }}
+                                >
                                     {content['landing.sample.body']}
                                 </p>
-                                <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                                <div
+                                    className="lm-hero-reveal flex flex-wrap items-center gap-x-6 gap-y-3"
+                                    style={{ animationDelay: '240ms' }}
+                                >
                                     <button
                                         type="button"
                                         onClick={() =>
@@ -455,11 +491,15 @@ function PaletteShowcase({
                             <>
                                 <h1
                                     id="landing-tone-title"
-                                    className="font-display m-0 text-[44px] leading-[0.95] font-bold tracking-[-0.03em] md:text-[72px]"
+                                    className="lm-hero-reveal font-display m-0 text-[44px] leading-[0.95] font-bold tracking-[-0.03em] md:text-[72px]"
+                                    style={{ animationDelay: '60ms' }}
                                 >
                                     {toneHeading}
                                 </h1>
-                                <p className="m-0 max-w-[24em] text-[19px]">
+                                <p
+                                    className="lm-hero-reveal lm-hero-reveal--soft m-0 max-w-[24em] text-[19px]"
+                                    style={{ animationDelay: '130ms' }}
+                                >
                                     Benefícios emitidos quando um novo Ebook é
                                     publicado, para quem conquista medalhas de
                                     sequência.
@@ -470,7 +510,7 @@ function PaletteShowcase({
 
                     <div className="flex min-w-0 flex-1 basis-[300px] justify-center">
                         {activeTone === 'inicio' && (
-                            <div className="border-ameixa relative flex h-[230px] w-[230px] items-center justify-center rounded-full border-[10px] bg-[linear-gradient(150deg,#FFFFFF_0%,#FFE4EC_45%,#FFC2D4_100%)] md:h-[400px] md:w-[400px] md:border-[14px]">
+                            <div className="lm-hero-halo border-ameixa relative flex h-[230px] w-[230px] items-center justify-center rounded-full border-[10px] bg-[linear-gradient(150deg,#FFFFFF_0%,#FFE4EC_45%,#FFC2D4_100%)] md:h-[400px] md:w-[400px] md:border-[14px]">
                                 {media.hero !== null ? (
                                     <img
                                         src={media.hero}
@@ -498,7 +538,10 @@ function PaletteShowcase({
                         )}
 
                         {activeTone === 'notas' && (
-                            <div className="border-ameixa text-ameixa box-border flex w-full max-w-[400px] flex-col gap-3.5 rounded-[8px_28px_28px_8px] bg-white p-[26px] shadow-[inset_8px_0_0_#FFE4EC,0_24px_50px_rgba(46,15,51,0.3)]">
+                            <div
+                                className="lm-hero-reveal lm-hero-reveal--art border-ameixa text-ameixa box-border flex w-full max-w-[400px] flex-col gap-3.5 rounded-[8px_28px_28px_8px] bg-white p-[26px] shadow-[inset_8px_0_0_#FFE4EC,0_24px_50px_rgba(46,15,51,0.3)]"
+                                style={{ animationDelay: '220ms' }}
+                            >
                                 <span className="text-secundario text-[13px]">
                                     Página de demonstração
                                 </span>
@@ -571,7 +614,10 @@ function PaletteShowcase({
                         )}
 
                         {activeTone === 'streak' && (
-                            <div className="flex flex-col items-center gap-[18px]">
+                            <div
+                                className="lm-hero-reveal lm-hero-reveal--art flex flex-col items-center gap-[18px]"
+                                style={{ animationDelay: '220ms' }}
+                            >
                                 <span
                                     className="font-display text-[110px] leading-[0.8] font-bold tracking-[-0.01em] md:text-[190px]"
                                     aria-live="polite"
@@ -603,7 +649,10 @@ function PaletteShowcase({
                         )}
 
                         {activeTone === 'medalhas' && (
-                            <div className="flex max-w-[440px] flex-wrap justify-center gap-3.5">
+                            <div
+                                className="lm-hero-reveal lm-hero-reveal--art flex max-w-[440px] flex-wrap justify-center gap-3.5"
+                                style={{ animationDelay: '220ms' }}
+                            >
                                 {MEDAL_NAMES.map((name, index) => {
                                     const earned = earnedMedals[index];
 
@@ -640,7 +689,8 @@ function PaletteShowcase({
                         {activeTone === 'amostra' && (
                             <div
                                 id="sample-phone"
-                                className="border-framboesa text-ameixa box-border flex min-h-[300px] w-[270px] flex-col gap-3 rounded-[40px] border-[10px] bg-white p-[18px_16px] md:min-h-[420px]"
+                                className="lm-hero-reveal lm-hero-reveal--art border-framboesa text-ameixa box-border flex min-h-[300px] w-[270px] flex-col gap-3 rounded-[40px] border-[10px] bg-white p-[18px_16px] md:min-h-[420px]"
+                                style={{ animationDelay: '220ms' }}
                             >
                                 <strong className="text-[13px]">
                                     {sampleTitle}
@@ -719,7 +769,8 @@ function PaletteShowcase({
                                         ? 'Exemplo de cupão revelado'
                                         : 'Tocar para revelar o exemplo de cupão'
                                 }
-                                className="border-framboesa text-ameixa flex min-h-[230px] w-full max-w-[380px] -rotate-[4deg] cursor-pointer flex-col items-center justify-center gap-2.5 rounded-[28px] border-4 border-dashed bg-white px-6"
+                                className="lm-hero-reveal lm-hero-reveal--art border-framboesa text-ameixa flex min-h-[230px] w-full max-w-[380px] -rotate-[4deg] cursor-pointer flex-col items-center justify-center gap-2.5 rounded-[28px] border-4 border-dashed bg-white px-6"
+                                style={{ animationDelay: '220ms' }}
                             >
                                 {!couponRevealed ? (
                                     <span className="bg-framboesa rounded-full px-6 py-3.5 font-bold text-white">
@@ -743,7 +794,8 @@ function PaletteShowcase({
 
                 <nav
                     aria-label="Experiência: escolhe um tom"
-                    className="bg-ameixa relative grid w-full max-w-[620px] grid-cols-6 gap-1 self-center rounded-[32px] px-1.5 py-2.5 shadow-[0_18px_40px_rgba(46,15,51,0.35)] md:px-[18px] md:py-3.5"
+                    className="lm-hero-reveal lm-hero-reveal--soft bg-ameixa relative grid w-full max-w-[620px] grid-cols-6 gap-1 self-center rounded-[32px] px-1.5 py-2.5 shadow-[0_18px_40px_rgba(46,15,51,0.35)] md:px-[18px] md:py-3.5"
+                    style={{ animationDelay: '360ms' }}
                 >
                     {TONES.map((item) => {
                         const active = activeTone === item.key;
@@ -772,7 +824,10 @@ function PaletteShowcase({
                     })}
                 </nav>
 
-                <span className="relative self-center text-[13px]">
+                <span
+                    className="lm-hero-reveal lm-hero-reveal--soft relative self-center text-[13px]"
+                    style={{ animationDelay: '430ms' }}
+                >
                     Demonstração: nada fica guardado.
                 </span>
             </div>
