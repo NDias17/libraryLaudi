@@ -147,7 +147,13 @@ export function AccountSidebar({ user }: { user: User }) {
 
             <div className="flex flex-col gap-2 text-sm">
                 <strong className="truncate px-3.5">{user.name}</strong>
-                <span className="text-secundario truncate px-3.5">Leitora</span>
+                <span className="text-secundario truncate px-3.5">
+                    {user.role === 'leitor'
+                        ? 'Leitora'
+                        : user.role === 'admin'
+                          ? 'Administradora'
+                          : 'Developer'}
+                </span>
                 <LogoutButton className="mt-2 w-full" />
             </div>
         </aside>

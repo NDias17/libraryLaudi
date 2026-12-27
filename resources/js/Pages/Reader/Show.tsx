@@ -170,6 +170,7 @@ export default function Show({
     }, [auth.user]);
 
     const openNotes = useCallback(() => {
+        setControlsOpen(false);
         setSelection(null);
         setDraft(null);
         setViewingNote(null);
@@ -643,38 +644,38 @@ export default function Show({
         setSavingNote(true);
         setNoteError(null);
 
+        if (draft.note === null && isPageNote) {
+            router.post(
+                noteStoreUrl,
+                {
+                    ebook_id: ebook.id,
+                    page: draft.page,
+                    color: draft.color,
+                    body,
+                },
+                {
+                    preserveScroll: true,
+                    preserveState: true,
+                    onSuccess: () => {
+                        setDraft(null);
+                        setNoteError(null);
+                    },
+                    onError: (errors) => {
+                        const first = Object.values(errors)[0];
+                        setNoteError(
+                            typeof first === 'string'
+                                ? first
+                                : 'Não foi possível guardar a nota.',
+                        );
+                    },
+                    onFinish: () => setSavingNote(false),
+                },
+            );
+
+            return;
+        }
+
         try {
-            if (draft.note === null && isPageNote) {
-                router.post(
-                    noteStoreUrl,
-                    {
-                        ebook_id: ebook.id,
-                        page: draft.page,
-                        color: draft.color,
-                        body,
-                    },
-                    {
-                        preserveScroll: true,
-                        preserveState: true,
-                        onSuccess: () => {
-                            setDraft(null);
-                            setNoteError(null);
-                        },
-                        onError: (errors) => {
-                            const first = Object.values(errors)[0];
-                            setNoteError(
-                                typeof first === 'string'
-                                    ? first
-                                    : 'Não foi possível guardar a nota.',
-                            );
-                        },
-                        onFinish: () => setSavingNote(false),
-                    },
-                );
-
-                return;
-            }
-
             let response: NoteResponse;
 
             if (draft.note !== null) {

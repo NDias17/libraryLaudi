@@ -43,7 +43,7 @@ function couponDetail(coupon: WalletCoupon): string | null {
         case 'reserved':
             return 'Aplicado a uma compra em curso';
         case 'used': {
-            const label = usedAtLabel(coupon) ?? coupon.valid_until_label;
+            const label = usedAtLabel(coupon);
 
             return label !== null ? `Usado em ${label}` : 'Usado';
         }
