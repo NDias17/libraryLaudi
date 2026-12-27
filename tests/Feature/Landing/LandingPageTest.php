@@ -40,6 +40,8 @@ class LandingPageTest extends TestCase
                 ->where('provisional', true)
                 ->where('content', fn (Collection $content): bool => $content['landing.hero.title'] === 'Beleza que se lê, página a página.'
                     && $content['landing.hero.primary_url'] === '/biblioteca'
+                    && ! $content->has('landing.hero.eyebrow')
+                    && ! $content->has('landing.hero.trust_line')
                     && $content['landing.books.prices_validated'] === false
                     && count($content['landing.how.steps']) === 3
                     && count($content['landing.faq.items']) === 4)

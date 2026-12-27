@@ -288,7 +288,7 @@ function PaletteShowcase({
     return (
         <section
             aria-labelledby="landing-tone-title"
-            className="relative box-border flex min-h-[780px] flex-col overflow-hidden px-4 pt-7 pb-5 md:px-16 md:pt-12 md:pb-7"
+            className="relative box-border flex min-h-[620px] flex-col overflow-hidden px-4 pt-4 pb-4 md:min-h-[780px] md:px-16 md:pt-12 md:pb-7"
             style={{
                 backgroundColor: tone.background,
                 color: tone.foreground,
@@ -312,24 +312,21 @@ function PaletteShowcase({
                 />
             </svg>
 
-            <div className="relative mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-6">
-                <div className="flex flex-1 flex-wrap items-center justify-center gap-6 md:gap-12">
-                    <div className="flex min-w-0 flex-1 basis-[300px] flex-col items-start gap-5">
+            <div className="relative mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-3 md:gap-6">
+                <div className="flex flex-1 flex-wrap items-center justify-center gap-4 md:gap-12">
+                    <div className="flex min-w-0 flex-1 basis-[300px] flex-col items-start gap-3.5 md:gap-5">
                         {activeTone === 'inicio' && (
                             <>
-                                <p className="m-0 text-[12px] font-bold tracking-[0.18em] uppercase opacity-85">
-                                    {content['landing.hero.eyebrow']}
-                                </p>
                                 <h1
                                     id="landing-tone-title"
-                                    className="font-display m-0 text-[44px] leading-[0.95] font-bold tracking-[-0.03em] md:text-[72px]"
+                                    className="font-display m-0 text-[42px] leading-[0.95] font-bold tracking-[-0.03em] md:text-[72px]"
                                 >
                                     {toneHeading}
                                 </h1>
-                                <p className="m-0 max-w-[24em] text-[19px] leading-7 md:text-[20px]">
+                                <p className="m-0 max-w-[24em] text-[17px] leading-6 md:text-[20px] md:leading-7">
                                     {content['landing.hero.body']}
                                 </p>
-                                <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 md:gap-x-6 md:gap-y-3">
                                     <a
                                         href={
                                             content['landing.hero.primary_url']
@@ -346,17 +343,12 @@ function PaletteShowcase({
                                         Saltar para os livros
                                     </a>
                                 </div>
-                                <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-[15px]">
-                                    <a
-                                        href={secondaryUrl}
-                                        className="lm-press inline-flex min-h-11 items-center font-bold text-inherit underline underline-offset-4 focus-visible:outline-white"
-                                    >
-                                        {secondaryLabel}
-                                    </a>
-                                    <span className="opacity-85">
-                                        {content['landing.hero.trust_line']}
-                                    </span>
-                                </div>
+                                <a
+                                    href={secondaryUrl}
+                                    className="lm-press inline-flex min-h-11 items-center text-[15px] font-bold text-inherit underline underline-offset-4 focus-visible:outline-white"
+                                >
+                                    {secondaryLabel}
+                                </a>
                             </>
                         )}
 
@@ -478,7 +470,7 @@ function PaletteShowcase({
 
                     <div className="flex min-w-0 flex-1 basis-[300px] justify-center">
                         {activeTone === 'inicio' && (
-                            <div className="border-ameixa relative flex h-[260px] w-[260px] items-center justify-center rounded-full border-[14px] bg-[linear-gradient(150deg,#FFFFFF_0%,#FFE4EC_45%,#FFC2D4_100%)] md:h-[400px] md:w-[400px]">
+                            <div className="border-ameixa relative flex h-[230px] w-[230px] items-center justify-center rounded-full border-[10px] bg-[linear-gradient(150deg,#FFFFFF_0%,#FFE4EC_45%,#FFC2D4_100%)] md:h-[400px] md:w-[400px] md:border-[14px]">
                                 {media.hero !== null ? (
                                     <img
                                         src={media.hero}
@@ -751,7 +743,7 @@ function PaletteShowcase({
 
                 <nav
                     aria-label="Experiência: escolhe um tom"
-                    className="bg-ameixa relative grid w-full max-w-[620px] grid-cols-6 gap-1 self-center rounded-[32px] px-1.5 py-3.5 shadow-[0_18px_40px_rgba(46,15,51,0.35)] md:px-[18px]"
+                    className="bg-ameixa relative grid w-full max-w-[620px] grid-cols-6 gap-1 self-center rounded-[32px] px-1.5 py-2.5 shadow-[0_18px_40px_rgba(46,15,51,0.35)] md:px-[18px] md:py-3.5"
                 >
                     {TONES.map((item) => {
                         const active = activeTone === item.key;

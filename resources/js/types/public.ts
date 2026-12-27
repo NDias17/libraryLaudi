@@ -35,14 +35,12 @@ export interface FeaturedBook {
 }
 
 export interface PublicContent {
-    'landing.hero.eyebrow': string;
     'landing.hero.title': string;
     'landing.hero.body': string;
     'landing.hero.primary_label': string;
     'landing.hero.primary_url': string;
     'landing.hero.secondary_label': string;
     'landing.hero.secondary_url': string;
-    'landing.hero.trust_line': string;
     'landing.hero.image_alt': string;
     'landing.how.title': string;
     'landing.how.steps': Array<{ title: string; body: string }>;

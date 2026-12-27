@@ -70,7 +70,7 @@ export default function Onboarding({
     return (
         <section
             aria-labelledby={headingId}
-            className={`lm-card lm-card-lg lm-enter border-[#FFE4EC] bg-white ${className}`}
+            className={`lm-card lm-card-lg lm-onboarding-enter border-[#FFE4EC] bg-white ${className}`}
         >
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="max-w-2xl">
@@ -89,7 +89,7 @@ export default function Onboarding({
                 </div>
             </div>
 
-            <ol className="mt-4 grid gap-3 sm:grid-cols-2">
+            <ol className="lm-onboarding-stagger mt-4 grid gap-3 sm:grid-cols-2">
                 {steps.map((step, index) => (
                     <li
                         key={step.title}
@@ -97,7 +97,8 @@ export default function Onboarding({
                     >
                         <span
                             aria-hidden="true"
-                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FFE4EC] text-xs font-bold text-[#2E0F33]"
+                            className="lm-onboarding-step-index flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FFE4EC] text-xs font-bold text-[#2E0F33]"
+                            style={{ animationDelay: `${index * 0.6}s` }}
                         >
                             {index + 1}
                         </span>
@@ -113,7 +114,7 @@ export default function Onboarding({
                 ))}
             </ol>
 
-            <div className="mt-4 flex flex-wrap items-center gap-2">
+            <div className="lm-onboarding-actions mt-4 flex flex-wrap items-center gap-2">
                 {action !== undefined &&
                     (action.native === true ? (
                         <a href={action.href} className={actionClasses}>

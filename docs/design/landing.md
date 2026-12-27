@@ -58,19 +58,18 @@ As imagens completas são a referência visual; os recortes de implementação d
 ### 5.1 Header
 
 - Wordmark textual «Laudi Maison»; o logótipo final substitui-o quando a Laura o fornecer.
-- Mobile: menu compacto (Biblioteca, Como funciona, Contacto) e «Entrar».
+- Mobile: menu em overlay de viewport inteira, com fecho em X, links grandes sublinhados (Biblioteca, Como funciona, Contacto) e «Entrar».
 - Desktop: navegação centrada e CTAs «Entrar» e «Criar conta».
 - Sticky, fundo marfim translúcido, sem pesquisa, notificações ou avatar.
 - O header não usa a barra inferior da área autenticada.
 
 ### 5.2 Hero
 
-- Eyebrow: «Biblioteca digital de beleza».
 - Título: «Beleza que se lê, página a página.»
 - Corpo: edições digitais de estética, cuidados de pele e automaquilhagem para leitura no telemóvel.
 - CTA primário: «Explorar biblioteca» → `/biblioteca`.
 - CTA secundário: «Criar conta» → `/register`; para leitor autenticado pode passar a «A minha biblioteca».
-- Linha de confiança: «Compra validada manualmente · Leitura no telemóvel».
+- Sem eyebrow nem linha de confiança (removidos a pedido após testes em produção).
 - Imagem editorial e capa: **IMAGEM A CONFIRMAR — LAURA**. Não usar a imagem AI como definitiva.
 
 ### 5.3 Como funciona
@@ -162,14 +161,12 @@ A implementação pertence à [#111](https://github.com/NDias17/libraryLaudi/iss
 
 | Chave | Tipo | Fallback | Notas |
 | --- | --- | --- | --- |
-| `landing.hero.eyebrow` | text | `Biblioteca digital de beleza` | — |
 | `landing.hero.title` | text | `Beleza que se lê, página a página.` | Copy provisória |
 | `landing.hero.body` | textarea | `Edições digitais de estética, cuidados de pele e automaquilhagem para uma leitura serena no telemóvel.` | Copy provisória |
 | `landing.hero.primary_label` | text | `Explorar biblioteca` | — |
 | `landing.hero.primary_url` | url | `/biblioteca` | Rota interna |
 | `landing.hero.secondary_label` | text | `Criar conta` | Para sessão autenticada: «A minha biblioteca» |
 | `landing.hero.secondary_url` | url | `/register` | Para sessão autenticada: `/minha-biblioteca` |
-| `landing.hero.trust_line` | text | `Compra validada manualmente · Leitura no telemóvel` | — |
 | `landing.hero.image_path` | image | `null` | Placeholder até Laura |
 | `landing.hero.image_alt` | text | `Ebook da Laudi Maison junto a um telemóvel com o leitor aberto` | — |
 
