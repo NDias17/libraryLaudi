@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\Auth\Login;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\Profile;
+use Filament\Enums\ThemeMode;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -38,7 +39,9 @@ class AdminPanelProvider extends PanelProvider
             ->sidebarWidth('15rem')
             ->favicon('/favicon.svg')
             ->font('Instrument Sans')
+            ->homeUrl('/')
             ->darkMode()
+            ->defaultThemeMode(ThemeMode::Light)
             ->themeSwitcher()
             ->userMenu(false)
             ->viteTheme('resources/css/filament/admin/theme.css')
@@ -57,8 +60,16 @@ class AdminPanelProvider extends PanelProvider
                 fn (): View => view('filament.sidebar-footer'),
             )
             ->renderHook(
+                PanelsRenderHook::GLOBAL_SEARCH_AFTER,
+                fn (): View => view('filament.theme-toggle'),
+            )
+            ->renderHook(
                 PanelsRenderHook::TOPBAR_END,
                 fn (): View => view('filament.topbar-brand'),
+            )
+            ->renderHook(
+                PanelsRenderHook::BODY_END,
+                fn (): View => view('filament.panel-history'),
             )
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

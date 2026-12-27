@@ -317,6 +317,7 @@ async function assertImagesLoaded(page) {
             await capture(mobile.page, '08-menu-aberto-mobile.png');
 
             await mobile.page.locator('button[aria-label="Fechar menu"]').click();
+            await mobile.page.waitForTimeout(350);
             assert(!(await nav.isVisible()), 'menu móvel não fechou');
 
             return 'abre e fecha com aria-expanded';

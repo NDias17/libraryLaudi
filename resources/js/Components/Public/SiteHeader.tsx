@@ -1,7 +1,7 @@
 import BrandMark from '@/Components/ui/BrandMark';
 import type { PublicNavigation, PublicSite } from '@/types/public';
 import { Link } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface SiteHeaderProps {
     site: PublicSite;
@@ -79,6 +79,9 @@ export default function SiteHeader({
     wide = false,
 }: SiteHeaderProps) {
     const [open, setOpen] = useState(false);
+    const triggerRef = useRef<HTMLButtonElement>(null);
+    const closeRef = useRef<HTMLButtonElement>(null);
+    const menuRef = useRef<HTMLDivElement>(null);
     const pad = wide ? 'px-4 lg:px-16' : 'px-5 lg:px-10';
     const isLanding = variant === 'landing';
 
@@ -87,214 +90,297 @@ export default function SiteHeader({
             return;
         }
 
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+
+        const focusTimer = window.setTimeout(() => {
+            closeRef.current?.focus();
+        }, 40);
+
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
                 setOpen(false);
+                triggerRef.current?.focus();
+
+                return;
+            }
+
+            if (event.key !== 'Tab' || menuRef.current === null) {
+                return;
+            }
+
+            const focusable = Array.from(
+                menuRef.current.querySelectorAll<HTMLElement>(
+                    'a[href], button:not([disabled])',
+                ),
+            );
+
+            if (focusable.length === 0) {
+                return;
+            }
+
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
             }
         };
 
         window.addEventListener('keydown', onKeyDown);
 
-        return () => window.removeEventListener('keydown', onKeyDown);
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            window.clearTimeout(focusTimer);
+            window.removeEventListener('keydown', onKeyDown);
+        };
     }, [open]);
 
     const close = () => setOpen(false);
 
+    const closeAndRestoreFocus = () => {
+        setOpen(false);
+        window.requestAnimationFrame(() => triggerRef.current?.focus());
+    };
+
+    const brandMark =
+        site.logo_url !== null ? (
+            <img
+                src={site.logo_url}
+                alt={site.logo_alt}
+                className="h-8 w-auto"
+            />
+        ) : (
+            <BrandMark
+                name={site.name}
+                className={
+                    isLanding ? 'text-[19px] sm:text-[21px]' : 'text-[19px]'
+                }
+            />
+        );
+
     return (
-        <header className="border-rubor sticky top-0 z-50 border-b bg-white/95 backdrop-blur">
-            <div
-                className={`mx-auto flex max-w-[1440px] items-center justify-between gap-3 py-[14px] ${pad}`}
-            >
-                <Link
-                    href={navigation.home}
-                    aria-label={`${site.name} — início`}
-                    onClick={close}
-                    className="lm-press focus-visible:outline-ameixa inline-flex min-h-11 items-center rounded-md focus-visible:outline-3 focus-visible:outline-offset-4"
-                >
-                    {site.logo_url !== null ? (
-                        <img
-                            src={site.logo_url}
-                            alt={site.logo_alt}
-                            className="h-8 w-auto"
-                        />
-                    ) : (
-                        <BrandMark
-                            name={site.name}
-                            className={
-                                isLanding
-                                    ? 'text-[19px] sm:text-[21px]'
-                                    : 'text-[19px]'
-                            }
-                        />
-                    )}
-                </Link>
-
-                <nav
-                    aria-label="Navegação principal"
-                    className="hidden items-center gap-7 md:flex"
-                >
-                    <Link href={navigation.library} className={navLinkClass}>
-                        Biblioteca
-                    </Link>
-                    <a
-                        href={`${navigation.home}#como`}
-                        className={navLinkClass}
-                    >
-                        Como funciona
-                    </a>
-                    <a
-                        href={`${navigation.home}#contacto`}
-                        className={navLinkClass}
-                    >
-                        Contacto
-                    </a>
-                </nav>
-
-                <div className="hidden items-center gap-4 md:flex">
-                    {isAuthenticated ? (
-                        navigation.account_native ? (
-                            <a
-                                href={navigation.account}
-                                className="lm-btn lm-btn-primary lm-press min-h-[48px]"
-                            >
-                                {navigation.account_label}
-                            </a>
-                        ) : (
-                            <Link
-                                href={navigation.account}
-                                className="lm-btn lm-btn-primary lm-press min-h-[48px]"
-                            >
-                                {navigation.account_label}
-                            </Link>
-                        )
-                    ) : isLanding ? (
-                        <>
-                            <Link
-                                href={navigation.login}
-                                className="lm-press border-ameixa text-ameixa hover:bg-rubor inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full border-2 px-6 text-[15px] font-bold"
-                            >
-                                <LoginIcon />
-                                Entrar
-                            </Link>
-                            <Link
-                                href={navigation.register}
-                                className="lm-press border-framboesa bg-framboesa inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full border-2 px-6 text-[15px] font-bold text-white hover:brightness-95"
-                            >
-                                <UserIcon />
-                                Criar conta
-                            </Link>
-                        </>
-                    ) : (
-                        <>
-                            <Link
-                                href={navigation.login}
-                                className="lm-press text-ameixa hover:text-framboesa inline-flex min-h-11 items-center px-1 text-[15px] font-bold"
-                            >
-                                Entrar
-                            </Link>
-                            <Link
-                                href={navigation.register}
-                                className="lm-press border-framboesa bg-framboesa inline-flex min-h-[48px] items-center justify-center rounded-full border-2 px-[22px] text-[15px] font-bold text-white hover:brightness-95"
-                            >
-                                Criar conta
-                            </Link>
-                        </>
-                    )}
-                </div>
-
-                <div className="flex items-center gap-3 md:hidden">
-                    {isLanding && !isAuthenticated && (
-                        <Link
-                            href={navigation.login}
-                            className="lm-press text-ameixa inline-flex min-h-11 items-center px-1 text-[15px] font-bold"
-                        >
-                            Entrar
-                        </Link>
-                    )}
-                    <button
-                        type="button"
-                        aria-label={open ? 'Fechar menu' : 'Abrir menu'}
-                        aria-expanded={open}
-                        aria-controls="menu-publico"
-                        onClick={() => setOpen((value) => !value)}
-                        className="lm-icon-btn lm-press"
-                    >
-                        <MenuIcon open={open} />
-                    </button>
-                </div>
-            </div>
-
-            {open && (
-                <nav
-                    id="menu-publico"
-                    aria-label="Menu"
-                    className="lm-side-enter border-framboesa border-b-4 bg-white px-5 pt-2 pb-5 md:hidden"
+        <>
+            <header className="border-rubor sticky top-0 z-50 border-b bg-white/95 backdrop-blur">
+                <div
+                    className={`mx-auto flex max-w-[1440px] items-center justify-between gap-3 py-[14px] ${pad}`}
                 >
                     <Link
-                        href={navigation.library}
+                        href={navigation.home}
+                        aria-label={`${site.name} — início`}
                         onClick={close}
-                        className="text-ameixa flex min-h-11 items-center text-[15px] font-semibold"
+                        className="lm-press focus-visible:outline-ameixa inline-flex min-h-11 items-center rounded-md focus-visible:outline-3 focus-visible:outline-offset-4"
                     >
-                        Biblioteca
+                        {brandMark}
                     </Link>
-                    <a
-                        href={`${navigation.home}#como`}
-                        onClick={close}
-                        className="text-ameixa flex min-h-11 items-center text-[15px] font-semibold"
-                    >
-                        Como funciona
-                    </a>
-                    <a
-                        href={`${navigation.home}#contacto`}
-                        onClick={close}
-                        className="text-ameixa flex min-h-11 items-center text-[15px] font-semibold"
-                    >
-                        Contacto
-                    </a>
 
-                    <div className="mt-2">
+                    <nav
+                        aria-label="Navegação principal"
+                        className="hidden items-center gap-7 md:flex"
+                    >
+                        <Link
+                            href={navigation.library}
+                            className={navLinkClass}
+                        >
+                            Biblioteca
+                        </Link>
+                        <a
+                            href={`${navigation.home}#como`}
+                            className={navLinkClass}
+                        >
+                            Como funciona
+                        </a>
+                        <a
+                            href={`${navigation.home}#contacto`}
+                            className={navLinkClass}
+                        >
+                            Contacto
+                        </a>
+                    </nav>
+
+                    <div className="hidden items-center gap-4 md:flex">
                         {isAuthenticated ? (
                             navigation.account_native ? (
                                 <a
                                     href={navigation.account}
-                                    onClick={close}
-                                    className="lm-btn lm-btn-primary min-h-[52px] w-full"
+                                    className="lm-btn lm-btn-primary lm-press min-h-[48px]"
                                 >
                                     {navigation.account_label}
                                 </a>
                             ) : (
                                 <Link
                                     href={navigation.account}
-                                    onClick={close}
-                                    className="lm-btn lm-btn-primary min-h-[52px] w-full"
+                                    className="lm-btn lm-btn-primary lm-press min-h-[48px]"
                                 >
                                     {navigation.account_label}
                                 </Link>
                             )
-                        ) : (
+                        ) : isLanding ? (
                             <>
-                                {!isLanding && (
-                                    <Link
-                                        href={navigation.login}
-                                        onClick={close}
-                                        className="lm-btn lm-btn-secondary mb-2 min-h-[52px] w-full"
-                                    >
-                                        Entrar
-                                    </Link>
-                                )}
+                                <Link
+                                    href={navigation.login}
+                                    className="lm-press border-ameixa text-ameixa hover:bg-rubor inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full border-2 px-6 text-[15px] font-bold"
+                                >
+                                    <LoginIcon />
+                                    Entrar
+                                </Link>
                                 <Link
                                     href={navigation.register}
-                                    onClick={close}
-                                    className="lm-btn lm-btn-primary min-h-[52px] w-full"
+                                    className="lm-press border-framboesa bg-framboesa inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full border-2 px-6 text-[15px] font-bold text-white hover:brightness-95"
                                 >
                                     <UserIcon />
                                     Criar conta
                                 </Link>
                             </>
+                        ) : (
+                            <>
+                                <Link
+                                    href={navigation.login}
+                                    className="lm-press text-ameixa hover:text-framboesa inline-flex min-h-11 items-center px-1 text-[15px] font-bold"
+                                >
+                                    Entrar
+                                </Link>
+                                <Link
+                                    href={navigation.register}
+                                    className="lm-press border-framboesa bg-framboesa inline-flex min-h-[48px] items-center justify-center rounded-full border-2 px-[22px] text-[15px] font-bold text-white hover:brightness-95"
+                                >
+                                    Criar conta
+                                </Link>
+                            </>
                         )}
                     </div>
+
+                    <div className="flex items-center gap-3 md:hidden">
+                        {isLanding && !isAuthenticated && (
+                            <Link
+                                href={navigation.login}
+                                className="lm-press text-ameixa inline-flex min-h-11 items-center px-1 text-[15px] font-bold"
+                            >
+                                Entrar
+                            </Link>
+                        )}
+                        <button
+                            ref={triggerRef}
+                            type="button"
+                            aria-label={open ? 'Fechar menu' : 'Abrir menu'}
+                            aria-expanded={open}
+                            aria-controls="menu-publico"
+                            onClick={() => setOpen((value) => !value)}
+                            className="lm-icon-btn lm-press"
+                        >
+                            <MenuIcon open={open} />
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <div
+                ref={menuRef}
+                id="menu-publico"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Menu principal"
+                aria-hidden={!open}
+                inert={!open}
+                onClick={(event) => {
+                    if (event.target === event.currentTarget) {
+                        close();
+                    }
+                }}
+                className={`lm-mobile-menu ${open ? 'is-open' : ''}`}
+            >
+                <div className="lm-mobile-menu-bar">
+                    <Link
+                        href={navigation.home}
+                        aria-label={`${site.name} — início`}
+                        onClick={close}
+                        className="lm-press focus-visible:outline-ameixa inline-flex min-h-11 items-center rounded-md focus-visible:outline-3 focus-visible:outline-offset-4"
+                    >
+                        {brandMark}
+                    </Link>
+                    <button
+                        ref={closeRef}
+                        type="button"
+                        aria-label="Fechar menu"
+                        onClick={closeAndRestoreFocus}
+                        className="lm-icon-btn lm-press lm-mobile-menu-close"
+                    >
+                        <MenuIcon open />
+                    </button>
+                </div>
+
+                <nav
+                    aria-label="Navegação móvel"
+                    className="lm-mobile-menu-nav"
+                >
+                    <Link
+                        href={navigation.library}
+                        onClick={close}
+                        className="lm-mobile-menu-link"
+                    >
+                        Biblioteca
+                    </Link>
+                    <a
+                        href={`${navigation.home}#como`}
+                        onClick={close}
+                        className="lm-mobile-menu-link"
+                    >
+                        Como funciona
+                    </a>
+                    <a
+                        href={`${navigation.home}#contacto`}
+                        onClick={close}
+                        className="lm-mobile-menu-link"
+                    >
+                        Contacto
+                    </a>
                 </nav>
-            )}
-        </header>
+
+                <div className="lm-mobile-menu-actions">
+                    {isAuthenticated ? (
+                        navigation.account_native ? (
+                            <a
+                                href={navigation.account}
+                                onClick={close}
+                                className="lm-btn lm-btn-primary min-h-[52px] w-full"
+                            >
+                                {navigation.account_label}
+                            </a>
+                        ) : (
+                            <Link
+                                href={navigation.account}
+                                onClick={close}
+                                className="lm-btn lm-btn-primary min-h-[52px] w-full"
+                            >
+                                {navigation.account_label}
+                            </Link>
+                        )
+                    ) : (
+                        <>
+                            <Link
+                                href={navigation.login}
+                                onClick={close}
+                                className="lm-btn lm-btn-secondary min-h-[52px] w-full"
+                            >
+                                <LoginIcon />
+                                Entrar
+                            </Link>
+                            <Link
+                                href={navigation.register}
+                                onClick={close}
+                                className="lm-btn lm-btn-primary min-h-[52px] w-full"
+                            >
+                                <UserIcon />
+                                Criar conta
+                            </Link>
+                        </>
+                    )}
+                </div>
+            </div>
+        </>
     );
 }

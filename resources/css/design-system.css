@@ -134,6 +134,115 @@
     animation: lm-toast-in var(--lm-duration-toast) var(--lm-ease) backwards;
 }
 
+/* Menu mobile público (overlay de viewport inteira) */
+.lm-mobile-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    height: 100dvh;
+    flex-direction: column;
+    box-sizing: border-box;
+    overscroll-behavior: contain;
+    padding: env(safe-area-inset-top) 1.25rem
+        calc(1.5rem + env(safe-area-inset-bottom));
+    background: var(--color-branco);
+    color: var(--color-ameixa);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-10px);
+    transition:
+        opacity 220ms var(--lm-ease),
+        transform 260ms var(--lm-ease),
+        visibility 0s linear 260ms;
+}
+
+.lm-mobile-menu.is-open {
+    overflow-y: auto;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+    transition:
+        opacity 280ms var(--lm-ease),
+        transform 340ms var(--lm-ease),
+        visibility 0s linear 0s;
+}
+
+.lm-mobile-menu-bar {
+    display: flex;
+    min-height: 72px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid var(--color-rubor);
+}
+
+.lm-mobile-menu-close {
+    flex: none;
+    background: var(--color-rubor);
+    color: var(--color-ameixa);
+}
+
+.lm-mobile-menu-close:hover {
+    background: var(--color-rosa);
+}
+
+.lm-mobile-menu-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-top: 1.5rem;
+}
+
+.lm-mobile-menu-link {
+    display: flex;
+    min-height: 64px;
+    align-items: center;
+    padding: 0.5rem 0;
+    color: var(--color-ameixa);
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 8.5vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-decoration: underline;
+    text-decoration-color: var(--color-framboesa);
+    text-decoration-thickness: 0.07em;
+    text-underline-offset: 0.16em;
+    transition:
+        color 180ms ease-out,
+        transform 180ms ease-out;
+}
+
+.lm-mobile-menu-link:hover,
+.lm-mobile-menu-link:focus-visible {
+    color: var(--color-framboesa);
+}
+
+.lm-mobile-menu-link:active {
+    transform: scale(0.99);
+}
+
+.lm-mobile-menu-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: auto;
+    padding-top: 2rem;
+}
+
+.lm-mobile-menu-actions .lm-btn {
+    width: 100%;
+}
+
+@media (min-width: 768px) {
+    .lm-mobile-menu {
+        display: none !important;
+    }
+}
+
 @layer components {
     .lm-title-page {
         margin: 0;

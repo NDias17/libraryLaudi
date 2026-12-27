@@ -2023,6 +2023,57 @@ html.dark {
     display: none;
 }
 
+.laudi-brand-link {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.laudi-brand-link:hover,
+.laudi-brand-link:focus-visible {
+    color: inherit;
+}
+
+.laudi-theme-toggle {
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 999px;
+    background: var(--laudi-soft);
+    color: var(--laudi-text);
+    cursor: pointer;
+    transition:
+        background-color 180ms ease-out,
+        color 180ms ease-out;
+}
+
+.laudi-theme-toggle:hover,
+.laudi-theme-toggle:focus-visible {
+    background: var(--laudi-soft-strong);
+}
+
+.laudi-theme-icon {
+    display: block;
+}
+
+.laudi-theme-icon-sun {
+    display: none;
+}
+
+html.dark .laudi-theme-icon-sun {
+    display: block;
+}
+
+html.dark .laudi-theme-icon-moon {
+    display: none;
+}
+
 /* Login ------------------------------------------------------------------- */
 
 .laudi-login {
@@ -3920,11 +3971,11 @@ html.dark .fi-badge:not(.fi-color) {
 
 /* Modais iguais aos artboards --------------------------------------------- */
 
-.fi-modal-window .fi-modal-icon-ctn {
+.fi-modal:not(.fi-modal-slide-over) .fi-modal-window .fi-modal-icon-ctn {
     display: none;
 }
 
-.fi-modal-window .fi-modal-close-btn {
+.fi-modal:not(.fi-modal-slide-over) .fi-modal-window .fi-modal-close-btn {
     display: none;
 }
 
@@ -4040,6 +4091,82 @@ html.dark .fi-badge:not(.fi-color) {
 
 .fi-modal .fi-modal-window:not(.fi-width-screen):not(.fi-modal-slide-over) {
     max-width: 488px;
+}
+
+/* Notificações: slide-over fechável em mobile e desktop ------------------- */
+
+.fi-modal.fi-modal-slide-over > .fi-modal-window-ctn > .fi-modal-window {
+    max-width: min(28rem, calc(100vw - 3rem));
+    border-right: 0;
+    border-radius: 24px 0 0 24px;
+}
+
+.fi-modal.fi-modal-slide-over .fi-modal-window .fi-modal-header {
+    padding: 20px 72px 0 24px !important;
+}
+
+.fi-modal.fi-modal-slide-over .fi-modal-close-btn {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 5;
+    display: inline-flex !important;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--laudi-soft);
+    color: var(--laudi-text);
+}
+
+.fi-modal.fi-modal-slide-over .fi-modal-close-btn:hover,
+.fi-modal.fi-modal-slide-over .fi-modal-close-btn:focus-visible {
+    background: var(--laudi-soft-strong);
+}
+
+.fi-modal.fi-modal-slide-over .fi-modal-close-btn > .fi-icon {
+    color: var(--laudi-text);
+}
+
+.fi-modal.fi-modal-slide-over .fi-modal-content {
+    padding: 14px 0 0 !important;
+}
+
+.fi-modal.fi-modal-slide-over
+    .fi-modal-window.fi-align-center
+    .fi-modal-header {
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0 !important;
+    padding: 64px 72px 0 !important;
+    text-align: center !important;
+}
+
+.fi-modal.fi-modal-slide-over
+    .fi-modal-window.fi-align-center
+    .fi-modal-header
+    > div {
+    width: auto !important;
+    text-align: center !important;
+}
+
+.fi-modal.fi-modal-slide-over
+    .fi-modal-window.fi-align-center
+    .fi-modal-heading,
+.fi-modal.fi-modal-slide-over
+    .fi-modal-window.fi-align-center
+    .fi-modal-description {
+    text-align: center !important;
+}
+
+@media (max-width: 767px) {
+    .fi-modal.fi-modal-slide-over > .fi-modal-window-ctn > .fi-modal-window {
+        max-width: calc(100vw - 2.5rem);
+    }
 }
 
 /* Ajustes finais de fidelidade aos artboards ------------------------------- */

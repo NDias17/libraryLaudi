@@ -300,9 +300,10 @@ async function checkLandingInteractions(page) {
     );
     await capture(page, 'landing-menu-mobile.png', { fullPage: false });
     await page.keyboard.press('Escape');
+    await page.waitForTimeout(350);
     check(
         'menu móvel: fecha com Escape',
-        (await page.locator('#menu-publico').count()) === 0,
+        !(await page.locator('#menu-publico').isVisible()),
     );
 }
 

@@ -28,6 +28,7 @@ use App\Models\Purchase;
 use App\Models\Review;
 use App\Models\User;
 use App\Support\Qa\QaDatabaseGuard;
+use Filament\Notifications\Notification;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -279,6 +280,15 @@ $hidden->forceFill([
     'hidden_at' => now(),
     'hidden_reason' => 'Conteúdo em revisão (QA).',
 ])->save();
+
+$admin->notifications()->delete();
+
+$admin->notifyNow(
+    Notification::make()
+        ->title('Compra por validar')
+        ->body('A compra LM-PAINEL001 aguarda validação.')
+        ->toDatabase(),
+);
 
 $outDir = $basePath.'/docs/qa/painel-redesign';
 if (! is_dir($outDir)) {

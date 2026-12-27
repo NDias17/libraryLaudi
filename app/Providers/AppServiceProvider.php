@@ -4,11 +4,13 @@ namespace App\Providers;
 
 use App\Contracts\PurchasePolicy;
 use App\Contracts\PurchaseReviewNotifier;
+use App\Http\Responses\FilamentLogoutResponse;
 use App\Models\ReadingProgress;
 use App\Observers\ReadingProgressObserver;
 use App\Policies\ApprovedPurchasePolicy;
 use App\Services\Purchases\FilamentPurchaseReviewNotifier;
 use App\Services\Ssr\CachedHttpGateway;
+use Filament\Auth\Http\Responses\Contracts\LogoutResponse as FilamentLogoutResponseContract;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -25,6 +27,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(PurchasePolicy::class, ApprovedPurchasePolicy::class);
         $this->app->bind(PurchaseReviewNotifier::class, FilamentPurchaseReviewNotifier::class);
+        $this->app->bind(FilamentLogoutResponseContract::class, FilamentLogoutResponse::class);
         $this->app->singleton(CachedHttpGateway::class);
         $this->app->bind(Gateway::class, CachedHttpGateway::class);
     }

@@ -56,11 +56,6 @@ final class SiteContentSchema
                 ],
             ],
             'Hero' => [
-                'landing.hero.eyebrow' => [
-                    'type' => 'text',
-                    'label' => 'Sobretítulo',
-                    'default' => 'Biblioteca digital de beleza',
-                ],
                 'landing.hero.title' => [
                     'type' => 'text',
                     'label' => 'Título',
@@ -92,11 +87,6 @@ final class SiteContentSchema
                     'type' => 'url',
                     'label' => 'Ligação do CTA secundário',
                     'default' => '/register',
-                ],
-                'landing.hero.trust_line' => [
-                    'type' => 'text',
-                    'label' => 'Linha de confiança',
-                    'default' => 'Compra validada manualmente · Leitura no telemóvel',
                 ],
                 'landing.hero.image_path' => [
                     'type' => 'image',
