@@ -1,0 +1,56 @@
+name: PR
+
+# Separado do CI para que editar o título ou a descrição não repita os testes.
+on:
+  pull_request:
+    branches: [dev, prod, main]
+    types: [opened, synchronize, reopened, edited]
+
+concurrency:
+  group: pr-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  pr:
+    name: PR · título e destino
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verificar título
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          echo "Título: $TITLE"
+          if ! printf '%s' "$TITLE" | grep -Eq '^(feat|fix|docs|test|refactor|chore|ci)(\([a-z0-9-]+\))?!?: .+'; then
+            echo "::error::O título do PR tem de seguir o formato convencional, por exemplo: feat(leitor): adicionar zoom."
+            exit 1
+          fi
+
+      - name: Verificar ramo de destino
+        if: ${{ !cancelled() }}
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+        run: |
+          echo "Destino: $BASE; origem: $HEAD"
+
+          case "$BASE" in
+            dev|prod) ;;
+            *)
+              echo "::error::Os PRs só podem ter como destino dev ou prod. main será renomeado para prod."
+              exit 1
+              ;;
+          esac
+
+          if [ "$BASE" = "prod" ]; then
+            if [ "$HEAD" != "dev" ] && ! printf '%s' "$HEAD" | grep -Eq '^fix/'; then
+              echo "::error::Só dev ou um ramo fix/* pode entrar em prod. Abre o PR para dev ou usa fix/..."
+              exit 1
+            fi
+          fi
+
+          if [ "$BASE" = "dev" ] && { [ "$HEAD" = "prod" ] || [ "$HEAD" = "main" ]; }; then
+            echo "::error::prod não deve ser integrado em dev."
+            exit 1
+          fi
