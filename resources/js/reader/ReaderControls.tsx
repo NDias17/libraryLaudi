@@ -1,12 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { CloseIcon, ExpandIcon, MinusIcon, PlusIcon } from './icons';
-import { MAX_ZOOM, MIN_ZOOM, clamp, type ReaderView } from './types';
+import { MAX_ZOOM, MIN_ZOOM, clamp } from './types';
 
 interface ReaderControlsProps {
     open: boolean;
     onClose: () => void;
-    view: ReaderView;
-    onViewChange: (view: ReaderView) => void;
     currentPage: number;
     pageCount: number;
     maxAccessiblePage: number;
@@ -28,23 +26,43 @@ export function ReaderControls({
     reducedMotion = false,
 }: ReaderControlsProps) {
     const closeRef = useRef<HTMLButtonElement | null>(null);
+    const previousFocusRef = useRef<HTMLElement | null>(null);
+    const onCloseRef = useRef(onClose);
+
+    useEffect(() => {
+        onCloseRef.current = onClose;
+    }, [onClose]);
 
     useEffect(() => {
         if (!open) {
             return;
         }
 
+        previousFocusRef.current =
+            document.activeElement instanceof HTMLElement
+                ? document.activeElement
+                : null;
+        closeRef.current?.focus();
+
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
-                onClose();
+                onCloseRef.current();
             }
         };
 
         window.addEventListener('keydown', handleKeyDown);
-        closeRef.current?.focus();
 
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [open, onClose]);
+        return () => {
+            window.removeEventListener('keydown', handleKeyDown);
+
+            const previous = previousFocusRef.current;
+            previousFocusRef.current = null;
+
+            if (previous !== null && document.contains(previous)) {
+                previous.focus();
+            }
+        };
+    }, [open]);
 
     if (!open) {
         return null;

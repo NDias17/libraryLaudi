@@ -1424,8 +1424,6 @@ export default function Show({
             <ReaderControls
                 open={controlsOpen}
                 onClose={() => setControlsOpen(false)}
-                view={view}
-                onViewChange={handleViewChange}
                 currentPage={currentPage}
                 pageCount={ebook.pageCount}
                 maxAccessiblePage={maxAccessiblePage}
