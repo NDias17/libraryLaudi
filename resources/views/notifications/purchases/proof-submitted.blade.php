@@ -1,13 +1,16 @@
 @component('mail::message')
 # Novo comprovativo para revisão
 
-A compra **{{ $referenceCode }}** do Ebook **{{ $ebookTitle }}** tem um comprovativo novo.
+Olá, {{ $name }}.
 
-O ficheiro fica no painel, em armazenamento privado.
+Há um comprovativo por rever para o Ebook **{{ $ebookTitle }}**.
+
+**Código de referência:** {{ $referenceCode }}
 
 @component('mail::button', ['url' => $url])
 Rever compra
 @endcomponent
 
-{{ config('app.name') }}
+Obrigado,<br>
+Laudi Maison
 @endcomponent

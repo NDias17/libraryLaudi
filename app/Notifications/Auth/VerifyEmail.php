@@ -14,14 +14,19 @@ use Illuminate\Notifications\Messages\MailMessage;
  */
 final class VerifyEmail extends BaseVerifyEmail implements ShouldQueue
 {
-    protected function buildMailMessage($url): MailMessage
+    public function toMail($notifiable)
     {
+        $url = $this->verificationUrl($notifiable);
+
+        if (self::$toMailCallback) {
+            return call_user_func(self::$toMailCallback, $notifiable, $url);
+        }
+
         return (new MailMessage)
             ->subject('Confirma o teu endereço de email')
-            ->greeting('Olá!')
-            ->line('Obrigado por criares a tua conta na Laudi Maison.')
-            ->line('Confirma o teu endereço de email para continuares.')
-            ->action('Confirmar endereço de email', $url)
-            ->line('Se não criaste esta conta, não precisas de fazer nada.');
+            ->markdown('notifications.auth.verify-email', [
+                'name' => (string) ($notifiable->name ?? ''),
+                'url' => $url,
+            ]);
     }
 }

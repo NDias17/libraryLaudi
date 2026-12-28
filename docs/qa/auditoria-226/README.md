@@ -49,6 +49,21 @@ php -d memory_limit=1G vendor/bin/phpunit
 QA_BASE_URL=http://127.0.0.1:8177 node scripts/qa/purchase-reader-browser.cjs
 ```
 
+## Emails
+
+Layout de marca Laudi Maison aplicado aos sete emails transaccionais (fundo
+`#F6F2F5`, cartão branco de 560 px com raio 20 px, cabeçalho `#FFE4EC` com
+marca, botão pílula `#C2185B` e rodapé em português). Evidência em
+`emails/`:
+
+- `01-verificacao.png` — Confirma o teu endereço de email
+- `02-redefinir.png` — Redefine a tua palavra-passe
+- `03-compra-criada.png` — A tua compra foi criada — [código]
+- `04-comprovativo.png` — Novo comprovativo para revisão
+- `05-compra-aprovada.png` — Compra aprovada — [código]
+- `06-compra-rejeitada.png` — Compra rejeitada — [código]
+- `07-cupao.png` — Tens um novo cupão Laudi Maison
+
 ## Decisões de produto mantidas
 
 - Landing mantém as secções de avaliações e CTA final e os campos editáveis do

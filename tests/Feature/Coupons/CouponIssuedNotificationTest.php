@@ -62,9 +62,12 @@ class CouponIssuedNotificationTest extends TestCase
 
         $html = (string) (new CouponIssued($coupon))->toMail($reader)->render();
 
-        $this->assertStringContainsString('Um benefício para a tua próxima leitura', $html);
+        $this->assertStringContainsString('Tens um novo cupão Laudi Maison', $html);
         $this->assertStringContainsString('Pele, Memória', $html);
         $this->assertStringContainsString('20%', $html);
+        $this->assertStringContainsString('Ver os meus cupões', $html);
         $this->assertStringContainsString(route('coupons.index'), $html);
+        $this->assertStringContainsString('background-color: #FFE4EC', $html);
+        $this->assertStringContainsString('Todos os direitos reservados.', $html);
     }
 }

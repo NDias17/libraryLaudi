@@ -8,6 +8,7 @@ use App\Models\Purchase;
 use App\Models\User;
 use App\Notifications\Auth\VerifyEmail;
 use App\Notifications\Purchases\PurchaseCreated;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Mail\Markdown;
@@ -33,11 +34,13 @@ class PortugueseEmailTest extends TestCase
 
         Notification::assertSentTo($user, VerifyEmail::class, function (VerifyEmail $notification) use ($user): bool {
             $mail = $notification->toMail($user);
+            $html = (string) $mail->render();
 
             return $notification instanceof ShouldQueue
                 && $mail->subject === 'Confirma o teu endereço de email'
-                && str_contains(collect($mail->introLines)->implode(' '), 'Laudi Maison')
-                && $mail->actionText === 'Confirmar endereço de email';
+                && $mail->viewData['name'] === $user->name
+                && str_contains($html, 'Confirmar endereço de email')
+                && str_contains($html, 'Laudi Maison');
         });
     }
 
@@ -59,10 +62,15 @@ class PortugueseEmailTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $html = (new VerifyEmail)->toMail($user)->render();
+        $html = (string) (new VerifyEmail)->toMail($user)->render();
 
-        $this->assertStringContainsString('Cumprimentos,', $html);
-        $this->assertStringContainsString('Se tiveres dificuldade em clicar', $html);
+        $this->assertStringContainsString('Olá, '.$user->name.'.', $html);
+        $this->assertStringContainsString('Usa o botão para confirmares o endereço da tua conta.', $html);
+        $this->assertStringContainsString('Obrigado,<br>', $html);
+        $this->assertStringContainsString('Laudi Maison', $html);
+        $this->assertStringContainsString('background-color: #FFE4EC', $html);
+        $this->assertStringNotContainsString('Cumprimentos,', $html);
+        $this->assertStringNotContainsString('Se tiveres dificuldade em clicar', $html);
         $this->assertStringNotContainsString('Regards,', $html);
         $this->assertStringNotContainsString("If you're having trouble clicking", $html);
     }
@@ -88,7 +96,9 @@ class PortugueseEmailTest extends TestCase
         $user = User::factory()->create();
         $html = (string) (new VerifyEmail)->toMail($user)->render();
 
-        $this->assertStringContainsString('Cumprimentos,<br>', $html);
+        $this->assertStringContainsString('Obrigado,<br>', $html);
+        $this->assertStringContainsString('Laudi Maison', $html);
+        $this->assertStringNotContainsString('Cumprimentos,', $html);
         $this->assertStringNotContainsString('Regards,', $html);
         $this->assertStringNotContainsString("If you're having trouble clicking", $html);
         $this->assertStringNotContainsString(':actionText', $html);
@@ -109,5 +119,22 @@ class PortugueseEmailTest extends TestCase
             $this->assertStringContainsString('Todos os direitos reservados.', $html);
             $this->assertStringNotContainsString('All rights reserved.', $html);
         }
+    }
+
+    public function test_the_reset_password_email_is_in_portuguese_and_branded(): void
+    {
+        $user = User::factory()->create(['name' => 'Ana Silva']);
+
+        $mail = (new ResetPassword('token-qa'))->toMail($user);
+        $html = (string) $mail->render();
+
+        $this->assertSame('Redefine a tua palavra-passe', $mail->subject);
+        $this->assertStringContainsString('Define uma nova palavra-passe', $html);
+        $this->assertStringContainsString('Definir palavra-passe', $html);
+        $this->assertStringContainsString('Olá, Ana Silva.', $html);
+        $this->assertStringContainsString('Laudi Maison', $html);
+        $this->assertStringContainsString('background-color: #FFE4EC', $html);
+        $this->assertStringContainsString('Todos os direitos reservados.', $html);
+        $this->assertStringNotContainsString('Reset your password', $html);
     }
 }

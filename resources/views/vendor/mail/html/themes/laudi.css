@@ -1,0 +1,37 @@
+body {
+    background-color: #f6f2f5;
+    color: #2e0f33;
+    font-family: 'Instrument Sans', Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    margin: 0;
+    padding: 0;
+}
+
+h1 {
+    color: #2e0f33;
+    font-family: 'Bricolage Grotesque', Arial, Helvetica, sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin: 0 0 16px;
+    text-align: left;
+}
+
+p {
+    color: #2e0f33;
+    font-family: 'Instrument Sans', Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    margin: 0 0 16px;
+    text-align: left;
+}
+
+strong {
+    font-weight: 700;
+}
+
+a {
+    color: #c2185b;
+}

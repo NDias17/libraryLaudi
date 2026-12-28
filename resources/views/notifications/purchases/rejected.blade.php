@@ -1,19 +1,18 @@
 @component('mail::message')
 # Compra rejeitada
 
-Olá, {{ $name }}!
+Olá, {{ $name }}.
 
-A tua compra do Ebook **{{ $ebookTitle }}** foi rejeitada.
-
-**Código de referência:** {{ $referenceCode }}
+A compra de **{{ $ebookTitle }}** não foi aprovada.
 
 **Motivo:** {{ $reason }}
 
-Podes submeter um novo comprovativo sem criar outra compra — o código mantém-se.
+Podes submeter um novo comprovativo sem criar outra compra.
 
 @component('mail::button', ['url' => $url])
 Ver a compra
 @endcomponent
 
-{{ config('app.name') }}
+Obrigado,<br>
+Laudi Maison
 @endcomponent
