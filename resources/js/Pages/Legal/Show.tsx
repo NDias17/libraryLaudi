@@ -51,7 +51,7 @@ export default function Show({
                     <br />O conteúdo legal é fornecido e aprovado antes da
                     publicação.
                 </div>
-                <p className="text-secundario m-0 text-base leading-7 whitespace-pre-line">
+                <p className="text-secundario m-0 text-base leading-6 whitespace-pre-line">
                     {body}
                 </p>
             </div>

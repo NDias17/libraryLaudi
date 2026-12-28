@@ -1,19 +1,14 @@
 @component('mail::message')
-# Um benefício para a tua próxima leitura
+# Tens um novo cupão Laudi Maison
 
-Olá, {{ $name }}!
+Olá, {{ $name }}.
 
-Foi emitido um cupão de **{{ $percentage }}%** para **{{ $ebookTitle }}**.
-
-Podes utilizá-lo até **{{ $validUntil }}** (hora de Luanda).
+**{{ $percentage }}%** no Ebook **{{ $ebookTitle }}**, válido até {{ $validUntil }}.
 
 @component('mail::button', ['url' => $url])
 Ver os meus cupões
 @endcomponent
 
-A percentagem e a validade são as do teu cupão; consulta os detalhes na tua
-carteira.
-
 Obrigado,<br>
-{{ config('app.name') }}
+Laudi Maison
 @endcomponent

@@ -1,3 +1,4 @@
+import AuthIcon from '@/Components/Auth/AuthIcon';
 import PrimaryButton from '@/Components/PrimaryButton';
 import Notice from '@/Components/ui/Notice';
 import GuestLayout from '@/Layouts/GuestLayout';
@@ -16,19 +17,24 @@ export default function VerifyEmail({ status }: { status?: string }) {
     return (
         <GuestLayout
             title="Confirma o teu email"
-            description="Obrigado por criares conta. Confirma o teu email através da ligação que acabámos de enviar. Se não a recebeste, podemos enviar outra."
+            description="Enviámos uma ligação de confirmação para o teu endereço."
+            icon="check"
         >
             <Head title="Confirmação de email" />
 
             {status === 'verification-link-sent' && (
-                <Notice tone="success" className="mb-6">
+                <Notice tone="success">
                     Foi enviada uma nova ligação de confirmação para o email
                     indicado no registo.
                 </Notice>
             )}
 
-            <form onSubmit={submit} className="space-y-3">
-                <PrimaryButton className="w-full" disabled={processing}>
+            <form onSubmit={submit} className="flex flex-col gap-4">
+                <PrimaryButton
+                    className="w-full gap-2 px-[18px]"
+                    disabled={processing}
+                >
+                    <AuthIcon name="mail" />
                     {processing ? 'A enviar…' : 'Reenviar email de confirmação'}
                 </PrimaryButton>
 
@@ -36,8 +42,11 @@ export default function VerifyEmail({ status }: { status?: string }) {
                     href={route('logout')}
                     method="post"
                     as="button"
-                    className="lm-btn lm-btn-ghost w-full"
+                    className="lm-auth-logout"
                 >
+                    <span className="lm-auth-logout-icon">
+                        <AuthIcon name="logout" />
+                    </span>
                     Terminar sessão
                 </Link>
             </form>

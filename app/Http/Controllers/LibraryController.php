@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Ebook;
 use App\Models\Favorite;
+use App\Models\Purchase;
 use App\Models\ReadingProgress;
 use App\Models\User;
 use App\Services\Reading\ReadingProgressPresenter;
@@ -100,9 +101,87 @@ final class LibraryController extends Controller
             })
             ->all();
 
+        $bookPayload = function (Ebook $ebook) use ($progressByEbook): array {
+            $progress = $progressByEbook->get($ebook->id);
+            $pageCount = $ebook->effectivePageCount();
+            $presented = $progress instanceof ReadingProgress
+                ? $this->progressPresenter->present($progress, $ebook, $pageCount)
+                : null;
+
+            return [
+                'slug' => $ebook->slug,
+                'title' => $ebook->title,
+                'cover_url' => $this->coverUrl($ebook),
+                'page_count' => $pageCount,
+                'url' => route('biblioteca.show', $ebook),
+                'progress' => $presented,
+                'action_url' => $presented === null
+                    ? route('leitor.show', [$ebook, 1])
+                    : $presented['reader_url'],
+            ];
+        };
+
+        $reading = [];
+        $toStart = [];
+        $completed = [];
+
+        $approvedBooks = Purchase::query()
+            ->where('user_id', $user->id)
+            ->approved()
+            ->with(['ebook' => fn ($query) => $query->withMax('pages as pages_max_number', 'number')])
+            ->orderByDesc('reviewed_at')
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (Purchase $purchase): ?Ebook => $purchase->ebook)
+            ->filter(fn (?Ebook $ebook): bool => $ebook instanceof Ebook && $ebook->isPublished())
+            ->unique('id')
+            ->values();
+
+        foreach ($approvedBooks as $ebook) {
+            $progress = $progressByEbook->get($ebook->id);
+
+            if (! $progress instanceof ReadingProgress) {
+                $toStart[] = $bookPayload($ebook);
+
+                continue;
+            }
+
+            if ($progress->isCompleted()) {
+                $completed[] = $bookPayload($ebook);
+
+                continue;
+            }
+
+            $reading[] = $bookPayload($ebook);
+        }
+
+        $pendingPurchase = Purchase::query()
+            ->where('user_id', $user->id)
+            ->active()
+            ->with('ebook')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->get()
+            ->first(fn (Purchase $purchase): bool => $purchase->ebook instanceof Ebook
+                && $purchase->ebook->isPublished());
+
+        $pendingPurchasePayload = $pendingPurchase instanceof Purchase
+            && $pendingPurchase->ebook instanceof Ebook
+                ? [
+                    'title' => $pendingPurchase->ebook->title,
+                    'status' => $pendingPurchase->status->value,
+                    'status_label' => $pendingPurchase->status->label(),
+                    'url' => route('purchases.show', $pendingPurchase),
+                ]
+                : null;
+
         return Inertia::render('Library/Index', [
             'favorites' => $favorites,
             'continue_reading' => $continueReadingPayload,
+            'reading' => $reading,
+            'to_start' => $toStart,
+            'completed' => $completed,
+            'pending_purchase' => $pendingPurchasePayload,
             'catalog_url' => route('biblioteca.index'),
             'rhythm' => $this->rhythm->present($user),
             'medals_url' => route('library.medals'),

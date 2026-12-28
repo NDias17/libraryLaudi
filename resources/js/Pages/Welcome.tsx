@@ -319,7 +319,7 @@ function PaletteShowcase({
                             <>
                                 <h1
                                     id="landing-tone-title"
-                                    className="lm-hero-reveal font-display m-0 text-[42px] leading-[0.95] font-bold tracking-[-0.03em] md:text-[72px]"
+                                    className="lm-hero-reveal font-display m-0 text-[44px] leading-[0.95] font-bold tracking-[-0.03em] md:text-[72px]"
                                     style={{ animationDelay: '70ms' }}
                                 >
                                     {toneHeading}
@@ -331,7 +331,7 @@ function PaletteShowcase({
                                     {content['landing.hero.body']}
                                 </p>
                                 <div
-                                    className="lm-hero-reveal flex flex-wrap items-center gap-x-5 gap-y-2 md:gap-x-6 md:gap-y-3"
+                                    className="lm-hero-reveal flex flex-col items-start gap-2 md:gap-5"
                                     style={{ animationDelay: '210ms' }}
                                 >
                                     <a
@@ -1026,14 +1026,24 @@ export default function Welcome({
                     </div>
 
                     {featuredBooks.length === 0 ? (
-                        <div className="bg-rubor text-ameixa flex flex-col items-center gap-3 rounded-[28px] px-6 py-12 text-center">
-                            <BookIcon className="h-10 w-10" />
-                            <strong className="font-display text-2xl font-bold tracking-[-0.01em]">
+                        <div className="flex flex-col items-center gap-[18px] text-center">
+                            <div
+                                aria-hidden="true"
+                                className="flex w-full max-w-[420px] flex-col"
+                            >
+                                <div className="flex h-[190px] items-end justify-center gap-2">
+                                    <span className="border-framboesa h-[170px] w-[62px] rounded-t-[10px] border-2 border-b-0" />
+                                    <span className="border-framboesa h-[190px] w-[74px] rounded-t-[10px] border-2 border-b-0" />
+                                    <span className="border-framboesa h-[150px] w-[56px] origin-left rotate-[9deg] rounded-t-[10px] border-2 border-b-0" />
+                                </div>
+                                <div className="bg-ameixa h-3.5 rounded-[7px]" />
+                            </div>
+                            <strong className="font-display text-ameixa text-2xl font-bold tracking-[-0.01em]">
                                 {content['landing.books.empty_message']}
                             </strong>
                             <Link
                                 href={navigation.library}
-                                className="lm-btn lm-btn-primary lm-btn-sm mt-2"
+                                className="lm-btn lm-btn-primary lm-press min-h-[52px]"
                             >
                                 Ver o catálogo
                             </Link>
@@ -1106,7 +1116,7 @@ export default function Welcome({
                                             <strong className="font-display text-ameixa text-[28px] leading-tight font-bold tracking-[-0.01em]">
                                                 {selectedBook.title}
                                             </strong>
-                                            <span className="text-[15px]">
+                                            <span className="text-base">
                                                 Ebook ·{' '}
                                                 {formatPages(
                                                     selectedBook.page_count,
@@ -1282,7 +1292,7 @@ export default function Welcome({
                                         <PlusIcon size={18} />
                                     </span>
                                 </summary>
-                                <p className="m-0 mb-[18px] text-[15px] leading-6">
+                                <p className="m-0 mb-[18px] text-base leading-6">
                                     {item.answer.trim() !== ''
                                         ? item.answer
                                         : 'Resposta em preparação.'}

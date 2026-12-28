@@ -1,25 +1,12 @@
-import Breadcrumbs from '@/Components/Breadcrumbs';
-import DangerButton from '@/Components/DangerButton';
 import Modal from '@/Components/Modal';
-import PrimaryButton from '@/Components/PrimaryButton';
-import SecondaryButton from '@/Components/SecondaryButton';
-import Badge from '@/Components/ui/Badge';
-import EmptyState from '@/Components/ui/EmptyState';
-import PageHeader from '@/Components/ui/PageHeader';
 import Skeleton from '@/Components/ui/Skeleton';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { MoreIcon, NoteIcon } from '@/reader/icons';
+import { NoteIcon } from '@/reader/icons';
 import type { NoteColorValue, ReaderNote } from '@/reader/types';
 import type { PageProps } from '@/types';
-import {
-    DialogTitle,
-    Menu,
-    MenuButton,
-    MenuItem,
-    MenuItems,
-} from '@headlessui/react';
+import { DialogTitle } from '@headlessui/react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { FormEvent, useState } from 'react';
+import { FormEvent, useState, type ReactNode } from 'react';
 
 interface BookFilter {
     slug: string;
@@ -96,7 +83,6 @@ function groupNotes(notes: ReaderNote[]): {
 
 export default function Index({
     notes,
-    books,
     colors,
     filters,
     library_url,
@@ -109,15 +95,8 @@ export default function Index({
     const hasActiveFilters = filters.book !== null || filters.color !== null;
     const groups = groupNotes(notes);
 
-    const applyFilters = (
-        nextBook: string | null,
-        nextColor: string | null,
-    ) => {
+    const applyColor = (nextColor: NoteColorValue | null) => {
         const params: Record<string, string> = {};
-
-        if (nextBook !== null) {
-            params.book = nextBook;
-        }
 
         if (nextColor !== null) {
             params.color = nextColor;
@@ -138,174 +117,118 @@ export default function Index({
         });
     };
 
-    const retry = () => applyFilters(filters.book, filters.color);
+    const retry = () => applyColor(filters.color);
 
     return (
         <AuthenticatedLayout>
             <Head title="As minhas notas" />
 
-            <Breadcrumbs
-                items={[
-                    { label: 'A minha conta', href: route('dashboard') },
-                    { label: 'As minhas notas' },
-                ]}
-            />
-
-            <PageHeader
-                eyebrow="A minha leitura"
-                title="As minhas notas"
-                description="As notas são privadas e só aparecem na tua conta."
-                aside={
-                    <Badge>
-                        {notes.length} {notes.length === 1 ? 'nota' : 'notas'}
-                    </Badge>
-                }
-            />
-
-            <section
-                aria-label="Filtros"
-                className="lm-card lm-card-flat space-y-4"
-            >
-                <div className="max-w-sm">
-                    <label htmlFor="filtro-livro" className="lm-label">
-                        Livro
-                    </label>
-                    <div className="relative">
-                        <select
-                            id="filtro-livro"
-                            value={filters.book ?? ''}
-                            onChange={(event) =>
-                                applyFilters(
-                                    event.target.value || null,
-                                    filters.color,
-                                )
-                            }
-                            className="lm-select truncate pr-11"
-                        >
-                            <option value="">Todos os livros</option>
-                            {books.map((book) => (
-                                <option key={book.slug} value={book.slug}>
-                                    {book.title} ({book.count})
-                                </option>
-                            ))}
-                        </select>
-                        <ChevronDownIcon />
-                    </div>
-                </div>
+            <div className="flex flex-col gap-5">
+                <h1 className="lm-title-page">As minhas notas</h1>
 
                 <div
-                    className="flex flex-wrap gap-2"
+                    className="flex flex-wrap gap-1.5"
                     role="group"
                     aria-label="Filtrar por cor"
                 >
                     <ColorChip
                         label="Todas"
                         selected={filters.color === null}
-                        onSelect={() => applyFilters(filters.book, null)}
+                        onSelect={() => applyColor(null)}
                     />
                     {colors.map((color) => (
                         <ColorChip
                             key={color.value}
                             label={color.label}
-                            hex={color.hex}
                             selected={filters.color === color.value}
-                            onSelect={() =>
-                                applyFilters(filters.book, color.value)
-                            }
+                            onSelect={() => applyColor(color.value)}
                         />
                     ))}
                 </div>
 
-                {hasActiveFilters && !loading && !loadError && (
-                    <div className="flex flex-wrap items-center justify-between gap-x-3 text-sm">
-                        <span role="status" className="lm-muted">
-                            {notes.length}{' '}
-                            {notes.length === 1 ? 'nota' : 'notas'} com estes
-                            filtros
-                        </span>
-                        <button
-                            type="button"
-                            onClick={() => applyFilters(null, null)}
-                            className="lm-link min-h-11 cursor-pointer"
-                        >
-                            Limpar filtros
-                        </button>
-                    </div>
-                )}
-            </section>
-
-            {loadError ? (
-                <div role="alert">
-                    <EmptyState
-                        icon={<NoteIcon className="h-5 w-5" />}
+                {loadError ? (
+                    <NotesMessage
                         title="Não foi possível carregar as tuas notas."
                         description="Tenta novamente. As notas continuam privadas."
                         action={
-                            <PrimaryButton type="button" onClick={retry}>
-                                Tentar novamente
-                            </PrimaryButton>
-                        }
-                    />
-                </div>
-            ) : loading ? (
-                <NotesSkeleton />
-            ) : notes.length === 0 ? (
-                hasActiveFilters ? (
-                    <EmptyState
-                        icon={<NoteIcon className="h-5 w-5" />}
-                        title="Sem notas para estes filtros."
-                    />
-                ) : (
-                    <EmptyState
-                        icon={<NoteIcon className="h-5 w-5" />}
-                        title="Ainda não tens notas."
-                        description="As notas que escreveres no leitor aparecem aqui."
-                        action={
-                            <Link
-                                href={library_url}
-                                className="lm-btn lm-btn-primary"
+                            <button
+                                type="button"
+                                onClick={retry}
+                                className="lm-btn lm-btn-primary lm-btn-sm"
                             >
-                                Explorar biblioteca
-                            </Link>
+                                <RefreshIcon />
+                                Tentar novamente
+                            </button>
                         }
                     />
-                )
-            ) : (
-                groups.map((group) => (
-                    <section
-                        key={group.book.slug}
-                        aria-label={group.book.title}
-                        className="space-y-4"
-                    >
-                        <div className="flex items-start justify-between gap-3">
-                            <h2 className="lm-title-section min-w-0 break-words">
-                                {group.book.title}
-                            </h2>
-                            <Badge className="mt-0.5">
-                                {group.notes.length}{' '}
-                                {group.notes.length === 1 ? 'nota' : 'notas'}
-                            </Badge>
-                        </div>
+                ) : loading ? (
+                    <NotesSkeleton />
+                ) : notes.length === 0 ? (
+                    hasActiveFilters ? (
+                        <NotesMessage
+                            title="Sem notas para estes filtros."
+                            action={
+                                <button
+                                    type="button"
+                                    onClick={() => applyColor(null)}
+                                    className="lm-btn lm-btn-secondary lm-btn-sm"
+                                >
+                                    Limpar filtros
+                                </button>
+                            }
+                        />
+                    ) : (
+                        <NotesMessage
+                            title="Ainda não tens notas."
+                            description="As notas que escreveres no leitor aparecem aqui."
+                            action={
+                                <Link
+                                    href={library_url}
+                                    className="lm-btn lm-btn-primary lm-btn-sm"
+                                >
+                                    Explorar biblioteca
+                                </Link>
+                            }
+                        />
+                    )
+                ) : (
+                    <div className="flex flex-col gap-5">
+                        {groups.map((group) => (
+                            <section
+                                key={group.book.slug}
+                                aria-label={group.book.title}
+                                className="flex flex-col gap-5"
+                            >
+                                <h2 className="text-base leading-6 font-bold break-words">
+                                    {group.book.title}
+                                </h2>
 
-                        <ul className="space-y-3">
-                            {group.notes.map((note) => (
-                                <NoteCard
-                                    key={note.id}
-                                    note={note}
-                                    hex={
-                                        colors.find(
-                                            (color) =>
-                                                color.value === note.color,
-                                        )?.hex
-                                    }
-                                    onEdit={() => setEditing(note)}
-                                    onDelete={() => setDeleting(note)}
-                                />
-                            ))}
-                        </ul>
-                    </section>
-                ))
-            )}
+                                <ul className="grid grid-cols-1 items-start gap-3.5 md:grid-cols-2">
+                                    {group.notes.map((note) => (
+                                        <NoteCard
+                                            key={note.id}
+                                            note={note}
+                                            hex={
+                                                colors.find(
+                                                    (color) =>
+                                                        color.value ===
+                                                        note.color,
+                                                )?.hex
+                                            }
+                                            onEdit={() => setEditing(note)}
+                                            onDelete={() => setDeleting(note)}
+                                        />
+                                    ))}
+                                </ul>
+                            </section>
+                        ))}
+                    </div>
+                )}
+
+                <p className="text-secundario text-sm">
+                    As notas são privadas e só aparecem na tua conta.
+                </p>
+            </div>
 
             {editing !== null && (
                 <EditNoteDialog
@@ -327,31 +250,12 @@ export default function Index({
     );
 }
 
-function ChevronDownIcon() {
-    return (
-        <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 right-4 h-5 w-5 -translate-y-1/2"
-        >
-            <path d="m6 9 6 6 6-6" />
-        </svg>
-    );
-}
-
 function ColorChip({
     label,
-    hex,
     selected,
     onSelect,
 }: {
     label: string;
-    hex?: string;
     selected: boolean;
     onSelect: () => void;
 }) {
@@ -360,21 +264,35 @@ function ColorChip({
             type="button"
             onClick={onSelect}
             aria-pressed={selected}
-            className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-2 px-4 text-sm font-semibold ${
+            className={`min-h-11 cursor-pointer rounded-full border-0 px-3.5 text-base font-bold transition-[transform,filter,background-color] duration-150 active:scale-[0.97] ${
                 selected
-                    ? 'border-ameixa bg-rubor'
-                    : 'border-linha hover:bg-rubor bg-white'
+                    ? 'bg-pessego text-ameixa'
+                    : 'bg-rubor text-ameixa hover:brightness-95'
             }`}
         >
-            {hex !== undefined && (
-                <span
-                    className="border-secundario h-4 w-4 rounded-full border"
-                    style={{ background: hex }}
-                    aria-hidden="true"
-                />
-            )}
             {label}
         </button>
+    );
+}
+
+function NotesMessage({
+    title,
+    description,
+    action,
+}: {
+    title: string;
+    description?: string;
+    action?: ReactNode;
+}) {
+    return (
+        <div className="rounded-card-lg bg-rubor flex flex-col items-center gap-3.5 px-5 py-10 text-center">
+            <NoteIcon className="h-10 w-10" />
+            <p className="text-base font-bold">{title}</p>
+            {description !== undefined && (
+                <p className="text-base">{description}</p>
+            )}
+            {action}
+        </div>
     );
 }
 
@@ -389,73 +307,55 @@ function NoteCard({
     onEdit: () => void;
     onDelete: () => void;
 }) {
-    const itemClass =
-        'text-ameixa data-focus:bg-rubor flex min-h-11 w-full cursor-pointer items-center px-4 text-left text-sm font-semibold';
+    const date = formatDate(note.created_at);
 
     return (
-        <li className="lm-card lm-card-flat flex gap-2 p-0">
-            <Link
-                href={note.reader_url}
-                className="text-ameixa hover:text-ameixa rounded-card min-w-0 flex-1 p-5 pr-0"
-            >
-                <span className="block leading-7 font-medium break-words">
-                    {noteLabel(note)}
-                </span>
-                {note.body !== null && (
-                    <span className="lm-muted mt-1 line-clamp-3 text-sm leading-6 break-words">
-                        {note.body}
-                    </span>
-                )}
-                <span className="lm-muted mt-3 flex flex-wrap items-center gap-x-2 text-sm">
-                    <span
-                        className="border-secundario h-4 w-4 rounded-full border"
-                        style={{ background: hex }}
-                        aria-hidden="true"
-                    />
-                    <span>{note.color_label}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>p. {note.page}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{formatDate(note.created_at)}</span>
-                </span>
-            </Link>
+        <li className="rounded-card border-rubor flex flex-col gap-2.5 border-2 bg-white p-[18px]">
+            <strong className="flex items-center gap-2 text-base leading-6 font-bold break-words">
+                <span
+                    className="h-3.5 w-3.5 flex-none rounded-full"
+                    style={{ background: hex }}
+                    aria-hidden="true"
+                />
+                <span className="min-w-0 break-words">{noteLabel(note)}</span>
+            </strong>
 
-            <Menu>
-                <MenuButton
-                    aria-label={`Mais opções para a nota da página ${note.page}`}
-                    className="lm-icon-btn mt-3 mr-3 bg-transparent"
+            {note.body !== null && note.body !== '' && (
+                <span className="text-base break-words whitespace-pre-wrap">
+                    {note.body}
+                </span>
+            )}
+
+            <span className="text-secundario text-[13px]">
+                p. {note.page}
+                {date !== '' && <> · {date}</>}
+            </span>
+
+            <div className="flex flex-wrap gap-2">
+                <Link
+                    href={note.reader_url}
+                    className="lm-btn lm-btn-soft px-[18px]"
                 >
-                    <MoreIcon className="h-5 w-5" />
-                </MenuButton>
-                <MenuItems
-                    anchor="bottom end"
-                    className="border-linha rounded-control shadow-card z-40 w-44 border bg-white py-1.5 outline-none"
+                    <BookOpenIcon />
+                    Abrir
+                </Link>
+                <button
+                    type="button"
+                    onClick={onEdit}
+                    className="lm-btn lm-btn-soft px-[18px]"
                 >
-                    <MenuItem>
-                        <Link href={note.reader_url} className={itemClass}>
-                            Abrir
-                        </Link>
-                    </MenuItem>
-                    <MenuItem>
-                        <button
-                            type="button"
-                            onClick={onEdit}
-                            className={itemClass}
-                        >
-                            Editar
-                        </button>
-                    </MenuItem>
-                    <MenuItem>
-                        <button
-                            type="button"
-                            onClick={onDelete}
-                            className={itemClass}
-                        >
-                            Apagar
-                        </button>
-                    </MenuItem>
-                </MenuItems>
-            </Menu>
+                    <EditIcon />
+                    Editar
+                </button>
+                <button
+                    type="button"
+                    onClick={onDelete}
+                    className="lm-btn lm-btn-soft px-[18px]"
+                >
+                    <TrashIcon />
+                    Apagar
+                </button>
+            </div>
         </li>
     );
 }
@@ -464,10 +364,12 @@ function NotesSkeleton() {
     return (
         <div role="status" className="space-y-3">
             <span className="sr-only">A carregar notas…</span>
-            <Skeleton className="h-7 w-48" />
-            {[0, 1, 2].map((item) => (
-                <Skeleton key={item} className="h-28" />
-            ))}
+            <Skeleton className="h-6 w-48" />
+            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+                {[0, 1].map((item) => (
+                    <Skeleton key={item} className="h-48" />
+                ))}
+            </div>
         </div>
     );
 }
@@ -496,45 +398,21 @@ function EditNoteDialog({
     };
 
     return (
-        <Modal show maxWidth="lg" onClose={onClose}>
-            <form onSubmit={submit} className="space-y-5 p-6 sm:p-8">
-                <div>
-                    <p className="lm-eyebrow">Página {note.page}</p>
-                    <DialogTitle className="lm-title-section mt-1">
-                        Editar nota
-                    </DialogTitle>
-                </div>
+        <Modal show maxWidth="md" onClose={onClose}>
+            <form onSubmit={submit} className="flex flex-col gap-4 p-6">
+                <DialogTitle className="font-display text-2xl leading-tight font-bold tracking-[-0.01em]">
+                    Editar nota
+                </DialogTitle>
 
                 {note.selected_text !== null && (
-                    <p className="bg-rubor rounded-control px-4 py-3 text-sm leading-6 break-words">
+                    <p className="text-secundario text-sm break-words">
                         “{note.selected_text}”
                     </p>
                 )}
 
                 <div>
-                    <p className="lm-label">Cor</p>
-                    <div
-                        className="flex flex-wrap gap-2"
-                        role="group"
-                        aria-label="Cor da nota"
-                    >
-                        {colors.map((color) => (
-                            <ColorChip
-                                key={color.value}
-                                label={color.label}
-                                hex={color.hex}
-                                selected={form.data.color === color.value}
-                                onSelect={() =>
-                                    form.setData('color', color.value)
-                                }
-                            />
-                        ))}
-                    </div>
-                </div>
-
-                <div>
                     <label htmlFor="nota-texto" className="lm-label">
-                        Texto da nota
+                        Nota
                     </label>
                     <textarea
                         id="nota-texto"
@@ -542,13 +420,13 @@ function EditNoteDialog({
                         onChange={(event) =>
                             form.setData('body', event.target.value)
                         }
-                        rows={5}
+                        rows={4}
                         maxLength={2000}
                         aria-invalid={form.errors.body !== undefined}
                         aria-describedby={
                             error !== undefined ? 'nota-erro' : undefined
                         }
-                        className="lm-textarea"
+                        className="lm-textarea border-rubor focus:border-framboesa rounded-xl border-2 px-2.5 py-2.5"
                     />
                     {error !== undefined && (
                         <p
@@ -561,13 +439,45 @@ function EditNoteDialog({
                     )}
                 </div>
 
-                <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-                    <SecondaryButton onClick={onClose}>
+                <div
+                    className="flex gap-1.5"
+                    role="group"
+                    aria-label="Cor da nota"
+                >
+                    {colors.map((color) => (
+                        <button
+                            key={color.value}
+                            type="button"
+                            aria-label={color.label}
+                            aria-pressed={form.data.color === color.value}
+                            onClick={() => form.setData('color', color.value)}
+                            className={`h-11 w-11 cursor-pointer rounded-full border-[3px] p-0 transition-transform active:scale-[0.97] ${
+                                form.data.color === color.value
+                                    ? 'border-ameixa'
+                                    : 'border-white'
+                            }`}
+                            style={{ background: color.hex }}
+                        />
+                    ))}
+                </div>
+
+                <div className="flex flex-wrap justify-end gap-2.5">
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className="lm-btn lm-btn-soft px-5"
+                    >
+                        <CloseIcon />
                         Cancelar
-                    </SecondaryButton>
-                    <PrimaryButton disabled={form.processing}>
+                    </button>
+                    <button
+                        type="submit"
+                        disabled={form.processing}
+                        className="lm-btn lm-btn-primary px-5"
+                    >
+                        <CheckIcon />
                         {form.processing ? 'A guardar…' : 'Guardar'}
-                    </PrimaryButton>
+                    </button>
                 </div>
             </form>
         </Modal>
@@ -594,27 +504,99 @@ function DeleteNoteDialog({
 
     return (
         <Modal show maxWidth="md" onClose={onClose}>
-            <div className="p-6 sm:p-8">
-                <DialogTitle className="lm-title-section">
+            <div className="flex flex-col gap-4 p-6">
+                <DialogTitle className="font-display text-2xl leading-tight font-bold tracking-[-0.01em]">
                     Apagar esta nota?
                 </DialogTitle>
-                <p className="lm-muted mt-3 text-sm leading-6">
-                    A nota da página {note.page} desaparece para sempre.
-                </p>
+                <p>Não a podes recuperar depois.</p>
 
-                <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-                    <SecondaryButton onClick={onClose}>
-                        Cancelar
-                    </SecondaryButton>
-                    <DangerButton
+                <div className="flex flex-wrap justify-end gap-2.5">
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className="lm-btn lm-btn-soft px-5"
+                    >
+                        <EditIcon />
+                        Manter nota
+                    </button>
+                    <button
                         type="button"
                         onClick={remove}
                         disabled={processing}
+                        className="lm-btn lm-btn-primary px-5"
                     >
-                        {processing ? 'A apagar…' : 'Apagar'}
-                    </DangerButton>
+                        <TrashIcon />
+                        {processing ? 'A apagar…' : 'Apagar nota'}
+                    </button>
                 </div>
             </div>
         </Modal>
+    );
+}
+
+function IconFrame({ children }: { children: ReactNode }) {
+    return (
+        <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className="flex-none"
+        >
+            {children}
+        </svg>
+    );
+}
+
+function BookOpenIcon() {
+    return (
+        <IconFrame>
+            <path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v13" />
+        </IconFrame>
+    );
+}
+
+function EditIcon() {
+    return (
+        <IconFrame>
+            <path d="M4 20h4L19 9l-4-4L4 16z" />
+        </IconFrame>
+    );
+}
+
+function TrashIcon() {
+    return (
+        <IconFrame>
+            <path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13" />
+        </IconFrame>
+    );
+}
+
+function CloseIcon() {
+    return (
+        <IconFrame>
+            <path d="M6 6l12 12M18 6L6 18" />
+        </IconFrame>
+    );
+}
+
+function CheckIcon() {
+    return (
+        <IconFrame>
+            <path d="M5 12l5 5 9-10" />
+        </IconFrame>
+    );
+}
+
+function RefreshIcon() {
+    return (
+        <IconFrame>
+            <path d="M20 12a8 8 0 11-3-6M20 4v5h-5" />
+        </IconFrame>
     );
 }

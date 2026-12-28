@@ -1,3 +1,4 @@
+import AuthIcon from '@/Components/Auth/AuthIcon';
 import PrimaryButton from '@/Components/PrimaryButton';
 import FormField from '@/Components/ui/FormField';
 import GuestLayout from '@/Layouts/GuestLayout';
@@ -26,18 +27,19 @@ export default function Register({ redirect }: { redirect?: string | null }) {
     return (
         <GuestLayout
             title="Criar conta"
+            icon="register"
             footer={
-                <>
-                    Já tens conta?{' '}
-                    <Link href={loginHref} className="lm-link">
-                        Entrar
-                    </Link>
-                </>
+                <Link
+                    href={loginHref}
+                    className="lm-link inline-flex min-h-11 items-center font-bold"
+                >
+                    Já tens conta?
+                </Link>
             }
         >
             <Head title="Criar conta" />
 
-            <form onSubmit={submit} className="space-y-5">
+            <form onSubmit={submit} className="flex flex-col gap-4">
                 <FormField
                     id="name"
                     label="Nome"
@@ -88,7 +90,11 @@ export default function Register({ redirect }: { redirect?: string | null }) {
                     required
                 />
 
-                <PrimaryButton className="w-full" disabled={processing}>
+                <PrimaryButton
+                    className="w-full gap-2 px-[18px]"
+                    disabled={processing}
+                >
+                    <AuthIcon name="register" />
                     {processing ? 'A criar conta…' : 'Criar conta'}
                 </PrimaryButton>
             </form>

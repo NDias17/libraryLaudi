@@ -24,7 +24,7 @@ function Icon({ children }: { children: ReactNode }) {
             strokeWidth="1.8"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="h-5 w-5"
+            className="h-[22px] w-[22px]"
             aria-hidden="true"
         >
             {children}
@@ -92,13 +92,13 @@ function navigationItems(user: User): NavigationItem[] {
             href: route('library.index'),
             // As medalhas (`library.medals`) fazem parte da biblioteca.
             active: route().current('library.*'),
-            icon: <MedalIcon icon="book" className="h-5 w-5" />,
+            icon: <MedalIcon icon="book" className="h-[22px] w-[22px]" />,
         },
         {
             label: 'Notas',
             href: route('notes.index'),
             active: route().current('notes.*'),
-            icon: <MedalIcon icon="page" className="h-5 w-5" />,
+            icon: <MedalIcon icon="page" className="h-[22px] w-[22px]" />,
         },
         {
             label: 'Cupões',
@@ -118,7 +118,7 @@ function navigationItems(user: User): NavigationItem[] {
 /** Barra lateral do desktop: navegação, nome e saída no fundo. */
 export function AccountSidebar({ user }: { user: User }) {
     return (
-        <aside className="border-linha fixed inset-y-0 left-0 hidden w-72 flex-col overflow-y-auto border-r bg-white p-5 lg:flex">
+        <aside className="border-rubor fixed inset-y-0 left-0 hidden w-60 flex-col gap-7 overflow-y-auto border-r bg-white px-[18px] py-7 lg:flex">
             <Link
                 href="/"
                 className="inline-flex min-h-11 items-center self-start rounded-lg px-2"
@@ -126,11 +126,17 @@ export function AccountSidebar({ user }: { user: User }) {
                 <BrandMark />
             </Link>
 
-            <nav aria-label="Área de conta" className="mt-6 flex-1">
+            <nav
+                aria-label="Área de conta"
+                className="flex flex-1 flex-col gap-1"
+            >
                 <ul className="space-y-1">
                     {navigationItems(user).map(({ icon, label, ...item }) => (
                         <li key={label}>
-                            <ResponsiveNavLink {...item} className="gap-3">
+                            <ResponsiveNavLink
+                                {...item}
+                                className="gap-3 px-3.5"
+                            >
                                 {icon}
                                 {label}
                             </ResponsiveNavLink>
@@ -139,10 +145,16 @@ export function AccountSidebar({ user }: { user: User }) {
                 </ul>
             </nav>
 
-            <div className="border-linha mt-6 border-t pt-4">
-                <p className="truncate px-4 text-sm font-bold">{user.name}</p>
-                <p className="lm-muted truncate px-4 text-sm">{user.email}</p>
-                <LogoutButton className="mt-4 w-full" />
+            <div className="flex flex-col gap-2 text-sm">
+                <strong className="truncate px-3.5">{user.name}</strong>
+                <span className="text-secundario truncate px-3.5">
+                    {user.role === 'leitor'
+                        ? 'Leitora'
+                        : user.role === 'admin'
+                          ? 'Administradora'
+                          : 'Developer'}
+                </span>
+                <LogoutButton className="mt-2 w-full" />
             </div>
         </aside>
     );
@@ -153,7 +165,7 @@ export function AccountBottomNav({ user }: { user: User }) {
     return (
         <nav
             aria-label="Área de conta"
-            className="border-linha fixed inset-x-0 bottom-0 z-30 border-t bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
+            className="border-rubor fixed inset-x-0 bottom-0 z-30 border-t bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
         >
             <ul className="mx-auto flex max-w-lg px-1 py-1.5">
                 {navigationItems(user).map((item) => {

@@ -10,6 +10,7 @@ use App\Models\Purchase;
 use App\Models\ReadingProgress;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -41,7 +42,10 @@ class DashboardTest extends TestCase
     {
         $reader = User::factory()->create();
         $other = User::factory()->create();
-        $ebook = Ebook::factory()->published()->create(['page_count' => 10]);
+        $ebook = Ebook::factory()->published()->create([
+            'page_count' => 10,
+            'cover_path' => 'capas/leitura.png',
+        ]);
 
         Purchase::factory()->for($reader, 'user')->for($ebook)->approved()->create();
         Favorite::factory()->for($reader, 'user')->for($ebook)->create();
@@ -63,7 +67,11 @@ class DashboardTest extends TestCase
                 ->where('dashboard.continue.title', $ebook->title)
                 ->where('dashboard.continue.page', 3)
                 ->where('dashboard.continue.total', 10)
-                ->where('dashboard.continue.url', route('leitor.show', [$ebook, 3])));
+                ->where('dashboard.continue.url', route('leitor.show', [$ebook, 3]))
+                ->where(
+                    'dashboard.continue.cover_url',
+                    Storage::disk(Ebook::COVER_DISK)->url($ebook->cover_path),
+                ));
     }
 
     public function test_a_completed_ebook_is_not_offered_as_continue_reading(): void

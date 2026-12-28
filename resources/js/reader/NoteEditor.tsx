@@ -1,23 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
-import { CheckIcon, CloseIcon, TrashIcon } from './icons';
-import { NOTE_COLORS, type NoteColor } from './notes';
-
-interface NoteEditorProps {
-    open: boolean;
-    edit: boolean;
-    page: number;
-    quote: string;
-    color: NoteColor;
-    body: string;
-    saving: boolean;
-    error: string | null;
-    reducedMotion: boolean;
-    onColor: (color: NoteColor) => void;
-    onBody: (body: string) => void;
-    onSave: () => void;
-    onDelete: () => void;
-    onClose: () => void;
-}
+import {
+    useEffect,
+    useRef,
+    useState,
+    type CSSProperties,
+    type PointerEvent as ReactPointerEvent,
+} from 'react';
+import { ArrowUpIcon, CloseIcon, EditIcon, TrashIcon } from './icons';
+import { NOTE_COLORS, type NoteColor, type ReaderNote } from './notes';
 
 const FOCUSABLE_SELECTOR = [
     'a[href]',
@@ -28,45 +17,90 @@ const FOCUSABLE_SELECTOR = [
     '[tabindex]:not([tabindex="-1"])',
 ].join(',');
 
-export function NoteEditor({
-    open,
-    edit,
-    page,
-    quote,
-    color,
-    body,
-    saving,
-    error,
-    reducedMotion,
-    onColor,
-    onBody,
-    onSave,
-    onDelete,
-    onClose,
-}: NoteEditorProps) {
-    const panelRef = useRef<HTMLElement | null>(null);
-    const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-    const [isDesktop, setIsDesktop] = useState(() =>
-        typeof window === 'undefined'
-            ? false
-            : window.matchMedia('(min-width: 768px)').matches,
-    );
-    const previousFocusRef = useRef<HTMLElement | null>(null);
+interface DragState {
+    x: number;
+    y: number;
+}
+
+function useCardDrag() {
+    const [drag, setDrag] = useState<DragState>({ x: 0, y: 0 });
+    const startRef = useRef<{
+        pointerX: number;
+        pointerY: number;
+        originX: number;
+        originY: number;
+    } | null>(null);
+
+    const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+        if (
+            event.target instanceof Element &&
+            event.target.closest('button') !== null
+        ) {
+            return;
+        }
+
+        event.currentTarget.setPointerCapture(event.pointerId);
+        startRef.current = {
+            pointerX: event.clientX,
+            pointerY: event.clientY,
+            originX: drag.x,
+            originY: drag.y,
+        };
+    };
+
+    const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+        const start = startRef.current;
+
+        if (start === null) {
+            return;
+        }
+
+        setDrag({
+            x: start.originX + (event.clientX - start.pointerX),
+            y: start.originY + (event.clientY - start.pointerY),
+        });
+    };
+
+    const onPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+        startRef.current = null;
+
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+            event.currentTarget.releasePointerCapture(event.pointerId);
+        }
+    };
+
+    return { drag, onPointerDown, onPointerMove, onPointerUp };
+}
+
+function cardStyle(
+    desktopTop: number | undefined,
+    mobileTop: number | undefined,
+    drag: DragState,
+): CSSProperties {
+    return {
+        ...(desktopTop !== undefined
+            ? { ['--note-top' as string]: `${desktopTop}px` }
+            : {}),
+        ...(mobileTop !== undefined
+            ? { ['--note-top-mobile' as string]: `${mobileTop}px` }
+            : {}),
+        ['--note-drag-x' as string]: `${drag.x}px`,
+        ['--note-drag-y' as string]: `${drag.y}px`,
+    } as CSSProperties;
+}
+
+function useDialogFocus(
+    open: boolean,
+    panelRef: React.RefObject<HTMLElement | null>,
+    initialFocusRef?: React.RefObject<HTMLElement | null>,
+    onClose?: () => void,
+) {
     const onCloseRef = useRef(onClose);
+    const previousFocusRef = useRef<HTMLElement | null>(null);
 
     useEffect(() => {
         onCloseRef.current = onClose;
     });
-
-    useEffect(() => {
-        const media = window.matchMedia('(min-width: 768px)');
-        const update = () => setIsDesktop(media.matches);
-
-        update();
-        media.addEventListener('change', update);
-
-        return () => media.removeEventListener('change', update);
-    }, []);
 
     useEffect(() => {
         if (!open) {
@@ -77,24 +111,21 @@ export function NoteEditor({
             document.activeElement instanceof HTMLElement
                 ? document.activeElement
                 : null;
-        textareaRef.current?.focus();
 
         const focusTimer = window.setTimeout(() => {
-            textareaRef.current?.focus();
-            textareaRef.current?.scrollIntoView({
-                block: 'center',
-                behavior: reducedMotion ? 'auto' : 'smooth',
-            });
-        }, 50);
+            initialFocusRef?.current?.focus();
+            panelRef.current?.focus();
+            initialFocusRef?.current?.focus();
+        }, 10);
 
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
-                onCloseRef.current();
+                onCloseRef.current?.();
 
                 return;
             }
 
-            if (event.key !== 'Tab' || isDesktop) {
+            if (event.key !== 'Tab') {
                 return;
             }
 
@@ -147,143 +178,265 @@ export function NoteEditor({
                 previous.focus();
             }
         };
-    }, [open, reducedMotion, isDesktop]);
+    }, [open, panelRef, initialFocusRef]);
+}
+
+function GripIcon() {
+    return (
+        <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className="h-4 w-4"
+        >
+            <path d="M8 6h.01M16 6h.01M8 12h.01M16 12h.01M8 18h.01M16 18h.01" />
+        </svg>
+    );
+}
+
+interface NoteEditorProps {
+    open: boolean;
+    edit: boolean;
+    page: number;
+    color: NoteColor;
+    body: string;
+    saving: boolean;
+    canSave?: boolean;
+    error: string | null;
+    reducedMotion: boolean;
+    desktopTop?: number;
+    mobileTop?: number;
+    onColor: (color: NoteColor) => void;
+    onBody: (body: string) => void;
+    onSave: () => void;
+    onClose: () => void;
+}
+
+export function NoteEditor({
+    open,
+    edit,
+    page,
+    color,
+    body,
+    saving,
+    canSave = true,
+    error,
+    reducedMotion,
+    desktopTop,
+    mobileTop,
+    onColor,
+    onBody,
+    onSave,
+    onClose,
+}: NoteEditorProps) {
+    const panelRef = useRef<HTMLElement | null>(null);
+    const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+    const { drag, onPointerDown, onPointerMove, onPointerUp } = useCardDrag();
+
+    useDialogFocus(open, panelRef, textareaRef, onClose);
 
     if (!open) {
         return null;
     }
 
     return (
-        <>
-            {!isDesktop && (
-                <div
-                    className="reader-note-overlay fixed inset-0 z-[60] bg-[var(--color-ameixa)]/35"
-                    onClick={onClose}
-                    aria-hidden="true"
-                />
-            )}
-            <section
-                ref={panelRef}
-                tabIndex={-1}
-                role="dialog"
-                aria-modal={isDesktop ? undefined : true}
-                aria-labelledby="reader-note-title"
-                className={`reader-note-editor ${
-                    reducedMotion ? '' : 'reader-note-dialog-enter'
-                }`}
+        <section
+            ref={panelRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-label={edit ? 'Editar nota' : 'Nova nota'}
+            className={`reader-note-card ${
+                reducedMotion ? '' : 'reader-sheet-enter'
+            }`}
+            style={cardStyle(desktopTop, mobileTop, drag)}
+        >
+            <div
+                className="reader-note-card__handle"
+                aria-label="Arrastar cartão"
+                onPointerDown={onPointerDown}
+                onPointerMove={onPointerMove}
+                onPointerUp={onPointerUp}
+                onPointerCancel={onPointerUp}
             >
-                <div className="reader-note-editor__head">
-                    <div>
-                        <h2
-                            id="reader-note-title"
-                            className="font-reader-display"
-                        >
-                            {edit ? 'Editar nota' : 'Nova nota'}
-                        </h2>
-                        <p className="reader-note-editor__sub">
-                            Página {page}
-                            {quote !== '' ? ' · selecção' : ' · página'}
-                        </p>
-                    </div>
-                    <button
-                        type="button"
-                        className="reader-note-editor__close"
-                        onClick={onClose}
-                        aria-label="Fechar editor"
-                    >
-                        <CloseIcon className="h-5 w-5" />
-                    </button>
-                </div>
+                <span className="reader-note-card__grip">
+                    <GripIcon />
+                    Página {page}
+                </span>
+                <button
+                    type="button"
+                    aria-label="Fechar"
+                    title="Fechar"
+                    className="reader-note-card__close"
+                    onClick={onClose}
+                >
+                    <CloseIcon className="h-5 w-5" />
+                </button>
+            </div>
 
-                {quote !== '' && (
-                    <blockquote className="reader-note-editor__quote">
-                        “{quote}”
-                    </blockquote>
-                )}
+            <textarea
+                ref={textareaRef}
+                id="note-body"
+                rows={3}
+                aria-label="A tua nota"
+                placeholder="Escreve uma nota…"
+                className="reader-note-card__textarea"
+                value={body}
+                maxLength={5000}
+                inputMode="text"
+                autoCapitalize="sentences"
+                enterKeyHint="done"
+                onChange={(event) => onBody(event.target.value)}
+            />
 
-                <p className="reader-note-editor__label">Cor</p>
+            {error !== null && (
+                <p className="reader-note-card__error" role="alert">
+                    {error}
+                </p>
+            )}
+
+            <div className="reader-note-card__footer">
                 <div
-                    className="reader-note-editor__colors"
+                    className="reader-note-card__colors"
+                    role="group"
                     aria-label="Cor da nota"
                 >
                     {NOTE_COLORS.map((item) => (
                         <button
                             key={item.value}
                             type="button"
-                            className={`reader-note-swatch reader-note-swatch--large ${
-                                color === item.value ? 'is-selected' : ''
-                            }`}
+                            className="reader-note-card__swatch"
                             data-color={item.value}
                             aria-label={item.label}
+                            title={item.label}
                             aria-pressed={color === item.value}
                             onClick={() => onColor(item.value)}
-                        />
+                        >
+                            <span
+                                className={`reader-note-swatch__dot ${
+                                    color === item.value ? 'is-selected' : ''
+                                }`}
+                                style={{ background: item.hex }}
+                                aria-hidden="true"
+                            />
+                        </button>
                     ))}
                 </div>
 
-                <label
-                    className="reader-note-editor__label"
-                    htmlFor="note-body"
+                <button
+                    type="button"
+                    aria-label="Guardar nota"
+                    title="Guardar nota"
+                    className="reader-note-card__save"
+                    onClick={onSave}
+                    disabled={saving || !canSave}
                 >
-                    Nota
-                </label>
-                <textarea
-                    ref={textareaRef}
-                    id="note-body"
-                    className="reader-note-editor__textarea"
-                    value={body}
-                    maxLength={5000}
-                    autoFocus
-                    inputMode="text"
-                    autoCapitalize="sentences"
-                    enterKeyHint="done"
-                    onChange={(event) => onBody(event.target.value)}
-                    placeholder="Escreve a tua nota…"
-                    rows={4}
-                />
+                    <ArrowUpIcon className="h-5 w-5" />
+                </button>
+            </div>
+        </section>
+    );
+}
 
-                {error !== null && (
-                    <p className="reader-note-editor__error" role="alert">
-                        {error}
-                    </p>
-                )}
+interface NoteViewCardProps {
+    note: ReaderNote | null;
+    reducedMotion: boolean;
+    desktopTop?: number;
+    mobileTop?: number;
+    onClose: () => void;
+    onEdit: (note: ReaderNote) => void;
+    onDelete: (note: ReaderNote) => void;
+}
 
-                <div className="reader-note-editor__actions">
-                    {edit ? (
-                        <button
-                            type="button"
-                            className="reader-note-editor__delete"
-                            onClick={onDelete}
-                            disabled={saving}
-                        >
-                            <TrashIcon className="h-4 w-4" />
-                            Apagar
-                        </button>
-                    ) : (
-                        <span />
-                    )}
+export function NoteViewCard({
+    note,
+    reducedMotion,
+    desktopTop,
+    mobileTop,
+    onClose,
+    onEdit,
+    onDelete,
+}: NoteViewCardProps) {
+    const open = note !== null;
+    const panelRef = useRef<HTMLElement | null>(null);
+    const closeRef = useRef<HTMLButtonElement | null>(null);
+    const { drag, onPointerDown, onPointerMove, onPointerUp } = useCardDrag();
 
-                    <div className="reader-note-editor__actions-right">
-                        <button
-                            type="button"
-                            className="reader-note-editor__ghost"
-                            onClick={onClose}
-                            disabled={saving}
-                        >
-                            Cancelar
-                        </button>
-                        <button
-                            type="button"
-                            className="reader-note-editor__save"
-                            onClick={onSave}
-                            disabled={saving}
-                        >
-                            <CheckIcon className="h-4 w-4" />
-                            {saving ? 'A guardar…' : 'Guardar nota'}
-                        </button>
-                    </div>
-                </div>
-            </section>
-        </>
+    useDialogFocus(open, panelRef, closeRef, onClose);
+
+    if (note === null) {
+        return null;
+    }
+
+    const text =
+        note.body ??
+        note.selected_text ??
+        (note.position === null
+            ? `Marcador da página ${note.page}`
+            : 'Nota guardada');
+
+    return (
+        <section
+            ref={panelRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-label="Nota guardada"
+            className={`reader-note-card ${
+                reducedMotion ? '' : 'reader-sheet-enter'
+            }`}
+            style={cardStyle(desktopTop, mobileTop, drag)}
+        >
+            <div
+                className="reader-note-card__handle"
+                aria-label="Arrastar cartão"
+                onPointerDown={onPointerDown}
+                onPointerMove={onPointerMove}
+                onPointerUp={onPointerUp}
+                onPointerCancel={onPointerUp}
+            >
+                <span className="reader-note-card__grip">
+                    <GripIcon />
+                    Página {note.page}
+                </span>
+                <button
+                    ref={closeRef}
+                    type="button"
+                    aria-label="Fechar"
+                    title="Fechar"
+                    className="reader-note-card__close"
+                    onClick={onClose}
+                >
+                    <CloseIcon className="h-5 w-5" />
+                </button>
+            </div>
+
+            <p className="reader-note-card__view">{text}</p>
+
+            <div className="reader-note-card__actions">
+                <button
+                    type="button"
+                    aria-label="Editar nota"
+                    title="Editar nota"
+                    className="reader-note-card__action"
+                    onClick={() => onEdit(note)}
+                >
+                    <EditIcon className="h-5 w-5" />
+                </button>
+                <button
+                    type="button"
+                    aria-label="Apagar nota"
+                    title="Apagar nota"
+                    className="reader-note-card__action"
+                    onClick={() => onDelete(note)}
+                >
+                    <TrashIcon className="h-5 w-5" />
+                </button>
+            </div>
+        </section>
     );
 }

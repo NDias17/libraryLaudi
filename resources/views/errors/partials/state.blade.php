@@ -4,7 +4,7 @@
         return match ($icon) {
             'book' => '<svg width="'.$size.'" height="'.$size.'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true" style="flex:none"><path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v13"/></svg>',
             'home' => '<svg width="'.$size.'" height="'.$size.'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true" style="flex:none"><path d="M4 11l8-7 8 7v9H4z"/></svg>',
-            'bag' => '<svg width="'.$size.'" height="'.$size.'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true" style="flex:none"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2"/></svg>',
+            'bag' => '<svg width="'.$size.'" height="'.$size.'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true" style="flex:none"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 016 0"/></svg>',
             'eye' => '<svg width="'.$size.'" height="'.$size.'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true" style="flex:none"><path d="M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6zM12 10a2 2 0 100 4 2 2 0 000-4z"/></svg>',
             'search' => '<svg width="'.$size.'" height="'.$size.'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true" style="flex:none"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l4 4"/></svg>',
             default => '<svg width="'.$size.'" height="'.$size.'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true" style="flex:none"><path d="M6 11h12v9H6zM9 11V8a3 3 0 016 0v3"/></svg>',
@@ -90,6 +90,13 @@
                 padding: 24px;
             }
 
+            @keyframes lm-in {
+                from {
+                    opacity: 0;
+                    transform: translateY(12px);
+                }
+            }
+
             .state {
                 display: flex;
                 flex-direction: column;
@@ -98,6 +105,14 @@
                 max-width: 460px;
                 text-align: center;
             }
+
+            .state > * {
+                animation: lm-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+            }
+
+            .state > :nth-child(2) { animation-delay: 50ms; }
+            .state > :nth-child(3) { animation-delay: 100ms; }
+            .state > :nth-child(4) { animation-delay: 150ms; }
 
             .state-icon {
                 width: 88px;
@@ -117,7 +132,6 @@
                 letter-spacing: -0.01em;
                 font-size: 30px;
                 line-height: 1.1;
-                text-wrap: balance;
             }
 
             p {
