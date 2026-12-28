@@ -15,22 +15,21 @@ import {
     useRef,
     useState,
     type CSSProperties,
-    type ReactNode,
 } from 'react';
 import '../../../css/reader-notes.css';
 import '../../../css/reader.css';
 import { ContinuousView } from '../../reader/ContinuousView';
 import {
-    ArrowLeftIcon,
-    BookOpenIcon,
     ChevronLeftIcon,
     ChevronRightIcon,
     CloseIcon,
+    FlameIcon,
     NoteIcon,
+    PagesIcon,
     RowsIcon,
     SlidersIcon,
 } from '../../reader/icons';
-import { NoteEditor } from '../../reader/NoteEditor';
+import { NoteEditor, NoteViewCard } from '../../reader/NoteEditor';
 import {
     clearNativeSelection,
     normalizeSelection,
@@ -46,7 +45,11 @@ import { clearPageCache } from '../../reader/pageCache';
 import { PagedView } from '../../reader/PagedView';
 import { ReaderControls } from '../../reader/ReaderControls';
 import { ReaderNotes } from '../../reader/ReaderNotes';
-import { AccessPanel, BookEnd } from '../../reader/ReaderStates';
+import {
+    AccessPanel,
+    BookEnd,
+    PreviewEndCard,
+} from '../../reader/ReaderStates';
 import {
     clamp,
     MAX_ZOOM,
@@ -77,7 +80,6 @@ export default function Show({
     ebook,
     pages,
     notes,
-    notesUrl,
     noteStoreUrl,
     initialPage,
     canRead: initialCanRead,
@@ -93,7 +95,7 @@ export default function Show({
 }: ReaderShowProps) {
     const { auth, onboarding } = usePage<PageProps>().props;
     const reducedMotion = useReducedMotion();
-    const availableWidth = useViewportWidth();
+    const availableWidth = useViewportWidth(460, 36);
     const libraryUrl =
         auth.user && auth.user.role === 'leitor'
             ? route('library.index')
@@ -109,14 +111,18 @@ export default function Show({
     const [offset, setOffset] = useState({ x: 0, y: 0 });
     const [controlsOpen, setControlsOpen] = useState(false);
     const [notesOpen, setNotesOpen] = useState(false);
+    const [viewingNote, setViewingNote] = useState<ReaderNote | null>(null);
+    const [pageTurn, setPageTurn] = useState<{
+        key: number;
+        direction: 'next' | 'prev';
+    } | null>(null);
+    const [cardPosition, setCardPosition] = useState({
+        desktopTop: 215,
+        mobileTop: 320,
+    });
     const closeNotes = useCallback(() => setNotesOpen(false), []);
     const [previewNotice, setPreviewNotice] = useState(false);
     const [bookEndNotice, setBookEndNotice] = useState(false);
-    const noteCounts = notes.reduce<Record<number, number>>((counts, note) => {
-        counts[note.page] = (counts[note.page] ?? 0) + 1;
-
-        return counts;
-    }, {});
     const [selection, setSelectionState] = useState<ReaderSelection | null>(
         null,
     );
@@ -164,12 +170,87 @@ export default function Show({
     }, [auth.user]);
 
     const openNotes = useCallback(() => {
+        setControlsOpen(false);
         setSelection(null);
         setDraft(null);
+        setViewingNote(null);
         setNoteError(null);
         clearNativeSelection();
         setNotesOpen(true);
     }, [setSelection]);
+
+    const purchaseUrl = route('biblioteca.show', ebook.slug);
+
+    const positionFromViewport = useCallback(
+        (anchor?: {
+            top?: number;
+            bottom?: number;
+            pageRect?: DOMRect | null;
+            y?: number;
+        }) => {
+            if (typeof window === 'undefined') {
+                return { desktopTop: 215, mobileTop: 320 };
+            }
+
+            let top: number | undefined = anchor?.top;
+            let bottom: number | undefined = anchor?.bottom;
+
+            if (
+                top === undefined &&
+                anchor?.pageRect &&
+                anchor.y !== undefined
+            ) {
+                top = anchor.pageRect.top + anchor.y * anchor.pageRect.height;
+                bottom = top + 12;
+            }
+
+            if (top === undefined || bottom === undefined) {
+                return {
+                    desktopTop: Math.max(
+                        88,
+                        Math.min(215, window.innerHeight - 330),
+                    ),
+                    mobileTop: Math.max(
+                        160,
+                        Math.min(320, window.innerHeight - 300),
+                    ),
+                };
+            }
+
+            return {
+                desktopTop: Math.max(
+                    88,
+                    Math.min(top - 28, window.innerHeight - 330),
+                ),
+                mobileTop: Math.max(
+                    88,
+                    Math.min(bottom + 12, window.innerHeight - 280),
+                ),
+            };
+        },
+        [],
+    );
+
+    const positionForNote = useCallback(
+        (note: ReaderNote) => {
+            const last = note.position?.[note.position.length - 1];
+            const sheet =
+                typeof document === 'undefined'
+                    ? null
+                    : document.querySelector<HTMLElement>('.reader-page-sheet');
+            const samePage = note.page === currentPage;
+
+            if (!last || !sheet || !samePage) {
+                return positionFromViewport();
+            }
+
+            return positionFromViewport({
+                pageRect: sheet.getBoundingClientRect(),
+                y: last.y + last.height / 2,
+            });
+        },
+        [currentPage, positionFromViewport],
+    );
 
     const progressPendingPage = useRef<number | null>(null);
     const progressSending = useRef(false);
@@ -257,12 +338,21 @@ export default function Show({
                 return;
             }
 
+            if (view === 'paged' && !reducedMotion) {
+                setPageTurn({
+                    key: Date.now(),
+                    direction: target > currentPage ? 'next' : 'prev',
+                });
+            }
+
             setCurrentPage(target);
             setCanRead(true);
             setPreviewNotice(false);
             setBookEndNotice(false);
             setSelection(null);
             setDraft(null);
+            setViewingNote(null);
+            setNotesOpen(false);
             setNoteError(null);
             clearNativeSelection();
             setZoom(MIN_ZOOM);
@@ -274,11 +364,13 @@ export default function Show({
         [
             currentPage,
             maxAccessiblePage,
+            reducedMotion,
             replaceUrl,
             scrollToPage,
             setSelection,
             setDraft,
             setNoteError,
+            view,
         ],
     );
 
@@ -293,7 +385,12 @@ export default function Show({
         (direction: 'next' | 'prev') => {
             setTipsHidden(true);
 
-            if (selection !== null || draft !== null || zoom > MIN_ZOOM) {
+            if (
+                selection !== null ||
+                draft !== null ||
+                viewingNote !== null ||
+                zoom > MIN_ZOOM
+            ) {
                 return;
             }
 
@@ -316,6 +413,7 @@ export default function Show({
         [
             selection,
             draft,
+            viewingNote,
             zoom,
             currentPage,
             maxAccessiblePage,
@@ -335,6 +433,7 @@ export default function Show({
         setControlsOpen(false);
         setSelection(null);
         setDraft(null);
+        setViewingNote(null);
         setNoteError(null);
         clearNativeSelection();
     };
@@ -359,6 +458,8 @@ export default function Show({
             setBookEndNotice(false);
             setSelection(null);
             setDraft(null);
+            setViewingNote(null);
+            setNotesOpen(false);
             setNoteError(null);
             clearNativeSelection();
             setZoom(MIN_ZOOM);
@@ -401,6 +502,13 @@ export default function Show({
             return;
         }
 
+        setCardPosition(
+            positionFromViewport({
+                top: current.top,
+                bottom: current.bottom,
+            }),
+        );
+        setViewingNote(null);
         setDraft({
             note: null,
             page: current.page,
@@ -415,6 +523,30 @@ export default function Show({
     };
 
     const openNote = (note: ReaderNote) => {
+        setNotesOpen(false);
+        setControlsOpen(false);
+        setSelection(null);
+        setDraft(null);
+        setNoteError(null);
+        clearNativeSelection();
+        setViewingNote(note);
+        setCardPosition(positionForNote(note));
+
+        if (note.page !== currentPage && note.page <= maxAccessiblePage) {
+            setCurrentPage(note.page);
+            setCanRead(true);
+            setPreviewNotice(false);
+            setBookEndNotice(false);
+            setZoom(MIN_ZOOM);
+            setOffset({ x: 0, y: 0 });
+            replaceUrl(note.page);
+            scrollToPage(note.page);
+        }
+    };
+
+    const startEditNote = (note: ReaderNote) => {
+        setViewingNote(null);
+        setCardPosition(positionForNote(note));
         setDraft({
             note,
             page: note.page,
@@ -423,7 +555,32 @@ export default function Show({
             color: note.color,
             body: note.body ?? '',
         });
+        setNoteError(null);
+    };
+
+    const openNewPageNote = () => {
+        setNotesOpen(false);
+        setViewingNote(null);
         setSelection(null);
+        setCardPosition(
+            positionFromViewport({
+                pageRect:
+                    typeof document === 'undefined'
+                        ? null
+                        : (document
+                              .querySelector<HTMLElement>('.reader-page-sheet')
+                              ?.getBoundingClientRect() ?? null),
+                y: 0.18,
+            }),
+        );
+        setDraft({
+            note: null,
+            page: currentPage,
+            quote: '',
+            position: [],
+            color: selectedColor,
+            body: '',
+        });
         setNoteError(null);
         clearNativeSelection();
     };
@@ -472,23 +629,68 @@ export default function Show({
             return;
         }
 
+        const body = draft.body.trim();
+        const isPageNote = draft.quote === '';
+
+        if (
+            isPageNote &&
+            (draft.note === null || draft.note.selected_text === null) &&
+            body === ''
+        ) {
+            setNoteError('Escreve uma nota antes de guardar.');
+            return;
+        }
+
         setSavingNote(true);
         setNoteError(null);
 
+        if (draft.note === null && isPageNote) {
+            router.post(
+                noteStoreUrl,
+                {
+                    ebook_id: ebook.id,
+                    page: draft.page,
+                    color: draft.color,
+                    body,
+                },
+                {
+                    preserveScroll: true,
+                    preserveState: true,
+                    onSuccess: () => {
+                        setDraft(null);
+                        setNoteError(null);
+                    },
+                    onError: (errors) => {
+                        const first = Object.values(errors)[0];
+                        setNoteError(
+                            typeof first === 'string'
+                                ? first
+                                : 'Não foi possível guardar a nota.',
+                        );
+                    },
+                    onFinish: () => setSavingNote(false),
+                },
+            );
+
+            return;
+        }
+
         try {
+            let response: NoteResponse;
+
             if (draft.note !== null) {
-                await requestJson<NoteResponse>(
+                response = await requestJson<NoteResponse>(
                     route('leitor.notas.update', [ebook.slug, draft.note.id]),
                     {
                         method: 'PATCH',
                         body: JSON.stringify({
                             color: draft.color,
-                            body: draft.body.trim() === '' ? null : draft.body,
+                            body: body === '' ? null : body,
                         }),
                     },
                 );
             } else {
-                await requestJson<NoteResponse>(
+                response = await requestJson<NoteResponse>(
                     route('leitor.notas.store', ebook.slug),
                     {
                         method: 'POST',
@@ -497,7 +699,7 @@ export default function Show({
                             color: draft.color,
                             selected_text: draft.quote,
                             position: draft.position,
-                            body: draft.body.trim() === '' ? null : draft.body,
+                            body: body === '' ? null : body,
                         }),
                     },
                 );
@@ -506,6 +708,8 @@ export default function Show({
             setDraft(null);
             setSelection(null);
             clearNativeSelection();
+            setViewingNote(response.note);
+            setCardPosition(positionForNote(response.note));
             router.reload({ only: ['notes'] });
         } catch (error) {
             setNoteError(
@@ -518,10 +722,8 @@ export default function Show({
         }
     };
 
-    const deleteDraft = async () => {
-        const note = draft?.note;
-
-        if (!note || savingNote) {
+    const deleteNote = async (note: ReaderNote) => {
+        if (savingNote) {
             return;
         }
 
@@ -538,7 +740,7 @@ export default function Show({
                 { method: 'DELETE' },
             );
 
-            setDraft(null);
+            setViewingNote(null);
             router.reload({ only: ['notes'] });
         } catch (error) {
             setNoteError(
@@ -559,7 +761,8 @@ export default function Show({
                 controlsOpen ||
                 notesOpen ||
                 selection !== null ||
-                draft !== null
+                draft !== null ||
+                viewingNote !== null
             ) {
                 return;
             }
@@ -578,7 +781,7 @@ export default function Show({
         window.addEventListener('keydown', handleKeyDown);
 
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [controlsOpen, notesOpen, handleSwipe, selection, draft]);
+    }, [controlsOpen, notesOpen, handleSwipe, selection, draft, viewingNote]);
 
     const flushProgress = useCallback(async () => {
         if (progressSending.current) {
@@ -810,21 +1013,21 @@ export default function Show({
         [],
     );
 
-    const userName = auth.user ? auth.user.name : null;
-    const initials = userName
-        ? userName
-              .split(/\s+/)
-              .filter(Boolean)
-              .slice(0, 2)
-              .map((part) => part.charAt(0))
-              .join('')
-              .toUpperCase()
-        : 'LM';
-
     const selectionStyle = {
         '--reader-selection-background':
             NOTE_SELECTION_BACKGROUNDS[selectedColor],
     } as CSSProperties;
+    const showBookEnd = bookEndNotice && atBookEnd;
+    const showPreviewEnd = previewNotice && previewLimited;
+
+    const openControls = () => {
+        setViewingNote(null);
+        setDraft(null);
+        setSelection(null);
+        clearNativeSelection();
+        setNotesOpen(false);
+        setControlsOpen(true);
+    };
 
     return (
         <div
@@ -833,135 +1036,92 @@ export default function Show({
         >
             <Head title={`${ebook.title} — Leitor`} />
 
-            <header className="reader-hud z-30 flex min-h-14 shrink-0 items-center justify-between gap-3 border-b px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2">
+            <header className="reader-header z-30">
                 <Link
                     href={libraryUrl}
-                    className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-2 text-sm font-semibold text-[var(--reader-ink)]"
-                    aria-label="Regressar à biblioteca"
+                    className="reader-back"
+                    aria-label="Voltar à biblioteca"
+                    title="Voltar à biblioteca"
                 >
-                    <ArrowLeftIcon className="h-5 w-5" />
-                    <span className="hidden sm:inline">Biblioteca</span>
+                    <ChevronLeftIcon className="h-5 w-5" />
                 </Link>
 
-                <p
-                    className="font-reader-display min-w-0 flex-1 truncate px-2 text-center text-sm font-semibold sm:text-base"
-                    title={ebook.title}
-                >
+                <p className="reader-title" title={ebook.title}>
                     {ebook.title}
                 </p>
 
-                <div className="flex shrink-0 items-center gap-2">
-                    {rhythm !== null && rhythm.current_streak > 0 && (
-                        <span
-                            className="inline-flex min-h-9 items-center gap-1 rounded-full border border-[var(--reader-sand)] bg-[var(--reader-sand)]/70 px-2 text-[10px] font-bold whitespace-nowrap text-[var(--reader-cocoa)] sm:px-2.5"
-                            aria-label={`Sequência de ${rhythm.current_streak} dias. Hoje: ${cappedPagesToday(rhythm)} páginas.`}
-                        >
-                            <svg
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="1.6"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                className="h-3 w-3"
-                                aria-hidden="true"
-                            >
-                                <path d="M12.2 3.2c.4 3.3-2.4 4.3-2.4 6.6 0 1.1.7 1.8 1.5 1.8 1.2 0 1.7-1.2 1.4-2.6 2.1 1.3 3.5 3.5 3.5 5.8A5.2 5.2 0 0 1 11 20a5.7 5.7 0 0 1-5.7-5.7c0-4 3.3-6.2 6.9-11.1Z" />
-                            </svg>
-                            {rhythm.current_streak} dias
-                        </span>
-                    )}
-                    <div
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--reader-sand)] bg-[var(--reader-sand)] text-[11px] font-bold text-[var(--reader-cocoa)]"
-                        aria-label={
-                            userName ? `Sessão de ${userName}` : 'Leitor'
-                        }
+                {rhythm !== null && rhythm.current_streak > 0 && (
+                    <span
+                        className="reader-streak reader-chip"
+                        aria-label={`Sequência de ${rhythm.current_streak} dias. Hoje: ${cappedPagesToday(rhythm)} páginas.`}
                     >
-                        {initials}
-                    </div>
-                </div>
+                        <FlameIcon className="h-5 w-5" />
+                        {rhythm.current_streak}
+                    </span>
+                )}
             </header>
 
-            <main className="relative min-h-0 flex-1">
-                {canRead ? (
-                    view === 'paged' ? (
-                        <>
-                            <PagedView
-                                pageNumber={currentPage}
-                                meta={meta}
-                                pageUrl={pageUrl(currentPage)}
-                                nextPageUrl={nextPageUrl}
-                                availableWidth={availableWidth}
-                                libraryUrl={libraryUrl}
-                                zoom={zoom}
-                                offset={offset}
-                                onZoomChange={handleZoomChange}
-                                onOffsetChange={setOffset}
-                                onSwipe={handleSwipe}
-                                reducedMotion={reducedMotion}
-                                notes={currentPageNotes}
-                                onOpenNote={openNote}
-                                selectionMode={
-                                    selection !== null || draft !== null
-                                }
-                                pageNoteCount={noteCounts[currentPage] ?? 0}
-                                onOpenPageNotes={
-                                    canUseNotes ? openNotes : undefined
-                                }
-                            />
-
-                            {zoom <= MIN_ZOOM &&
-                                selection === null &&
-                                draft === null && (
-                                    <>
-                                        {currentPage > 1 && (
-                                            <PageNavButton
-                                                side="left"
-                                                label="Página anterior"
-                                                onClick={() =>
-                                                    handleSwipe('prev')
-                                                }
-                                            />
-                                        )}
-                                        {canGoNext && (
-                                            <PageNavButton
-                                                side="right"
-                                                label="Página seguinte"
-                                                onClick={() =>
-                                                    handleSwipe('next')
-                                                }
-                                            />
-                                        )}
-                                    </>
-                                )}
-
-                            {bookEndNotice && atBookEnd && (
-                                <div className="absolute inset-x-0 bottom-3 z-30 flex justify-center px-3">
-                                    <BookEnd
-                                        pageCount={ebook.pageCount}
-                                        onRestart={() => {
-                                            setBookEndNotice(false);
-                                            goToPage(1);
-                                        }}
-                                        libraryUrl={libraryUrl}
-                                    />
-                                </div>
-                            )}
-
-                            {previewNotice && previewLimited && (
-                                <div className="absolute inset-x-0 bottom-3 z-30 flex justify-center px-3">
-                                    <AccessPanel
-                                        title="Pré-visualização terminada"
-                                        message={`Leu até à página ${maxAccessiblePage} de ${ebook.pageCount}. O acesso às restantes páginas não está disponível nesta versão.`}
-                                        onPrevious={() => {
-                                            setPreviewNotice(false);
-                                            goToPage(1);
-                                        }}
-                                        libraryUrl={libraryUrl}
-                                    />
-                                </div>
-                            )}
-                        </>
+            <main className="reader-stage">
+                <div
+                    className={`reader-page-area ${
+                        !canRead || showBookEnd || showPreviewEnd
+                            ? 'reader-page-area--state'
+                            : ''
+                    }`}
+                >
+                    {!canRead ? (
+                        <AccessPanel
+                            title={
+                                initialPage > maxAccessiblePage
+                                    ? 'Acesso não autorizado'
+                                    : 'Página indisponível'
+                            }
+                            message="Não tens acesso a esta página. Regressa à biblioteca ou revê as páginas de pré-visualização."
+                            onPrevious={
+                                maxAccessiblePage >= 1
+                                    ? () => goToPage(1)
+                                    : undefined
+                            }
+                            libraryUrl={libraryUrl}
+                        />
+                    ) : showBookEnd ? (
+                        <BookEnd
+                            pageCount={ebook.pageCount}
+                            onRestart={() => {
+                                setBookEndNotice(false);
+                                goToPage(1);
+                            }}
+                            libraryUrl={libraryUrl}
+                        />
+                    ) : showPreviewEnd ? (
+                        <PreviewEndCard
+                            maxAccessiblePage={maxAccessiblePage}
+                            pageCount={ebook.pageCount}
+                            purchaseUrl={purchaseUrl}
+                            onPrevious={() => {
+                                setPreviewNotice(false);
+                                goToPage(1);
+                            }}
+                            libraryUrl={libraryUrl}
+                        />
+                    ) : view === 'paged' ? (
+                        <PagedView
+                            pageNumber={currentPage}
+                            meta={meta}
+                            pageUrl={pageUrl(currentPage)}
+                            nextPageUrl={nextPageUrl}
+                            availableWidth={availableWidth}
+                            libraryUrl={libraryUrl}
+                            zoom={zoom}
+                            offset={offset}
+                            onZoomChange={handleZoomChange}
+                            onOffsetChange={setOffset}
+                            onSwipe={handleSwipe}
+                            reducedMotion={reducedMotion}
+                            notes={currentPageNotes}
+                            onOpenNote={openNote}
+                            selectionMode={selection !== null || draft !== null}
+                        />
                     ) : (
                         <ContinuousView
                             pages={displayPages}
@@ -981,44 +1141,47 @@ export default function Show({
                             notes={notes}
                             onOpenNote={openNote}
                             selectionMode={selection !== null || draft !== null}
-                            pageNoteCounts={noteCounts}
-                            onOpenPageNotes={
-                                canUseNotes ? openNotes : undefined
-                            }
+                            purchaseUrl={purchaseUrl}
                         />
-                    )
-                ) : (
-                    <div className="flex h-full items-center justify-center p-5">
-                        <AccessPanel
-                            title={
-                                initialPage > maxAccessiblePage
-                                    ? 'Acesso não autorizado'
-                                    : 'Página indisponível'
-                            }
-                            message="Não tem acesso a esta página. Regresse à biblioteca ou reveja as páginas de pré-visualização."
-                            onPrevious={
-                                maxAccessiblePage >= 1
-                                    ? () => goToPage(1)
-                                    : undefined
-                            }
-                            libraryUrl={libraryUrl}
-                        />
-                    </div>
-                )}
+                    )}
+
+                    {pageTurn !== null &&
+                        view === 'paged' &&
+                        !showBookEnd &&
+                        !showPreviewEnd &&
+                        canRead && (
+                            <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
+                                <span
+                                    key={pageTurn.key}
+                                    className={`reader-leaf reader-leaf--${pageTurn.direction}`}
+                                    style={{
+                                        width: availableWidth,
+                                        height: Math.round(
+                                            (availableWidth * meta.height) /
+                                                meta.width,
+                                        ),
+                                    }}
+                                    aria-hidden="true"
+                                    onAnimationEnd={() => setPageTurn(null)}
+                                />
+                            </div>
+                        )}
+                </div>
 
                 {canRead &&
                     !tipsDismissed &&
                     !tipsHidden &&
                     selection === null &&
                     draft === null &&
+                    viewingNote === null &&
                     !controlsOpen &&
                     !notesOpen && (
                         <div className="pointer-events-none absolute inset-x-0 top-3 z-30 flex justify-center px-3">
                             <aside
                                 aria-label="Dica do leitor"
-                                className="lm-enter pointer-events-auto flex max-w-lg items-start gap-3 rounded-2xl border border-[var(--reader-sand)] bg-[var(--reader-ivory)]/95 px-4 py-3 text-xs text-[var(--reader-ink)] shadow-md backdrop-blur"
+                                className="reader-tip lm-enter"
                             >
-                                <p className="leading-5">
+                                <p className="m-0 leading-5">
                                     {canUseNotes
                                         ? 'Vira as páginas com as setas do teclado, os botões ou a deslizar. Selecciona texto para guardar uma nota.'
                                         : 'Vira as páginas com os botões ou a deslizar. Usa as setas do teclado ← → para avançar e recuar.'}
@@ -1027,7 +1190,7 @@ export default function Show({
                                     type="button"
                                     onClick={dismissReaderTips}
                                     aria-label="Fechar dica do leitor"
-                                    className="lm-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--reader-cocoa)] hover:bg-[var(--reader-sand)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--reader-cocoa)]"
+                                    className="reader-tip__close"
                                 >
                                     <CloseIcon className="h-4 w-4" />
                                 </button>
@@ -1037,99 +1200,127 @@ export default function Show({
             </main>
 
             {canRead && (
-                <>
+                <footer className="reader-footer z-30">
                     <div
-                        className="h-[3px] w-full shrink-0 bg-[var(--reader-sand)]"
-                        role="progressbar"
-                        aria-label="Progresso de leitura"
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                        aria-valuenow={progressPercent}
+                        role="group"
+                        aria-label="Vista"
+                        className="reader-footer__views"
                     >
-                        <span
-                            className="lm-progress-fill block h-full bg-[var(--reader-cocoa)] transition-[width] duration-300 motion-reduce:transition-none"
-                            style={{ width: `${progressPercent}%` }}
-                        />
+                        <button
+                            type="button"
+                            className={`reader-footer__view ${
+                                view === 'paged' ? 'is-active' : ''
+                            }`}
+                            aria-label="Página a página"
+                            title="Página a página"
+                            aria-pressed={view === 'paged'}
+                            onClick={() => handleViewChange('paged')}
+                        >
+                            <PagesIcon className="h-5 w-5" />
+                        </button>
+                        <button
+                            type="button"
+                            className={`reader-footer__view ${
+                                view === 'continuous' ? 'is-active' : ''
+                            }`}
+                            aria-label="Contínua"
+                            title="Contínua"
+                            aria-pressed={view === 'continuous'}
+                            onClick={() => handleViewChange('continuous')}
+                        >
+                            <RowsIcon className="h-5 w-5" />
+                        </button>
                     </div>
 
-                    <footer className="reader-hud z-30 flex min-h-16 shrink-0 items-center justify-between gap-2 border-t px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-                        <div className="flex shrink-0 items-center gap-1">
-                            <ViewButton
-                                active={view === 'paged'}
-                                label="Página"
-                                icon={<BookOpenIcon className="h-4 w-4" />}
-                                onClick={() => handleViewChange('paged')}
-                            />
-                            <ViewButton
-                                active={view === 'continuous'}
-                                label="Contínua"
-                                icon={<RowsIcon className="h-4 w-4" />}
-                                onClick={() => handleViewChange('continuous')}
-                            />
-                        </div>
+                    <div className="reader-footer__center">
+                        <button
+                            type="button"
+                            onClick={() => handleSwipe('prev')}
+                            disabled={
+                                selection !== null ||
+                                draft !== null ||
+                                viewingNote !== null ||
+                                currentPage <= 1
+                            }
+                            className="reader-footer__arrow"
+                            aria-label="Página anterior"
+                            title="Página anterior"
+                        >
+                            <ChevronLeftIcon className="h-5 w-5" />
+                        </button>
 
-                        <div className="flex shrink-0 items-center gap-1">
-                            <button
-                                type="button"
-                                onClick={() => handleSwipe('prev')}
-                                disabled={
-                                    selection !== null ||
-                                    draft !== null ||
-                                    currentPage <= 1
-                                }
-                                className="inline-flex h-11 w-11 items-center justify-center rounded-full disabled:opacity-30"
-                                aria-label="Página anterior"
+                        <div className="reader-footer__progress">
+                            <div
+                                className="reader-footer__bar"
+                                role="progressbar"
+                                aria-label="Progresso de leitura"
+                                aria-valuemin={0}
+                                aria-valuemax={100}
+                                aria-valuenow={progressPercent}
                             >
-                                <ChevronLeftIcon className="h-5 w-5" />
-                            </button>
-                            <span className="font-reader-display min-w-20 text-center text-xs sm:text-sm">
-                                {progressPercent}% · {currentPage}/
-                                {ebook.pageCount}
+                                <div
+                                    className="reader-footer__fill"
+                                    style={{ width: `${progressPercent}%` }}
+                                />
+                            </div>
+                            <span className="reader-footer__position">
+                                {currentPage} de {ebook.pageCount}
                             </span>
-                            <button
-                                type="button"
-                                onClick={() => handleSwipe('next')}
-                                disabled={
-                                    selection !== null ||
-                                    draft !== null ||
-                                    !canGoNext
-                                }
-                                className="inline-flex h-11 w-11 items-center justify-center rounded-full disabled:opacity-30"
-                                aria-label="Página seguinte"
-                            >
-                                <ChevronRightIcon className="h-5 w-5" />
-                            </button>
                         </div>
 
-                        <div className="flex shrink-0 items-center gap-1">
-                            {canUseNotes && (
-                                <button
-                                    type="button"
-                                    onClick={openNotes}
-                                    className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-2 text-xs font-semibold"
-                                    aria-label={`Abrir notas do livro (${notes.length})`}
-                                >
-                                    <NoteIcon className="h-5 w-5" />
-                                    <span className="hidden sm:inline">
-                                        Notas
-                                    </span>
-                                </button>
-                            )}
+                        <button
+                            type="button"
+                            onClick={() => handleSwipe('next')}
+                            disabled={
+                                selection !== null ||
+                                draft !== null ||
+                                viewingNote !== null ||
+                                !canGoNext
+                            }
+                            className="reader-footer__arrow"
+                            aria-label="Página seguinte"
+                            title="Página seguinte"
+                        >
+                            <ChevronRightIcon className="h-5 w-5" />
+                        </button>
+                    </div>
+
+                    <div className="reader-footer__actions">
+                        {canUseNotes && (
                             <button
                                 type="button"
-                                onClick={() => setControlsOpen(true)}
-                                disabled={selection !== null || draft !== null}
-                                className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-2 text-xs font-semibold disabled:opacity-30"
-                                aria-label="Abrir controlos"
+                                onClick={openNotes}
+                                className="reader-footer__action"
+                                aria-label={`Notas do livro, ${notes.length}`}
+                                title={`Notas do livro, ${notes.length}`}
                             >
-                                <SlidersIcon className="h-5 w-5" />
-                                <span className="hidden sm:inline">
-                                    Controlos
-                                </span>
+                                <NoteIcon className="h-5 w-5" />
+                                {notes.length > 0 && (
+                                    <span
+                                        className="reader-footer__badge"
+                                        aria-hidden="true"
+                                    >
+                                        {notes.length}
+                                    </span>
+                                )}
                             </button>
-                        </div>
-                    </footer>
-                </>
+                        )}
+                        <button
+                            type="button"
+                            onClick={openControls}
+                            disabled={
+                                selection !== null ||
+                                draft !== null ||
+                                viewingNote !== null
+                            }
+                            className="reader-footer__action"
+                            aria-label="Controlos"
+                            title="Controlos"
+                        >
+                            <SlidersIcon className="h-5 w-5" />
+                        </button>
+                    </div>
+                </footer>
             )}
 
             {selection !== null && draft === null && canNote && (
@@ -1180,15 +1371,25 @@ export default function Show({
             )}
 
             <NoteEditor
+                key={
+                    draft === null
+                        ? 'closed'
+                        : `editor-${draft.note?.id ?? 'new'}`
+                }
                 open={draft !== null}
                 edit={draft !== null && draft.note !== null}
                 page={draft?.page ?? currentPage}
-                quote={draft?.quote ?? ''}
                 color={draft?.color ?? selectedColor}
                 body={draft?.body ?? ''}
                 saving={savingNote}
+                canSave={
+                    draft !== null &&
+                    (draft.quote !== '' || draft.body.trim() !== '')
+                }
                 error={noteError}
                 reducedMotion={reducedMotion}
+                desktopTop={cardPosition.desktopTop}
+                mobileTop={cardPosition.mobileTop}
                 onColor={(color) =>
                     setDraft((current) =>
                         current === null ? current : { ...current, color },
@@ -1202,27 +1403,34 @@ export default function Show({
                 onSave={() => {
                     void saveDraft();
                 }}
-                onDelete={() => {
-                    void deleteDraft();
-                }}
                 onClose={() => {
                     setDraft(null);
                     setNoteError(null);
                 }}
             />
 
+            <NoteViewCard
+                key={viewingNote === null ? 'closed' : `note-${viewingNote.id}`}
+                note={viewingNote}
+                reducedMotion={reducedMotion}
+                desktopTop={cardPosition.desktopTop}
+                mobileTop={cardPosition.mobileTop}
+                onClose={() => setViewingNote(null)}
+                onEdit={startEditNote}
+                onDelete={(note) => {
+                    void deleteNote(note);
+                }}
+            />
+
             <ReaderControls
                 open={controlsOpen}
                 onClose={() => setControlsOpen(false)}
-                view={view}
-                onViewChange={handleViewChange}
                 currentPage={currentPage}
                 pageCount={ebook.pageCount}
                 maxAccessiblePage={maxAccessiblePage}
                 onGoToPage={goToPage}
                 zoom={zoom}
                 onZoomChange={handleZoomChange}
-                libraryUrl={libraryUrl}
                 reducedMotion={reducedMotion}
             />
 
@@ -1230,12 +1438,10 @@ export default function Show({
                 <ReaderNotes
                     open={notesOpen}
                     onClose={closeNotes}
-                    ebook={ebook}
-                    currentPage={currentPage}
                     notes={notes}
-                    notesUrl={notesUrl}
-                    storeUrl={noteStoreUrl}
-                    onGoToPage={goToPage}
+                    currentPage={currentPage}
+                    onOpenNote={openNote}
+                    onNewPageNote={openNewPageNote}
                     reducedMotion={reducedMotion}
                 />
             )}
@@ -1276,60 +1482,4 @@ function cappedPagesToday(state: {
     }
 
     return `${state.pages_today} de ${state.pages_target}`;
-}
-
-function ViewButton({
-    active,
-    label,
-    icon,
-    onClick,
-}: {
-    active: boolean;
-    label: string;
-    icon: ReactNode;
-    onClick: () => void;
-}) {
-    return (
-        <button
-            type="button"
-            onClick={onClick}
-            aria-pressed={active}
-            aria-label={label}
-            className={`inline-flex h-11 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold ${
-                active
-                    ? 'bg-[var(--reader-cocoa)] text-[var(--reader-ivory)]'
-                    : 'text-[var(--reader-ink)]'
-            }`}
-        >
-            {icon}
-            <span className="hidden sm:inline">{label}</span>
-        </button>
-    );
-}
-
-function PageNavButton({
-    side,
-    label,
-    onClick,
-}: {
-    side: 'left' | 'right';
-    label: string;
-    onClick: () => void;
-}) {
-    return (
-        <button
-            type="button"
-            onClick={onClick}
-            aria-label={label}
-            className={`reader-hud absolute top-1/2 z-20 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border text-[var(--reader-cocoa)] shadow-sm ${
-                side === 'left' ? 'left-2' : 'right-2'
-            }`}
-        >
-            {side === 'left' ? (
-                <ChevronLeftIcon className="h-5 w-5" />
-            ) : (
-                <ChevronRightIcon className="h-5 w-5" />
-            )}
-        </button>
-    );
 }

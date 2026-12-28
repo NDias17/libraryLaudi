@@ -1,3 +1,4 @@
+import AuthIcon from '@/Components/Auth/AuthIcon';
 import PrimaryButton from '@/Components/PrimaryButton';
 import FormField from '@/Components/ui/FormField';
 import GuestLayout from '@/Layouts/GuestLayout';
@@ -27,10 +28,10 @@ export default function ResetPassword({
     };
 
     return (
-        <GuestLayout title="Redefinir palavra-passe">
-            <Head title="Redefinir palavra-passe" />
+        <GuestLayout variant="dialog" title="Definir nova palavra-passe">
+            <Head title="Definir nova palavra-passe" />
 
-            <form onSubmit={submit} className="space-y-5">
+            <form onSubmit={submit} className="flex flex-col gap-4">
                 <FormField
                     id="email"
                     label="Email"
@@ -67,8 +68,12 @@ export default function ResetPassword({
                     }
                 />
 
-                <PrimaryButton className="w-full" disabled={processing}>
-                    Redefinir palavra-passe
+                <PrimaryButton
+                    className="w-full gap-2 px-5"
+                    disabled={processing}
+                >
+                    <AuthIcon name="check" />
+                    Guardar palavra-passe
                 </PrimaryButton>
             </form>
         </GuestLayout>

@@ -28,8 +28,9 @@ final class PurchaseProofSubmitted extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Comprovativo submetido — '.$this->purchase->reference_code)
+            ->subject('Novo comprovativo para revisão')
             ->markdown('notifications.purchases.proof-submitted', [
+                'name' => (string) ($notifiable->name ?? ''),
                 'referenceCode' => $this->purchase->reference_code,
                 'ebookTitle' => $this->purchase->ebook->title,
                 'url' => PurchaseResource::getUrl('view', ['record' => $this->purchase]),

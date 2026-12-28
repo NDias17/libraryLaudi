@@ -1,6 +1,5 @@
 import { TextLayer } from 'pdfjs-dist';
 import { useEffect, useRef, useState } from 'react';
-import { NoteIcon } from './icons';
 import { NoteLayer } from './NoteLayer';
 import type { ReaderNote } from './notes';
 import { prefetchPage } from './pageCache';
@@ -18,8 +17,6 @@ interface PdfPageCanvasProps {
     zoom: number;
     notes: ReaderNote[];
     onOpenNote: (note: ReaderNote) => void;
-    pageNoteCount?: number;
-    onOpenPageNotes?: () => void;
 }
 
 export function PdfPageCanvas({
@@ -33,8 +30,6 @@ export function PdfPageCanvas({
     zoom,
     notes,
     onOpenNote,
-    pageNoteCount = 0,
-    onOpenPageNotes,
 }: PdfPageCanvasProps) {
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const textLayerRef = useRef<HTMLDivElement | null>(null);
@@ -170,8 +165,6 @@ export function PdfPageCanvas({
         return (
             <PageErrorCard
                 error={error}
-                width={placeholderWidth}
-                height={placeholderHeight}
                 onRetry={retry}
                 libraryUrl={libraryUrl}
             />
@@ -182,8 +175,6 @@ export function PdfPageCanvas({
         return (
             <PageErrorCard
                 error={{ kind: 'unknown', message: renderError }}
-                width={placeholderWidth}
-                height={placeholderHeight}
                 onRetry={retry}
                 libraryUrl={libraryUrl}
             />
@@ -217,20 +208,8 @@ export function PdfPageCanvas({
                 <NoteLayer notes={notes} zoom={zoom} onOpen={onOpenNote} />
             </div>
 
-            {pageNoteCount > 0 && onOpenPageNotes !== undefined && (
-                <button
-                    type="button"
-                    onClick={onOpenPageNotes}
-                    className="absolute top-2 right-2 z-10 inline-flex min-h-9 items-center gap-1 rounded-full border border-[var(--reader-cocoa)] bg-[var(--reader-ivory)]/95 px-2.5 text-[10px] font-semibold text-[var(--reader-cocoa)] shadow-sm"
-                    aria-label={`Nota${pageNoteCount > 1 ? ` (${pageNoteCount})` : ''}: abrir as notas desta página`}
-                >
-                    <NoteIcon className="h-3.5 w-3.5" />
-                    Nota{pageNoteCount > 1 ? ` (${pageNoteCount})` : ''}
-                </button>
-            )}
-
             {rendering && (
-                <div className="pointer-events-none absolute inset-0 bg-[var(--reader-sand)]">
+                <div className="pointer-events-none absolute inset-0">
                     <PageSkeleton
                         width={viewport.width}
                         height={viewport.height}

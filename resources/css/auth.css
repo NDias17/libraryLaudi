@@ -1,0 +1,98 @@
+/* Autenticação — composição dos artboards da ronda 1 (Entrada, Dialogos). */
+
+.lm-auth-icon {
+    display: inline-flex;
+    width: 56px;
+    height: 56px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20px 20px 20px 6px;
+    background: var(--color-pessego);
+    color: var(--color-ameixa);
+}
+
+.lm-auth-stripes {
+    height: 28px;
+    background: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.25) 0 4px,
+        transparent 4px 7px
+    );
+}
+
+.lm-auth-stripes > span {
+    display: block;
+    width: 40%;
+    height: 100%;
+    background: repeating-linear-gradient(
+        90deg,
+        var(--color-pessego) 0 4px,
+        transparent 4px 7px
+    );
+}
+
+.lm-auth-form .lm-input {
+    height: 48px;
+    min-height: 48px;
+    padding: 0 12px;
+    border: 2px solid var(--color-rubor);
+    border-radius: 12px;
+}
+
+.lm-auth-form .lm-input:focus {
+    border-color: var(--color-framboesa);
+    box-shadow: 0 0 0 3px rgba(194, 24, 91, 0.16);
+    outline: none;
+}
+
+.lm-auth-form .lm-checkbox {
+    width: 20px;
+    height: 20px;
+    flex: none;
+}
+
+.lm-auth-logout {
+    display: flex;
+    width: 100%;
+    min-height: 52px;
+    box-sizing: border-box;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px 0 8px;
+    border: 1.5px solid var(--color-framboesa);
+    border-radius: 18px 4px 18px 18px;
+    background: var(--color-rubor);
+    color: var(--color-ameixa);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.2;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    transition:
+        transform var(--lm-duration-press) ease-out,
+        filter var(--lm-duration-press) ease-out,
+        background-color 200ms ease-out;
+}
+
+.lm-auth-logout:hover {
+    color: var(--color-ameixa);
+    filter: brightness(0.97);
+}
+
+.lm-auth-logout:active {
+    transform: scale(0.97);
+}
+
+.lm-auth-logout-icon {
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 18px;
+    background: var(--color-framboesa);
+    color: var(--color-branco);
+}

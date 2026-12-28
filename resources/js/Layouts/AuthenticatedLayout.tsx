@@ -12,7 +12,7 @@ export default function Authenticated({ children }: PropsWithChildren) {
     const user = usePage().props.auth.user;
 
     return (
-        <div className="bg-suave text-ameixa min-h-dvh pb-(--lm-bottom-nav) [--lm-bottom-nav:calc(4.5rem+env(safe-area-inset-bottom))] lg:pl-72 lg:[--lm-bottom-nav:0px]">
+        <div className="bg-suave text-ameixa min-h-dvh pb-(--lm-bottom-nav) [--lm-bottom-nav:calc(4.5rem+env(safe-area-inset-bottom))] lg:pl-60 lg:[--lm-bottom-nav:0px]">
             <SkipLink />
             <FlashToast />
 
@@ -30,7 +30,7 @@ export default function Authenticated({ children }: PropsWithChildren) {
             <main
                 id="conteudo"
                 tabIndex={-1}
-                className="lm-enter-stagger mx-auto max-w-5xl space-y-8 px-5 py-8 outline-none sm:px-8 lg:px-10 lg:py-12"
+                className="lm-enter-stagger mx-auto max-w-5xl space-y-6 px-5 py-8 outline-none sm:px-8 lg:px-12 lg:py-10"
             >
                 {children}
             </main>

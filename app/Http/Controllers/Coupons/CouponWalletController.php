@@ -153,6 +153,11 @@ final class CouponWalletController extends Controller
                 ?->copy()
                 ->timezone('Africa/Luanda')
                 ->format('d/m/Y'),
+            'used_at' => $coupon->used_at?->toIso8601String(),
+            'used_at_label' => $coupon->used_at
+                ?->copy()
+                ->timezone('Africa/Luanda')
+                ->format('d/m/Y'),
             'purchase_url' => $coupon->purchase_id !== null
                 ? route('purchases.show', $coupon->purchase_id)
                 : null,

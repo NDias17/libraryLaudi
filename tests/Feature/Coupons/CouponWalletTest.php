@@ -34,7 +34,7 @@ class CouponWalletTest extends TestCase
             ->for(Ebook::factory()->published()->create(), 'ebook')
             ->create();
 
-        Coupon::factory()
+        $used = Coupon::factory()
             ->used()
             ->for($reader, 'user')
             ->for(Ebook::factory()->published()->create(), 'ebook')
@@ -76,6 +76,11 @@ class CouponWalletTest extends TestCase
                 ->where('wallet.available.0.id', $available->id)
                 ->where('wallet.reserved.0.id', $reserved->id)
                 ->where('wallet.history.0.id', $owned->id)
+                ->where('wallet.history.1.id', $used->id)
+                ->where(
+                    'wallet.history.1.used_at_label',
+                    $used->used_at?->copy()->timezone('Africa/Luanda')->format('d/m/Y'),
+                )
                 ->where('wallet.available.0.state_label', 'Disponível')
                 ->where('wallet.reserved.0.state_label', 'Reservado')
                 ->where('wallet.history.0.state_label', 'Já tens este Ebook')

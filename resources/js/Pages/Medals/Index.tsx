@@ -1,9 +1,4 @@
-import Breadcrumbs from '@/Components/Breadcrumbs';
-import MedalIcon from '@/Components/Reading/MedalIcon';
-import ReadingProgressBar from '@/Components/Reading/ReadingProgressBar';
-import Badge from '@/Components/ui/Badge';
 import EmptyState from '@/Components/ui/EmptyState';
-import PageHeader from '@/Components/ui/PageHeader';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import type { PageProps } from '@/types';
 import type { RhythmMedal, RhythmState } from '@/types/reading';
@@ -13,6 +8,19 @@ type MedalsProps = PageProps<{
     rhythm: RhythmState;
     library_url: string;
 }>;
+
+const MEDAL_ORDER = [
+    'streak_5',
+    'streak_10',
+    'streak_20',
+    'streak_30',
+    'streak_60',
+    'streak_100',
+    'volume_first_page',
+    'volume_first_book',
+    'volume_100_pages',
+    'volume_500_pages',
+];
 
 function earnedDate(value: string | null): string | null {
     if (value === null) {
@@ -25,137 +33,124 @@ function earnedDate(value: string | null): string | null {
     }).format(new Date(value));
 }
 
-function medalStatus(medal: RhythmMedal): string {
+function medalStatus(medal: RhythmMedal, isNext: boolean): string {
     if (medal.earned) {
         const acquired = earnedDate(medal.earned_at);
 
         return acquired !== null ? `Ganha a ${acquired}` : 'Conquistada';
     }
 
-    if (medal.target === null) {
-        return 'Ainda por conquistar';
+    if (isNext) {
+        if (medal.target !== null) {
+            return `A seguir: ${medal.current} de ${medal.target}`;
+        }
+
+        return 'A seguir';
     }
 
-    return `${medal.current} de ${medal.target} ${medal.type === 'sequencia' ? 'dias' : 'páginas'}`;
+    return 'Por conquistar';
+}
+
+function orderMedals(medals: RhythmMedal[]): RhythmMedal[] {
+    return [...medals].sort((left, right) => {
+        const leftIndex = MEDAL_ORDER.indexOf(left.code);
+        const rightIndex = MEDAL_ORDER.indexOf(right.code);
+
+        return (
+            (leftIndex === -1 ? MEDAL_ORDER.length : leftIndex) -
+            (rightIndex === -1 ? MEDAL_ORDER.length : rightIndex)
+        );
+    });
 }
 
 function MedalCard({ medal, isNext }: { medal: RhythmMedal; isNext: boolean }) {
     return (
         <li
-            className={`rounded-card flex flex-col items-center border-2 px-3 py-5 text-center ${
-                medal.earned
-                    ? 'border-rubor bg-rubor'
-                    : isNext
-                      ? 'border-framboesa bg-white'
-                      : 'border-linha bg-white'
+            className={`rounded-card flex flex-col items-center gap-1.5 p-3.5 text-center ${
+                medal.earned ? 'bg-pessego' : 'bg-rubor'
             }`}
         >
             <span
-                className={`flex h-16 w-16 items-center justify-center rounded-full ${
+                className={`flex h-14 w-14 items-center justify-center rounded-full ${
                     medal.earned
                         ? 'bg-framboesa text-white'
-                        : 'border-secundario text-secundario border-2 border-dashed'
+                        : 'text-secundario bg-white'
                 }`}
             >
-                <MedalIcon icon={medal.icon} className="h-7 w-7" />
+                <MedalGlyph
+                    sequence={medal.type === 'sequencia'}
+                    className="h-[18px] w-[18px]"
+                />
             </span>
-            <h2 className="font-display mt-3 leading-5 font-bold">
+            <strong className="text-sm leading-5 font-bold break-words">
                 {medal.name}
-            </h2>
-            <p className="lm-muted mt-1 text-sm">{medalStatus(medal)}</p>
-            {isNext && (
-                <Badge tone="accent" className="mt-2">
-                    A seguir
-                </Badge>
-            )}
-            {!medal.earned && medal.target !== null && (
-                <div className="mt-auto w-full pt-4">
-                    <ReadingProgressBar
-                        value={medal.current}
-                        max={medal.target}
-                        label={`Progresso para ${medal.name}`}
-                    />
-                </div>
-            )}
+            </strong>
+            <span className="text-[13px] leading-[1.45] break-words">
+                {medalStatus(medal, isNext)}
+            </span>
         </li>
     );
 }
 
-export default function Index({ library_url, rhythm }: MedalsProps) {
-    const nextMedal = rhythm.medals.find((medal) => !medal.earned);
-    const summary = [
-        {
-            label: 'Dias seguidos',
-            value:
-                rhythm.current_streak > 0 ? String(rhythm.current_streak) : '—',
-        },
-        { label: 'Maior sequência', value: String(rhythm.longest_streak) },
-        { label: 'Páginas lidas', value: String(rhythm.total_pages) },
-        {
-            label: 'Folga',
-            value:
-                rhythm.current_streak === 0
-                    ? 'Guardada'
-                    : rhythm.grace.available
-                      ? 'Disponível'
-                      : 'Usada',
-        },
-    ];
+function MedalGlyph({
+    sequence,
+    className = '',
+}: {
+    sequence: boolean;
+    className?: string;
+}) {
+    return (
+        <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className={`flex-none ${className}`}
+        >
+            {sequence ? (
+                <path d="M12 3c1 4 6 5 6 10a6 6 0 01-12 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3 0-6 2-9z" />
+            ) : (
+                <path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v13" />
+            )}
+        </svg>
+    );
+}
 
+export default function Index({ rhythm }: MedalsProps) {
+    const medals = orderMedals(rhythm.medals);
+    const nextMedal = medals.find((medal) => !medal.earned);
     return (
         <AuthenticatedLayout>
             <Head title="As minhas medalhas" />
 
-            <Breadcrumbs
-                items={[
-                    { label: 'A minha conta', href: route('dashboard') },
-                    { label: 'A minha biblioteca', href: library_url },
-                    { label: 'As minhas medalhas' },
-                ]}
-            />
+            <div className="flex flex-col gap-5">
+                <h1 className="lm-title-page">As minhas medalhas</h1>
 
-            <PageHeader
-                eyebrow="A minha leitura"
-                title="As minhas medalhas"
-                description="As medalhas ficam guardadas para sempre. As bloqueadas mostram o que falta para a próxima conquista."
-                aside={
-                    <Badge>
-                        {rhythm.earned_count} de {rhythm.total_medals}
-                    </Badge>
-                }
-            />
-
-            <dl
-                aria-label="Resumo do ritmo"
-                className="bg-ameixa rounded-card-lg grid grid-cols-2 gap-5 p-6 text-white sm:grid-cols-4 sm:p-7"
-            >
-                {summary.map((item) => (
-                    <div key={item.label} className="flex flex-col-reverse">
-                        <dt className="text-sm text-white/80">{item.label}</dt>
-                        <dd className="font-display text-2xl font-bold">
-                            {item.value}
-                        </dd>
-                    </div>
-                ))}
-            </dl>
-
-            {rhythm.medals.length === 0 ? (
-                <EmptyState
-                    icon={<MedalIcon icon="award" className="h-6 w-6" />}
-                    title="Ainda sem medalhas"
-                    description="As medalhas aparecem aqui à medida que lês."
-                />
-            ) : (
-                <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-5">
-                    {rhythm.medals.map((medal) => (
-                        <MedalCard
-                            key={medal.code}
-                            medal={medal}
-                            isNext={medal === nextMedal}
-                        />
-                    ))}
-                </ul>
-            )}
+                {medals.length === 0 ? (
+                    <EmptyState
+                        icon={
+                            <MedalGlyph sequence={false} className="h-6 w-6" />
+                        }
+                        title="Ainda sem medalhas"
+                        description="As medalhas aparecem aqui à medida que lês."
+                    />
+                ) : (
+                    <ul className="grid grid-cols-2 items-start gap-3.5 sm:grid-cols-3 lg:grid-cols-5">
+                        {medals.map((medal) => (
+                            <MedalCard
+                                key={medal.code}
+                                medal={medal}
+                                isNext={medal === nextMedal}
+                            />
+                        ))}
+                    </ul>
+                )}
+            </div>
         </AuthenticatedLayout>
     );
 }

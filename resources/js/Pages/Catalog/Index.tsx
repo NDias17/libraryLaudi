@@ -109,18 +109,10 @@ export default function Index({
         >
             <Seo seo={seo} />
 
-            <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-5 pt-8 pb-10 md:px-10 md:pt-10 md:pb-12">
-                <div className="flex flex-wrap items-baseline justify-between gap-3">
-                    <h1 className="font-display text-ameixa m-0 text-[30px] leading-[1.1] font-bold tracking-[-0.01em] md:text-[40px]">
-                        Biblioteca
-                    </h1>
-                    {ebooks.data.length > 0 && (
-                        <span className="text-secundario text-sm">
-                            {ebooks.total}{' '}
-                            {ebooks.total === 1 ? 'livro' : 'livros'}
-                        </span>
-                    )}
-                </div>
+            <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-5 py-8 md:px-10">
+                <h1 className="font-display text-ameixa m-0 text-[30px] leading-[1.1] font-bold tracking-[-0.01em] md:text-[40px]">
+                    Biblioteca
+                </h1>
 
                 {ebooks.data.length === 0 ? (
                     <div className="bg-rubor text-ameixa flex flex-col items-center gap-3 rounded-[28px] px-6 py-12 text-center">
@@ -172,7 +164,7 @@ export default function Index({
                                 </strong>
                                 <Link
                                     href={ebook.url}
-                                    className="text-framboesa hover:text-ameixa lm-press inline-flex min-h-11 items-center gap-2 font-bold"
+                                    className="text-framboesa hover:text-ameixa lm-press inline-flex min-h-11 items-center gap-2 font-bold underline underline-offset-4"
                                 >
                                     <EyeIcon />
                                     Ver livro

@@ -1,7 +1,7 @@
 @component('mail::message')
 # Compra criada
 
-Olá, {{ $name }}!
+Olá, {{ $name }}.
 
 Recebemos a tua compra do Ebook **{{ $ebookTitle }}**.
 
@@ -16,5 +16,5 @@ Ver a compra
 @endcomponent
 
 Obrigado,<br>
-{{ config('app.name') }}
+Laudi Maison
 @endcomponent

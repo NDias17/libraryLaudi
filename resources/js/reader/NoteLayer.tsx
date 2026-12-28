@@ -34,12 +34,13 @@ export function NoteLayer({ notes, zoom, onOpen }: NoteLayerProps) {
                     return null;
                 }
 
-                const text = note.selected_text ?? 'Nota da página';
-                const left = Math.min(
-                    0.98,
-                    Math.max(0.02, last.x + last.width),
+                const text =
+                    note.selected_text ?? note.body ?? `página ${note.page}`;
+                const left = Math.min(1, Math.max(0.02, last.x + last.width));
+                const top = Math.max(
+                    0.02,
+                    Math.min(0.98, last.y + last.height / 2),
                 );
-                const top = Math.max(0.03, last.y);
 
                 return (
                     <button
@@ -50,13 +51,13 @@ export function NoteLayer({ notes, zoom, onOpen }: NoteLayerProps) {
                         style={{
                             left: `${left * 100}%`,
                             top: `${top * 100}%`,
-                            transform: `translate(-50%, -100%) scale(${1 / zoom})`,
-                            transformOrigin: 'bottom center',
+                            transform: `translate(2px, -50%) scale(${1 / zoom})`,
+                            transformOrigin: 'left center',
                         }}
                         onClick={() => onOpen(note)}
                         aria-label={`Abrir nota ${noteColorLabel(note.color)}: ${text}`}
                     >
-                        <NoteIcon className="h-3.5 w-3.5" />
+                        <NoteIcon className="h-5 w-5" />
                     </button>
                 );
             })}

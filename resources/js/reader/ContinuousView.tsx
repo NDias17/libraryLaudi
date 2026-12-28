@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReaderNote } from './notes';
 import { PdfPageCanvas } from './PdfPageCanvas';
-import { AccessPanel, BookEnd, PageSkeleton } from './ReaderStates';
+import { BookEnd, PageSkeleton, PreviewEndCard } from './ReaderStates';
 import type { ReaderPageMeta } from './types';
 import { ZoomablePage } from './ZoomablePage';
 
@@ -22,8 +22,6 @@ interface ContinuousPageProps {
     notes: ReaderNote[];
     onOpenNote: (note: ReaderNote) => void;
     selectionMode: boolean;
-    noteCount: number;
-    onOpenPageNotes?: () => void;
 }
 
 function ContinuousPage({
@@ -43,8 +41,6 @@ function ContinuousPage({
     notes,
     onOpenNote,
     selectionMode,
-    noteCount,
-    onOpenPageNotes,
 }: ContinuousPageProps) {
     const containerRef = useRef<HTMLDivElement | null>(null);
     const [visible, setVisible] = useState(false);
@@ -132,8 +128,6 @@ function ContinuousPage({
                         zoom={isCurrent ? zoom : 1}
                         notes={notes}
                         onOpenNote={onOpenNote}
-                        pageNoteCount={noteCount}
-                        onOpenPageNotes={onOpenPageNotes}
                     />
                 </ZoomablePage>
             ) : (
@@ -165,8 +159,7 @@ interface ContinuousViewProps {
     notes: ReaderNote[];
     onOpenNote: (note: ReaderNote) => void;
     selectionMode: boolean;
-    pageNoteCounts: Record<number, number>;
-    onOpenPageNotes?: () => void;
+    purchaseUrl: string;
 }
 
 export function ContinuousView({
@@ -187,8 +180,7 @@ export function ContinuousView({
     notes,
     onOpenNote,
     selectionMode,
-    pageNoteCounts,
-    onOpenPageNotes,
+    purchaseUrl,
 }: ContinuousViewProps) {
     const scrollRef = useRef<HTMLDivElement | null>(null);
     const initialPageRef = useRef(currentPage);
@@ -226,7 +218,7 @@ export function ContinuousView({
             className="h-full overflow-x-hidden overflow-y-auto"
         >
             <div
-                className="mx-auto flex flex-col items-center gap-6 px-0 py-4 pb-10"
+                className="mx-auto flex flex-col items-center gap-3 px-0 pt-0 pb-3"
                 style={{ width: availableWidth }}
             >
                 {accessiblePages.map((meta) => (
@@ -254,8 +246,6 @@ export function ContinuousView({
                         )}
                         onOpenNote={onOpenNote}
                         selectionMode={selectionMode}
-                        noteCount={pageNoteCounts[meta.number] ?? 0}
-                        onOpenPageNotes={onOpenPageNotes}
                     />
                 ))}
 
@@ -266,9 +256,10 @@ export function ContinuousView({
                         libraryUrl={libraryUrl}
                     />
                 ) : (
-                    <AccessPanel
-                        title="Pré-visualização terminada"
-                        message={`Leu até à página ${maxAccessiblePage} de ${pageCount}. O acesso às restantes páginas não está disponível nesta versão.`}
+                    <PreviewEndCard
+                        maxAccessiblePage={maxAccessiblePage}
+                        pageCount={pageCount}
+                        purchaseUrl={purchaseUrl}
                         onPrevious={() => onGoToPage(1)}
                         libraryUrl={libraryUrl}
                     />

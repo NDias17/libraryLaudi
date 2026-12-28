@@ -11,8 +11,10 @@ use App\Policies\ApprovedPurchasePolicy;
 use App\Services\Purchases\FilamentPurchaseReviewNotifier;
 use App\Services\Ssr\CachedHttpGateway;
 use Filament\Auth\Http\Responses\Contracts\LogoutResponse as FilamentLogoutResponseContract;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
@@ -40,6 +42,20 @@ class AppServiceProvider extends ServiceProvider
         Vite::prefetch(concurrency: 3);
 
         ReadingProgress::observe(ReadingProgressObserver::class);
+
+        ResetPassword::toMailUsing(function (object $notifiable, string $token): MailMessage {
+            $url = url(route('password.reset', [
+                'token' => $token,
+                'email' => $notifiable->getEmailForPasswordReset(),
+            ], false));
+
+            return (new MailMessage)
+                ->subject('Redefine a tua palavra-passe')
+                ->markdown('notifications.auth.reset-password', [
+                    'name' => (string) ($notifiable->name ?? ''),
+                    'url' => $url,
+                ]);
+        });
 
         RateLimiter::for('leitor-pagina', fn (Request $request): Limit => Limit::perMinute(60)
             ->by($request->user()?->id ?: $request->ip()));

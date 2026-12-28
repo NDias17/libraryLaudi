@@ -1,16 +1,16 @@
 @component('mail::message')
 # Compra aprovada
 
-Olá, {{ $name }}!
+Olá, {{ $name }}.
 
-A tua compra do Ebook **{{ $ebookTitle }}** foi aprovada. Já podes ler o livro na tua biblioteca.
+A compra de **{{ $ebookTitle }}** foi aprovada.
 
-**Código de referência:** {{ $referenceCode }}
+Já podes ler o livro.
 
 @component('mail::button', ['url' => $url])
 Ver a compra
 @endcomponent
 
 Obrigado,<br>
-{{ config('app.name') }}
+Laudi Maison
 @endcomponent

@@ -1,0 +1,367 @@
+{
+    "issue": 226,
+    "total": 72,
+    "falhas": 0,
+    "resultados": [
+        {
+            "name": "desktop: sem overflow horizontal em /login",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: axe AA em /login",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: sem overflow horizontal em /register",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: axe AA em /register",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: sem overflow horizontal em /forgot-password",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: axe AA em /forgot-password",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: sem overflow horizontal em /",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: axe AA em /",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: sem overflow horizontal em /biblioteca",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: axe AA em /biblioteca",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: sem overflow horizontal em /biblioteca/omnis-rerum",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: axe AA em /biblioteca/omnis-rerum",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: sem overflow horizontal em /termos",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: axe AA em /termos",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: sem overflow horizontal em /privacidade",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: axe AA em /privacidade",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: sem overflow horizontal no 404",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: sem overflow horizontal em /dashboard",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: axe AA em /dashboard",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: sem overflow horizontal em /minha-biblioteca",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: axe AA em /minha-biblioteca",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: sem overflow horizontal em /notas",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: axe AA em /notas",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: sem overflow horizontal em /cupoes",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: axe AA em /cupoes",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: sem overflow horizontal em /biblioteca/medalhas",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: axe AA em /biblioteca/medalhas",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: sem overflow horizontal em /profile",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: axe AA em /profile",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: filtro de cor das notas",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: modais de editar e apagar nota",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: copiar código de cupão",
+            "ok": true,
+            "detail": "Copiado"
+        },
+        {
+            "name": "desktop: estados de cupão (disponível, reservado, expirado)",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: separadores da biblioteca",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: modal de eliminar conta",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "desktop: sem erros de JavaScript",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: sem overflow horizontal em /login",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: axe AA em /login",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: sem overflow horizontal em /register",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: axe AA em /register",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: sem overflow horizontal em /forgot-password",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: axe AA em /forgot-password",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: sem overflow horizontal em /",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: axe AA em /",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: sem overflow horizontal em /biblioteca",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: axe AA em /biblioteca",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: sem overflow horizontal em /biblioteca/omnis-rerum",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: axe AA em /biblioteca/omnis-rerum",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: sem overflow horizontal em /termos",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: axe AA em /termos",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: sem overflow horizontal em /privacidade",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: axe AA em /privacidade",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: sem overflow horizontal no 404",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: sem overflow horizontal em /dashboard",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: axe AA em /dashboard",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: sem overflow horizontal em /minha-biblioteca",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: axe AA em /minha-biblioteca",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: sem overflow horizontal em /notas",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: axe AA em /notas",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: sem overflow horizontal em /cupoes",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: axe AA em /cupoes",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: sem overflow horizontal em /biblioteca/medalhas",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: axe AA em /biblioteca/medalhas",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: sem overflow horizontal em /profile",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: axe AA em /profile",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: filtro de cor das notas",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: modais de editar e apagar nota",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: copiar código de cupão",
+            "ok": true,
+            "detail": "Copiado"
+        },
+        {
+            "name": "mobile: estados de cupão (disponível, reservado, expirado)",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: separadores da biblioteca",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: modal de eliminar conta",
+            "ok": true,
+            "detail": ""
+        },
+        {
+            "name": "mobile: sem erros de JavaScript",
+            "ok": true,
+            "detail": ""
+        }
+    ]
+}
