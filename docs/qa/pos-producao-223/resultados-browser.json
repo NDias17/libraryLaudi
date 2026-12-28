@@ -1,0 +1,297 @@
+{
+    "gerado_em": "2026-12-27T09:28:02.482Z",
+    "resultado": "9/9 PASS",
+    "resultados": [
+        {
+            "name": "landing 390×844: hero sem eyebrow/trust line e paleta visível",
+            "status": "PASS",
+            "detail": "paleta termina em 775/844px"
+        },
+        {
+            "name": "menu mobile cobre a viewport, tem X, links grandes sublinhados e fade in/out",
+            "status": "PASS",
+            "detail": "fade-out 0.11, links 33.1px"
+        },
+        {
+            "name": "landing 375×812: hero sem eyebrow/trust line e paleta visível",
+            "status": "PASS",
+            "detail": "paleta termina em 775/812px"
+        },
+        {
+            "name": "hero tem fades escalonados subtis e movimento contínuo suave",
+            "status": "PASS",
+            "detail": "delays 0.07s/0.14s/0.21s/0.28s/0.36s/0.43s; smear 14s, livro 6.5s, halo 9s"
+        },
+        {
+            "name": "painel abre em claro por omissão e o toggle de tema é visível e persiste",
+            "status": "PASS",
+            "detail": "toggle 44px, claro → escuro → claro"
+        },
+        {
+            "name": "notificações desktop: X visível, clique fora, Escape, voltar nativo e sem sobreposição",
+            "status": "PASS",
+            "detail": "X 44×44, back fecha sem sair de /painel"
+        },
+        {
+            "name": "notificações mobile: drawer com faixa clicável, X, back nativo e Escape",
+            "status": "PASS",
+            "detail": "drawer 350px com faixa 40px"
+        },
+        {
+            "name": "marca mobile do painel conduz à landing",
+            "status": "PASS",
+            "detail": "logo mobile → /"
+        },
+        {
+            "name": "logout e marca conduzem à landing a partir do painel e do login",
+            "status": "PASS",
+            "detail": "logout → /, logo login/sidebar → /"
+        }
+    ],
+    "capturas": [
+        "01-landing-mobile-hero.png",
+        "02-menu-mobile-aberto.png",
+        "03-hero-movimento.png",
+        "04-login-claro.png",
+        "05-painel-claro-com-toggle.png",
+        "06-painel-escuro-toggle.png",
+        "07-notificacoes-desktop.png",
+        "08-notificacoes-mobile.png",
+        "09-logout-landing.png"
+    ],
+    "medicoes": {
+        "landing-390": {
+            "hasEyebrow": false,
+            "hasTrust": false,
+            "paletteRect": {
+                "x": 16,
+                "y": 688.78125,
+                "width": 358,
+                "height": 85.75,
+                "top": 688.78125,
+                "right": 374,
+                "bottom": 774.53125,
+                "left": 16
+            },
+            "viewportHeight": 844,
+            "scrollY": 0,
+            "scrollWidth": 390,
+            "viewportWidth": 390
+        },
+        "menu-mobile": {
+            "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 390,
+                "height": 844,
+                "top": 0,
+                "right": 390,
+                "bottom": 844,
+                "left": 0
+            },
+            "viewport": {
+                "width": 390,
+                "height": 844
+            },
+            "opacity": "1",
+            "visibility": "visible",
+            "bodyOverflow": "hidden",
+            "closeRect": {
+                "x": 326,
+                "y": 13.5,
+                "width": 44,
+                "height": 44,
+                "top": 13.5,
+                "right": 370,
+                "bottom": 57.5,
+                "left": 326
+            },
+            "closeDisplay": "flex",
+            "links": [
+                {
+                    "text": "Biblioteca",
+                    "fontSize": 33.15,
+                    "decoration": "underline",
+                    "offset": 5.304
+                },
+                {
+                    "text": "Como funciona",
+                    "fontSize": 33.15,
+                    "decoration": "underline",
+                    "offset": 5.304
+                },
+                {
+                    "text": "Contacto",
+                    "fontSize": 33.15,
+                    "decoration": "underline",
+                    "offset": 5.304
+                }
+            ]
+        },
+        "landing-375": {
+            "hasEyebrow": false,
+            "hasTrust": false,
+            "paletteRect": {
+                "x": 16,
+                "y": 688.78125,
+                "width": 343,
+                "height": 85.75,
+                "top": 688.78125,
+                "right": 359,
+                "bottom": 774.53125,
+                "left": 16
+            },
+            "viewportHeight": 812,
+            "scrollY": 0,
+            "scrollWidth": 375,
+            "viewportWidth": 375
+        },
+        "hero-motion": {
+            "entries": [
+                {
+                    "tag": "h1",
+                    "name": "lm-hero-reveal",
+                    "delay": 0.07,
+                    "duration": 0.76
+                },
+                {
+                    "tag": "p",
+                    "name": "lm-hero-soft",
+                    "delay": 0.14,
+                    "duration": 0.66
+                },
+                {
+                    "tag": "div",
+                    "name": "lm-hero-reveal",
+                    "delay": 0.21,
+                    "duration": 0.76
+                },
+                {
+                    "tag": "a",
+                    "name": "lm-hero-soft",
+                    "delay": 0.28,
+                    "duration": 0.66
+                },
+                {
+                    "tag": "nav",
+                    "name": "lm-hero-soft",
+                    "delay": 0.36,
+                    "duration": 0.66
+                },
+                {
+                    "tag": "span",
+                    "name": "lm-hero-soft",
+                    "delay": 0.43,
+                    "duration": 0.66
+                }
+            ],
+            "smear": {
+                "name": "lm-smear, lm-hero-smear-drift",
+                "duration": "0.9s, 14s",
+                "iteration": "1, infinite"
+            },
+            "book": {
+                "name": "lm-float",
+                "duration": "6.5s",
+                "iteration": "infinite"
+            },
+            "halo": {
+                "name": "lm-hero-art, lm-hero-halo",
+                "duration": "0.82s, 9s",
+                "iteration": "1, infinite"
+            }
+        },
+        "panel-light": {
+            "dark": false,
+            "bodyBg": "rgb(246, 242, 245)",
+            "toggle": {
+                "display": "flex",
+                "width": 44,
+                "label": "Usar tema escuro"
+            },
+            "bellWidth": 44
+        },
+        "notif-desktop": {
+            "text": "Notificações\n1\nMarcar tudo como lido\nLimpar\nUnread notification\nCompra por validar\nhá 28 minutos\nA compra LM-PAINEL001 aguarda validação.",
+            "window": {
+                "x": 992,
+                "y": 0,
+                "width": 448,
+                "height": 900,
+                "top": 0,
+                "right": 1440,
+                "bottom": 900,
+                "left": 992
+            },
+            "viewportWidth": 1440,
+            "close": {
+                "display": "flex",
+                "width": 44,
+                "height": 44,
+                "label": "Fechar"
+            },
+            "overlaps": false,
+            "state": {
+                "alpine": {
+                    "action": {
+                        "value": null
+                    },
+                    "actionArguments": {
+                        "value": null
+                    },
+                    "actionContext": {
+                        "value": null
+                    },
+                    "tableAction": {
+                        "value": null
+                    },
+                    "tableActionRecord": {
+                        "value": null
+                    },
+                    "tableActionArguments": {
+                        "value": null
+                    },
+                    "actionComponent": {
+                        "value": null
+                    },
+                    "database-notifications-page": {
+                        "value": 1
+                    }
+                },
+                "laudiPanelModal": "database-notifications"
+            }
+        },
+        "notif-mobile": {
+            "window": {
+                "x": 40,
+                "y": 0,
+                "width": 350,
+                "height": 844,
+                "top": 0,
+                "right": 390,
+                "bottom": 844,
+                "left": 40
+            },
+            "close": {
+                "display": "flex",
+                "rect": {
+                    "x": 336,
+                    "y": 11,
+                    "width": 44,
+                    "height": 44,
+                    "top": 11,
+                    "right": 380,
+                    "bottom": 55,
+                    "left": 336
+                },
+                "label": "Fechar"
+            },
+            "overlayPointerEvents": "auto",
+            "viewport": {
+                "width": 390,
+                "height": 844
+            },
+            "scrollWidth": 390
+        }
+    }
+}

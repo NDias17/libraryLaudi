@@ -14,7 +14,7 @@ on:
         type: number
   schedule:
     # Reconciliação periódica para recuperar eventos falhados/coalescidos.
-    - cron: '0 */6 * * *'
+    - cron: '0 6 * * *'
 
 permissions:
   contents: read

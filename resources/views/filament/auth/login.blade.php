@@ -1,21 +1,29 @@
 <div class="laudi-login-page">
     <div class="laudi-login">
-        <aside class="laudi-login-hero" aria-hidden="true">
-            <div class="laudi-login-hero-brand">
+        <aside class="laudi-login-hero">
+            <a
+                href="{{ url('/') }}"
+                class="laudi-login-hero-brand laudi-brand-link"
+                aria-label="Ir para a página inicial da Laudi Maison"
+            >
                 @include('filament.brand-logo')
-            </div>
+            </a>
 
             <p class="laudi-login-hero-tagline">Beleza que se lê, página a página.</p>
 
-            <div class="laudi-login-progress">
+            <div class="laudi-login-progress" aria-hidden="true">
                 <span></span>
             </div>
         </aside>
 
         <main class="laudi-login-main">
-            <div class="laudi-login-mobile-brand">
+            <a
+                href="{{ url('/') }}"
+                class="laudi-login-mobile-brand laudi-brand-link"
+                aria-label="Ir para a página inicial da Laudi Maison"
+            >
                 @include('filament.brand-logo')
-            </div>
+            </a>
 
             <div class="laudi-login-box">
                 <span class="laudi-login-icon" aria-hidden="true">

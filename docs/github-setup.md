@@ -52,13 +52,13 @@ gh api --method PATCH repos/NDias17/libraryLaudi \
 
 ## 3. Protecção de `dev` e `prod`
 
-Os nomes das verificações têm de coincidir exactamente com os nomes dos jobs do CI:
+Os nomes das verificações têm de coincidir exactamente com os nomes dos jobs dos workflows `CI` e `PR`:
 
 - `PHP · qualidade e testes`
 - `Frontend · lint e build`
-- `PR · título convencional`
-- `PR · ramo de destino`
-- `Segurança · segredos`
+- `PR · título e destino`
+
+O Gitleaks corre como último passo de `PHP · qualidade e testes`.
 
 Aplicar a `dev`:
 
@@ -71,9 +71,7 @@ gh api --method PUT repos/NDias17/libraryLaudi/branches/dev/protection \
     "contexts": [
       "PHP · qualidade e testes",
       "Frontend · lint e build",
-      "PR · título convencional",
-      "PR · ramo de destino",
-      "Segurança · segredos"
+      "PR · título e destino"
     ]
   },
   "enforce_admins": true,
@@ -101,9 +99,7 @@ gh api --method PUT repos/NDias17/libraryLaudi/branches/prod/protection \
     "contexts": [
       "PHP · qualidade e testes",
       "Frontend · lint e build",
-      "PR · título convencional",
-      "PR · ramo de destino",
-      "Segurança · segredos"
+      "PR · título e destino"
     ]
   },
   "enforce_admins": true,
