@@ -197,6 +197,13 @@ class SiteContentSettings extends Page
                 ])
                 ->disabled($disabled),
 
+            'email' => TextInput::make($field)
+                ->label($label)
+                ->helperText($help)
+                ->email()
+                ->maxLength(255)
+                ->disabled($disabled),
+
             'image' => FileUpload::make($field)
                 ->label($label)
                 ->helperText($help)

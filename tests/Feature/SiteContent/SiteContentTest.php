@@ -173,6 +173,7 @@ class SiteContentTest extends TestCase
             'landing.books.prices_validated',
             'landing.sample.body',
             'landing.faq.items',
+            'landing.contact.email',
             'landing.contact.whatsapp_number',
             'landing.final_cta.title',
             'landing.footer.copyright',

@@ -115,6 +115,21 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Global "Reply-To" Address
+    |--------------------------------------------------------------------------
+    |
+    | As respostas aos emails transaccionais são encaminhadas para o email de
+    | suporte. Fica vazio por omissão em desenvolvimento/testes sem SMTP real.
+    |
+    */
+
+    'reply_to' => [
+        'address' => env('MAIL_REPLY_TO_ADDRESS'),
+        'name' => env('MAIL_REPLY_TO_NAME', env('APP_NAME', 'Laravel')),
+    ],
+
     'markdown' => [
         'theme' => env('MAIL_MARKDOWN_THEME', 'laudi'),
         'paths' => [resource_path('views/vendor/mail')],

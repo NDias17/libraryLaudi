@@ -30,6 +30,7 @@ class SiteContentSettingsTest extends TestCase
             ->assertSee('Conteúdo do site')
             ->assertFormFieldExists('site__name')
             ->assertFormFieldExists('landing__books__prices_validated')
+            ->assertFormFieldExists('landing__contact__email')
             ->assertFormFieldExists('landing__contact__whatsapp_number');
     }
 
@@ -42,6 +43,7 @@ class SiteContentSettingsTest extends TestCase
             ->fillForm([
                 'site__name' => 'Laudi Teste',
                 'landing__books__prices_validated' => true,
+                'landing__contact__email' => 'apoio@laudimaison.app',
                 'landing__contact__whatsapp_number' => '+244 900 000 000',
             ])
             ->call('save')
@@ -54,6 +56,7 @@ class SiteContentSettingsTest extends TestCase
         ]);
         $this->assertSame('Laudi Teste', SiteContent::get('site.name'));
         $this->assertTrue(SiteContent::get('landing.books.prices_validated'));
+        $this->assertSame('apoio@laudimaison.app', SiteContent::get('landing.contact.email'));
         $this->assertSame('+244 900 000 000', SiteContent::get('landing.contact.whatsapp_number'));
 
         $this->actingAs($admin)
@@ -72,6 +75,20 @@ class SiteContentSettingsTest extends TestCase
             ])
             ->call('save')
             ->assertHasFormErrors(['landing__hero__primary_url']);
+
+        $this->assertDatabaseCount('site_contents', 0);
+    }
+
+    public function test_invalid_support_email_is_rejected(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+
+        Livewire::test(SiteContentSettings::class)
+            ->fillForm([
+                'landing__contact__email' => 'nao-e-um-email',
+            ])
+            ->call('save')
+            ->assertHasFormErrors(['landing__contact__email']);
 
         $this->assertDatabaseCount('site_contents', 0);
     }

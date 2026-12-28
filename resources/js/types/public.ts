@@ -64,6 +64,7 @@ export interface PublicContent {
     'landing.contact.eyebrow': string;
     'landing.contact.title': string;
     'landing.contact.body': string;
+    'landing.contact.email': string;
     'landing.contact.whatsapp_label': string;
     'landing.contact.whatsapp_number': string | null;
     'landing.contact.hours': string;

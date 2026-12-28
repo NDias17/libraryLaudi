@@ -74,6 +74,7 @@ class BrandedEmailLayoutTest extends TestCase
             $this->assertStringContainsString('border-radius: 20px', $html, $name);
             $this->assertStringContainsString('background-color: #C2185B', $html, $name);
             $this->assertStringContainsString('© '.date('Y').' Laudi Maison. Todos os direitos reservados.', $html, $name);
+            $this->assertStringContainsString('suporte@laudimaison.app', $html, $name);
             $this->assertStringContainsString('Obrigado,<br>', $html, $name);
             $this->assertStringNotContainsString('All rights reserved.', $html, $name);
 

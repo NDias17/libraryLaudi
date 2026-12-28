@@ -15,6 +15,7 @@ use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
@@ -40,6 +41,12 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Vite::prefetch(concurrency: 3);
+
+        $replyTo = config('mail.reply_to.address');
+
+        if (is_string($replyTo) && trim($replyTo) !== '') {
+            Mail::alwaysReplyTo(trim($replyTo), config('mail.reply_to.name'));
+        }
 
         ReadingProgress::observe(ReadingProgressObserver::class);
 

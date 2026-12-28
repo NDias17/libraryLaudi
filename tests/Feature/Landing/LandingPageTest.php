@@ -42,6 +42,7 @@ class LandingPageTest extends TestCase
                     && $content['landing.hero.primary_url'] === '/biblioteca'
                     && ! $content->has('landing.hero.eyebrow')
                     && ! $content->has('landing.hero.trust_line')
+                    && $content['landing.contact.email'] === 'suporte@laudimaison.app'
                     && $content['landing.books.prices_validated'] === false
                     && count($content['landing.how.steps']) === 3
                     && count($content['landing.faq.items']) === 4)
@@ -199,6 +200,7 @@ class LandingPageTest extends TestCase
             'landing.hero.image_path' => 'site-content/hero.jpg',
             'landing.sample.image_path' => 'site-content/leitor.jpg',
             'landing.books.prices_validated' => true,
+            'landing.contact.email' => 'apoio@laudimaison.app',
             'landing.contact.whatsapp_number' => '+244 900 111 222',
         ]);
 
@@ -210,6 +212,7 @@ class LandingPageTest extends TestCase
                 ->where('content', fn (Collection $content): bool => $content['landing.hero.title'] === 'Uma nova promessa editorial.'
                     && $content['landing.hero.primary_url'] === '/biblioteca?campanha=hero'
                     && $content['landing.books.prices_validated'] === true
+                    && $content['landing.contact.email'] === 'apoio@laudimaison.app'
                     && $content['landing.contact.whatsapp_number'] === '+244 900 111 222')
             );
     }

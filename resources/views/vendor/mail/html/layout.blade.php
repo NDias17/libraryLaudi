@@ -48,6 +48,9 @@
                 <tr>
                     <td class="laudi-footer" style="padding: 16px 24px; border-top: 1px solid #E7E0E6; color: #6B4A6E; font-family: 'Instrument Sans', Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.5;">
                         © {{ date('Y') }} Laudi Maison. Todos os direitos reservados.
+                        @if (filled(config('mail.reply_to.address')))
+                            <br>Suporte: <a href="mailto:{{ config('mail.reply_to.address') }}" style="color: #C2185B;">{{ config('mail.reply_to.address') }}</a>
+                        @endif
                     </td>
                 </tr>
             </table>
