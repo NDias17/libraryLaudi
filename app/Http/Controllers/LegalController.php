@@ -30,6 +30,8 @@ final class LegalController extends Controller
             ? 'Os termos e condições estão em preparação. Contacta a Laudi Maison através dos canais oficiais enquanto esta página não estiver publicada.'
             : 'A política de privacidade está em preparação. Contacta a Laudi Maison através dos canais oficiais enquanto esta página não estiver publicada.';
 
+        $body = trim((string) ($content["{$prefix}.body"] ?? ''));
+
         return Inertia::render('Legal/Show', [
             'site' => PublicSiteData::site($content),
             'content' => $content,
@@ -37,7 +39,7 @@ final class LegalController extends Controller
             'provisional' => ! $published || PublicSiteData::provisional(),
             'published' => $published,
             'title' => (string) ($content["{$prefix}.title"] ?? $fallbackTitle),
-            'body' => (string) ($content["{$prefix}.body"] ?? $fallbackBody),
+            'body' => $body !== '' ? $body : $fallbackBody,
         ]);
     }
 }
