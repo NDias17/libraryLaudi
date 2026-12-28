@@ -251,6 +251,12 @@ final class SiteContentSchema
                     'default' => 'Ajuda a escolher uma edição e a validar o comprovativo de pagamento.',
                     'help' => 'Copy provisória até à aprovação editorial.',
                 ],
+                'landing.contact.email' => [
+                    'type' => 'email',
+                    'label' => 'Email de suporte',
+                    'default' => 'suporte@laudimaison.app',
+                    'help' => 'Mostrado na landing e no rodapé do site.',
+                ],
                 'landing.contact.whatsapp_label' => [
                     'type' => 'text',
                     'label' => 'Rótulo do WhatsApp',

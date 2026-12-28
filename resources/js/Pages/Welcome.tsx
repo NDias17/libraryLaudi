@@ -229,6 +229,21 @@ function ChatIcon({ className = '' }: { className?: string }) {
     );
 }
 
+function MailIcon({ className = '' }: { className?: string }) {
+    return (
+        <svg
+            className={className}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            aria-hidden="true"
+        >
+            <path d="M4 6h16v12H4zM4 7l8 6 8-6" />
+        </svg>
+    );
+}
+
 function PaletteShowcase({
     content,
     featuredBooks,
@@ -962,6 +977,7 @@ export default function Welcome({
         ? navigation.account
         : content['landing.how.cta_url'];
     const contactEyebrow = content['landing.contact.eyebrow'].trim();
+    const supportEmail = content['landing.contact.email'].trim();
 
     const whatsappNumber = content['landing.contact.whatsapp_number'];
     const whatsappUrl =
@@ -1324,22 +1340,33 @@ export default function Welcome({
                             <span className="font-bold">{contactMeta}</span>
                         </div>
 
-                        {whatsappUrl !== null ? (
-                            <a
-                                href={whatsappUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="lm-press text-ameixa focus-visible:outline-ameixa inline-flex min-h-[48px] items-center gap-2.5 rounded-full bg-white px-5 py-3.5 font-bold hover:brightness-95 focus-visible:outline-offset-2"
-                            >
-                                <ChatIcon className="h-[22px] w-[22px] flex-none" />
-                                {content['landing.contact.whatsapp_label']}
-                            </a>
-                        ) : (
-                            <span className="text-ameixa inline-flex min-h-[48px] items-center gap-2.5 rounded-full bg-white px-5 py-3.5 font-bold">
-                                <ChatIcon className="h-[22px] w-[22px] flex-none" />
-                                {content['landing.contact.pending_label']}
-                            </span>
-                        )}
+                        <div className="flex flex-wrap items-center gap-3">
+                            {supportEmail !== '' && (
+                                <a
+                                    href={`mailto:${supportEmail}`}
+                                    className="lm-press text-ameixa focus-visible:outline-ameixa inline-flex min-h-[48px] items-center gap-2.5 rounded-full bg-white px-5 py-3.5 font-bold hover:brightness-95 focus-visible:outline-offset-2"
+                                >
+                                    <MailIcon className="h-[22px] w-[22px] flex-none" />
+                                    {supportEmail}
+                                </a>
+                            )}
+                            {whatsappUrl !== null ? (
+                                <a
+                                    href={whatsappUrl}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="lm-press text-ameixa focus-visible:outline-ameixa inline-flex min-h-[48px] items-center gap-2.5 rounded-full bg-white px-5 py-3.5 font-bold hover:brightness-95 focus-visible:outline-offset-2"
+                                >
+                                    <ChatIcon className="h-[22px] w-[22px] flex-none" />
+                                    {content['landing.contact.whatsapp_label']}
+                                </a>
+                            ) : supportEmail === '' ? (
+                                <span className="text-ameixa inline-flex min-h-[48px] items-center gap-2.5 rounded-full bg-white px-5 py-3.5 font-bold">
+                                    <ChatIcon className="h-[22px] w-[22px] flex-none" />
+                                    {content['landing.contact.pending_label']}
+                                </span>
+                            ) : null}
+                        </div>
                     </div>
                 </div>
             </section>

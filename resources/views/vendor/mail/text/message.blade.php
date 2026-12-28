@@ -22,6 +22,9 @@
     <x-slot:footer>
         <x-mail::footer>
             © {{ date('Y') }} {{ config('app.name') }}. Todos os direitos reservados.
+            @if (filled(config('mail.reply_to.address')))
+                Suporte: {{ config('mail.reply_to.address') }}
+            @endif
         </x-mail::footer>
     </x-slot:footer>
 </x-mail::layout>

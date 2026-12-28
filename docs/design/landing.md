@@ -217,6 +217,7 @@ A implementação pertence à [#111](https://github.com/NDias17/libraryLaudi/iss
 | `landing.contact.eyebrow` | text | `Concierge Laudi Maison` | — |
 | `landing.contact.title` | text | `Falar com o concierge` | — |
 | `landing.contact.body` | textarea | `Ajuda a escolher uma edição e a validar o comprovativo de pagamento.` | Copy provisória |
+| `landing.contact.email` | email | `suporte@laudimaison.app` | Mostrado na landing e no rodapé |
 | `landing.contact.whatsapp_label` | text | `Falar no WhatsApp` | — |
 | `landing.contact.whatsapp_number` | text | `null` | Se vazio, esconde o CTA |
 | `landing.contact.hours` | text | `Atendimento em Luanda · WAT` | Horário a confirmar com a Laura |

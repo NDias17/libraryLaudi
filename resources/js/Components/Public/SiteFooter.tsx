@@ -38,6 +38,7 @@ export default function SiteFooter({
     const instagram = content['landing.footer.instagram_url'];
     const whatsapp = content['landing.footer.whatsapp_url'];
     const contactNumber = content['landing.contact.whatsapp_number'];
+    const supportEmail = content['landing.contact.email'].trim();
     const contactWhatsapp =
         contactNumber !== null && contactNumber.trim() !== ''
             ? `https://wa.me/${contactNumber.replace(/\D/g, '')}`
@@ -58,6 +59,22 @@ export default function SiteFooter({
                         />
                     </Link>
                     <span className="text-[15px] text-white/90">
+                        {supportEmail !== '' && (
+                            <>
+                                <a
+                                    href={`mailto:${supportEmail}`}
+                                    className="hover:text-pessego text-white underline underline-offset-4"
+                                >
+                                    {supportEmail}
+                                </a>
+                                {(contactWhatsapp !== null ||
+                                    content[
+                                        'landing.contact.location'
+                                    ].trim() !== '') && (
+                                    <span aria-hidden="true"> · </span>
+                                )}
+                            </>
+                        )}
                         {contactWhatsapp !== null ? (
                             <a
                                 href={contactWhatsapp}
@@ -67,10 +84,16 @@ export default function SiteFooter({
                             >
                                 {content['landing.contact.whatsapp_label']}
                             </a>
-                        ) : (
+                        ) : supportEmail === '' ? (
                             content['landing.contact.pending_label']
+                        ) : null}
+                        {contactWhatsapp !== null &&
+                            content['landing.contact.location'].trim() !==
+                                '' && <span aria-hidden="true"> · </span>}
+                        {content['landing.contact.location'].trim() !== '' && (
+                            <span>{content['landing.contact.location']}</span>
                         )}
-                        . {content['landing.contact.location']}.
+                        .
                     </span>
                     <span className="flex flex-wrap items-center text-[15px]">
                         <a
@@ -177,6 +200,14 @@ export default function SiteFooter({
                         >
                             Contacto
                         </a>
+                        {supportEmail !== '' && (
+                            <a
+                                href={`mailto:${supportEmail}`}
+                                className={footerLinkClass}
+                            >
+                                {supportEmail}
+                            </a>
+                        )}
                     </nav>
 
                     <nav aria-label="Legal" className="flex flex-col gap-0.5">

@@ -14,7 +14,8 @@ entra no repositório; os valores vivem apenas no servidor de produção.
 | Servidor | VM Azure `laudi-app-1` (`Standard_B2ats_v2`, 2 vCPU, 1 GB RAM, 60 GB, swap 2 GB) | `spaincentral`; Ubuntu 24.04; Docker 29 + Compose v2 |
 | Base de dados | Azure Database for MySQL Flexible Server `laudi-mysql-prod-2026` (MySQL 8.4, B1ms, 32 GB) | TLS obrigatório; firewall restrito ao IP público da VM |
 | DNS | Name.com (`laudimaison.app`, Pack GitHub Students) | `A lib` → IP da VM; `@` e `www` redireccionam para `lib` |
-| Email | Resend Free (domínio verificado, SPF/DKIM/DMARC) | SMTP `smtp.resend.com:587`; remetente `nao-responder@laudimaison.app` |
+| Email transaccional | Resend Free (subdomínio `send.laudimaison.app` verificado) | SMTP `smtp.resend.com:587`; remetente `nao-responder@laudimaison.app`; `Reply-To: suporte@laudimaison.app` |
+| Caixas de correio | Zoho Mail Free (domínio `laudimaison.app` verificado) | `admin@laudimaison.app` (admin/backoffice) e `suporte@laudimaison.app` (suporte); MX/SPF/DKIM/DMARC no Name.com |
 | Proxy/TLS | Caddy 2 na imagem da aplicação | HTTPS automático (Let's Encrypt); HTTP → HTTPS; redirect de `@`/`www` |
 | Aplicação | PHP 8.5 FPM + Caddy 2 + Node 24 (`qpdf`/`poppler-utils`) | `APP_DEBUG=false`; caches de config/rotas/views no arranque |
 | Workers | Contentores `queue` e `scheduler` | fila `database`; `schedule:work` corre `purchases:expire` e backup diário |
