@@ -14,6 +14,7 @@ type LegalProps = PageProps<{
     content: PublicContent;
     navigation: PublicNavigation;
     provisional: boolean;
+    published: boolean;
     title: string;
     body: string;
     seo: SeoData;
@@ -29,8 +30,6 @@ export default function Show({
     site,
     title,
 }: LegalProps) {
-    const heading = title === 'Privacidade' ? 'Política de privacidade' : title;
-
     return (
         <PublicLayout
             site={site}
@@ -42,19 +41,29 @@ export default function Show({
         >
             <Seo seo={seo} />
 
-            <div className="mx-auto flex w-full max-w-[720px] flex-col gap-5 px-5 py-10 md:px-10 md:py-10">
+            <article className="mx-auto flex w-full max-w-[760px] flex-col gap-6 px-5 py-10 md:px-10 md:py-14">
                 <h1 className="font-display text-ameixa m-0 text-[30px] leading-[1.1] font-bold tracking-[-0.01em] md:text-[40px]">
-                    {heading}
+                    {title}
                 </h1>
-                <div className="bg-rubor text-ameixa rounded-2xl p-[18px]">
-                    <strong>Texto em preparação.</strong>
-                    <br />O conteúdo legal é fornecido e aprovado antes da
-                    publicação.
-                </div>
-                <p className="text-secundario m-0 text-base leading-6 whitespace-pre-line">
+
+                {provisional && (
+                    <aside
+                        className="bg-rubor text-ameixa rounded-2xl p-[18px]"
+                        aria-label="Aviso sobre conteúdo provisório"
+                    >
+                        <strong>Conteúdo em preparação.</strong>
+                        <p className="m-0 mt-2">
+                            Esta informação ainda não está publicada como
+                            versão final. Para esclarecimentos, utiliza os
+                            canais oficiais da Laudi Maison.
+                        </p>
+                    </aside>
+                )}
+
+                <div className="text-secundario whitespace-pre-line text-base leading-7">
                     {body}
-                </p>
-            </div>
+                </div>
+            </article>
         </PublicLayout>
     );
 }

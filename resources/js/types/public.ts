@@ -82,4 +82,10 @@ export interface PublicContent {
     'landing.footer.copyright': string;
     'landing.footer.instagram_url': string | null;
     'landing.footer.whatsapp_url': string | null;
+    'legal.terms.title': string;
+    'legal.terms.body': string;
+    'legal.terms.published': boolean;
+    'legal.privacy.title': string;
+    'legal.privacy.body': string;
+    'legal.privacy.published': boolean;
 }
